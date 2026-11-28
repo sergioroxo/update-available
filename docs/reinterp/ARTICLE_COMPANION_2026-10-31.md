@@ -1359,3 +1359,18 @@ end; his decisions in `FABLE_DECISIONS_2026-11-16.md`.*
   the girl, which is the programme's logic, inside the one space that must never be a trap. For the method: a co-author can
   reproduce the frame the piece critiques while writing its refuge; only the lead's embodied reading caught it. Removed by
   job 41 (item 19). Source: `HEADSET_RUN_2026-11-28.md` point 38; his recording 28 Nov part 2.
+
+- **The rainbow on the other side (29 Nov 2026).** The piece's 1997 style had a rule, "never a rainbow: these are ministry
+  pages". The mood-board research found the documented 1999 Christian faculty page that models the piece's college page uses
+  a rainbow bar as its rule. He looked at it and lifted the rule: "it than becomes a research aspect they used on purpose
+  LGBT+ visual culture references (add to article), and if we have more examples we must add them". A search of archived
+  ministry sites (1996–2005) found the same rainbow file on Exodus International's home page, under "freedom from
+  homosexuality is possible" (1998–2000), and on Courage's (1999–2000); a ministry page of 1999 titled "Taking Back the
+  Rainbow" that states the appropriation in its own words ("take back what he has stolen from us. The rainbow!"), about twenty
+  years before the ex-gay "Freedom March" used the same phrase; and a "National Coming Out of Homosexuality Day" set on
+  National Coming Out Day's date, with a logo of footprints leaving a door. *For the method:* intent is documented once; the
+  shared rainbow file most likely follows one webmaster's hand, and rainbow rules were ordinary clip-art on the period web
+  (thousands in the GeoCities GIF archive), so the article should say what the pages show, not what they meant, except where
+  a page says it. The lead's hope that the use was deliberate was checked, not assumed: the co-author's role here was to hold
+  the evidence to what it supports. Sources and images: `RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005_2026-11-29.md`;
+  `research/moodboards-2026-11-28/rainbow-and-symbols-1996-2005/`.
