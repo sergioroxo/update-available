@@ -381,10 +381,14 @@ assert.ok(!live().includes('mirror:malta-open'), 'S434 B3: the card the review r
   assert.ok(live().includes('mirror:malta-open:c10'), `S439 A1: Bea's forward, the newest, is a press (live: ${live().filter((x) => x.startsWith('mirror:malta')).join(', ')})`);
   pressId('mirror:malta-open:c10');
   assert.equal(P.screen, 'article', 'S439 A1: her tap opens the preview'); assert.equal(P.previewOf, 'c10', 'S439 A1: that card\'s');
+  { draw(); const L = JSON.parse(fs.readFileSync('data/dialog/s3_maiden.json', 'utf8')), pv = P.previewViews['180x310'];
+    assert.equal(pv.lines.filter((l) => l.role === 'headline').map((l) => l.t).join(' ').replace(/\s+/g, ' '), L.link.headline, 'S439b: the preview shows the tapped card\'s own headline');
+    assert.equal(pv.lines.find((l) => l.role === 'masthead')?.t, L.linkVote.masthead, 'S439b: the same masthead'); }
   run(30); assert.equal(P.screen, 'article', 'S439 A1: it stays until her Back'); assert.equal(P.endAnswered, null, 'S439 A1: the preview answers nothing');
   pressId('mirror:back'); assert.equal(P.screen, 'group', 'S439 A1: Back to the group');
   draw(); const mt = P.mirrorThread, sl = mt?.slots?.c10;
   assert.ok(sl && sl.y0 >= mt.vTop && sl.y1 <= mt.vBottom, `S439 A1: the card whole in view (${JSON.stringify(sl)} in ${mt?.vTop}–${mt?.vBottom})`);
+  assert.ok(mt.drawn.every((d) => d.lines === 0 || d.main > 0), `S439b: no name stands without its bubble (${JSON.stringify(mt.drawn)})`);
   assert.equal(P.endAnswered, null, 'S439 A1: back from the preview, the end still waits for her'); }
 pressId('mirror:back');
 assert.equal(P.endAnswered, 'close', 'row 15: closing the group answers the end');

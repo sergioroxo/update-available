@@ -1304,7 +1304,10 @@ export class PhoneE3 {
   private mirrorPass = false;
   /** ⚑ S434b — the probes' handle: the last thread drawn in the Handset Window: its list's top and foot (above the ▼ pill's strip when
    *  one shows), the pill, and each message's slot on the glass (the phone's own pixels) */
-  mirrorThread: { vTop: number; vBottom: number; latest: boolean; whole: string[]; slots: Record<string, { y0: number; y1: number }> } | null = null;
+  mirrorThread: { vTop: number; vBottom: number; latest: boolean; whole: string[]; slots: Record<string, { y0: number; y1: number }>;
+    /** ⚑ S439b — each message drawn in the list: how many of its lines are whole on view, and how many of them are its bubble's
+     *  words (or its card's headline); a message drawn with lines but no bubble words would be a name (or a time) standing alone */
+    drawn: { key: string; lines: number; main: number }[] } | null = null;
   /** ⚑ S426e — she has scrolled up herself (▲): nothing that lands pulls her down; `unseen` messages have landed below her since */
   private userScrolled = false;
   private unseen = 0;
@@ -1484,7 +1487,11 @@ export class PhoneE3 {
       if (!b.length || b[b.length - 1].y1 > H - 6) return false;
       lines.push(...b); y = b[b.length - 1].y1 + gap; return true;
     };
-    place(block(LINK_VOTE.headline, 'headline', 15, 600, 19, PHONE.ink), 3);
+    // ⚑ S439b (UiB job 41; the coordinator's ruling) — a link reader shows the article that was tapped: the headline is the TAPPED
+    //   card's own (Bea's card, `link2`: linkVote's; a forward, `link`, hers included: link's "Malta votes to outlaw conversion
+    //   practices"). The masthead, the fact line and the lines on the law are the same for every card.
+    const tapped = this.previewKey ? this.liveMsgs().find((x) => x.key === this.previewKey) : null;
+    place(block(tapped?.kind === 'link' ? m.link.headline : LINK_VOTE.headline, 'headline', 15, 600, 19, PHONE.ink), 3);
     place(block(LINK_VOTE.fact, 'fact', 11, 400, 14, PHONE.dim), 0);
     const rule = y + 5;
     y = rule + 9;
@@ -1803,15 +1810,20 @@ export class PhoneE3 {
     //   words, through which a hidden line's descenders leaked, and its bubbles run to the list's edges: 3fa9452d)
     const EDGE_PAD = 5;
     const r0 = this.rects.length;
+    const drawn: { key: string; lines: number; main: number }[] = [];
     items.forEach((it, i) => {
       const y = f.vTop + cum[i] - f.O;
       if (y + it.h < f.vTop - 24 || y > f.vBottom + 24) return;
       const own = on.filter((_b, k) => boxes[k].i === i), seen = own.filter((b) => b.y0 >= c0 && b.y1 <= c1);
       if (own.length && !seen.length) return;
-      // its bubble (or card) is drawn only around its own words: a message cut by the list's edge whose bubble words are all hidden
-      //   (only its name above, or its time under, on view) shows those lines alone, no strip of empty bubble
+      // its bubble (or card) is drawn only around its own words, no strip of empty bubble
       const big = Math.max(0, ...own.map((b) => b.y1 - b.y0)), main = seen.filter((b) => b.y1 - b.y0 >= big - 1);
       const cutAbove = own.some((b) => b.y0 < c0), cutBelow = own.some((b) => b.y1 > c1);
+      // ⚑ S439b (UiB job 41; the coordinator on after/s434/19: "Deirdre" stood alone above ▼ Latest, a row cut in half by his 24 Nov
+      //   rule) — A NAME NEVER STANDS WITHOUT ITS BUBBLE: a message cut by the list's edge whose bubble words (or card headline) are all
+      //   hidden draws nothing — not its name above, not its time under (S429b drew those lines alone). Its press goes with it.
+      if ((cutAbove || cutBelow) && !main.length) return;
+      drawn.push({ key: it.key, lines: seen.length, main: main.length });
       const shapes = !(cutAbove || cutBelow) || main.length > 0;
       const top = cutAbove && main.length ? Math.max(f.vTop, Math.min(...main.map((b) => b.y0)) - EDGE_PAD) : f.vTop;
       const bot = cutBelow && main.length ? Math.min(f.vBottom, Math.max(...main.map((b) => b.y1)) + EDGE_PAD) : f.vBottom;
@@ -1840,7 +1852,7 @@ export class PhoneE3 {
     }).map((it) => it.key);
     this.thread = { O: f.O, V: f.V, restO: f.restO, minO, stops, firsts, spans };
     if (this.mirrorPass) this.mirrorThread = { vTop: Math.round(f.vTop), vBottom: Math.round(f.vBottom), latest: f.latest, whole: [...this.threadWhole],
-      slots: Object.fromEntries(items.map((it, i) => [it.key, { y0: Math.round(f.vTop + cum[i] - f.O), y1: Math.round(f.vTop + cum[i] + it.h - f.O) }])) };
+      slots: Object.fromEntries(items.map((it, i) => [it.key, { y0: Math.round(f.vTop + cum[i] - f.O), y1: Math.round(f.vTop + cum[i] + it.h - f.O) }])), drawn };
     this.threadView = { c0, c1, vTop: f.vTop, vBottom: f.vBottom, earlier: f.earlier, latest: f.latest, O: Math.round(f.O), restO: Math.round(f.restO),
       lines: on.filter((b) => b.y0 >= c0 && b.y1 <= c1).length };
     // ── the ways to look back, over the list's reserved strips (the bottom one stands down while the review holds the thread) ──

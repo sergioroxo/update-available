@@ -176,6 +176,7 @@ for (let i = 0; i < 40 && (await phoneState()).newsN < 2; i++) await ff(page, 0.
 await ff(page, 0.5);
 p = await phoneState();
 check('3', 'the group open, Bea\'s card landed', p.screen === 'group' && p.newsN >= 2, `${p.screen} · newsN ${p.newsN}`);
+const LINKS = await q(async () => { const d = (await import('/data/dialog/s3_maiden.json')).default; return { link: d.link, linkVote: d.linkVote }; });
 let vs = await readVisitorState(page, view);
 const cardT = vs.targets.find((t) => t.id === 'mirror:malta-open');
 check('3', 'Bea\'s card is a press in the Handset Window', !!cardT, cardT ? `${cardT.id} at ${JSON.stringify(cardT.pt)}` : vs.targets.filter((t) => t.id.startsWith('mirror:')).map((t) => t.id).join(','));
@@ -183,6 +184,17 @@ check('3', 'the walk\'s chain never presses it (not in e3Wait)', !(vs.e3Wait || 
 await shot('09', 'group-bea-card');
 // ⚑ S434b — whole in view: a message's slot (the card and the gap under it) inside the Handset Window's list, above the ▼ pill's strip
 const wholeIn = (st, key) => { const m = st.mt, sl = m?.slots?.[key]; return !!sl && sl.y0 >= m.vTop - 0.5 && sl.y1 <= m.vBottom + 0.5; };
+// ⚑ S439b — no name stands without its bubble: every message drawn in the Handset Window's list with a whole line on view has at least
+//   one of its bubble's words (or its card's headline) on view; `lone` lists any that would be a name (or a time) alone
+const lone = (st) => (st.mt?.drawn ?? []).filter((d) => d.lines > 0 && d.main === 0).map((d) => d.key);
+const noLone = (part, what, st) => check(part, `${what}: no sender's name (or time) stands without its bubble`, !!st.mt?.drawn && lone(st).length === 0,
+  { lone: lone(st), drawn: (st.mt?.drawn ?? []).map((d) => `${d.key}:${d.main}/${d.lines}`).join(' ') });
+// ⚑ S439b — the preview shows the tapped card's own headline; the masthead, the fact line and the lines on the law are Bea's preview's
+const roleText = (pv, keep) => pv.lines.filter((l) => keep(l.role)).map((l) => l.t);
+const sameRest = (pv) => !!report.previewBea && JSON.stringify(roleText(pv, (r) => r !== 'headline')) === JSON.stringify(report.previewBea.filter((l) => l.role !== 'headline').map((l) => l.t));
+const headOf = (pv) => roleText(pv, (r) => r === 'headline').join(' ').replace(/\s+/g, ' ').trim();
+/** no blank band inside the preview: consecutive lines (in reading order) never more than 24 px apart */
+const noBand = (pv) => { const ls = pv.lines.filter((l) => l.role !== 'masthead'); let worst = 0; for (let i = 1; i < ls.length; i++) worst = Math.max(worst, ls[i].y0 - ls[i - 1].y1); return { ok: worst <= 24, worst }; };
 // ⚑ S434b — the case with no pill: at rest, the card whole; her tap, and Back at once: the card where it was, whole, and no ▼ pill
 if (cardT) {
   const r0 = await phoneState();
@@ -209,6 +221,7 @@ check('3', 'in the Handset Window\'s own column (the same window, the same place
 const pv = p.preview;
 if (pv) {
   report.strings.preview = pv.lines.map((l) => l.t);
+  report.previewBea = pv.lines.map((l) => ({ t: l.t, role: l.role }));
   const txt = pv.lines.map((l) => l.t).join(' ');
   const L = await q(async () => { const d = (await import('/data/dialog/s3_maiden.json')).default; return d.linkVote; });
   const norm = (s) => s.replace(/·/g, ' ').replace(/\s+/g, ' ').trim();
@@ -262,6 +275,7 @@ check('3', 'Back → the group', p.screen === 'group', p.screen);
   check('3b', 'back from the preview, the card she tapped stands whole in view, its foot above the ▼ pill', wholeIn(p, 'n1') && !!p.mt?.latest, { slot: s1, list: [p.mt?.vTop, p.mt?.vBottom], pill: p.mt?.latest, unseen: p.view?.unseen });
   check('3', 'where she was: her place kept (hers, what landed counted below her), shifted only as far as the card needs', !!p.view?.userScrolled && !!s0 && !!s1 && Math.abs(s1.y0 - s0.y0) <= s1.y1 - s1.y0,
     { shift: s0 && s1 ? s0.y0 - s1.y0 : null, slotHeight: s1 ? s1.y1 - s1.y0 : null, unseen: p.view?.unseen }); }
+noLone('3b', 'frame 12, back from Bea\'s preview', p);
 await shot('12', 'back-in-group');
 await q(() => window.__graceQueue().phone.pressControl('scroll-down'));
 for (let i = 0; i < 40 && !(await e3(page)).kitPopin; i++) await ff(page, 1);
@@ -294,6 +308,7 @@ check('3b', 'the removal case: no reveal for a removed card; every line of the m
 check('3', 'the removed card is no longer a press', !(await live()).has('mirror:malta-open'));
 // the frame: once the review has moved on to Bea's next message, the thread shows the card folded among the others
 for (let i = 0; i < 60 && !['n2', 'n3'].includes((await phoneState()).reviewing?.key); i++) await ff(page, 0.25);
+noLone('3b', 'frame 14, the card removed', await phoneState());
 await shot('14', 'back-card-removed');
 // ── 4. every Malta card (⚑ S439, UiB job 41 A1) ──────────────────────────────────────────────────────────────────────────────────
 const cardIds = async () => [...(await live())].filter((id) => id.startsWith('mirror:malta-open'));
@@ -308,8 +323,9 @@ const tapC0 = ids.includes('mirror:malta-open:c0') ? await tryPress('mirror:malt
 p = await phoneState();
 check('4', 'her tap on it opens the preview, in the phone', !!tapC0 && p.screen === 'article' && p.previewOf === 'c0', `${p.screen} · ${p.previewOf}`);
 check('4', 'nothing opens on the monitor', JSON.stringify(p.platform) === JSON.stringify(mon0), { before: mon0, after: p.platform });
-check('4', 'the same preview as Bea\'s card (masthead, headline, fact line, the lines on the law), every line whole',
-  !!p.preview && p.preview.dropped === 0 && JSON.stringify(p.preview.lines.map((l) => l.t)) === JSON.stringify(report.strings.preview ?? null), p.preview ? p.preview.lines.map((l) => l.t) : null);
+{ const nb = p.preview ? noBand(p.preview) : { ok: false, worst: null };
+  check('4', `the preview shows the tapped card's own headline ("${LINKS.link.headline}"); the masthead, fact line and lines on the law as Bea's; every line whole, no blank band`,
+    !!p.preview && p.preview.dropped === 0 && headOf(p.preview) === LINKS.link.headline && sameRest(p.preview) && nb.ok, p.preview ? { headline: headOf(p.preview), lines: p.preview.lines.map((l) => l.t), worstGap: nb.worst } : null); }
 await shot('15', 'forward-preview');
 let reachedC0 = false;
 for (let i = 0; i < 240 && !reachedC0; i++) { await ff(page, 0.25); const r = await phoneState(); reachedC0 = r.removed.includes('c0') || (r.reviewing?.key === 'c0' && r.reviewing.phase === 'grey'); }
@@ -325,6 +341,7 @@ if (FORWARD_CASCADE) {
 if ((await phoneState()).screen === 'article') await tryPress('mirror:back');
 await ff(page, 0.3);
 p = await phoneState();
+noLone('4', 'back from Susan\'s card\'s preview', await phoneState());
 check('4', 'Back → the group; Susan\'s card "Removed by GracePlatform" like the others, and no longer a press', p.screen === 'group' && p.removed.includes('c0') && !(await live()).has('mirror:malta-open:c0'),
   `${p.screen} · removed ${p.removed.join(',')}`);
 if (FORWARD_CASCADE) {
@@ -357,6 +374,7 @@ if (!FORWARD_CASCADE) {
     chip ? { chip: chip.canvas, phoneBottom: chip.phoneBottom, windowBottom: chip.windowBottom, taskbarTop: chip.taskbarTop } : null);
   check('5', 'whole in this look\'s view (its four corners on the screen, above the window\'s lower edge there)', !!chip && chip.inView && Math.max(...chip.corners.map((c) => c.y)) < chip.windowBottomOnScreen.y,
     chip ? { corners: chip.corners, windowBottomOnScreen: chip.windowBottomOnScreen, view: chip.view } : null);
+  noLone('5', 'frame 17, the end', await phoneState());
   await shot('17', 'end-forward-link');
   // the forwards still up at the end (Deirdre's, Aoife's, Bea's): each brought into view by ▲ (her presses), tapped, Back
   for (const key of ['c10', 'c7', 'c3']) {
@@ -368,13 +386,18 @@ if (!FORWARD_CASCADE) {
     const st0 = await phoneState();
     const tapped = (await live()).has(id) ? await tryPress(id) : null;
     const st1 = await phoneState();
-    check('4', `${key}: her tap on the forward opens the same preview`, !!tapped && st1.screen === 'article' && st1.previewOf === key && JSON.stringify(st1.platform) === JSON.stringify(st0.platform), `${st1.screen} · ${st1.previewOf}`);
+    check('4', `${key}: her tap on the forward opens the preview`, !!tapped && st1.screen === 'article' && st1.previewOf === key && JSON.stringify(st1.platform) === JSON.stringify(st0.platform), `${st1.screen} · ${st1.previewOf}`);
+    if (st1.preview) { const nb = noBand(st1.preview);
+      check('4', `${key}: its preview shows that card's own headline ("${LINKS.link.headline}"), the masthead, fact line and lines on the law as Bea's, every line whole, no blank band`,
+        headOf(st1.preview) === LINKS.link.headline && sameRest(st1.preview) && st1.preview.dropped === 0 && nb.ok, { headline: headOf(st1.preview), worstGap: nb.worst, dropped: st1.preview.dropped }); }
     if (key === 'c7') await shot('18', 'end-forward-preview');
     if (st1.screen === 'article') await tryPress('mirror:back');
     await ff(page, 0.2);
     const st2 = await phoneState();
     check('4', `${key}: Back → the group, that card whole in view (its foot above the ▼ pill when one shows)`, st2.screen === 'group' && wholeIn(st2, key), { slot: st2.mt?.slots?.[key], list: [st2.mt?.vTop, st2.mt?.vBottom], pill: st2.mt?.latest });
+    noLone('4', `${key}, back from its preview`, st2);
   }
+  noLone('4', 'frame 19, back from a forward\'s preview', await phoneState());
   await shot('19', 'back-from-a-forward');
   await ff(page, 30);
   p = await phoneState();
@@ -384,6 +407,7 @@ if (!FORWARD_CASCADE) {
 } else {
   check('5f', 'at the end her one act is spent: no "↪ Forward the link" (her forward is in the thread)', !(await live()).has('mirror:forward-link') && p.forwarded === true, `forwarded ${p.forwarded}`);
   const end0 = p.end;
+  noLone('5f', 'frame 17, the end after her early forward', p);
   await shot('17', 'end-after-cascade-forward');
   let t = 0;
   for (; t < 30 && !(await phoneState()).end; t += 0.5) await ff(page, 0.5);
