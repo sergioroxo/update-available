@@ -86,7 +86,10 @@ function snapshot() {
   try { out.cam = w.__camPose?.() ?? null; } catch { /* */ }
   // ⚑ S430 (UiB job 39) — the headset's own acts, read-only: the menu's Recentre and the Quest's own (the space's reset), Match my
   //   table (xrComfort's counters), and which A/B the address asks for (?nobatch=1 / ?noseatcull=1, the popping test)
-  try { const c = w.__xrComfort?.status?.(); if (c) out.xrc = { recentres: c.recentres ?? null, resets: c.resets ?? null, tables: c.tables ?? null, lift: +(w.__xrComfort.deskLift ?? 0).toFixed(3) }; } catch { /* */ }
+  try { const c = w.__xrComfort?.status?.(); if (c) out.xrc = { recentres: c.recentres ?? null, resets: c.resets ?? null, tables: c.tables ?? null, lift: +(w.__xrComfort.deskLift ?? 0).toFixed(3),
+    // ⚑ S436 (UiB job 41 B1) — the debug plate's `head` line (the head in the headset's own space: x y z, metres), the settles (the seat
+    //   taken again where the head came to rest) and the eye against the seat (cm from the middle of the chair, + toward the screen)
+    head: Array.isArray(c.head) ? c.head.map((v) => +(+v).toFixed(2)) : null, settles: c.settles ?? null, seatCm: c.seatCm ?? null }; } catch { /* */ }
   try { const q = new URLSearchParams(location.search); out.ab = q.get('nobatch') === '1' ? 'nobatch' : q.get('noseatcull') === '1' ? 'noseatcull' : 'normal'; } catch { /* */ }
   // ⚑ S432 (UiB job 36, T96) — the hands, read-only: how many controllers (a `tracked-pointer` source with no hand) and hands the
   //   headset has in, and the frame's plate as it stands (`__xrFrame.hintNow()`: the line due or showing; `hintShown()`: the plate up)
@@ -183,7 +186,7 @@ async function main() {
       if (s.newClose.length) ev.close = s.newClose;
       if (Object.keys(ev).length) log({ kind: 'event', ...ev, era: s.era, phone: s.phone });
       const hands = s.inputs ? { ...s.inputs, line: !!HANDS_LINE && s.hint === HANDS_LINE, up: !!HANDS_LINE && s.hintUp === HANDS_LINE, balloon: !!s.balloon } : null;   // S432 · S435: the balloon
-      log({ kind: 'tick', era: s.era, phone: s.phone, fps: s.fps, ms: s.ms, draws: s.draws, xr: s.xr, cam: s.cam, xrc: s.xrc, ab: s.ab, hands });
+      log({ kind: 'tick', era: s.era, phone: s.phone, fps: s.fps, ms: s.ms, draws: s.draws, xr: s.xr, cam: s.cam, xrc: s.xrc, ab: s.ab, hands, hint: s.hint ?? null });   // S436: the plate's line (Match my table's reading)
       if (s.draws) peak.draws = Math.max(peak.draws, s.draws);
       if (s.fps && s.xr) peak.minFps = Math.min(peak.minFps, s.fps);
       if (now - lastStatus > 15000) {

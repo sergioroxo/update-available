@@ -666,6 +666,18 @@ class RoomBed {
     }
   }
 
+  /**
+   * ⚑ S436 (UiB job 41 B15; his 2026 in the headset, 28 Nov: "the audio from the room just appeared" when the menu closed) — A BED THE
+   * BROWSER REFUSED PLAYS AT THE NEXT PRESS. A bed asked for before any gesture (a review route's era, loaded straight into its room, as
+   * his `?era=4` was) is refused by the autoplay policy and stays silent; nothing asked again until the game menu's resume played it.
+   * The next press (a click on the page, Enter VR's own, a trigger or grip in the headset) plays the live bed if it is not playing.
+   */
+  retry(): void {
+    if (this.paused) return;
+    const el = this.live;
+    if (el && el.paused) el.play().catch(() => { /* still no gesture: the next press tries again */ });
+  }
+
   private stopAll(): void {
     this.a?.pause(); this.b?.pause();
     this.a = null; this.b = null;

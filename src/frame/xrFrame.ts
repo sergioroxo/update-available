@@ -53,7 +53,10 @@ const HINT_W = 0.5, HINT_H = HINT_W * 136 / 1024;
 // S270h: lower, at keyboard height — at 0.2 the (now yellow) plate hid the monitor's bottom edge
 // ⚑ S374 / J18-B2: and lower again, 0.3 → 0.34, under the headset's bigger glass (src/room/xrGlass.ts ×1.2): at 0.3 its top
 //   edge (24° down) covered the bottom 1–2° of every monitor, the 1997 Start button and 2026's date line among them
-const HINT_DIST = 0.6, HINT_DROP = 0.34;
+// ⚑ S436 (UiB job 41 B1) — and 0.34 → 0.40: the seat's eye now sits over the middle of each chair (xrComfort SEAT_LEAN), 8.6 cm
+//   nearer 2016's panel, whose glass then reaches 29.6° under the eye's level; at 0.34 the plate's top edge (27.1° down) lay over its
+//   lowest 2.5°. At 0.40 the top edge is 31.5° down, under every room's glass (1997's 26.4°, 2026's 20.6°)
+const HINT_DIST = 0.6, HINT_DROP = 0.40;
 /** ⚑ S209 / A22 — the menu tab: small, low, a little to the side; the headset's second way to the menu */
 // ⚑ S270c (his: "the menu button is running away from me") — it re-hung itself past ~52° off the gaze while it sits
 //   ~34° to the right, so a small turn moved it; now it stays until it is well out of view (~75°), and is a third bigger

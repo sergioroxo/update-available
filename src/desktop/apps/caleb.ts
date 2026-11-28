@@ -79,6 +79,8 @@ const TRAY_H = 38;
 /** the scroll bar's width and the step of one press */
 const SB_W = 12;
 const SCROLL_STEP = 36;
+/** ⚑ S436 — the thumbstick's speed at full tilt, px a second (seven ▲ ▼ steps) */
+const STICK_PX = SCROLL_STEP * 7;
 /** the bubbles' type and spacing */
 const FONT = 10;
 const LINE_H = 13;
@@ -727,6 +729,18 @@ export class CalebThreadApp {
       const chip = this.awaiting.find(c => c.id === hit.id.slice(5));
       if (chip) this.chooseChip(chip);
     }
+  }
+
+  /** ⚑ S436 (UiB job 41 B18) — the headset's thumbstick (y down +, −1…1, over `dt` s) scrolls the transcript, STICK_PX a second at full
+   *  tilt, as its ▲ ▼ do (SCROLL_STEP a press); at the bottom it follows the newest line again. True when it moved. */
+  stickScroll(y: number, dt: number): boolean {
+    if (this.maxScroll <= 0) return false;
+    const was = this.scrollY;
+    this.scrollY = Math.max(0, Math.min(this.maxScroll, this.scrollY + y * STICK_PX * dt));
+    this.stick = this.scrollY >= this.maxScroll;
+    if (this.scrollY === was) return false;
+    this.dirty = true;
+    return true;
   }
 
   /** ?debug=1 review only — walk the authored thread to the commit-press

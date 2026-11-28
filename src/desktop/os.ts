@@ -5299,6 +5299,16 @@ export class DesktopOS {
     this.retireEra1Windows(); this.dirty = true;
   }
 
+  /** ⚑ S436 (UiB job 41 B18) — the headset's thumbstick (y down +, −1…1, over `dt` s) on 1997's DM with Rob and 2003's thread with
+   *  Caleb: they scroll, as their ▲ ▼ do. True when one of them took it. (2016's phone and 2026's browser have their own: app.ts.) */
+  stickScroll(y: number, dt: number): boolean {
+    if (this.paused) return false;
+    const on = this.desktopEra === 'e1' && this.irc?.open && this.irc.dmOpen ? this.irc : this.desktopEra === 'e2' && this.caleb?.open ? this.caleb : null;
+    if (!on) return false;
+    if (on.stickScroll(y, dt)) { this.lambyGuide.activity(); this.dirty = true; }
+    return true;
+  }
+
   /** external Leave — the reinterp O1 start-screen overlay lives outside the
    *  monitor canvas, so it drives the wipe/exit through here (rail: Leave
    *  works from the disclaimer onward). */

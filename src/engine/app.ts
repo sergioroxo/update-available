@@ -80,6 +80,7 @@ import callStrings from '../../data/strings/calls.json';
 import { mountXrFrame, type XrFrame } from '../frame/xrFrame';
 import { siteViewerBus, ERA_TARGET, mountSiteViewerDom, mountSiteViewerXr, type XrViewer } from '../frame/siteViewer';
 import { mountXrComfort } from '../frame/xrComfort';
+import { mountLeavePage } from '../frame/leavePage';
 import { mountXrDebug, sceneDrawCalls } from '../frame/xrDebug';
 import { mountTextSizeCard } from '../frame/xrTextCard';
 import { mountXrMonitorQuad, quadSessionOptions } from '../frame/xrMonitorQuad';
@@ -909,6 +910,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   }
   /** ⚑ S396 — while anything is held, nothing of the page layer covers it (src/frame/heldClearance.ts) */
   let heldClearance: HeldClearance | null = null;
+  /** ⚑ S436 (B15) — a carried thing is taken by a hand that reaches it (the controller's grip within TAKE_REACH of it) or points at it
+   *  from arm's length (its ray passing within TAKE_AIM of it, the thing within TAKE_ARM); a hand merely near it never takes it */
+  const TAKE_REACH = 0.12, TAKE_AIM = 0.07, TAKE_ARM = 0.9;
+  function takes(ray: { p0: pc.Vec3; p1: pc.Vec3 }, at: pc.Vec3): boolean {
+    if (ray.p0.distance(at) < TAKE_REACH) return true;
+    const d = ray.p1.clone().sub(ray.p0).normalize(), t = at.clone().sub(ray.p0).dot(d);
+    return t > 0 && t < TAKE_ARM && ray.p0.clone().add(d.mulScalar(t)).distance(at) < TAKE_AIM;
+  }
   const grabHand = new pc.Entity('logical-grip');
   function poseGrabHand(ray: { p0: pc.Vec3; p1: pc.Vec3 }): void {
     grabHand.setPosition(ray.p0); grabHand.lookAt(ray.p1);
@@ -1482,7 +1491,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       window.setTimeout(() => restartVisit({ armed: true }), 3200);
     }
     xrFrame = mountXrFrame(app, camera, {
-      onLeave: () => os.leaveNow(),
+      // ⚑ S436 (UiB job 41 B20; his 28 Nov: "shouldn't it also go to the fake Wikipedia page?") — the headset's Leave is the browser's
+      //   Leave: the session ends and the Leave page (the plain article, with its ways back) is what the Quest Browser's window shows,
+      //   once the session has ended. It was the old Leave for good (the ledger wiped, the "You left." screen): that is the page's own
+      //   last link, as in the browser (src/desktop/gameMenu.ts `doLeave` / `leaveForGood`).
+      onLeave: () => {
+        const show = (): void => mountLeavePage().show(() => { os.leaveNow(); gameMenuBus.close(); });
+        if (xr?.active) { xr.once('end', show); xr.end(); } else show();
+      },
       onRestart: () => restartPiece(),
       onRecentre: () => xrComfort.calibrate(),
       onDesk: () => xrLayer?.matchTable(),
@@ -1497,13 +1513,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     });
     siteViewerBus.xrActive = () => !!xr?.active;
     let teamSkipPresses: number[] = [];   // S339: the team skip (debug builds only)
+    let stickAt = 0; const STICK_PX_2026 = 288;   // S436: the stick's last scroll (ms), and 2026's speed at full tilt (px a second)
     xrInput = mountXrInput(app, {
       // ⚑ S343 / T11 — a ray that lands on the monitor presses where it lands, even with a hand on the desk mouse
-      onSelect: (physicalRay) => { if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
+      onSelect: (physicalRay) => { roomBed.retry(); if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
       // ⚑ S271 (his 31 Oct: "I entered the menu, but I cannot get out") — a press that misses the menu closes it, as
       //   Resume does; the menu is never a room you have to find the door of
       onMenuSelect: (ray) => { if (document.getElementById('lambyos-home')) return; if (siteViewerXr?.pressRay(ray)) return; noteHumanInput(); if (xrFrame && !xrFrame.press(ray)) gameMenuBus.close(); },
-      onSqueeze: () => { if (document.getElementById('lambyos-home')) return; noteHumanInput(); if (siteViewerXr?.isOpen) { siteViewerXr.close(); return; } gameMenuBus.toggle(); },
+      onSqueeze: () => { if (document.getElementById('lambyos-home')) return; noteHumanInput(); roomBed.retry(); if (siteViewerXr?.isOpen) { siteViewerXr.close(); return; } gameMenuBus.toggle(); },
       menuOpen: () => gameMenuBus.isOpen,
       layers: [xrFrame.pointerLayerId],   // S406 / H1: drawn after the frame's planes (the site window, the menu)
       toSceneRay: ray => xrComfort.logicalRay(ray),
@@ -1514,12 +1531,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S270g / VR-08 — 2026's visor is taken by hand (a grip or a held pinch within reach of it), carried, and
         //   put on by bringing it to the face. The press near it still works as before.
         // ⚑ S270h / VR-03 — 2016: Vera's phone is taken in the hand the same way, and is the era's main surface there
+        // ⚑ S436 (UiB job 41 B15; his 2026, 28 Nov: "when I press the side button on the right controller the headset pops in and
+        //   out … why is the headset now in front of me") — the visor and Vera's phone are taken only by a hand that REACHES them or
+        //   points AT them (`takes`). Any grip within 0.35 m of the visor took it (0.3 m of the phone): his right hand resting on the
+        //   desk by the headset took it on every squeeze (into his hand, in front of him) and put it back on release, and the grip never
+        //   opened the menu there. Now that squeeze opens the menu, as the grip does everywhere away from a device.
         const phone = cluster.era === 'e3' ? era3Devices?.phoneScreen : null;
-        if (phone?.enabled && ray.p0.distance(phone.getPosition()) < 0.3 && era3Devices?.carryPhone(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.07)))) {
+        if (phone?.enabled && takes(ray, phone.getPosition()) && era3Devices?.carryPhone(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.07)))) {
           grabbingSource = source; carryingPhone = true; phoneBuzzSeen = era3Devices.phoneBuzz; return true;
         }
         const rest = cluster.era === 'e4' ? era3Devices?.visorRest : null;
-        if (rest && ray.p0.distance(rest) < 0.35 && era3Devices?.carryVisor(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.08)))) {
+        if (rest && takes(ray, rest) && era3Devices?.carryVisor(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.08)))) {
           grabbingSource = source; carryingVisor = true; return true;
         }
         if (!devices?.grab(ray, cluster.era, grabHand, logicalHead().getPosition().clone())) return false;
@@ -1592,7 +1614,18 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       onDragEnd: () => { siteViewerXr?.grabEnd(); },
       // ⚑ S328 — and in 2026 the stick scrolls Kettle's open thread (time by scroll, his ruling) when the sites are shut
       // ⚑ S429 (UiB job 38 C1) — and in 2016 it scrolls the thread open on her phone, line by line (≤ 7 a second)
-      onStick: (_x, y) => { if (siteViewerXr?.isOpen) siteViewerXr.stick(y); else if (os.era === 'e4' && Math.abs(y) > 0.2) os.e4?.browser.scrollAt(null, null, y * 4); else if (os.era === 'e3' && !gameMenuBus.isOpen) era3Devices?.phoneStick(y); },
+      // ⚑ S436 (UiB job 41 B18; his 28 Nov: "make sure that all of the scrolling actions can be used [with] the joystick") — and in 1997
+      //   Rob's DM, in 2003 Caleb's thread (os.stickScroll); 2026's speed is by the second now (STICK_PX_2026), not by the frame (4 px a
+      //   frame was 288 px a second at 72 fps and 360 at 90): `stickDt` is the time since the stick last scrolled (≤ 50 ms), so a second
+      //   controller's stick in the same frame adds nothing
+      onStick: (_x, y) => {
+        if (siteViewerXr?.isOpen) { siteViewerXr.stick(y); return; }
+        if (os.era === 'e3') { if (!gameMenuBus.isOpen) era3Devices?.phoneStick(y); return; }
+        if (Math.abs(y) <= 0.2 || gameMenuBus.isOpen || anythingHeld()) return;   // a handheld before the eyes takes the stick as its own
+        const now = performance.now(), dt = Math.min(0.05, Math.max(0, (now - stickAt) / 1000)); stickAt = now;
+        if (os.era === 'e4') os.e4?.browser.scrollAt(null, null, y * STICK_PX_2026 * dt);
+        else os.stickScroll(y, dt);
+      },
       // ⚑ S432 — the hands' line (`handsLine`, above): a hand alone makes it due (never from Home's window: that press is Home's); a
       //   controller takes it down, only when it is the notice showing
       onPressBy: (by) => {
@@ -1606,7 +1639,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // ⚑ S270g — the headset's own layer: the table, Lamby in the room, the visor's lens (the dollhouse went in S346)
     xrLayer = mountXrLayer(app, {
       head: camera, comfort: xrComfort, input: xrInput, frame: xrFrame,
-      strings: { ask: menuStrings.xrDeskAsk, done: menuStrings.xrDeskDone, none: menuStrings.xrDeskNone, offer: menuStrings.xrDeskOffer },
+      strings: { ask: menuStrings.xrDeskAsk, done: menuStrings.xrDeskDone, none: menuStrings.xrDeskNone, offer: menuStrings.xrDeskOffer,
+        held: menuStrings.xrDeskHeld, settling: menuStrings.xrDeskSettling, count: menuStrings.xrDeskCount },   // S436: what it reads while it waits
       era: () => cluster?.era ?? os.era,
       guideShowing: () => os.lambyGuidePaint.balloon,
       bodyOut: (out) => { if (guideBody.inRoom !== out) { guideBody.inRoom = out; os.dirty = true; } },
@@ -1635,7 +1669,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S270 — the debug panel's read-only half, in the headset (his: "I cannot see the debug panel inside of the VR")
       // ⚑ S428 (UiB job 38 B2; HEADSET_RUN answer b: "the debug plate covers the Start corner") — the plate stands aside while a Start
       //   menu is open, so Shut Down… and Leave… are never under it
-      mountXrDebug(app, camera, { hide: () => (os.era === 'e3' && !!queueGuide?.startMenuOpen) || os.startMenuOpen, seat: () => xrComfort.seatEye(), lines: () => {
+      mountXrDebug(app, camera, { hide: () => (os.era === 'e3' && !!queueGuide?.startMenuOpen) || os.startMenuOpen, hintUp: () => !!xrFrame?.hintShown(), lines: () => {
         const c = xrComfort.status(), f = (n: number) => n.toFixed(2), h = camera.getLocalPosition();
         return [`build ${BUILD_STAMP}`,   // S349 / T12: which build the headset loaded
           `${os.era} · ${os.inDesktop ? "desktop" : "screen"} · ${spine?.step ?? "-"}`,
@@ -4469,6 +4503,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   };
   canvasEl.addEventListener('pointerdown', startFirstBed);
   document.addEventListener('pointerdown', startFirstBed);
+  document.addEventListener('pointerdown', () => roomBed.retry(), { capture: true });   // ⚑ S436 (B15): a bed refused before any gesture plays now
   // S149 — and it starts NOW: the Log in press that built this app is the gesture
   //   the browser needs (Sérgio, 09-17 R3-04: "the sound of the room only starts
   //   with the movement"). The listeners above stay as the fallback for a review
@@ -6262,6 +6297,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     os.closeForEraJump();
     era3Devices?.closeForEraJump();
     setCommonsWorld(false);
+    xrComfort.faceSeat();   // ⚑ S436 (B14): in a headset the new era's room faces the seat's own direction, not the head's turn at the menu
     if (closeStage || cloud?.visible) leaveClose(era, true);
     else { jumpToEraSettled(era, true); spine?.reopen(era); }
     gameMenuBus.close();
