@@ -243,6 +243,14 @@ export class DesktopOS {
   /** ⚑ S406 / H4 — paint now if something changed since the last paint (app.ts asks this before an upload, so a change
    *  made after this frame's update is never sent as the picture from before it) */
   drawIfChanged(): void { if (this.needsDraw) this.draw(); }
+  /**
+   * ⚑ S437 (UiB job 41 B3) — WHAT THE LAST PAINT WAS, WHEN IT IS KNOWN TO BE THE SAME PICTURE. From 2016 on Daniel's CRT is dark
+   * (the room is mounted: drawDesktop's blackout), yet every `dirty` (Lambient's balloon, a hover, each frame of the update's
+   * notice) re-sent the whole 2048 × 1536 canvas, black, to a screen nobody can read. While the paint is that dark screen this is a
+   * key of everything on it (the size, the review marker, the pause card, the Start ring, the headset's outline); null otherwise.
+   * app.ts sends the canvas only when the key differs from the one it last sent.
+   */
+  paintKey: string | null = null;
   /** The pre-story setup owns this same canvas, never a second UI surface. */
   setup: LambySetup | null = null;
 
@@ -3050,6 +3058,9 @@ export class DesktopOS {
       if (st) drawGlow(this.ctx, st, 'path', ERA1.tooltip, ERA1.silver);
     }
     if (this.xrScale && this.xrHover) xrOutline(this.ctx, this.xrHover, this.hits);   // S406 / H2: never across Lamby's balloon
+    // ⚑ S437 — the dark CRT's key (see `paintKey`): the blackout is taken whenever the room is mounted in 2016
+    const dark = this.phase === 'desktop' && this.desktopEra === 'e3' && roomIsMounted() && !this.residueDark && !this.paused;
+    this.paintKey = dark ? `e3-dark|${this.canvas.width}|${this.glowPath.has('start-menu') ? 1 : 0}|${this.xrScale && this.xrHover ? JSON.stringify(this.xrHover) : ''}` : null;
   }
 
   /** ⚑ S408 / 03-2 — keep the film's last drawn frame (the screen as it stands, its lyric band included) to dissolve away */

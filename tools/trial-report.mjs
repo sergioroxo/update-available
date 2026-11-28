@@ -28,7 +28,7 @@ const tOf = (hhmmss) => day.getTime() + secOfDay(hhmmss) * 1000;
 const tokens = [];
 let lastPhone = '', lastEra = '', lastAb = '';
 // ⚑ S430 — the headset's own acts (trial-watch `xrc`, `ab`): xr:recentre (the menu's row), xr:quest-recentre (the Meta button: the
-//   space's reset), xr:table (Match my table set the desk), ab:<normal|nobatch|noseatcull> (the popping A/B's address, on a change)
+//   space's reset), xr:table (Match my table set the desk), ab:<normal|nobatch|noseatcull|eyecull0> (the popping A/B's address, on a change; S437: eyecull0)
 const lastXr = { recentres: null, resets: null, tables: null, settles: null };
 // ⚑ S432 — the hands (trial-watch `hands`): xr:hands-only when the last controller has gone and hands are in (the headset's own switch:
 //   nothing should show then), xr:controllers when a controller comes back, xr:hands-line when the hands' line goes up (once a visit, and

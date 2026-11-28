@@ -466,6 +466,19 @@ export function buildHeldDevice(room: RoomHandles, spec: DeviceSpec): HeldDevice
       let filing: string | null = null;
       if (game) { if (holding || spec.ticksUnheld?.()) game.tick(dt); filing = game.takeFiling(); }
       if (!ctx || !tex) return filing;
+      // ⚑ S437 (UiB job 41 B16; his headset, 28 Nov: MATCH MADE SIMPLE in his hands at 22–54 fps for ~90 s) — IN HER HANDS THE GLASS
+      //   HAS NO MIP CHAIN. There it is head-on, about 1:1, and its game is drawn and sent up to 30 times a second while anything
+      //   moves; with the screens' sampling (S346 'screen': a chain rebuilt on every upload, the most anisotropy the device has)
+      //   each of those sends built a chain nobody saw. In the hand, in a headset, it samples as a film does (S371 'film': linear,
+      //   no chain); back on the bed or the desk, seen from afar and at a slant, it is a screen again. Read off the texture
+      //   itself, so the headset's own switch (screenTexture.ts, on entering and leaving) is followed the next frame.
+      const film = holding && !!app?.xr?.active;   // the browser looks keep their screen sampling (their frame is not the Quest's)
+      if (tex.mipmaps === film) {
+        tex.mipmaps = !film;
+        tex.minFilter = film ? pc.FILTER_LINEAR : pc.FILTER_LINEAR_MIPMAP_LINEAR;
+        tex.anisotropy = film ? 1 : Math.max(1, Math.min(16, app?.graphicsDevice.maxAnisotropy || 1));
+        drawn = '';   // sent again below, with its new sampling
+      }
       // S374: the large-text setting (a headset) redraws the glass the moment it changes
       const key = `${largeText() ? 'L' : ''}${game ? `g|${game.frameKey()}` : `i|${Math.floor(clock * 2)}`}`;
       if (key !== drawn) {

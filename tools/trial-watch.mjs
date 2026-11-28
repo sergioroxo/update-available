@@ -90,7 +90,10 @@ function snapshot() {
     // ⚑ S436 (UiB job 41 B1) — the debug plate's `head` line (the head in the headset's own space: x y z, metres), the settles (the seat
     //   taken again where the head came to rest) and the eye against the seat (cm from the middle of the chair, + toward the screen)
     head: Array.isArray(c.head) ? c.head.map((v) => +(+v).toFixed(2)) : null, settles: c.settles ?? null, seatCm: c.seatCm ?? null }; } catch { /* */ }
-  try { const q = new URLSearchParams(location.search); out.ab = q.get('nobatch') === '1' ? 'nobatch' : q.get('noseatcull') === '1' ? 'noseatcull' : 'normal'; } catch { /* */ }
+  try { const q = new URLSearchParams(location.search); out.ab = q.get('nobatch') === '1' ? 'nobatch' : q.get('noseatcull') === '1' ? 'noseatcull' : q.get('eyecull') === '0' ? 'eyecull0' : 'normal'; } catch { /* */ }
+  // ⚑ S437 (UiB job 41 B13) — each eye's four half-angles as the Quest reports them (src/frame/xrEyeCull.ts reads them off the views'
+  //   projections, ?debug=1): the run's own measure of how far each eye sees outward and inward, which the popping turned on
+  try { const e = w.__xrEyeCull?.last; if (e?.eyes) out.eyes = e.eyes; } catch { /* */ }
   // ⚑ S432 (UiB job 36, T96) — the hands, read-only: how many controllers (a `tracked-pointer` source with no hand) and hands the
   //   headset has in, and the frame's plate as it stands (`__xrFrame.hintNow()`: the line due or showing; `hintShown()`: the plate up)
   try { const s = [...(w.__app?.xr?.input?.inputSources ?? [])]; out.inputs = { pads: s.filter((x) => !x.hand && x.targetRayMode === 'tracked-pointer').length, hands: s.filter((x) => !!x.hand).length }; } catch { /* */ }

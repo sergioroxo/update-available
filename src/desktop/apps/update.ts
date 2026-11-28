@@ -222,6 +222,34 @@ export class UpdateApp {
   /** ⚑ S407 (97-14) — the pile of errors is still up (the collapse's song may play under it, never after) */
   get cascading(): boolean { return this.phase === 'cascade'; }
 
+  /**
+   * ⚑ S437 (UiB job 41 B3; his headset, 28 Nov: 2016's notice and terms at 49–61 fps with 44 draws) — WHAT THE PICTURE SHOWS. The
+   * ritual flagged itself dirty every frame, so the screen it lies on was redrawn and re-sent every frame for as long as it was up:
+   * on 2016's workstation (era3Devices `ritualTick`) 2704 × 1560 and Daniel's dark canvas 2048 × 1536 behind it (os.ts consumes
+   * `dirty`), 29.8 MB a frame in the emulated headset (tools/s437-frame-probe.mjs `update`). The notice, the terms, the deferral's
+   * line, the pile of errors and the restart's dark line are still pictures: they change only with this key (a press, a page, a
+   * window landing, the calm before the terms). Null while the picture moves on its own (the install: the changelog types on,
+   * the bar runs, the glitch), and then every frame is new, as before.
+   */
+  get stillKey(): string | null {
+    if (this.calm > 0) return 'calm';   // draws nothing
+    switch (this.phase) {
+      case 'notify': return `notify|${this.remindUsed ? 1 : 0}`;
+      case 'eula': return `eula|${this.page}`;
+      case 'reminded': return 'reminded';
+      case 'cascade': return `cascade|${this.cascadeShown}`;
+      case 'restart': return 'restart';
+      default: return null;
+    }
+  }
+  /** the key the picture was last flagged for (S437) */
+  private flaggedKey: string | null | undefined = undefined;
+  private flagIfChanged(): void {
+    const k = this.stillKey;
+    if (k === null || k !== this.flaggedKey) this.dirty = true;
+    this.flaggedKey = k;
+  }
+
   /** the notification is withdrawn while reminded; it returns once */
   get visible(): boolean {
     return this.phase !== 'reminded' && this.calm <= 0;
@@ -262,7 +290,7 @@ export class UpdateApp {
     const MAX_DT = 0.1;
     if (this.calm > 0) {
       this.calm = Math.max(0, this.calm - Math.min(dt, MAX_DT));
-      this.dirty = true;
+      this.flagIfChanged();   // S437: was dirty every frame
       return;
     }
     this.t += Math.min(dt, MAX_DT);
@@ -291,7 +319,7 @@ export class UpdateApp {
       this.open = false;
       this.onComplete?.(this.s.toEra);
     }
-    this.dirty = true;
+    this.flagIfChanged();   // S437: was dirty every frame
   }
 
   /**

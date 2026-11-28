@@ -81,6 +81,8 @@ import { mountXrFrame, type XrFrame } from '../frame/xrFrame';
 import { siteViewerBus, ERA_TARGET, mountSiteViewerDom, mountSiteViewerXr, type XrViewer } from '../frame/siteViewer';
 import { mountXrComfort } from '../frame/xrComfort';
 import { mountLeavePage } from '../frame/leavePage';
+import { mountXrEyeCull } from '../frame/xrEyeCull';
+import { setTextMerge } from '../room/font57';
 import { mountXrDebug, sceneDrawCalls } from '../frame/xrDebug';
 import { mountTextSizeCard } from '../frame/xrTextCard';
 import { mountXrMonitorQuad, quadSessionOptions } from '../frame/xrMonitorQuad';
@@ -847,6 +849,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *  from the era (the frame loop, beside the cloud's update). */
   let plainCutEra = false;
   const xrComfort = mountXrComfort(app, cameraRig, camera, () => reducedMotion() || plainCutEra, viewMorph);
+  // ⚑ S437 (UiB job 41 B13) — the headset culls against a frustum that holds BOTH eyes (src/frame/xrEyeCull.ts: the engine's two-eye
+  //   union kept the inner plane on both sides away from the origin, so the side of each eye's view popped). ?eyecull=0 = the A/B.
+  const xrEyeCull = mountXrEyeCull(app);
+  if (runtimeQuery().get('debug') === '1') (window as { __xrEyeCull?: unknown }).__xrEyeCull = xrEyeCull;
   mountXrTextures(app);
   const authoredRig = xrComfort.authored;
   xrComfort.setWorldReady(!options.restoreEntrance);
@@ -1226,6 +1232,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     (window as { __sound?: unknown }).__sound = { playingNow, setOneShotsMuted, setOneShotsPaused };
     // ⚑ S364 (job 14 B7) the console session, for review (?debug=1 only): light(), draw(), tap(u,v), stats
     (window as { __consoleSession?: unknown }).__consoleSession = consoleSession;
+    // ⚑ S437 — the 5×7 type's merged dots, off and on (?debug=1 only): the probe draws one picture both ways and compares them
+    (window as { __f57Merge?: unknown }).__f57Merge = setTextMerge;
     // ⚑ S390 — the teaching TVs (?debug=1 only): their state, hits and places for the walker and the probes; `play`/`press` are
     //   review aids for photographs and probes (a probe that proves a control presses it in the room, not through these)
     (window as { __teachingTv?: unknown }).__teachingTv = Object.assign(() => teachingTvs?.debug() ?? null, {
@@ -1811,6 +1819,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   let frontHeldOff = false;
   /** ⚑ S414 — the OS canvas changed while Daniel's screen was out of the room (2026): send it when he is back */
   let frontStale = false;
+  /** ⚑ S437 — the dark CRT's key as last sent (os.ts `paintKey`); null: the last send was anything else */
+  let frontSentKey: string | null = null;
   app.on('update', () => {
     if (os.era === 'e4' && front.enabled) { front.enabled = false; frontHeldOff = true; }
     else if (frontHeldOff && os.era !== 'e4') { front.enabled = true; frontHeldOff = false; }
@@ -5449,12 +5459,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // ⚑ S414 (26-18) — and in 2026 Daniel's screen is not in the room (P8 F1 switches it off): the OS canvas is the headset's glass
     //   there, and the glass uploads its own texture (era3Devices). Sending Daniel's copy too doubled every 1536 × 1152 upload
     //   while Shepherd's session ran on the glass; it is sent once he is back (`frontStale`)
+    // ⚑ S437 (UiB job 41 B3) — and from 2016 on, Daniel's dark CRT is sent once, not on every change elsewhere on the canvas's
+    //   owner (os.ts `paintKey`: the same dark picture is not sent again)
     if (os.dirty) {
       os.drawIfChanged();
-      if (os.era !== 'e4' || front.enabled) frontTex.upload(); else frontStale = true;
+      const key = os.paintKey;
+      if (key !== null && key === frontSentKey) { /* the same dark picture: nothing to send */ }
+      else if (os.era !== 'e4' || front.enabled) { frontTex.upload(); frontSentKey = key; }
+      else { frontStale = true; frontSentKey = null; }
       monitorQuad.changed(); os.dirty = false;
     }   // S406 / H4: painted only when changed
-    if (frontStale && (os.era !== 'e4' || front.enabled)) { frontTex.upload(); frontStale = false; }
+    if (frontStale && (os.era !== 'e4' || front.enabled)) { frontTex.upload(); frontStale = false; frontSentKey = os.paintKey; }
     /**
      * ⚑ S106 — the record READS the era rather than being told it. Two
      * independent paths set the room's decade (the played `driveMorphSpace`
@@ -6496,7 +6511,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
             os.setup = null; os.dirty = true; os.update(0);
             // The floating texture holds its final uploaded frame through the
             // fold. Erase the shared CPU canvas before the monitor first draws.
-            frontTex.upload(); monitorQuad.changed(); os.dirty = false;
+            frontTex.upload(); frontSentKey = null; monitorQuad.changed(); os.dirty = false;
           }
           paintMotionBtn();
         },
