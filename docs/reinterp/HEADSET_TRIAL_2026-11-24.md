@@ -132,6 +132,22 @@ Job 36's own list: `HEADSET_CHECKLIST_JOB36_2026-11-27.md`.
 
 Job 40's own list, with your calls: `HEADSET_CHECKLIST_JOB40_2026-11-27.md`.
 
+## Added by job 41 (28 Nov): five more checks, and two for a phone
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 41-B1 · 41-B14 The seat in the middle of the chair | the plate's `head` line and the log's `seatCm`, on arrival, after Recentre, after Meta, after an era jump | your eye in the middle of the chair, a little toward the screen; the desk ahead, never to one side |
+| 41-B2 Match my table says what it reads | the line counting down, then the desk moved | a controller lying still is taken in about 5 s; one in your hand never |
+| 41-B13 The popping, fixed | the address (`ab:eyecull0` with `&eyecull=0`) and each eye's angles (`eyes`) | nothing pops as you turn; with `&eyecull=0` the popping comes back |
+| 41-B15 2026: the grip by the headset | the menu opening, the prop not moving | the grip opens the menu; only a reaching hand takes the headset |
+| 41-B17 · 41-B18 The debug plate; the stick scrolls | the plate in view; scroll positions | the plate low and with your head; the stick scrolls every list |
+
+Not on the Mac's list (they follow the headset, not a phone):
+**2016 on the phone: Bring it — the set fills the screen, the ears may go past the edges; the picture and the buttons whole.**
+**On a tablet, upright or sideways: the set is bigger in the same way.**
+
+Job 41's own list, with your six questions: `HEADSET_CHECKLIST_JOB41_2026-11-28.md`.
+
 ## After
 
 1. I stop the recorder and make the report: `node tools/trial-report.mjs --out out/trial-2026-11-24 --voice "<your _clock.tsv>"`.
