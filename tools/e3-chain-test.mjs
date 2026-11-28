@@ -131,9 +131,28 @@ run(0.2); loop('under This week');
 assert.ok(!live().includes('mirror-restore'), 'C5: the Handset Window\'s taskbar button is gone');
 pressId('week-begin'); assert.equal(q.mode, 'list', 'row 3: Begin → Lesson 1');
 // ⚑ S433 — the lessons are the training's steps, each with its NOW line for the moment it is in
-assert.equal(q.lessonOneMoment(), 'watch', 'S433: step 2 opens on Lambient showing the first rule (NOW: nothing to press)');
-run(30);   // Lambient's own first cut (the fiction's own time)
+// ⚑ S438 (UiB job 41 B4; his call 1 of the 28 Nov run: "I think we need to be the one to press it") — the example: Lambient rings Apply
+//   and says the press; two minutes with no press, nothing is cut (Lambient never presses for her); her Apply makes the cut, filed as hers
+run(0.2);
+{ const Q1 = Q0.corrections.find((c) => c.id === 1);
+  assert.equal(q.lessonOneMoment(), 'show', 'S438 B4: step 2 opens on Lambient showing the press (NOW: press Apply)');
+  assert.match(JSON.parse(fs.readFileSync('data/strings/e3_training.json', 'utf8')).lessons.testimony.now.show, /Apply/, 'S438 B4: the NOW line names the press');
+  assert.ok(live().includes('apply') && live().includes('skip'), 'S438 B4: Apply (and Skip) drawn and pressable: the press is hers');
+  assert.ok(q.lambientRings.some((r) => r.id === 'apply'), 'S438 B4: Lambient rings Apply');
+  assert.equal(q.lessonNote(q.bandItem())?.line, Q1.show, 'S438 B4: Lambient says the press ("Like this: press Apply.")');
+  const g0 = M.ledger.graceQueue.length;
+  run(120);
+  assert.ok(!q.decisions.has(1) && !q.cutQueue.length, 'S438 B4: two minutes with no press: nothing applied, nothing cut (Lambient never presses for her)');
+  assert.equal(q.lessonOneMoment(), 'show', 'S438 B4: and it still waits for her press');
+  pressId('apply');
+  assert.ok(q.decisions.get(1) === 'applied' && q.cutQueue.length > 0, 'S438 B4: her Apply makes the cut in front of her');
+  assert.equal(q.lessonOneMoment(), 'cutting', 'S438 B4: NOW while the cut is made');
+  assert.equal(M.ledger.graceQueue[g0]?.witness, Q1.lessonWitness, 'S438 B4: filed as hers, Lambient showing how');
+  assert.doesNotMatch(Q1.lessonWitness + Q1.lessonTag, /applied by Lambient/, 'S438 B4: no line says Lambient applied it');
+  assert.ok(!live().includes('apply'), 'S438 B4: nothing to press while the example is cut and taught'); }
+run(30);   // the cut made in front of her and its teaching line read (the fiction's own time)
 assert.equal(q.lessonOneMoment(), 'turn', 'S433: then the rule is hers (NOW: apply or skip)');
+assert.doesNotMatch(q.lessonNote(q.bandItem())?.line ?? q.bandItem()?.teach ?? '', /a name can hurt/, 'S438 B11: rule 3\'s line is the platform\'s reason, not "a name can hurt someone"');
 for (let i = 0; i < 4 && live().includes('apply'); i++) { pressId('apply'); run(14); }
 pressId('vera-send'); run(2); pressId('board-back'); run(1);
 assert.equal(q.lessonState('places'), 'lit', 'row 3: Lesson 1 finished → Lesson 2 lit (no Heartwood wait)');
@@ -156,14 +175,23 @@ assert.equal(q.guidePageLine, GP.done, 'F2: on a finished lesson\'s page the ask
 pressId('board-back'); run(10);
 assert.ok(P.delivered('arrival') && P.screen === 'lock', 'row 3: Orla\'s message arrived as a notification; the phone did not open');
 pressId('task-2');
-// ⚑ S429 (C3) — Lambient answers Maureen in its own time, and the same moment the screen is on Annette, its note saying so plainly
-{ const fam = q.surfaces.get('family'); let n = 0;
-  assert.equal(fam.nowMoment(), 'watch', 'S433: step 4 opens on Lambient answering Maureen (NOW: nothing to press)');
-  draw(); assert.ok(fam.keepOut().length >= 4, 'G2: Lesson 3 hands its replies to Lambient\'s balloon to keep off, while Lambient shows how');
-  while (!fam.lessonSent && n++ < 200) run(0.1);
-  assert.ok(fam.lessonSent, 'C3: Lambient sent Maureen\'s reply');
-  assert.equal(fam.current().id, 'p_annette', 'C3: at once on Annette (no 2.4 s held on Maureen)');
-  assert.match(fam.note?.line ?? '', /^I answered Maureen for you: Encourage patience\. Annette is yours\.$/, 'C3: Lambient says plainly it answered');
+// ⚑ S429 (C3) — Maureen answered, the screen is on Annette at once, Lambient's note saying so plainly. ⚑ S438 (UiB job 41 B4): Lambient
+//   rings the reply and says the press; two minutes with no press, Maureen is not answered; HER press sends it, filed as hers, shown
+{ const fam = q.surfaces.get('family'), F0 = JSON.parse(fs.readFileSync('data/dialog/s3_family.json', 'utf8'));
+  run(0.2); draw();
+  assert.equal(fam.nowMoment(), 'show', 'S438 B4: step 4 opens on Lambient showing the press (NOW: press Encourage patience)');
+  assert.equal(fam.ringed, 'family-reply-' + F0.lambient.lessonReply, 'S438 B4: Lambient rings the reply its note names');
+  assert.ok(live().filter((id) => id.startsWith('family-reply-')).length === 3 && live().includes('family-refuse'), 'S438 B4: every reply and "Don\'t send a script" are hers to press');
+  assert.ok(fam.keepOut().length >= 4, 'G2: Lesson 3 hands its replies to Lambient\'s balloon to keep off');
+  const c0 = M.ledger.checkins.length;
+  run(120);
+  assert.ok(!fam.outcomes.has('p_maureen') && fam.current().id === 'p_maureen', 'S438 B4: two minutes with no press: Maureen is not answered for her');
+  pressId('family-reply-' + F0.lambient.lessonReply);
+  assert.ok(fam.lessonSent && fam.outcomes.has('p_maureen'), 'S438 B4: her press answers Maureen');
+  assert.ok(M.ledger.checkins.slice(c0).some((c) => c.witness === F0.lambient.lessonWitness), 'S438 B4: filed as hers, Lambient showing how');
+  assert.equal(fam.current().id, 'p_annette', 'C3: at once on Annette');
+  assert.equal(fam.note?.line, F0.lambient.answered.replace('{reply}', 'Encourage patience'), 'C3 / S438: Lambient\'s note says Maureen has her answer');
+  assert.doesNotMatch(fam.note?.line ?? '', /I answered/, 'S438 B4: Lambient does not say it answered');
   assert.equal(fam.nowMoment(), 'turn', 'S433: then Annette is hers (NOW: answer her, or don\'t send a script)'); }
 run(2);
 pressId('family-reply-r_grief'); run(1); pressId('board-back'); run(12);
@@ -171,6 +199,8 @@ assert.ok(P.delivered('decision') && P.screen === 'lock', 'row 3: Mam\'s message
 
 // ── row 4: the memory card waits for Mam's message OPENED (no 12 s failsafe) ──
 assert.equal(step(), 'mam', 'row 4: the Now is Mam\'s message');
+// ⚑ S438 (UiB job 41 B10) — Lambient's Show me rings the press: Mam's card on the lock screen
+assert.equal(q.chainState.ring[0], 'mirror:lock-card:Mam', 'S438 B10: the chain names the press on the phone to ring (Mam\'s card)');
 idle('row 4 (Mam\'s message unopened: no memory card)');
 assert.equal(q.memoryCard, null, 'row 4: no card while Mam\'s message is unopened');
 pressId('mirror:lock-card:Mam');   // her message's card on the lock screen
@@ -331,6 +361,11 @@ assert.equal(q.updateReady, false, 'B4: Take me there answered nothing for her')
 
 // B3 — Lambient's button on a job page, answerable; not on the felt memory page
 assert.ok(q.guideAskable, 'B3: on a job page Lambient\'s button is drawn');
+// ⚑ S438 (UiB job 41 B8b) — at the end Lambient's answer points at the group's ‹ (closing it is what the platform wants); never the forward
+{ const MIR = JSON.parse(fs.readFileSync('data/strings/e3_mirror.json', 'utf8')).chain, c = q.chainState;
+  assert.equal(c.lambient, MIR.lambientEnd, 'S438 B8b: Lambient\'s answer at the end is its own (close the group)');
+  assert.doesNotMatch(c.lambient, /forward|Nothing here needs you/i, 'S438 B8b: never the forward, never "Nothing here needs you"');
+  assert.deepEqual(c.ring, ['mirror:back'], 'S438 B8b: it rings the group\'s ‹'); }
 
 // ── row 15: closing the group → the update ──
 idle('row 15 (the end, in the group, waits for her)');
@@ -365,7 +400,8 @@ for (const [src, re, what] of [[gq, /const KIT_POPIN_AUTO\s*=/, 'KIT_POPIN_AUTO'
   assert.equal(q2.welcomeReply, Q0.lambient.declineReply, 'W4: "I\'ll keep the room tidy either way", on its card');
   p2('welcome-next'); p2('welcome-next'); p2('welcome-next');
   assert.ok(q2.pauseOpen && q2.welcomeStep === null, 'W7: the decline route ends on This week too'); }
+console.log('S438: the lessons\' examples wait two minutes for her press (Lambient rings Apply, then a reply; nothing pressed for her) and file her press as hers, shown; Lambient\'s Show me rings Mam\'s card, and at the end its answer rings the group\'s ‹. OK.');
 console.log(`S433: the welcome's ${wRows} steps each waited two minutes on no press with nothing moving, and each moved one step on her press (Allow and Not now both); This week under the tiles; the lessons' NOW moments. OK.`);
 console.log(`2016's chain: ${rows} rows each waited two minutes on no press with nothing moving; rows 1–15 each moved by her press; the review ran through a reopened lesson, the game and a minimised window; Shut Down refused in view, Leave tall and clear of Start, Take me there; the clock the real time of day. OK.`);
 console.log('S434: the memory page waits two minutes on her story as published and turns on See what you wrote; Lambient says nothing of her Notes and answers there; Bea\'s card opens its preview in the phone, the news lands meanwhile, Back returns to the group. OK.');
-console.log('S429: the group scrolls a line at a time, ▲ a page, ▼ the newest, no band; Lesson 2\'s back clear of Trending; Lambient answers Maureen and the screen is on Annette at once; Close on the right; the phone button gone; Lambient\'s asked line speaks to the page; the music on from sign-in to the end, lowered under the game; the hour padded. OK.');
+console.log('S429: the group scrolls a line at a time, ▲ a page, ▼ the newest, no band; Lesson 2\'s back clear of Trending; Maureen answered (her press, S438) and the screen is on Annette at once; Close on the right; the phone button gone; Lambient\'s asked line speaks to the page; the music on from sign-in to the end, lowered under the game; the hour padded. OK.');

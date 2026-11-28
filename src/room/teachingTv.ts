@@ -1563,6 +1563,9 @@ export interface TvHost {
   guidePress(id: string): void;
   /** ⚑ S431 — the offer was left unanswered for `offerHold`: the guide closes its balloon and logs the let-go */
   letGo?(tape: TapeId): void;
+  /** ⚑ S438 (UiB job 41 B7) — the words of the call when the moment's own words do not fit when it comes (2016's offer made after the
+   *  training, not after step 2); undefined: the era's call (teaching_tv.json `lamby.call`) */
+  callLine?(tape: TapeId): string | undefined;
   /** ⚑ S425 — a computer's look, turned (over about a second; her drag stays free) to this yaw and pitch, and where it is now.
    *  ⚑ S435 — with `how` (a phone or a tablet): the VIEW's facing, reached by the browser's conducted turn over `how.seconds`,
    *  composed with the device's own look; `facing` is then the view's own facing (the device's look included) */
@@ -1591,6 +1594,8 @@ class TvMoment {
   /** ⚑ S424 — how the offer ended: 'brought' (Bring it), 'declined' (Not now or ×), 'let-go' (left unanswered), 'unsaid' (the
    *  era's cap: it never showed); null while it has not ended */
   answer: 'brought' | 'declined' | 'let-go' | 'unsaid' | null = null;
+  /** ⚑ S438 — the words the call or offer was made with (null until it is made) */
+  said: string | null = null;
   get running(): boolean { return this.stage !== 'idle' && this.stage !== 'done'; }
   get calling(): boolean { return this.stage === 'call'; }
   takeNow(): void { if (this.stage === 'call') this.go = true; }
@@ -1613,7 +1618,8 @@ class TvMoment {
         this.tv.showLeader();
         if (this.offer) this.tv.planBeside(this.host.eye(), this.host.xr(), this.host.camera());
         this.host.announce(tape);
-        const call = W.lamby.call[TAPE_ERA[tape]];
+        const call = this.host.callLine?.(tape) ?? W.lamby.call[TAPE_ERA[tape]];
+        this.said = call ?? null;   // ⚑ S438 — which words it came with (the probes and the walk read it)
         if (call) this.host.call(tape, call);
         this.stage = 'call'; this.t = 0; this.go = false; this.callSeen = false; this.callClosedAt = -1; this.started = performance.now();
       }
@@ -1948,7 +1954,7 @@ export class TeachingTvs {
   debug() {
     const p = this.card.entity.getPosition();
     return { era: this.era, name: SET_NAME, holding: this.holding, watching: this.watching, deckPixels: deckPixels(),
-      moments: Object.fromEntries(TAPE_IDS.map((t) => [t, { stage: this.moments[t].stage, seconds: this.moments[t].seconds, callSeconds: this.moments[t].callSeconds, answer: this.moments[t].answer }])),
+      moments: Object.fromEntries(TAPE_IDS.map((t) => [t, { stage: this.moments[t].stage, seconds: this.moments[t].seconds, callSeconds: this.moments[t].callSeconds, answer: this.moments[t].answer, said: this.moments[t].said }])),
       call: { shown: this.card.shown, text: this.card.text, hits: this.card.hits.map((h) => ({ ...h })), entity: this.card.entity.name, cw: this.card.CW, ch: this.card.CH, at: [p.x, p.y, p.z], glass: this.glassOffer },
       tvs: TAPE_IDS.map((t) => this.tvs[t].debug()) };
   }

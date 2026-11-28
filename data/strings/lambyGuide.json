@@ -193,6 +193,8 @@
         "_retiredS433tip": "⚑ S433 (UiB job 40) — was \"Welcome to GracePlatform! Press Sign in to begin your first shift.\": GracePlatform's own welcome comes after Sign in now (\"Welcome to GracePlatform, Vera.\"), so Lambient's stall tip at Sign in points to it instead of saying it first.",
         "here": "Sign in is right here.",
         "again": "Your shift starts when you sign in.",
+        "nudge": "Sign in is right here. It's the one thing to do.",
+        "_docS438nudge": "⚑ S438 (UiB job 41 B9; his 28 Nov run, frames 101241–101305: \"Have you checked the Start menu? · Take me there\" came while he stood at Sign in, and Take me there opened the Start menu: \"kind of broken … it goes to the grace platform. It doesn't come from Lambient.\") — the third stall balloon of a step that names `nudge` is that step's own: it points at the step's target (Sign in, ringed, from Lambient's taskbar button) and Take me there is the step's `act` (focus:signin: it rings Sign in again and turns her to it; it never presses it), never the Start menu (src/narrative/lambyGuide.ts). Claude's words; his edit wins.",
         "target": [
           "signin"
         ],

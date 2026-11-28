@@ -6,7 +6,8 @@
     "title": "GracePlatform · Answer the mothers",
     "lessonHeading": "Lesson 3 · Answer the mothers",
     "_retiredS433lessonHeading": "⚑ S433 (UiB job 40) — no longer drawn: the lesson's head carries the step (TRAINING · STEP 4 OF 4), what it teaches (e3_training.json lessons.family.teaches) and the NOW line; `intro` stays under it. Kept as the record.",
-    "sentByLesson": "sent by Lambient · lesson",
+    "sentByLesson": "sent by you · Lambient showed",
+    "_retiredS438sentByLesson": "⚑ S438 (UiB job 41 B4) — was \"sent by Lambient · lesson\": Lambient no longer sends Maureen's reply; it rings the reply and she presses it.",
     "_docS424": "⚑ S424 (UiB job 35 Part D, Act I beat 7; storyboard 2016_SECOND_HALF §3): the job is Lesson 3. `lessonHeading` stands over its intro; Lambient answers Maureen itself to show how (the reply `lambient.lessonReply`, tagged `sentByLesson`, filed with `lambient.lessonWitness`), then it is her turn with Annette.",
     "heading": "FAMILY LINE",
     "intro": "Mothers write when a daughter stops coming home. You answer for the ministry.",
@@ -69,12 +70,13 @@
   },
   "lambient": {
     "onQuiet": "That one's outside what we send. Mark it handled.",
-    "teach": "Watch: warmth first, then the truth.",
-    "answered": "I answered Maureen for you: {reply}. Annette is yours.",
+    "teach": "Like this: warmth first, then the truth. Press Encourage patience.",
+    "answered": "Lovely. Maureen has her answer: {reply}. Annette is yours.",
     "_docS429answered": "⚑ S429 (UiB job 38 C3; his 26 Nov: \"when I do Maureen it should jump to Annette\") — Lambient's note in the list column the moment it has sent Maureen's reply and the screen has gone to Annette (at once; the 2.4 s on Maureen is retired). Claude's words; his edit wins.",
     "lessonReply": "r_patience",
-    "lessonWitness": "family: replied by Lambient as the lesson's example — Maureen, patience encouraged",
-    "_retiredS424teach": "⚑ S424 (Act I beat 7; storyboard §3b) — was \"Families need words. We give them gentle ones: warmth first, then the truth.\""
+    "lessonWitness": "family: replied by you, Lambient showed how — Maureen, patience encouraged",
+    "_retiredS424teach": "⚑ S424 (Act I beat 7; storyboard §3b) — was \"Families need words. We give them gentle ones: warmth first, then the truth.\"",
+    "_retiredS438": "⚑ S438 (UiB job 41 B4; his call 1 of the 28 Nov run: \"I think we need to be the one to press it\") — Lambient no longer answers Maureen itself: its note says the press (`teach`) and it rings the reply (`lessonReply`); SHE presses it (any reply she sends is hers), and the screen is on Annette at once with `answered`. Nothing here has a clock now (LIGHT_AT / SEND_AT retired). Was: `teach` \"Watch: warmth first, then the truth.\", `answered` \"I answered Maureen for you: {reply}. Annette is yours.\", `lessonWitness` \"family: replied by Lambient as the lesson's example — Maureen, patience encouraged\". Claude's words; his edit wins."
   },
   "forcedReply": "r_boundaries",
   "_docS332": "⚑ S332 — comply or refuse (his 8 Nov): a suggested reply is complying; \"Don't send a script\" is refusing, and it climbs the shift's one ladder (s3_queue.json `refusal`): Lambient asks again, then reprimands, then sends \"Affirm the boundaries\" itself, then an administrator does. Annette, who asked where her daughter is, can be sent \"grace and truth\" by the system after Vera refused to send her anything. `lambient.teach` is drawn in the list column, never on a mother's message."

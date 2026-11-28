@@ -4075,7 +4075,7 @@
        {
         "label": "Step 2 · Correct a testimony",
         "opt": "",
-        "hint": "Step 2: Begin opens it. Lambient shows you the first rule; the next two are yours.",
+        "hint": "Step 2: Begin opens it. Lambient rings the first press; the rest are yours.",
         "where": "Where: the workstation."
        },
        {
@@ -4093,7 +4093,7 @@
        {
         "label": "Step 4 · The mothers",
         "opt": "",
-        "hint": "Step 4: Lambient answers the first mother to show you; then Annette is yours.",
+        "hint": "Step 4: Lambient rings Maureen's reply; you press it. Then Annette is yours.",
         "where": "Where: the workstation."
        },
        {

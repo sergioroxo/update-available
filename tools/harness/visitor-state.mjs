@@ -392,7 +392,7 @@ const LAP = { w: 224, h: 140 };
         // ⚑ S431 (UiB job 39 C) — 2016's offer is Lambient's own balloon on the monitor: its Bring it · Not now (and ×) are the
         //   workstation's own `lg-` rects, published here as the offer's answers (`@call`) so the walker answers them as before
         for (const r of q.rects || []) if (['lg-take', 'lg-later', 'lg-x'].includes(r.id)) {
-          tvSet.card = true;
+          tvSet.card = true; tvSet.words = tvState.moments?.['2016']?.said ?? null;   // ⚑ S438 — which words it came with
           add(r.id + '@call', 'tvcall', r, onPlane('era3-device-workstation', r.x + r.w / 2, r.y + r.h / 2, WS.w, WS.h));
         }
       }
@@ -655,10 +655,13 @@ const LAP = { w: 224, h: 140 };
       driven: !!(pose && (pose.driven || pose.reloc)),
       qMode: q ? q.mode : null,
       qFamilyComplete: q?.surfaces?.get('family')?.complete() ?? false,
-      // ⚑ S424 — a lesson's "Watch" is running (Lesson 1: Lambient makes the first cut; Lesson 3: Lambient answers Maureen): a visitor
-      //   watches it — there is nothing of hers to press on that screen until it is done
-      lessonWatch: !!(q && q.watch) || (() => { const f = q?.surfaces?.get('family'); return !!(f && q?.openSurface === f && typeof f.lessonSent === 'boolean'
+      // ⚑ S424 — a lesson's "Watch" is running: a visitor watches it — there is nothing of hers to press on that screen until it is done.
+      //   ⚑ S438 (UiB job 41 B4) — only Lesson 1's example being cut and taught, after HER Apply; while Lambient rings Apply (`show`) or a
+      //   reply for Maureen (`ringed`) the press is hers (`lessonRing`, the id it rings: the walker presses it). A build before S438
+      //   (Lambient's own cut and its own answer to Maureen, `lessonT`) reads as before.
+      lessonWatch: !!(q && q.watch && q.watch.phase !== 'show') || (() => { const f = q?.surfaces?.get('family'); return !!(f && q?.openSurface === f && typeof f.lessonT === 'number'
         && !f.lessonSent && !f.lessonMoved && !f.outcomes?.has('p_maureen')); })(),
+      lessonRing: (q && q.watch?.phase === 'show' ? 'apply' : null) ?? (() => { const f = q?.surfaces?.get('family'); return f && q?.openSurface === f ? f.ringed ?? null : null; })(),
       // ⚑ S428 (UiB job 38) — 2016's chain: the step she is on (graceQueueLite `chainState`), and the presses on her phone (the
       //   Handset Window's `mirror:` ids) that do what that step waits for — a notification, a message's card or row, her Notes'
       //   Back, the group — the way a visitor would reach it from what the phone shows now. Null before the training is done.

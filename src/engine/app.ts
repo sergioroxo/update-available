@@ -99,6 +99,8 @@ import { setVertexColourMerge, vertexColourMergeOn } from '../room/batching';
 import { TAPES } from '../narrative/teachingTapes';
 import { viewerFilm, viewerAudio } from '../frame/siteViewer/audio';
 import { voiceHeld, voiceWanted, setFilmAudible, setGameAudible } from '../state/voiceHold';
+// ⚑ S438 (UiB job 41 B7) — 2016's Heartwood offer made after the training has its own words
+import TV_WORDS from '../../data/strings/teaching_tv.json';
 
 /** ⚑ S381 (UiB job 21 Part B; his headset: "To close the website…" with the Lexicon open) — the headset's note for the
  *  window that is open: the Lexicon, the machine's page (or its Receipt), or a website (gameMenu.json xr*Close / xr*Minimised) */
@@ -1122,8 +1124,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   answer) has landed; `quiet` then waits for that message's reading time and a board at rest
         // ⚑ S428 (UiB job 38 A2 row 3) — and not once Lesson 2 has been opened: Lesson 2 no longer waits for the offer, and the offer's
         //   words ("goes with this lesson") are not said after it
-        if (tape === '2016') return os.era === 'e3' && ledger.records.includes('e3-job:testimony') && !!era3Devices?.debugQueue().phone.delivered('mentor')
-          && !era3Devices?.debugQueue().placesOpened;
+        // ⚑ S438 (UiB job 41 B7; his 28 Nov run: Heartwood never came — he opened Step 3 before the Mentor's message, while This week
+        //   names the set) — if it has not come by then, it is due again once the training is done: offered at the next rest (`quiet`),
+        //   with its own words (`callLine`). Still once (the moment runs once), in Lambient's balloon, inside the eight.
+        if (tape === '2016') {
+          const q3 = era3Devices?.debugQueue();
+          if (os.era !== 'e3' || !q3) return false;
+          return (ledger.records.includes('e3-job:testimony') && q3.phone.delivered('mentor') && !q3.placesOpened) || q3.trainingOver;
+        }
         // ⚑ S412 (UiB job 33 Part A; 26-4, 26-5) — 2026's set has no moment of its own any more: the parents' course comes
         //   through Mum's email, and only if Maya presses its link (os.e4.browser.onHedge → TeachingTvs.bringBeside). Dad's read
         //   no longer sends it (his: "a course for parents, so it doesn't make sense that the father would send it").
@@ -1139,7 +1147,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           return os.inDesktop && !os.toastUp && !(tapes?.isPlaying) && !(pcPrayer && !pcPrayer.paused && !pcPrayer.ended)
             && !os.irc?.open && !os.packet?.open && !os.diary?.open && !os.provotype && !os.kit?.onPrayerPage && !os.kit?.dialing;
         }
-        if (tape === '2016') return !!era3Devices?.debugQueue().tvMomentFree && !era3Devices?.phoneInHand;
+        // ⚑ S438 (B7) — after the training, the board at rest: nothing over it (the memory card, a page), nothing on the phone being read
+        if (tape === '2016') { const q3 = era3Devices?.debugQueue(); return !!q3?.tvMomentFree && !era3Devices?.phoneInHand && (!q3.trainingOver || q3.heartwoodRest); }
         return !!os.e4 && os.e4.stage === 'closed' && !os.e4.browser.draftLive;   // Dad's own notification may still be up: his link replaces it · ⚑ S404: never while Maya types her unsent line
       },
       held: () => os.paused || gameMenuBus.isOpen,
@@ -1153,6 +1162,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       callOpen: () => os.lambyGuide.view.rung === 'tvcall' && os.lambyGuide.active,
       guidePress: (id) => { os.lambyGuide.press(id); os.dirty = true; },
       letGo: () => { os.lambyGuide.letGo(); os.dirty = true; },   // ⚑ S431: 2016's offer left unanswered closes itself, logged as a let-go
+      // ⚑ S438 (B7) — 2016's offer made after the training says so ("Your training is done. Heartwood, Session Two, is on the TV by the door…")
+      callLine: (tape) => (tape === '2016' && era3Devices?.debugQueue().trainingOver ? TV_WORDS.lamby.call.e3Later : undefined),
       // ⚑ S425 — on a computer, 2016's set brought beside the monitor turns the look (as little as it takes) so the set can stand
       //   large enough to read at the monitor's left, the monitor whole; it gives the look back when she puts the set back. A free
       //   move (her drag takes it at any time); never in a headset (no conducted turns there), never under the gyro
@@ -1406,7 +1417,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           // ⚑ S429 (UiB job 38 F2) — on a lesson's own page the asked line speaks to that page (the map's beat keeps its id: its tips)
           : page ? { id: cur?.id ?? 'page', label: cur?.label ?? '', hint: page } : undefined;
         // one voice at a time: Lambient's own lane, and her phone while a message is being read or her line types
-        return { silent: (queueGuide?.guideSilent ?? true) || !queueGuide?.guideAskable, voice: (queueGuide?.guideVoice ?? false) || !!queueGuide?.phone.voiceBusy, askOnly: !!queueGuide?.guideAskOnly, beat };
+        // ⚑ S438 (UiB job 41 B8b, B10) — and the press on her phone the step waits for, which Lambient's answer (or its Show me) rings
+        return { silent: (queueGuide?.guideSilent ?? true) || !queueGuide?.guideAskable, voice: (queueGuide?.guideVoice ?? false) || !!queueGuide?.phone.voiceBusy, askOnly: !!queueGuide?.guideAskOnly, beat,
+          ring: c?.ring.length ? c.ring : undefined, ringHere: c ? (c.step === 'end' ? c.lambient : c.hint) : undefined };
       }
       if (os.era === 'e4') {
         const active = os.lambyGuide.active;

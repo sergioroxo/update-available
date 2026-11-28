@@ -651,7 +651,7 @@ export class DesktopOS {
   guideIdleScale: () => number = () => 1;
   /** ⚑ S428 (UiB job 38 B3/B4) — a surface the OS does not own (2016's workstation) may also say that its button answers when asked
    *  (`askOnly`), and name its own step for the guide (`beat`: the step's id and the line an asked answer says) */
-  guideExternal: (() => { silent: boolean; voice: boolean; askOnly?: boolean; beat?: { id: string; label: string; hint: string } }) | null = null;
+  guideExternal: (() => { silent: boolean; voice: boolean; askOnly?: boolean; beat?: { id: string; label: string; hint: string }; ring?: string[]; ringHere?: string }) | null = null;
   onGuidePress: ((id: string) => void) | null = null;
   onGuideFocus: ((id: string) => void) | null = null;
   onGuideMove: ((target: string) => void) | null = null;
@@ -762,7 +762,8 @@ export class DesktopOS {
       ...this.fileOffer(),   // S401: Lamby's one pointer per era at the person's file
       messageDue: this.messageOfferDue && this.messagePending && !this.caleb ? lambyGuideCopy.message.text : undefined,   // S408 / 03-13
       remindDue: this.remindOfferDue && this.updateApp?.deferred ? this.remindOfferDue : undefined, remindAct: this.remindOfferAct,   // S408 / 03-19
-      idleScale: this.guideIdleScale(), reducedMotion: reducedMotion(), startTarget: 'start-menu' };
+      idleScale: this.guideIdleScale(), reducedMotion: reducedMotion(), startTarget: 'start-menu',
+      ring: this.guideExternal?.()?.ring, ringHere: this.guideExternal?.()?.ringHere };   // ⚑ S438 (UiB job 41 B8b, B10): 2016's chain names the press on her phone the guide may ring
     this.lambyGuide.tick(dt, input);
     // ⚑ S283 (headset B: "I pressed show me, and it didn't show me because the NetPilot window is closed, so it needs to
     //   show me to open the NetPilot and then take me there") — Lamby is pointing at something on a window that is

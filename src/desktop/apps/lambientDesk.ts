@@ -58,8 +58,17 @@ export function drawLambientNote(ctx: CanvasRenderingContext2D, x: number, y: nu
   ctx.fillStyle = note.voice === 'admin' ? ERA3.ink : ERA3.greyDk;
   // the first line sits beside the tag; any more wrap under it at the panel's own margin
   const rest = first.length > 1 ? wrapText(ctx, first.slice(1).join(' '), w) : [];
-  ctx.fillText(first[0] ?? '', tx, y);
-  rest.forEach((ln, i) => ctx.fillText(ln, x, y + (i + 1) * (size + 3)));
+  // ⚑ S438 (his 24 Nov rule: no lone word on a line) — a last line of one word takes the line above's last word with it, where that
+  //   line keeps two or more and the two fit: the same number of lines (so `measureLambientNote` is unchanged), no word left alone
+  const lines = [first[0] ?? '', ...rest];
+  const n = lines.length;
+  if (n >= 2 && !/\s/.test(lines[n - 1].trim())) {
+    const prev = lines[n - 2].trim().split(/\s+/);
+    const moved = `${prev[prev.length - 1]} ${lines[n - 1].trim()}`;
+    if (prev.length >= 3 && ctx.measureText(moved).width <= w) { lines[n - 2] = prev.slice(0, -1).join(' '); lines[n - 1] = moved; }
+  }
+  ctx.fillText(lines[0], tx, y);
+  lines.slice(1).forEach((ln, i) => ctx.fillText(ln, x, y + (i + 1) * (size + 3)));
   return (1 + rest.length) * (size + 3);
 }
 

@@ -5,7 +5,9 @@ import decisions from '../../data/strings/cx3b.json';
 import type { MapState } from '../witness/map';
 export type GuideEra = 'e1' | 'e2' | 'e3' | 'e4';
 export type GuideRung = 'silent' | 'cue' | 'tip' | 'show' | 'again' | 'start' | 'form' | 'personalise' | 'root' | 'harbor' | 'choice' | 'tv' | 'tvcall' | 'file' | 'message' | 'remind' | 'asked';
-export interface GuideStep { tip: string; here?: string; again?: string; target: string[]; act?: string; noAgain?: boolean; once?: boolean }
+/** ⚑ S438 (UiB job 41 B9) — `nudge`: the step's own third stall balloon (it points at the step's target, `act` its Take me there),
+ *  in place of the Start-menu nudge (Sign in: "the one thing to do is Sign in") */
+export interface GuideStep { tip: string; here?: string; again?: string; nudge?: string; target: string[]; act?: string; noAgain?: boolean; once?: boolean }
 export interface GuideView {
   era: GuideEra; beat: string; rung: GuideRung; hidden: boolean; text: string | null;
   targets: string[]; act?: string;
@@ -17,7 +19,12 @@ export interface GuideInput { era: GuideEra; map: Pick<MapState, 'current' | 'qu
   /** ⚑ S428 (UiB job 38 B3) — the surface takes ASKED-FOR help only: nothing is said unasked (it counts as silent for that), but a
    *  press on the button is answered with one short line (the map's hint for the step: `ask`) */
   askOnly?: boolean;
-  personaliseOffer?: string; deferredUpdate?: boolean; formAvailable?: boolean; formOpened?: boolean; formForced?: boolean; formFiled?: boolean; rootOpened?: boolean; racketDone?: boolean; robDone?: boolean; harborDue?: boolean; tvOffer?: string; tvCall?: string; fileOffer?: string; fileTarget?: string; messageDue?: string; remindDue?: string; remindAct?: string; fillText?: (text: string) => string; idleScale?: number; startTarget?: string; reducedMotion?: boolean }
+  personaliseOffer?: string; deferredUpdate?: boolean; formAvailable?: boolean; formOpened?: boolean; formForced?: boolean; formFiled?: boolean; rootOpened?: boolean; racketDone?: boolean; robDone?: boolean; harborDue?: boolean; tvOffer?: string; tvCall?: string; fileOffer?: string; fileTarget?: string; messageDue?: string; remindDue?: string; remindAct?: string; fillText?: (text: string) => string; idleScale?: number; startTarget?: string; reducedMotion?: boolean;
+  /** ⚑ S438 (UiB job 41 B8b, B10) — where the surface's current step waits on a press the guide may ring (2016's chain: the Handset
+   *  Window's message row, its ‹): an asked answer rings it at once, a tip's Show me rings it */
+  ring?: string[];
+  /** ⚑ S438 (B10) — what Show me says while it rings that press (the step's own words: "Open Mam's message on the phone.") */
+  ringHere?: string }
 interface StepMemory { dismissed: number; finished: boolean; offered: boolean }
 export class LambyGuide {
   readonly view: GuideView = { era: 'e1', beat: '', rung: 'silent', hidden: true, text: null, targets: [], frame: 0, time: 0 };
@@ -185,7 +192,7 @@ export class LambyGuide {
       if (this.view.rung === 'again') {
         this.idle += dt;
         if (this.idle >= copy.timing.againSeconds * (input.idleScale ?? 1)) {
-          if (input.startTarget && this.canOffer()) this.offer('start', copy.ui.startNudge, [input.startTarget], `press:${input.startTarget}`);
+          if (this.canOffer()) this.nudge(input);
           this.mem().finished = true;
         }
       }
@@ -199,7 +206,7 @@ export class LambyGuide {
       if (s.noAgain || s.once) return;
       if (this.idle < copy.timing.againSeconds * scale) return;
       if (m.dismissed === 1 && s.again) this.offer('again', s.again);
-      else if (m.dismissed === 2 && input.startTarget) this.offer('start', copy.ui.startNudge, [input.startTarget], `press:${input.startTarget}`);
+      else if (m.dismissed === 2 && (s.nudge || input.startTarget)) this.nudge(input);
       else m.finished = true;
     } else if (this.idle >= copy.timing.tipSeconds * scale && !m.offered) {
       m.offered = true; this.offer('tip', s.tip);
@@ -207,6 +214,17 @@ export class LambyGuide {
     } else if (this.idle >= copy.timing.cueSeconds * scale && this.view.rung === 'silent') this.set('cue');
   }
   private canOffer(): boolean { return this.counts[this.view.era] < copy.timing.capPerEra; }
+  /**
+   * ⚑ S438 (UiB job 41 B9; his 28 Nov run at Sign in: "Have you checked the Start menu? · Take me there" … "it goes to the grace
+   * platform. It doesn't come from Lambient.") — the third stall balloon. A step that names its own `nudge` points at its own target
+   * (ringed, from the guide's button) with its own Take me there (`act`: a focus, never a press for her); any other step keeps the
+   * Start-menu nudge.
+   */
+  private nudge(input: GuideInput): void {
+    const s = this.spec;
+    if (s?.nudge && s.target.length) this.offer('start', s.nudge, s.target, s.act);
+    else if (input.startTarget) this.offer('start', copy.ui.startNudge, [input.startTarget], `press:${input.startTarget}`);
+  }
   /** ⚑ S408 — unasked balloons this era may still say (the cap less what it has said) */
   offersLeft(era: GuideEra): number { return copy.timing.capPerEra - this.counts[era]; }
   private offer(rung: GuideRung, text: string, targets: string[] = [], act?: string): void {
@@ -234,7 +252,8 @@ export class LambyGuide {
    *  Lambient's own words), and Got it. Uncapped: it is not unsolicited. */
   private ask(): void {
     this.idle = 0; this.asked = true;
-    this.set('asked', this.input?.map.current?.beat.hint || copy.ui.nothing);
+    // ⚑ S438 (UiB job 41 B8b) — and rings the press the step waits for, where the surface names one (`ring`)
+    this.set('asked', this.input?.map.current?.beat.hint || copy.ui.nothing, [...(this.input?.ring ?? [])]);
     if (this.view.hidden) { this.view.hidden = false; this.version++; }
   }
   press(id: string): boolean {
@@ -298,6 +317,9 @@ export class LambyGuide {
   }
   private point(): void {
     if (this.view.rung === 'start') return;
-    this.set('show', this.spec?.here ?? copy.ui.here, this.spec?.target ?? [], this.spec?.act);
+    // ⚑ S438 (UiB job 41 B10; his run: "it didn't show me what I need to press") — a step with no target of its own (2016's chain)
+    //   shows the press its surface names (`ring`: the message's row on the Handset Window)
+    const ring = this.spec?.target?.length ? null : this.input?.ring?.length ? this.input.ring : null;
+    this.set('show', (ring ? this.input?.ringHere : null) ?? this.spec?.here ?? copy.ui.here, ring ?? this.spec?.target ?? [], ring ? undefined : this.spec?.act);
   }
 }

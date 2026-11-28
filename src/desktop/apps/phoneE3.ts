@@ -357,6 +357,10 @@ export class PhoneE3 {
   }
   /** the notification waiting to be opened, if any (graceQueueLite's chain, the Start map, the probes) */
   get noticeId(): 'notes' | 'bea' | 'review' | null { return this.notice?.id ?? null; }
+  /** ⚑ S438 (UiB job 41 B10) — who the message banner now on the glass is from (null: none, or the phone's own notification is the one
+   *  drawn), and whose thread is open: Lambient's Show me rings the press the chain waits for, as the phone shows it */
+  get bannerFrom(): string | null { return this.notice || this.screen === 'lock' ? null : this.banner?.from ?? null; }
+  get threadFrom(): string | null { return this.screen === 'evening' ? this.eveningFrom : null; }
   /** ⚑ S428 — the stage of the group's evening (graceQueueLite's chain, the probes; read only) */
   get stageNow(): Stage { return this.stage; }
   /** ⚑ S428 (B4) — the Start map's "Take me there" on a waiting notification: the press her own on it would be */
