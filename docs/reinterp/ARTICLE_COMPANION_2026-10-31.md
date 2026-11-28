@@ -1350,3 +1350,12 @@ end; his decisions in `FABLE_DECISIONS_2026-11-16.md`.*
   2016 panel says "conversion practices", not "practices like hers". The 2009 APA report is replaced by the Royal
   College of Psychiatrists' 2014 statement wherever it was shown beside a claim, and kept as a name and as the Lexicon's
   source.
+
+- **A co-author's misreading, caught in the headset (28 Nov 2026).** The 2026 livestream, the piece's respite for trans
+  youth, carried a fundraiser bar "for Maya's name change" (a line from the AI co-author's own storyboard draft, `s4_acts.json`
+  `fund`, built and walked without anyone flagging it). In the headset he stopped on it: "this is not for Maya's name change,
+  don't do this because she's already Maya, that would be conversion therapy … add that note to the research … the system
+  failing to understand … conversion therapy." The line framed the queer side's own celebration as a change still owed by
+  the girl, which is the programme's logic, inside the one space that must never be a trap. For the method: a co-author can
+  reproduce the frame the piece critiques while writing its refuge; only the lead's embodied reading caught it. Removed by
+  job 41 (item 19). Source: `HEADSET_RUN_2026-11-28.md` point 38; his recording 28 Nov part 2.

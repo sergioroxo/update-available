@@ -83,3 +83,108 @@ Key: **P** = a problem in the piece · **Q** = the Quest itself · **G** = somet
 
 - 36-A, the controller line: never shown (the log's `line` stayed false). 39-D, the phone game: not played. 39-E, the A/B:
   for part 2.
+
+---
+
+# Part 2 (11:39–12:32, Mac clock) — the controller line, the phone game, the popping A/B, then 2026 and the Close
+
+*His transcription `~/Pc_Simulation/Audio from HEadset/28 Nov _ part 2/28Nov_part2_clock.tsv`, moved to Mac time by about
+−560 s (the hands line 11:43:49, entering 2026 11:56:26, "Catch me up" 12:00:22, the Close's line 12:17:31). The report now
+finds 25 of 29 items. 2026 in VR 11:56:26 → 12:32:35: median 89 fps, 16 reads under 60. His closing words: "there's a lot of
+information here … You need to do a lot of deep researches … deploy agents … combine all of this information and add to the
+research elements."*
+
+## The headset (XR)
+
+20. **G · The controller line** (36-A, 40-C4): after a pinch the line showed once (11:43:49) and the trigger took it down: "I
+    pressed it and it got away. So it's almost there." He learned the Quest's own switch (double-tap the controllers).
+21. **P · The phone game** (39-D): 61–77 fps while it played (11:44:26–11:46:54), mostly near 72: "It's 60, it still goes
+    down … it seems to be kind of stable."
+22. **P · The popping is neither the batching nor the seat cull** (39-E): as it is, "the wick is not present on the table …
+    the poster, the mouse, the mug … LambyVision popping in … all the things that are facing to the side"; with `&nobatch=1`
+    (11:51:55–11:53:16, ~100 draws) "same as before"; with `&noseatcull=1` (from 11:53:49) "not really changed … I can even
+    see on the other side of the screen. The transparency." So the cause is elsewhere (per-eye frustum or bounds in XR, a
+    retained layer, a one-sided or depth-sorted material): the A/B rules both suspects out.
+23. **P · Entering VR in 2026 moved the table away** (11:56–11:58, twice): "I started and it just moved the table away from
+    me again. It keeps on doing this … it's fixated on one side, on one angle."
+24. **P · 2026's headset prop answers the grip**: "when I press the side button on the right controller the headset pops in
+    and out"; "why is the headset now in front of me and why is there no lamp"; and with the menu button, "the audio from the
+    room just appeared".
+25. **P · The console game (2026) drops to 22–54 fps for ~90 s** (12:08:45–12:10:17, 72 draws): the same class as 2016's phone
+    game before S430 D. It also "has no sound, no music", and "this has [a] fictional conversion app which needs to be removed
+    from the game".
+26. **P · The debug plate should walk with the head** (review tool): "if I wanted to go back and understand the draw calls then
+    I cannot see them."
+27. **P · Joystick scrolling everywhere**: "add to the list of controls that you can scroll with the joystick and make sure
+    that all of the scrolling actions can be used [with] the joystick." Again his idea: "some sort of [diagram] on the
+    controllers so we can see where the buttons are", for people new to headsets (research).
+28. **P · The Close's camera**: "we're jumping into the middle of the chair, like to the arm of the chair … the screen should
+    have stayed there on the table"; "the camera should rotate, not force you to see to the other side"; Shepherd's "Join in
+    VR": "the VR headset should come to my face".
+
+## 2026 (his direction, at length)
+
+29. **The opening is too fast and too much.** "It should start by the good morning and then show you the catch-up"; the top
+    bar ("1,204 things handled for you"), Ask L for help, L5 Premium: "why do we need all of this repeated information from L
+    … we would need to calm down on the amount of references … either there or there, and I think the status bar is the
+    best one". "Can the system be on this side?"
+30. **Next, not timing.** "How did we just jump to the mail? … this needs kind of like a next button system so it's not
+    relying on the timing because some people will read it faster … a recap system of going next next next."
+31. **A real assistant, real designs.** "If this is playing as inside of a ChatGPT it should have the design of it, not this
+    fake design aesthetic"; the news "doesn't read as a news article … doesn't read like a browser … like any of the designs
+    of the time"; "no spacing of the text … doesn't read as a real layout"; "put your assistant here on the side … the window
+    of the assistant and you're chatting with it, much closer to what ChatGPT is and Claude: do a deep research on this".
+32. **The catch-up shows its work, step by step.** "The catch-me-up would do that animation of opening your Finder folder,
+    opening your email … it collects that information and makes a summary of it, and then shows it to you, and you go step
+    by step." "If it's controlling your computer right now, then you're giving away the important element … that these
+    generative systems can take over your control."
+33. **Guidance, then the loss of autonomy, in two steps.** "This is guiding you. And after a little bit, it will just start
+    playing for you. So you have to lose your sense of autonomy." "In the first part, you have access to your computer, and
+    then you become ingrained inside of the LLM … a two-step of the agent." His proposal: "L makes the video for us and then
+    with that video you are forced to install Second Thoughts, and Second Thoughts … creates the rest of the interaction that
+    is much harder and harsher."
+34. **Second Thoughts: gentle, not garish.** "The colors of the Second Thoughts, this is too much"; "it doesn't help with the
+    black and yellow"; "this design doesn't work at all, it's too aggressive … a system that preys on the weaponization of
+    care, preys on the fact that it uses a language of love, and this is too garish … it showcases the evil side of it and we
+    don't want to showcase it directly"; "it needs to be gentle visually". The wellbeing review: "why is this so different
+    from the rest?" "Take control back doesn't need to be there." Liked: "I love the Second Thoughts manipulating the stuff,
+    it's very good … I like that it was grabbing stuff from the computer"; "the memory updated works better this way".
+35. **Things he could touch or not**: "there's a confusion of things that I can touch or not"; the sponsor line "Free from 18"
+    "doesn't read [as] what you intend".
+36. **Shepherd: slower, and a real session.** "I love that you can see the space becoming [smaller]"; "much better than it was
+    before but it needs to be much slower … a lot of overlapping"; "it doesn't ask you questions about exploratory therapy …
+    we need to include a full therapy session and the photographs are part of it." The video: always play and pause.
+37. **Junie and Rae**: their arrival "still a bit strange … look into visual cultural references … how does Discord handle this
+    or Zoom". **"Junie shouldn't control my screen to go to the TransJesus because that would be repeating the manipulation."**
+38. **The stream's fund line — his ruling**: the stream reads "for Maya's name change" (`s4_acts.json` `fund`). "This is not
+    for Maya's name change, don't do this because she's already Maya, that would be conversion therapy … add that note to the
+    research … the system failing to understand … conversion therapy." Take it out.
+39. **Less on the way**: "maybe we don't need to see the web pages from Mum"; HEDGE (the parents' course) "closes by itself so
+    it doesn't give me time"; LambyVision "didn't appear at all as a suggestion" (2026's set only comes through Mum's link).
+    "The clock is not real" (2026 still not the time of day). "The popping in the sound, up and down with the text, it's kind
+    of annoying." Liked: "I love that you changed the colors of the room."
+40. **Visual culture, for the whole piece**: "all of the visual cultural references that we have on the project, we need to
+    match it with real examples and the mood boards of those real examples. This is something that is lost and something
+    that I can help you with, but if not it's something that you need to do a deep research on." **→ TODO.**
+
+## The Close
+
+41. **The network over your head**: "the stars information should be at the top, like the previous version, where there's a
+    huge cloud on top of you … the production script, the lexicon, APA, NARTH … right here at the top of it, so we have more
+    space to read"; "the network mesh should be on top of me". Daniel's CRT with L's messages "should still keep being there on
+    the table, it should not move … this should appear right in front of me or follow me".
+42. **The cards' figures** (his to word; the Close cards are his): "For trans people it was nearly 1 in 2" beside "today
+    pressure to change is twice as high for trans people": "That's repetition. Choose one … probably just 'today pressure to
+    change is twice as high for trans people' and for everyone who experienced it '3 in 4 said they would never agree to
+    it'." And: "it doesn't invalidate that conversion therapy still exists for non-trans people … that needs to be clear at the
+    end … the tendency now is more against trans people, even by LGB organizations, but that doesn't mean there isn't
+    persecution against LGB people."
+43. **Players and panels**: a playing video "should pause the sound of the Close"; "the media panel should have … a subsection
+    so you can jump quickly"; "the players should have the same thing of play, pause, jumping ahead, even for the songs"; "I
+    love that you added the lyrics of the song"; "Bootcut. Broken." (to check); "put on a designer hat and … make it more
+    cohesive". Liked: "it makes a lot more sense now, the Close … I really like it."
+44. **The Lexicon**: "should the lexicon be something outside of this, so people can look into it"; "it's showing me click
+    areas of the panels behind it"; "missing … a button to open the machine's page".
+45. **Jumps from the Close**: "I jumped to Vera and it did jump … but the song kept on being here"; "it doesn't let me jump to
+    the Close."
+46. **? · The menu's Leave**: "shouldn't it also go to the fake Wikipedia page?" (to answer).
