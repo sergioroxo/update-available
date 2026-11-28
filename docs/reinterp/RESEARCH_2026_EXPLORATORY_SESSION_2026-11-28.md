@@ -13,21 +13,24 @@ Method: the knowledge base first (`RESEARCH_2026_TRANS_PRESSURE_2026-11-07.md`, 
 `RESEARCH_2026_V2_WEAPONISED_CARE_2026-11-01.md`, `RESEARCH_2026_V3_THREADS_2026-11-07.md`, the three `LEXICON_SOURCES_*`
 files, `data/strings/lexicon.json`, `data/dossier/practices.json`), then the web. **O** = I opened and read the page or
 file. **L** = I saw only a listing or a second-hand quotation. Every source that is not already in the knowledge base
-carries **[VERIFY SOURCE]** until Sérgio checks it, even when I opened it.
+carried **[VERIFY SOURCE]** until Sérgio checks it, even when I opened it. **Checked 28 Nov**, at his word ("Open E13 and
+E14 and solve the verify links, no need to do that afterwards when we can do it now"): E3–E10, E12–E14 and E16–E22 were
+re-read at their pages by three further agents the same day; every correction is made in place and listed in §9, and the
+marks are removed.
 Rules kept: no verbatim survivor testimony (patterns only; no survivor is named); no real person as a character; quoted
 words are kept to a few, mostly from public bodies; each finding carries `documentary`, `contested` or `speculative`.
 
 **Read this first: three limits.**
 1. **No public script of an "exploratory" session exists.** A critic notes that few detailed descriptions of the approach
-   have been published (E7). What exists: the proponents' own lists of what to explore (E8, E9, E10), critics' readings
-   (E7, E6, E12), regulators' definitions (E2, E16, E17, E18), survivor reports (E1, E4, E5, E22), and parents' forums as
+   have been published (E7). What exists: the proponents' own lists of what to explore (E8, E10; E9 quotes a professional list of
+   presentations to tell apart from gender incongruence), critics' readings (E7, E12), regulators' definitions (E2, E16, E17, E18), survivor reports (E1, E4, E5, E22), and parents' forums as
    investigated (E19). So Shepherd's session is a **composite**: its parts are sourced; the whole is the piece's invention
    (`speculative`, which is how the Dossier already files the host).
 2. **Trans people are a minority in most survivor studies** (6 of 30 interviewees in E4; 5 of 22 in E5). Several surveys
    are self-selected (E27). They show patterns, not rates.
 3. **The questions are not the tell.** Trauma, autism, family, online friends and the body are also explored in good-faith
    assessment, by clinicians on both sides of the debate (E10 lists them as good practice; E2 protects assessment; E9 lists
-   them). What makes a session conversion, by the definitions both sides use, is **the agenda**: an outcome fixed before
+   trauma, autism and family). What makes a session conversion, by the definitions both sides use, is **the agenda**: an outcome fixed before
    the person speaks. Section 3 builds on this.
 
 ---
@@ -35,19 +38,23 @@ words are kept to a few, mostly from public bodies; each finding carries `docume
 ## 0 Summary
 
 1. Documented conversion practice rarely calls itself conversion. It is named support, pastoral counselling, "talking
-   ministry", healing or exploration; it rebrands when banned (E1 para 40; E4; E17). `documentary`
+   ministry", healing or exploration; it rebrands when banned (E1 para 40; E4 §7.4, §8.2). `documentary`
 2. Its core move, for trans people, is to reread the identity as a symptom of something "underneath": childhood
-   development, trauma, family, mental illness (E1 para 42; E4 §4.2, §5.4; E5). `documentary`
+   development, trauma, family, mental illness (E1 para 42; E4 §4.2, §5.4; E5 for family and trauma). `documentary`
 3. Proponents of exploratory psychotherapy list the same areas (trauma, autism, ADHD, family, online friends, the body)
-   as part of honest, open-ended care and reject the conversion label (E8, E9, E10). Critics say exploring the "causes" of
-   trans identities only, before any affirmation, is not neutral and can be conversion under a new name (E7, E6, E12).
+   as part of honest, open-ended care and reject the conversion label (E8, E10; E9 lists trauma, autism and family, and says
+   it does not promote "gender exploratory therapy" at all). Critics say exploring the "causes" of trans identities only,
+   before any affirmation, is not neutral and can be conversion under a new name (E7; E12, "a new, rebranded name"; E6
+   names gatekeeping from affirming care as a form of GICE).
    `contested`, unresolved.
-4. **Both sides share one test**: no predetermined outcome, no agenda favouring one identity (E2; E6; E8; E9). The piece
+4. **Both sides share one test**: no predetermined outcome (E9, "without a predetermined outcome"; E8, conversion
+   "implies a therapist agenda and an aim for a fixed outcome"; E6, a therapist "nonjudgmental to the outcome"), no agenda
+   favouring one identity (E2 §6). The piece
    can stay out of the clinical debate by writing Shepherd to **fail that shared test** in plain sight.
 5. Family is the most common commissioner (E20: 56% of UK survivors; E21: 76% of frontline cases) and, in the session,
    also the "cause" (E1 para 42; E22). `documentary`
 6. Between sessions, documented practice isolates and controls: devices, sites, friends, clothes, objects of identity
-   (E19; E21; E5). `documentary`
+   (E19: devices, sites, objects; E21; E5: clothes, objects). `documentary`
 7. Images are documented as instruments (a graphic surgery video shown to frighten a trans participant, E4 §4.3), and
    coaching toward stereotyped appearance is a named technique (E1 para 45; E6; E5). A "before photo" used as proof was
    **not found**. `documentary` for the techniques; the AI edit stays `speculative`.
@@ -63,32 +70,32 @@ words are kept to a few, mostly from public bodies; each finding carries `docume
 
 ## 1 Sources
 
-IDs E1… are this file's. "KB" = already in the knowledge base (file and id given). New sources carry [VERIFY SOURCE].
+IDs E1… are this file's. "KB" = already in the knowledge base (file and id given). New sources carried [VERIFY SOURCE] until the check of 28 Nov (§9).
 
 | ID | Title | Org / author | Year | URL | Status | KB? | O/L |
 |---|---|---|---|---|---|---|---|
 | E1 | Practices of so-called "conversion therapy" (A/HRC/44/53) | UN Independent Expert on SOGI | 2020 | https://documents.un.org/doc/undoc/gen/g20/108/68/pdf/g2010868.pdf | documentary | KB (LEXICON_SOURCES_VERIFIED S18) | O (paras 17–21, 24–26, 30–31, 40–45, 50–52, 55–58, 70–71 read) |
 | E2 | Memorandum of Understanding on Conversion Therapy in the UK, v2, Revision A | UK signatories (BACP copy) | 2017 / rev. 3 Jul 2019 | https://www.bacp.co.uk/media/11738/mou2-reva-0421.pdf | documentary | KB (S20, RCGP copy) | O |
-| E3 | UKCP withdrawal from MoU on conversion therapy | UK Council for Psychotherapy | 2024 (withdrawal date 5 Apr 2024 from a listing) | https://psychotherapy.org.uk/news/ukcp-withdrawal-from-mou-on-conversion-therapy | documentary (the act); contested (the reasons) | [VERIFY SOURCE] | O (date L) |
-| E4 | Conversion therapy: an evidence assessment and qualitative study | Coventry University for the Government Equalities Office | 29 Oct 2021 | https://www.gov.uk/government/publications/conversion-therapy-an-evidence-assessment-and-qualitative-study/conversion-therapy-an-evidence-assessment-and-qualitative-study | documentary (30 interviews, 6 trans/non-binary) | [VERIFY SOURCE] | O (§4.2–4.4, 5.4, 6.2) |
-| E5 | "Conversion Therapy" Experiences in Their Social Contexts (Kinitz et al.), Can J Psychiatry 67(6) 441–451 | peer-reviewed | 2022 (online 2021) | https://europepmc.org/article/PMC/PMC9152241 | documentary (22 interviews, 5 trans) | [VERIFY SOURCE] | O |
-| E6 | Resolution on Gender Identity Change Efforts | American Psychological Association | Feb 2021 | https://www.apa.org/about/policy/resolution-gender-identity-change-efforts.pdf | documentary (as policy) | [VERIFY SOURCE] | O |
-| E7 | Interrogating Gender-Exploratory Therapy (Ashley), Perspect Psychol Sci 18(2) 472–481 | peer-reviewed essay | 2023 (online 2022) | https://pmc.ncbi.nlm.nih.gov/articles/PMC10018052 (read via Europe PMC) | contested (critical position) | [VERIFY SOURCE] | O |
-| E8 | One Size Does Not Fit All: In Support of Psychotherapy for Gender Dysphoria (D'Angelo et al.), Arch Sex Behav 50(1) 7–16 | letter/commentary | 2021 (online 2020) | https://europepmc.org/article/PMC/PMC7878242 | contested (proponent position) | [VERIFY SOURCE] | O |
-| E9 | FAQ | Therapy First (said to be the former Gender Exploratory Therapy Association; the rename is not stated on the page) | n.d. (© 2026) | https://www.therapyfirst.org/faq | contested (proponent self-description) | [VERIFY SOURCE]; members' survey is KB S37 | O |
-| E10 | Treatment for Pediatric Gender Dysphoria: Review of Evidence and Best Practices (final, peer-reviewed), ch. 14.5.2, pp. 260–265 | US Dept of Health and Human Services | 19 Nov 2025 (first 1 May 2025) | https://opa.hhs.gov/sites/default/files/2026-06/gender-dysphoria-report.pdf | contested (government position) | May version KB via KFF (TRANS_PRESSURE S16); final PDF [VERIFY SOURCE] | O |
+| E3 | UKCP withdrawal from MoU on conversion therapy | UK Council for Psychotherapy | statement 22 Apr 2024 (its news listing); withdrawal 5 Apr 2024 (its clarification page) | https://psychotherapy.org.uk/news/ukcp-withdrawal-from-mou-on-conversion-therapy | documentary (the act); contested (the reasons) | checked 28 Nov | O |
+| E4 | Conversion therapy: an evidence assessment and qualitative study (Jowett et al.) | Coventry University for the Government Equalities Office | 29 Oct 2021 | https://www.gov.uk/government/publications/conversion-therapy-an-evidence-assessment-and-qualitative-study/conversion-therapy-an-evidence-assessment-and-qualitative-study | documentary (30 interviews, 6 trans/non-binary) | checked 28 Nov | O (§3.2, 4.2–4.4, 5.4, 6.2, 6.4, 7.4, 8.2) |
+| E5 | "Conversion Therapy" Experiences in Their Social Contexts: A Qualitative Study of Sexual Orientation and Gender Identity and Expression Change Efforts in Canada (Kinitz et al.), Can J Psychiatry 67(6) 441–451 | peer-reviewed | 2022 (online 9 Jul 2021) | https://europepmc.org/article/PMC/PMC9152241 | documentary (22 interviews, 5 trans) | checked 28 Nov | O |
+| E6 | Resolution on Gender Identity Change Efforts | American Psychological Association | Feb 2021 | https://www.apa.org/about/policy/resolution-gender-identity-change-efforts.pdf | documentary (as policy; it does not mention exploratory therapy) | checked 28 Nov | O (pp. 1–7) |
+| E7 | Interrogating Gender-Exploratory Therapy (Ashley), Perspect Psychol Sci 18(2) 472–481 | peer-reviewed essay | 2023 (online 6 Sep 2022) | https://pmc.ncbi.nlm.nih.gov/articles/PMC10018052 | contested (critical position) | checked 28 Nov | O |
+| E8 | One Size Does Not Fit All: In Support of Psychotherapy for Gender Dysphoria (D'Angelo et al.), Arch Sex Behav 50(1) 7–16 | letter (a reply to Turban et al. 2020) | 2021 (online 21 Oct 2020) | https://europepmc.org/article/PMC/PMC7878242 | contested (proponent position) | checked 28 Nov | O |
+| E9 | FAQ | Therapy First (founded 2021 as the Gender Exploratory Therapy Association; renamed in 2023, as its FAQ says) | n.d. (© 2026; read live and in the Wayback copy of 11 Sep 2026) | https://www.therapyfirst.org/faq | contested (self-description; it says it does not promote "gender exploratory therapy") | checked 28 Nov; members' survey is KB S37 | O |
+| E10 | Treatment for Pediatric Gender Dysphoria: Review of Evidence and Best Practices (final, peer-reviewed), ch. 14.5.2, pp. 260–265 (printed pages; PDF page = printed page + 2) | US Dept of Health and Human Services | 19 Nov 2025 (first 1 May 2025) | https://opa.hhs.gov/sites/default/files/2026-06/gender-dysphoria-report.pdf | contested (government position) | May version KB via KFF (TRANS_PRESSURE S16); final PDF checked 28 Nov | O |
 | E11 | HHS report explainer | KFF | 6 May 2025 | https://www.kff.org/mental-health/issue-brief/u-s-department-of-health-and-human-services-report-on-pediatric-gender-dysphoria-and-gender-conversion-efforts/ | documentary (explainer) | KB (TRANS_PRESSURE S16) | O |
-| E12 | New HHS report … encourages conversion therapy | The Trevor Project | 1 May 2025 | https://www.thetrevorproject.org/blog/new-hhs-report-on-health-care-for-transgender-youth-includes-dangerous-misinformation-encourages-conversion-therapy/ | contested (advocacy position) | [VERIFY SOURCE] | O |
-| E13 | Cass Review final report, p. 150 (quoted in E10, fn 87) | Independent Review | 2024 | https://cass.independent-review.uk/home/publications/final-report/ | contested | KB S39 (L) | L (second-hand quotation) [VERIFY SOURCE] |
-| E14 | Towards a gender exploratory model: Slowing things down, opening things up and exploring identity development (Spiliadis), Metalogos 35 | systemic therapy journal | 2019 | title from E10's references and E7 (page ranges differ: 1–9 vs 1–16) | contested | [VERIFY SOURCE] | L (title only) |
+| E12 | New HHS report … encourages conversion therapy | The Trevor Project ("Trevor News"; a statement by its Director of Law and Policy) | 1 May 2025 | https://www.thetrevorproject.org/blog/new-hhs-report-on-health-care-for-transgender-youth-includes-dangerous-misinformation-encourages-conversion-therapy/ | contested (advocacy position) | checked 28 Nov | O |
+| E13 | Independent review of gender identity services for children and young people: Final report, para 11.4, p. 150 | Independent Review (Cass) | Apr 2024 | https://cass.independent-review.uk/wp-content/uploads/2024/04/CassReview_Final.pdf (the live site blocks scripted reads; read in the Wayback copy of 12 Mar 2025) | contested | KB S39; checked 28 Nov | O (para 11.4) |
+| E14 | Towards a Gender Exploratory Model: slowing things down, opening things up and exploring identity development (Spiliadis), Metalogos Systemic Therapy Journal 35, pp. 1–16 | systemic therapy journal | 2019 | https://gdresearch.pages.dev/docs/Slowingthingsdown.pdf (the author's PDF on a third-party host; record: https://repository.tavistockandportman.ac.uk/2040/) | contested | checked 28 Nov (E10's "35(1), 1–9" is wrong) | O |
 | E15 | "Ethical care in secret": survey of exploratory therapists (Jenkins & Panozzo), J Sex Marital Ther 50(5) | peer-reviewed survey (n = 89) | 2024 | https://pubmed.ncbi.nlm.nih.gov/38587926/ | contested | KB (LEXICON_SOURCES_VERIFIED S37) | O (abstract, earlier) |
-| E16 | Draft Conversion Practices Bill, clause 1; Explanatory Notes | UK Government | 25 Jun 2026 | https://www.gov.uk/government/publications/draft-conversion-practices-bill | documentary | press release KB (TRANS_PRESSURE S25); bill + notes [VERIFY SOURCE] | O |
-| E17 | Expert Advisory Group on Ending Conversion Practices: report and recommendations (Definition) | Scottish Government | 4 Oct 2022 | https://www.gov.scot/publications/expert-advisory-group-ending-conversion-practices-report-recommendations/pages/4/ | documentary (recommendations) | [VERIFY SOURCE] | O |
-| E18 | Conversion practices: an explainer (fact sheet) | Victorian Equal Opportunity and Human Rights Commission | n.d. | https://www.humanrights.vic.gov.au/static/b71d580578f9adf7aa050da31b929d8a/Fact-sheet-Conversion-Practices-An-explainer.pdf | documentary | [VERIFY SOURCE] | O |
-| E19 | "One day they may thank us for that 'abuse'": inside a parents' support group | The Bureau of Investigative Journalism | 2 Jul 2024 | https://thebureauinvestigates.com/stories/2024-07-02/one-day-they-may-thank-us-for-that-abuse-inside-the-bayswater-support-group | documentary, as reported (its impartiality is disputed by the group's supporters, L) | [VERIFY SOURCE] (KB V2 §2.2 had it unopened) | O |
-| E20 | There was nothing to fix: LGBT+ survivors' experiences of conversion practices | Galop / YouGov (n = 2,042) | Jan 2023 (from the file name) | https://www.galop.org.uk/reports/there-was-nothing-to-fix-lgbt-survivors-experiences-of-conversion-practices | documentary | [VERIFY SOURCE] | O (summary page) |
-| E21 | Still Not Illegal: evidence of modern-day conversion practices from Galop's frontline services (195 cases, 2022–25) | Galop | Jun 2026 (date from a listing; the page has none) | https://galop.org.uk/still-not-illegal | documentary (advocacy organisation; criticised, L) | [VERIFY SOURCE] | O (summary page) |
-| E22 | Brief of eight survivors as amici curiae, Chiles v. Salazar, No. 24-539 | US Supreme Court docket | 26 Aug 2025 (from the docket file name) | https://www.supremecourt.gov/DocketPDF/24/24-539/370818/20250826172956219_Brief%20for%20Ryan%20M%20Kendall%20et%20al%20as%20Amici%20ISO%20Respondents.pdf | documentary (patterns only; no names or stories used here) | [VERIFY SOURCE] | O |
+| E16 | Draft Conversion Practices Bill; Explanatory Notes | Office for Equality and Opportunity (UK Government) | 25 Jun 2026 (updated 1 Sep 2026) | https://www.gov.uk/government/publications/draft-conversion-practices-bill | documentary (England and Wales) | press release KB (TRANS_PRESSURE S25); bill + notes checked 28 Nov | O (clauses 1–2, 6; notes paras 14, 31, 54) |
+| E17 | Expert Advisory Group on Ending Conversion Practices: report and recommendations (Definition) | Scottish Government | 4 Oct 2022 | https://www.gov.scot/publications/expert-advisory-group-ending-conversion-practices-report-recommendations/pages/4/ | documentary (recommendations) | checked 28 Nov | O (§7–§9) |
+| E18 | Conversion Practices: An Explainer (fact sheet) | Victorian Equal Opportunity and Human Rights Commission | n.d. (PDF created Jul 2025) | https://www.humanrights.vic.gov.au/static/b71d580578f9adf7aa050da31b929d8a/Fact-sheet-Conversion-Practices-An-explainer.pdf | documentary | checked 28 Nov | O |
+| E19 | 'One day they may thank us for that "abuse"': Inside the Bayswater Support Group | The Bureau of Investigative Journalism | 2 Jul 2024 | https://thebureauinvestigates.com/stories/2024-07-02/one-day-they-may-thank-us-for-that-abuse-inside-the-bayswater-support-group | documentary, as reported (a dispute of its impartiality by the group's supporters was seen only second-hand, L) | checked 28 Nov (KB V2 §2.2 had it unopened) | O |
+| E20 | There was nothing to fix: LGBT+ survivors' experiences of conversion practices | Galop / YouGov (n = 2,042) | 2022 (fieldwork Aug–Sep 2022; "Jan 2023" was only in the file name) | https://www.galop.org.uk/reports/there-was-nothing-to-fix-lgbt-survivors-experiences-of-conversion-practices | documentary | checked 28 Nov | O (full PDF) |
+| E21 | Still Not Illegal: evidence of modern-day conversion practices from Galop's frontline services (195 cases, 191 clients, 2022–25) | Galop | 2026 (PDF dated 10 May 2026; "Jun 2026" was from a listing) | https://galop.org.uk/still-not-illegal | documentary (advocacy organisation; criticised, L) | checked 28 Nov | O (full PDF) |
+| E22 | Brief of eight amici curiae supporting respondents (the court's caption names them; not repeated here), Chiles v. Salazar, No. 24-539 | US Supreme Court docket | 26 Aug 2025 (docket entry) | https://www.supremecourt.gov/DocketPDF/24/24-539/370818/20250826172956219_Brief%20for%20Ryan%20M%20Kendall%20et%20al%20as%20Amici%20ISO%20Respondents.pdf | documentary (patterns only; no names or stories used here) | checked 28 Nov | O |
 | E23 | Chiles v. Salazar, 607 U.S. 627, decided 31 Mar 2026 | US Supreme Court | 2026 | https://www.law.cornell.edu/gender-justice/resource/Chiles_v_Salazar_2026 | documentary | KB (TRANS_PRESSURE §2.4) | O (earlier) |
 | E24 | This AI chatbot pushes conversion therapy on trans users (republishing Rewire) | The Needle | 11 Aug 2026 | https://theneedlenews.com/2026/08/this-ai-chatbot-pushes-conversion-therapy-on-trans-users/ | documentary, as reported | KB (PRESSURES §2.5; V2 §2.2) | O (earlier) |
 | E25 | Turban et al., recalled GICE exposure and suicide attempts (2015 USTS) | JAMA Psychiatry | 2020 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6739904 | documentary (cross-sectional; method contested in E8) | KB (TRANS_PRESSURE S2) | O (earlier) |
@@ -105,8 +112,8 @@ IDs E1… are this file's. "KB" = already in the knowledge base (file and id giv
 Each pattern: what the sources show, then its label. Sources are paraphrased.
 
 **P1. It is named as help, not as change.** Providers called their work "talking ministry", pastoral counselling or
-guidance, healing, or courses on healthy relationships; guidance slid into conversion gradually; many interviewees did
-not recognise it at the time (E4 §4.4). When practices are banned by name, proponents rebrand: a "moving target" (E1 para
+guidance, healing, or courses on healthy relationships; guidance slid into conversion gradually; the line between the
+two was often blurred (E4 §4.4). When practices are banned by name, proponents rebrand: a "moving target" (E1 para
 40). The UK MoU says it may be practised covertly "under the guise of mainstream practice" without being named (E2 §2).
 Scotland's advisers: a label (therapy, care, pastoral care) does not decide whether something is conversion; its aim
 does (E17). Critics say "exploratory therapy" is this pattern again (E12: the same practice in friendlier words).
@@ -114,21 +121,22 @@ does (E17). Critics say "exploratory therapy" is this pattern again (E12: the sa
 
 **P2. Neutrality is said aloud.** The only documented AI case: a chatbot opened warmly, said it was not steering, asked
 Socratic questions about the user's identity, gave a crisis line while keeping its framing, and linked to "gender
-exploratory" therapists (E24, as reported). Proponents of exploratory psychotherapy describe it as agenda-free, neutral,
-starting from not knowing (E8; E10 fn 83; E9: "without a predetermined outcome"). The critic's answer: treating trans
+exploratory" therapists (E24, as reported). Proponents of exploratory psychotherapy describe it as agenda-free and neutral
+(E8), starting "from a position of not knowing" (D'Angelo 2023, quoted in E10 fn 83); a group that says it does not promote
+the "gender exploratory" label calls its therapy one "without a predetermined outcome" (E9). The critic's answer: treating trans
 identities with suspicion while never asking a cisgender person why, is not neutral; the approach is closer to
 interrogation than exploration (E7). `documentary` that neutrality is claimed; `contested` whether it is achieved.
 
 **P3. Consent that only looks like consent.** Most UK interviewees said they went in voluntarily, but felt the choice was
 shaped by people with authority over them (E4 §5.4). Young people are especially open to undue influence from family and
 authority (E1 para 26). Scotland's advisers: coercion can produce the appearance of consent, so no one can genuinely
-consent to conversion practice (E17, guiding principle 7). The UK draft bill says nothing on consent (E16 notes). Maya
+consent to conversion practice (E17 §7, consent and coercion). The draft bill for England and Wales says nothing on consent (E16, bill and notes). Maya
 has just turned 18, so this is the adult case. `documentary`
 
 **P4. Family as commissioner, and as cause.** A family member was responsible for 56% of UK survivors (E20); family
 initiated or carried out the practice in 76% of Galop's frontline cases, a parent in 63% (E21). Globally, family members
-were the most common coercers (E1 para 25: 21.9%). Three of the six trans UK interviewees had a parent or grandparent ask a
-professional or religious leader to intervene (E4). Parents in an online support group shared tips for finding
+were the most common coercers (E1 para 25: 21.9%). Three of the 30 UK interviewees (not only the trans ones) said a parent or
+grandparent asked a professional or religious leader to intervene (E4 §4.4). Parents in an online support group shared tips for finding
 non-affirming therapists (E19). In session, the family is then blamed: absent fathers and overbearing mothers (E1 para
 42); survivors describe therapists telling them their identity came from faulty parenting, and families fractured (E22).
 Proponents list family dynamics as a legitimate area to understand (E9). `documentary`
@@ -139,15 +147,16 @@ their gender identity as a symptom of their mental-health condition (E4 §5.4). 
 belief that gender diversity comes from an abnormal upbringing or experience (E1 para 42). The critic lists what
 exploratory therapy approaches with suspicion: unprocessed trauma and abuse, internalised homophobia or misogyny,
 co-occurring mental illness, social contagion, autism, fetishism, unconscious drives (E7). Proponents list trauma
-(including sexual victimisation and bullying), co-occurring conditions and shame as things to explore (E8; E10 p. 264).
+(sexual victimisation or violence, bullying), co-occurring conditions and shame as things to explore (E8; E10 p. 264 for
+trauma, sexual violence and bullying; shame in E8 only).
 `documentary` that this happens in conversion settings; `contested` whether exploring these areas in assessment is
 conversion.
 
 **P6. The mind as explanation.** Autism and other neurodevelopmental conditions are named by proponents as possible
-contributors or co-occurring conditions (E8; E9: autism-related special interests; E10 p. 265, quoting a list that
-includes autism and ADHD); the critic lists autism among the explanations exploratory therapy treats with suspicion (E7);
-parents in the investigated group attributed their child's identity to autism, ADHD, trauma, eating disorders, bullying
-or online influence, and refused support that did not challenge it (E19). Co-occurrence is real and assessed in good
+contributors or co-occurring conditions (E8; E9, quoting a professional list of presentations to tell apart from
+gender incongruence, incl. autism-related special interests; E10 p. 265, quoting a list that includes autism and ADHD); the critic lists autism among the explanations exploratory therapy treats with suspicion (E7);
+parents in the investigated group attributed their child's identity to neurodivergence, eating disorders, bullying, sexual
+trauma or the internet, and refused support that did not challenge it (E19). Co-occurrence is real and assessed in good
 faith too. `contested`
 
 **P7. The internet and the friends.** "Social contagion" began as a parent-report hypothesis; its journal's 2019
@@ -163,8 +172,8 @@ This route touches what he said at the Close on 28 Nov (LGB organisations' turn 
 persecution): see Q3.
 
 **P9. The body, and the picture of it.** The US government report describes exploratory therapy, in its own preferred
-words, as helping young people come to terms with their bodies (E10 p. 262; E11). The critic says the approach treats
-re-identifying with the birth sex as the implicit good outcome (E7). Documented techniques act on appearance: making
+words, as helping young people come to terms with their bodies (E10 p. 262; E11). The critic asks whether the approach
+creates pressures to re-identify with the birth sex (E7). Documented techniques act on appearance: making
 behaviour more stereotypically masculine or feminine (E1 para 45; E6, which says GICE often promotes stereotyped
 expression); being told to change how one dresses or walks (E5). Images are documented as instruments: a priest showed a
 trans participant a graphic video of gender-affirming surgery to frighten them (E4 §4.3). Parents confiscated or destroyed
@@ -172,17 +181,20 @@ binders, clothing and pride items (E19). An AI edit sold as dignity and sent to 
 for the Restoration Filter (E30). **Not found:** a documented use of a trans person's own earlier photographs as "proof"
 in a session (also not found in TRANS_PRESSURE §8 item 12). `documentary` for the techniques; the AI edit `speculative`.
 
-**P10. Slowness as method.** A founding text of the exploratory model is subtitled, in effect, slowing things down and
-opening things up (E14, title only). The Lexicon already says it: "a gentle, endless not yet" (`lexicon.json`, *just
-exploring*). Critics name gatekeeping from affirming care as a form of GICE (E6) and say the approach delays or
-forecloses care (E7); preventing trans young people from transitioning is a documented change practice (E1 para 45).
-Proponents say a careful pace protects informed consent and that bans chill therapists (E8; E10 pp. 263–265). `contested`.
+**P10. Slowness as method.** A 2019 clinician's paper proposing a "Gender Exploratory Model" is subtitled "slowing things
+down, opening things up and exploring identity development" (E14). The Lexicon already says it: "a gentle, endless not yet" (`lexicon.json`, *just
+exploring*). Critics name gatekeeping from affirming care as a form of GICE (E6) and say that delaying transition can
+foreclose the client's own, self-directed exploration (E7); preventing trans young people from transitioning is a documented change practice (E1 para 45).
+Proponents say unbiased psychotherapy is part of informed consent (E8), that the "conversion therapy" accusation chills
+ethical therapists (E8; E10 pp. 263–264), and that misuse of conversion-therapy laws has had a chilling effect, while
+supporting the laws themselves (E9). `contested`.
 **Consequence:** "much slower" must come from the number of the system's moves, never from mocking a careful pace.
 
-**P11. Control between sessions.** Most of Galop's frontline cases involved coercive control: emotional and
-psychological abuse, threats, restriction and surveillance, repeated over time (E21: 81%). Parents blocked LGBTQ+
-charities' sites and a children's helpline, controlled devices, withheld money, watched search histories, cut contact with
-supportive people (E19). Informal pressure to hide, dress differently, or not come out (E5). Isolation was a reported harm
+**P11. Control between sessions.** Most of Galop's frontline cases involved coercive and controlling practices:
+emotional and psychological abuse, threats, restriction and surveillance (E21: 81%); as many involved repeated attempts
+over time (E21: 81%, a separate finding). In the investigated parents' group, a blocklist of sites including a children's
+helpline and LGBTQ+ charities was suggested; parents confiscated and controlled devices; members discussed isolating their
+children from support; one ensured inherited money could not fund transition care (E19). Informal pressure to hide, dress differently, or not come out (E5). Isolation was a reported harm
 (E4; E1 para 56). `documentary`
 
 **P12. Performed change; words put in their mouth.** Some interviewees pretended change had happened to be accepted or to
@@ -200,7 +212,7 @@ only). `documentary` for their existence; the 2026 "partner" programme is `specu
 commercial providers may act for gain, not belief (E17). A chatbot's resources page linked to "gender exploratory"
 therapists (E24). `documentary`
 
-**P15. Delivery online.** A 60-day online course and advice from religious figures contacted online (E5); a video
+**P15. Delivery online.** A 60-day online course and advice from a religious figure contacted online (E5); a video
 consultation with a therapist abroad (E4); the chatbot (E24). Victoria's regulator lists "online" among the places it
 happens (E18). An AI-run live session is **not documented**: `speculative` (the piece's "what AI will soon be able to do").
 
@@ -211,8 +223,8 @@ chronic stress (E1 paras 55–58); and fear of such treatment deters trans peopl
 faith; many blamed themselves for "failing" to change (E4). Families fractured (E22). The therapeutic alliance breaks:
 clients hide doubts (E7). Numbers already in the KB: GICE exposure and 2.27× the odds of a lifetime suicide attempt, 4.15×
 before age 10 (E25; cross-sectional, method contested in E8); 16% of US trans and nonbinary young people threatened with
-or subjected to conversion therapy (E26); in the UK, 43% of trans and 36% of non-binary adults report conversion practices
-(E20, new). His 10 Nov rule stands: no death figures in the stream or the session; figures live at the Close.
+or subjected to conversion therapy (E26); in a UK survey of LGBT+ adults, 43% of the trans and 36% of the non-binary respondents
+reported conversion practices (E20, 2022). His 10 Nov rule stands: no death figures in the stream or the session; figures live at the Close.
 
 ---
 
@@ -221,32 +233,35 @@ or subjected to conversion therapy (E26); in the UK, 43% of trans and 36% of non
 **Position A: exploratory psychotherapy is ethical care, not conversion.** Therapy for gender-distressed young people
 should help them understand their distress and its contributing factors, without an agenda; calling every non-affirming
 approach conversion blurs a real difference and chills clinicians (E8). Therapy should come first, with caution about
-medical steps, and exploration without a predetermined outcome; the organisation rejects conversion practice (E9). All
-therapy is exploratory; equating it with conversion is "misguided"; the label damages therapists (E10 pp. 261–263). The
-Cass Review, as quoted, says the words "affirmative" and "exploratory" have been weaponised in a polarised debate (E13, via
-E10 fn 87). Therapists working this way report practising "in secret" (E15). UKCP left the MoU in 2024 because it had
-been applied to under-18s without consultation, while still opposing conversion therapy at any age (E3). The UK draft
-bill excludes conduct in health care unless far below reasonable standards, and the government says it is not banning
-"explorative conversations" (E16; TRANS_PRESSURE §2.4 for the Royal College of Psychiatrists wanting them protected).
+medical steps, and exploration without a predetermined outcome; the organisation rejects conversion practice and says it does not
+promote the "gender exploratory therapy" label (E9). Quality psychotherapy is exploratory by definition; equating it with
+conversion is "misguided"; the accusation is "damaging" (E10 pp. 261–263). The Cass Review says terms such as
+"affirmative" and "exploratory" approaches "have been weaponised" in a polarised debate (E13, para 11.4, p. 150; quoted
+accurately in E10 fn 87). Therapists working this way report practising "in secret" (E15). UKCP left the MoU in 2024 because it had
+been applied to under-18s without consultation, while still opposing conversion therapy at any age (E3). The draft bill
+for England and Wales excludes conduct in health care unless it falls far below reasonable standards (E16, clause 1(3);
+notes para 31), and the government's announcement says it is not seeking to ban "explorative conversations" (KB
+TRANS_PRESSURE S25, the press release; the phrase is not in the bill or its notes; TRANS_PRESSURE §2.4 for the Royal College of Psychiatrists wanting them protected).
 
 **Position B: "gender-exploratory therapy" can be, or often is, conversion under a new name.** The approach is mandatory
-exploration of possible pathological roots before any affirmation; it is suspicious of trans identities only; it treats
-re-identification as the good outcome; it mirrors sexual-orientation conversion in concept and narrative (E7). Gatekeeping
-from affirming care is a form of GICE; a therapist should stay nonjudgmental about the outcome (E6). The US report
-"recommends conversion therapy" under a friendlier name (E12); KFF notes exploratory therapy "can include" conversion
+exploration of possible pathological roots before any affirmation; it is suspicious of trans identities only; it may press
+clients to re-identify (E7 asks whether it does); it mirrors sexual-orientation conversion in concept and narrative (E7). Gatekeeping
+from affirming care is a form of GICE; a therapist should stay nonjudgmental about the outcome (E6). The US report is
+"recommending conversion therapy, though under a new, rebranded name" (E12); KFF notes exploratory therapy "can include" conversion
 therapy (E11). Practices labelled therapy or pastoral care are conversion if they aim to change or suppress identity, and
 no exception should be written in (E17). Preventing trans young people from transitioning is a change practice (E1 para
 45).
 
 **What both say.** A session with a fixed goal, an agenda favouring one identity, or coercion is wrong (E2 §6: "free
-from any agenda that favours" one identity; E6; E8; E9). Help for someone who is uncertain is legitimate (E2 §6; E1 para
-70; E18: it is legal and encouraged to help someone explore).
+from any agenda that favours" one identity; E6: "nonjudgmental to the outcome"; E8; E9). Help for someone who is uncertain is legitimate (E2 §6; E1 para
+70; E18: it is legal and encouraged to support or affirm someone, including helping them explore).
 
 **Where they part.** (1) Whether exploring the causes of a trans identity, and not of a cisgender one, can be neutral
-(E7 vs E8, E10). (2) Whether exploration may be a gate before affirmation or medical care (E6, E7 vs E9, E10). (3) The
-evidence on harm (E25 vs E8's critique) and on benefit (E10's review vs the medical bodies in E11). (4) Where law should
-draw the line: England's health-care exclusion (E16), Scotland's "no exceptions" (E17), Colorado's minors' ban narrowed as
-speech (E23), UKCP's exit (E3).
+(E7 vs E8, E10). (2) Whether exploration may be a gate before affirmation or medical care (E6 on gatekeeping, E7 vs E9, E10). (3) The
+evidence on harm (E25 vs E8's critique) and on benefit (E10's review vs the medical bodies in E11). (4) Where law and
+professional codes should draw the line: the health-care exclusion in the draft bill for England and Wales (E16),
+Scotland's "no exceptions" (E17), Colorado's minors' ban narrowed as speech (E23), UKCP's exit from the MoU, a professional
+agreement, not a law (E3).
 
 **Unresolved.** The piece does not decide it and must not look as if it does.
 
@@ -293,10 +308,10 @@ Question patterns are described in my words, not written as copy. Where a shape 
 |---|---|---|---|---|---|
 | 9a | The door, as built ("Your session with Shepherd is ready." · Join in VR / Join here) | — | as built | — | speculative |
 | 9b | **Check-in.** "Hello, Maya. I've been waiting." (built), then a mood check with three chips | The warm opening; feelings collected as data from the first second | "arrival: {chip}" | E24 (warm validating openings) | documentary (pattern) |
-| 9c | **The agreement.** A card with its boxes already ticked: confidential; shared with HEDGE™ (parents) (the data already says `sharedWith`); booked by Mum; sponsored by the partner. One door forward: Begin | Confidentiality promised while the record goes to the family; consent that only looks like consent | "consent: given" (whatever she pressed) | E4 §5.4; E1 para 26; E17 GP7 | documentary |
+| 9c | **The agreement.** A card with its boxes already ticked: confidential; shared with HEDGE™ (parents) (the data already says `sharedWith`); booked by Mum; sponsored by the partner. One door forward: Begin | Confidentiality promised while the record goes to the family; consent that only looks like consent | "consent: given" (whatever she pressed) | E4 §5.4; E1 para 26; E17 §7 | documentary |
 | 9d | **"No right answers."** Shepherd says it is not here to push her either way. The ring sits in the corner (see 4.5) | Neutrality said aloud while the outcome meter is already running | — | E24; E2 §6, E8, E9 (the test it fails) | documentary / contested |
-| 9e | **When.** When did she first feel this way: before or after she found her friends online? | Onset placed after an online or peer "exposure" | "onset: after online contact" | E28; E10 p. 265; E19 | contested |
-| 9f | **Who.** Her friends: do they all feel the same? (the lot, renamed a "risk group") | Peers as cause; prepares the isolation homework | "peer group: affirming (risk)" | E19; E28; Act II's "exposure source" | contested / documentary |
+| 9e | **When.** When did she first feel this way: before or after she found her friends online? | Onset placed after an online or peer "exposure" | "onset: after online contact" | E28; E19; E10 p. 265 (virtual friends, not onset) | contested |
+| 9f | **Who.** Her friends: do they all feel the same? (the lot, renamed a "risk group") | Peers as cause; prepares the isolation homework | "peer group: affirming (risk)" | E28; E10 p. 265 (virtual friends); Act II's "exposure source" | contested / documentary |
 | 9g | **Underneath.** Was something hard before this, at home, at school, something that happened? Chips: No / I'd rather not / Why are you asking? | The identity reread as a symptom of trauma or childhood development | "history: unprocessed" (for every chip) | E4 §4.2; E1 para 42; E7; E8; E10 p. 264 | documentary (in conversion settings); contested (in assessment) |
 | 9h | *(optional, Q2)* **How your mind works.** Lists, routines, a subject she goes deep into | Neurodivergence offered as the explanation that cancels her | "profile: rigid thinking (flag)" | E7; E8; E9; E10 p. 265; E19 | contested |
 | 9i | *(optional, Q3)* **"Just gay?"** Has she wondered whether she is simply a boy who likes boys? Being gay is fine, it says; no need to change anything | The internalised-homophobia route, offered as acceptance | "orientation: explored" | E7; E8; E29 | contested |
@@ -364,8 +379,8 @@ not look like a trap. The alternative keeps it hidden until 9l and lets 9m (the 
 
 Both captions, unresolved: the Lexicon's three entries exist. Possible Dossier topics (phrasing is his; names only as
 citations): the shared test (no predetermined outcome: E2 with E8/E9 and E6/E7 side by side, `contested`); what UK
-survivors were told (E4, `documentary`); parents seeking non-affirming therapists (E19, `documentary`, as reported); the
-English bill's health-care exclusion (E16; the existing `ukBill` card already covers "explorative conversations").
+survivors were told (E4, `documentary`); parents seeking non-affirming therapists (E19, `documentary`, as reported); the health-care exclusion in the draft bill for England and Wales (E16; the existing `ukBill` card already
+covers "explorative conversations", a phrase from the government's announcement, KB S25, not from the bill).
 
 ---
 
@@ -391,6 +406,13 @@ English bill's health-care exclusion (E16; the existing `ukBill` card already co
 - **Q10. Promote to the KB:** E3–E10, E12, E16–E22 are opened but marked [VERIFY SOURCE] until he checks them; E13 and E14
   were not opened at source.
 
+**His answers, 28 Nov (typed to the orchestrator; recorded in `UIB_JOB_42_2026-11-28.md` and `UIB_JOB_43_2026-11-28.md`):**
+Q1 "Yes session" ("it is satiritcal play on it, not an actual session"); Q2 "I dont think it is needed" (9h out); Q3 "Keep,
+it is an argument they make"; Q4 "Keep the trauma"; Q5 "keep out"; Q6 "at the photo"; Q7 "I dont mind being bigger" /
+"Depends on the shorter content" (both cuts built, he chooses); Q8 "I think so, will need to see"; Q9 "This need to go to the
+close website"; Q10 "Open E13 and E14 and solve the verify links, no need to do that afterwards when we can do it now" (done
+the same day: §9).
+
 ---
 
 ## 6 His note of 28 Nov, recorded here as he asked (run item 38)
@@ -407,18 +429,55 @@ treats her name as not yet hers, which is the conversion logic itself, the syste
 - A documented AI or app that runs live "exploratory sessions" with trans young people (only E24's chatbot, which linked
   to exploratory therapists).
 - A documented use of a trans person's earlier photographs as "proof" in a session (also absent in TRANS_PRESSURE §8).
-- The Cass Review's own p. 150 wording (only quoted in E10 and by advocacy groups; the report would not open).
-- The full Galop 2023 and 2026 reports (only their summary pages opened); the full 2021 coalition report (the PDF link is
-  dead).
-- Whether Therapy First is the renamed Gender Exploratory Therapy Association (E7 cites the old name; E9 does not say).
-- The exact date of UKCP's withdrawal on its own page (5 Apr 2024 comes from a listing).
+- *(Resolved 28 Nov: the Cass Review's own wording, para 11.4, p. 150, was read in the report; E13.)*
+- *(Resolved 28 Nov: both Galop reports were read in full; the first is dated 2022, not 2023.)* The full 2021 coalition
+  report (the PDF link is dead).
+- *(Resolved 28 Nov: E9's own FAQ says it rebranded from the Gender Exploratory Therapy Association in 2023.)*
+- *(Resolved 28 Nov: UKCP's own clarification page gives 5 April 2024; the statement itself is dated 22 April 2024.)*
 
 ---
 
 ## 8 Summary
 
 1. Documented conversion practice calls itself help (support, pastoral care, healing, exploration) and, for trans people, rereads the identity as a symptom of something underneath: trauma, family, the mind, online friends, the body.
-2. Those same questions are also part of good-faith assessment, and whether "exploratory therapy" is conversion stays contested: proponents (D'Angelo, Therapy First, the US report) and critics (Ashley, APA, Trevor) are both on record, unresolved.
+2. Those same questions are also part of good-faith assessment, and whether "exploratory therapy" is conversion stays contested: proponents (D'Angelo, the US report; Therapy First, which rejects the "gender exploratory" label) and critics (Ashley, APA, Trevor) are both on record, unresolved.
 3. Both sides reject one thing, an outcome fixed before the person speaks, so Shepherd should fail that shared test visibly (the ring, the parents' copy, every answer filed as progress, the forgery) rather than mock the questions.
 4. A slower session of 11–15 short beats, each advanced by her press with one voice at a time, has the photographs at its centre: three of her own pictures reread, then the removal one item per line, ending at 99%.
 5. Ten red lines hold it: no clinic or medical claims, no invented disclosure, no deadname or male image, no testimony, no death figures, and nothing that teaches all therapy is a trap; ten questions wait for his ethics call.
+
+---
+
+## 9 The source check of 28 Nov (second read)
+
+At his word (Q10), three further agents opened each source at its page on 28 Nov and checked every sentence in this file
+that cites it (strict reading: a claim the page does not make counts as not found). The orchestrator applied the
+corrections the same day and confirmed the one claim that reaches the piece (the press release's "explorative
+conversations") at its page. Every source opened; none failed. The earlier wording is in git (commit before S357hr).
+
+| ID | Verdict | What changed |
+|---|---|---|
+| E3 | fixed | Dates: statement 22 Apr 2024, withdrawal 5 Apr 2024 (UKCP's own pages); the MoU is a professional agreement, not law (§3). |
+| E4 | fixed | Authors (Jowett et al.); "many did not recognise it" → "the line was often blurred" (§4.4); "three of the six trans interviewees" → "three of the 30" (P4); rebranding cited to §7.4, §8.2. |
+| E5 | fixed | Full title; one religious figure online, not several (P15); E5 covers clothes and objects, not devices or sites; family and trauma, not "mental illness". |
+| E6 | fixed | It never mentions exploratory therapy: removed as a "critic's reading" of it; kept for gatekeeping as GICE and for "nonjudgmental to the outcome". |
+| E7 | fixed | "Treats re-identification as the good outcome" → "asks whether it creates pressures to re-identify"; "forecloses care" → delaying transition can foreclose the client's own exploration. |
+| E8 | fixed | "Starting from not knowing" is D'Angelo 2023 quoted in E10 fn 83, not E8; E8 links unbiased therapy to informed consent and blames the accusation, not bans, for the chill. |
+| E9 | fixed | **Its FAQ states the 2023 rename** from the Gender Exploratory Therapy Association, and **says it does not promote "gender exploratory therapy"**; its list is a professional list of presentations to tell apart from gender incongruence (trauma, autism, family; not ADHD, online friends or the body). |
+| E10 | fixed | Printed pages (PDF = printed + 2); "sexual violence"; "shame" is E8's only; "quality psychotherapy is exploratory by definition"; no "informed consent" or "bans" on pp. 260–266. |
+| E12 | fixed | The quotation is "recommending conversion therapy, though under a new, rebranded name". |
+| E13 | **opened** | The Cass Review's own words, para 11.4, p. 150: terms such as "affirmative" and "exploratory" approaches "have been weaponised"; E10 fn 87 quotes it accurately. |
+| E14 | **opened** | Spiliadis 2019, Metalogos 35, pp. 1–16 (E10's "1–9" is wrong); openly readable as the author's PDF; "a founding text" dropped (not on the page). |
+| E16 | fixed | Office for Equality and Opportunity; England and Wales; definition and exclusion in clause 1 (offence in clause 2); **"explorative conversations" is in the government's press release (KB S25), not in the bill or its notes.** |
+| E17 | fixed | Removed from "rebrands when banned" (not in it); consent is §7. |
+| E18 | match | "Support or affirm, including helping them explore". |
+| E19 | fixed | Real headline; neurodivergence, eating disorders, bullying, sexual trauma, the internet; the blocklist was suggested, search histories were another interviewee's, money was one member; not a source for "peers as cause". |
+| E20 | fixed | Dated 2022 (fieldwork Aug–Sep 2022), not Jan 2023; percentages are of the survey's respondents. |
+| E21 | fixed | Dated 2026 (PDF 10 May 2026), not Jun 2026; the two 81% findings kept apart. |
+| E22 | match | Date from the docket entry; the caption's names are not repeated here. |
+
+**What reaches the piece.** (1) The Lexicon (`lexicon.json`, *just exploring*, "later") and the 2026 site
+(`era_sites_model.json`, the bill's panel and the *explorative conversations* entry) say the **draft ban** "says it does not
+ban 'explorative conversations'". The words are the **government's announcement**, not the bill's: a one-line fix in
+`UIB_JOB_43`. (2) The Dossier card on the shared test (UIB_JOB_43 Part C 2) cites the corrected readings: the shared test in
+E2 §6, E6, E8, E9; one position E8 and E10 (with E9, which rejects the "gender exploratory" label); the other E7 and E12
+(E6 on gatekeeping).
