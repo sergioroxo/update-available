@@ -10,7 +10,7 @@
  *      its light fills the room (src/room/streamLight.ts). Her friends on camera, and Rae holding the candles (Act I's lot
  *      ended on Rae's "who has the candles"); the community and TransJesus dancing, wordless (the retired stream space's
  *      people and dancer, drawn flat: theme/era4.ts `streamScene`, `streamTJ`); the chat, "maya joined", the count 41 → 42,
- *      "hi maya", "happy birthday"; the fund "for Maya's name change" filling a hair at each gift; dance · stay; the stream's
+ *      "hi maya", "happy birthday"; (⚑ S439: no fund — S415's "for Maya's name change" is gone, his ruling); dance · stay; the stream's
  *      own music. NO L, NO LAMBY, NO MECHANICS: nothing here is the system's, nothing is filed by the stream, it is never a
  *      trap and nothing in it is revealed as fake. A press is hers; with none, the chat carries on as if she stayed.
  *  12. THE SHUTDOWN (not a happy note). Because the system was only damaged, not gone: a thin grey band of its own lines across
@@ -49,8 +49,8 @@ import CLOSE_MESSAGE from '../../../data/strings/close_message.json';
 import UPDATES from '../../../data/strings/updates.json';
 
 const A4 = (ACTS as unknown as { act4: {
-  b11: { link: { url: string; title: string; sub: string }; fund: string; fundFrom: number; fundStep: number; friends: { junie: string; rae: string };
-    birthday: Said[]; gifts: Said[]; askSeconds: number; afterSeconds: number; lineSeconds: number; growSeconds: number };
+  b11: { link: { url: string; title: string; sub: string }; friends: { junie: string; rae: string };
+    birthday: Said[]; askSeconds: number; afterSeconds: number; lineSeconds: number; growSeconds: number };
   b12: { band: string[]; lineSeconds: number; glitchSeconds: number; glitchHz: number };
   b13: { junie: { text: string }; soon: { clip: string; seconds: number; parts: { text: string; at: number }[] }; titleSeconds: number };
   witness: { terminated: string };
@@ -185,8 +185,9 @@ function* beat11(c: E4Acts, hooks: ActFourHooks): Beat {
   if (got) playOnce('ui_press.mp3');
   if (choice === 'dance') { st.land(3); setStreamLight({ level: 1, color: PLACE.sun, screen: 1, snap: true }); }
   st.touch();
-  // ── the night carries on: the answers, the gifts for her name change, the room's own lines ──
-  const after: ChatLine[] = [...(got ? ST.answer[choice] ?? [] : []), ST.after[0], B11.gifts[0], ...ST.after.slice(1, 4), B11.gifts[1], ...ST.after.slice(4)];
+  // ── the night carries on: the answers, the room's own lines (⚑ S439: the two gifts for "her name change" are gone with the fund,
+  //   his ruling on the 28 Nov run, point 38: "she's already Maya, that would be conversion therapy") ──
+  const after: ChatLine[] = [...(got ? ST.answer[choice] ?? [] : []), ...ST.after];
   const t0 = c.t;
   let flareOff = choice === 'dance';
   while (after.length && c.t - t0 < B11.afterSeconds) {

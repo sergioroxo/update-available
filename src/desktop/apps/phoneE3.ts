@@ -38,6 +38,12 @@ const FORWARD_LABEL = m.group.forward;
 const VERA = 'Vera';
 const CASCADE = m.cascade as Msg[];
 type Live = Msg & { key: string };
+/** ⚑ S434 — Bea's card in the group (news[1], `link2`): its press keeps S434's id, `malta-open` */
+const BEA_CARD = 'n' + NEWS.findIndex((n) => n.kind === 'link2');
+/** ⚑ S439 (UiB job 41 A1; his 28 Nov "Yes to all three", job 40's call 1) — every Malta card in the group is a press that opens the
+ *  same preview: Bea's (`malta-open`, as S434 built it) and each forward of the link, the women's and her own
+ *  (`malta-open:<message key>`: c0, c1, c3, c7, c10, v). Every forward in the cascade is the Malta link (`link`); none is another card. */
+const maltaPress = (key: string): string => key === BEA_CARD ? 'malta-open' : `malta-open:${key}`;
 const LINK_VOTE = m.linkVote as { masthead: string; headline: string; fact: string; preview: string[] };   // S227 / M1: the never-drawn standfirst and tapHint are gone; ⚑ S426: its fact line (call 3); ⚑ S434: its preview's lines
 const BACKLOG = m.backlog as { from: string; time: string; text: string; register?: string; stampCard?: string; opens?: string; thread?: { time: string; text: string }[] }[];
 const UNLOCK_HINT = (m.home as unknown as Record<string, string>).unlockHint;
@@ -79,7 +85,7 @@ const OUTLINE_S = 1.5, REMOVING_S = 1.5, GREY_S = 1.0, REVIEW_GAP = 1.0, OUTLINE
  *  first outline (the reading rule, 2 s + 0.4 s a word: about 6.4 s); each removal is 4 s of steps and 1 s apart (was 2.9 + 0.4) */
 const REVIEW_LEAD = readHold([vera.removals.bar]);
 /** ⚑ S426 — what the review removes, in its order: Bea's card first (news[1]), then Bea's lines (news[0], news[2]), then Susan's
- *  (news[3]); Hanne's "read that again susan" is not about Malta in its words and stays. Then the first REVIEW_FORWARDS forwards
+ *  (news[3]); Hanne's "say it again susan" (S439; was "read that again susan") is not about Malta in its words and stays. Then the first REVIEW_FORWARDS forwards
  *  (Susan's, Hanne's), and it cannot keep up: the rest stay up. */
 const REVIEW_NEWS = ['n1', 'n0', 'n2', 'n3'];
 const REVIEW_FORWARDS = 2;
@@ -394,6 +400,8 @@ export class PhoneE3 {
   /** ⚑ S428 — "Review could not keep up." has been on her glass (the group in front of her once the forwards were in) */
   private endSeen = false;
   get endOnGlass(): boolean { return this.endSeen; }
+  /** ⚑ S439 (UiB job 41 B8; the 28 Nov run, P17) — seconds "Review could not keep up." has been on her glass once it came */
+  private endReadT = 0;
   /** ⚑ S428 (row 8) — she closed her Notes once her line was written: the phone locked (graceQueueLite then earns Nuala's message) */
   notesClosed = false;
   /** ⚑ S428 (row 9) — when she opened each of tonight's messages (era seconds), for its reading time */
@@ -667,6 +675,16 @@ export class PhoneE3 {
     //   Bea's news needs her eyes: its reading time counts while the group is on her glass (row 11).
     const onGlass = visible && this.screen === 'group';
     if (this.stage === 'after' && onGlass && !this.endSeen) { this.endSeen = true; this.bump(); }
+    // ⚑ S439 (UiB job 41 B8; the 28 Nov run, P17: "now it's stuck. So, what's happening?") — HER FORWARD ANSWERS THE END, WHENEVER SHE
+    //   MADE IT. The run's frames: at 10:28:32 "↪ Forward the link" was whole at the group's foot in the headset, his ray on it; at
+    //   10:28:38 her forward stood among theirs. He had forwarded while the forwards ran, and only a forward made after "Review could
+    //   not keep up." answered the end (S428 row 15), so the chip had gone and the update waited for her to close the group, which
+    //   nothing said. Now an earlier forward is her answer too: once the line has been on her glass for its reading time (the reading
+    //   rule, counted only while the group is in front of her), the update follows, as it does for a forward made after it.
+    if (this.endSeen && this.forwarded && !this.endAnswered && onGlass) {
+      this.endReadT += dt;
+      if (this.endReadT >= readHold([REVIEW_LOST])) { this.endAnswered = 'forward'; this.bump(); }
+    }
     if (this.stage === 'news') {
       if (this.newsPaused || this.newsHeld) return;
       this.newsT += dt;
@@ -1009,7 +1027,12 @@ export class PhoneE3 {
    *  only one of them wants anything from her. */
   private photoSprites: HTMLCanvasElement[] | null = null;
   private photoIndex = 0;
-  private photoPage = 0;
+  /** ⚑ S439 (UiB job 41 B12; the 28 Nov run, P11, frames 10:21:53–10:22:06: "What are these arrows under the photos? … Why are they
+   *  here?") — THE CAMERA ROLL ON ONE PAGE, NO ARROWS. The ‹ › under the photos stepped one photo at a time through four that were
+   *  all on the glass already (the page after showed three, then the bus ticket alone): there was nothing to page. Now every photo
+   *  she has is on the one grid (four: the evening no longer sends Orla's `after` message with a fifth; the grid would hold it), two
+   *  to a row, each row as tall as the glass allows (at most S362's 72 px); the arrows and their presses (`photos-prev`,
+   *  `photos-next`) are gone. */
   private drawPhotos(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     this.photoSprites ??= makeE3PhotoSprites(m.cameraRoll.busText);
     ctx.fillStyle = PHONE.surface; ctx.fillRect(0, 0, W, H);
@@ -1023,19 +1046,15 @@ export class PhoneE3 {
       ctx.fillText(this.photoDate(this.photoIndex), Math.max(52, x), y + size + 12);
     } else {
       const sprites = this.photoSprites.slice(0, this.evening.some(e => e.id === 'after') ? 5 : 4);
-      const perPage = H < 260 ? 2 : 4, pages = sprites.length;
-      this.photoPage = Math.min(this.photoPage, pages - 1);
-      sprites.slice(this.photoPage, this.photoPage + perPage).forEach((sprite, n) => {
-        const i = this.photoPage + n;
-        const size = Math.max(20, Math.min(H < 300 ? 56 : 72, H - top - 76));
-        const x = 12 + (n % 2) * 84, y = top + 12 + Math.floor(n / 2) * (size + 18);
+      // ⚑ S439 — all of them on the one page: two to a row, a row's photo and its date (18 px) fitting the glass under the app bar
+      const rows = Math.ceil(sprites.length / 2), ROW_GAP = 18;
+      const size = Math.max(20, Math.min(72, Math.floor((H - top - 12 - 10) / rows) - ROW_GAP));
+      sprites.forEach((sprite, i) => {
+        const x = 12 + (i % 2) * (size + 12), y = top + 12 + Math.floor(i / 2) * (size + ROW_GAP);
         ctx.drawImage(sprite, x, y, size, size);
         phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(this.photoDate(i), x, y + size + 5);
         this.rects.push({ x, y, w: size, h: size + 14, id: 'photo-' + i });
       });
-      phoneFont(ctx, 14); ctx.fillStyle = PHONE.tint;
-      if (this.photoPage > 0) { ctx.fillText(m.home.previousPage, 62, H - 22); this.rects.push({ x: 50, y: H - 32, w: 50, h: 30, id: 'photos-prev' }); }
-      if (this.photoPage < pages - 1) { ctx.fillText(m.home.nextPage, W - 24, H - 22); this.rects.push({ x: W - 50, y: H - 32, w: 50, h: 30, id: 'photos-next' }); }
     }
     ctx.restore();
   }
@@ -1319,6 +1338,8 @@ export class PhoneE3 {
     const w = W - 40 - RIGHT_PAD, x = W - RIGHT_PAD - w, h = this.cardH(ctx, msg, w);
     roundRect(ctx, x - 2, y - 2, w + 4, h + 4, 11, PHONE.bubbleOut);
     this.drawLinkCard(ctx, x, y, w, msg, false);
+    // ⚑ S439 (A1) — her own forward is the same Malta card: it opens the same preview (the review never reaches it)
+    this.rects.push({ x, y, w, h, id: maltaPress('v') });
     return { x, y, w, h };
   }
 
@@ -1350,8 +1371,10 @@ export class PhoneE3 {
     if (msg.kind === 'link' || msg.kind === 'link2') {
       const w = W - bx - RIGHT_PAD;
       this.drawLinkCard(ctx, bx, y, w, msg, grey);
-      // ⚑ S434 — Bea's card is a press now (his "Yes, a preview"), until the review greys it; the forwards' cards stay cards
-      if (msg.kind === 'link2' && !grey) this.rects.push({ x: bx, y, w, h: this.cardH(ctx, msg, w), id: 'malta-open' });
+      // ⚑ S434 — Bea's card is a press now (his "Yes, a preview"), until the review greys it. ⚑ S439 (UiB job 41 A1) — and so is
+      //   every Malta card the women forward: a card that looks the same works the same (maltaPress)
+      const key = (msg as Partial<Live>).key;
+      if (key && !grey) this.rects.push({ x: bx, y, w, h: this.cardH(ctx, msg, w), id: maltaPress(key) });
       return { x: bx, y, w, h: this.cardH(ctx, msg, w) };
     }
     phoneFont(ctx, 13);
@@ -1411,13 +1434,17 @@ export class PhoneE3 {
     }
   }
 
-  /** ⚑ S434 — Bea's card may be opened: it has landed, and the review has not greyed or removed it */
-  private get maltaCardOpenable(): boolean {
-    const k = NEWS.findIndex((n) => n.kind === 'link2');
-    if (k < 0 || this.newsN <= k) return false;
-    const key = 'n' + k;
+  /** ⚑ S434 — Bea's card may be opened: it has landed, and the review has not greyed or removed it. ⚑ S439 (A1) — any Malta card in
+   *  the group, by its message's key: a link card that has landed (hers once she has forwarded), not greyed or removed by the review */
+  private maltaOpenable(key: string): boolean {
+    const msg = this.liveMsgs().find((x) => x.key === key);
+    if (!msg || (msg.kind !== 'link' && msg.kind !== 'link2')) return false;
     return !this.removed.has(key) && !(this.reviewing?.key === key && this.reviewing.phase === 'grey');
   }
+  /** ⚑ S439 (A1) — the Malta card whose preview is open (its message's key), or null: Back stands that card whole in the thread */
+  private previewKey: string | null = null;
+  /** ⚑ S439 — the probes' handle: which card's preview is open */
+  get previewOf(): string | null { return this.screen === 'article' ? this.previewKey : null; }
   /** ⚑ S434 — what the preview drew, per canvas size (the Handset Window's 180 × 310, the phone in the room's 180 × 360): each line
    *  with its size and box, how many body lines, and any paragraph left out for want of room (none, by design). Probes read it. */
   previewViews: Record<string, { W: number; H: number; top: number; lines: { t: string; role: string; size: number; weight: number; x0: number; x1: number; y0: number; y1: number }[]; body: number; dropped: number }> = {};
@@ -1588,27 +1615,28 @@ export class PhoneE3 {
         // ⚑ S434 — the preview's Back: to the group, where she was (her scroll kept); the group in front of her again does what
         //   opening it does (the review asked for begins; what landed meanwhile is seen there)
         if (this.screen === 'article') {
-          const k = NEWS.findIndex((n) => n.kind === 'link2');
-          this.revealKey = k >= 0 && !this.removed.has('n' + k) ? 'n' + k : null;   // S434b: the card she tapped, whole in view
+          // S434b: the card she tapped, whole in view (⚑ S439: whichever Malta card it was; none once the review removed it)
+          const k = this.previewKey;
+          this.revealKey = k && !this.removed.has(k) ? k : null; this.previewKey = null;
           this.screen = 'group'; this.openGroup(true); return true;
         }
         // ⚑ S428 (row 15) — "Review could not keep up." seen, closing the group is one of her two ways on (the update follows)
         if (this.screen === 'group' && this.endSeen && !this.endAnswered) this.endAnswered = 'close';
         if (this.screen === 'photo') { this.screen = 'photos'; this.bump(); return true; } if (this.screen === 'photos' && this.photosFrom) { this.screen = this.photosFrom; this.photosFrom = null; this.bump(); return true; } this.screen = this.screen === 'group' || this.screen === 'message' || this.screen === 'evening' || this.personalOpen ? 'inbox' : 'home'; this.openMessage = null; this.bump(); return true;
       case 'platform': this.screen = 'platform'; this.bump(); return true;
-      case 'photos-prev': this.photoPage--; this.bump(); return true;
-      case 'photos-next': this.photoPage++; this.bump(); return true;
-      case 'photos': this.photosFrom = null; this.photoPage = 0; this.screen = 'photos'; this.bump(); return true;
+      // (⚑ S439 — `photos-prev` / `photos-next` are gone with the camera roll's arrows: every photo is on its one page)
+      case 'photos': this.photosFrom = null; this.screen = 'photos'; this.bump(); return true;
       // ⚑ S362 / H45 — from a message about a photo: the camera roll, and Back returns to the thread it came from
-      case 'open-photos': this.photosFrom = this.screen; this.photoPage = 0; this.screen = 'photos'; this.bump(); return true;
+      case 'open-photos': this.photosFrom = this.screen; this.screen = 'photos'; this.bump(); return true;
       case 'open-photo-4': this.photosFrom = this.screen; this.photoIndex = 4; this.screen = 'photo'; this.bump(); return true;
       case 'walk': this.screen = 'walk'; this.bump(); return true;
       // ⚑ S434 (UiB job 40 Part B item 3; his "Yes, a preview") — her tap on Bea's card: its preview, the messenger's own link reader,
       //   in the phone. Only while the card is hers to read (landed, not greyed or removed by the review); it files nothing (Malta
       //   files nothing), reads nothing (the last message's reading time counts only in the thread) and holds nothing back.
+      //   ⚑ S439 (UiB job 41 A1) — every Malta card in the group, by the same rules: `malta-open` (Bea's) or `malta-open:<key>`
+      //   (each forward, the women's and her own; default below)
       case 'malta-open':
-        if (this.screen !== 'group' || !this.maltaCardOpenable) return true;
-        this.screen = 'article'; this.banner = this.bannerFromGroup ? null : this.banner; this.bannerFromGroup = false; this.bump(); return true;
+        return this.openPreview(BEA_CARD);
       // ⚑ S426 (beat 14; his call 4) — her forward, one press: it lands among theirs, a link with no words, and it stays (the review
       //   never reaches it). Nothing is filed. (S332's reply, `reply-bea`, is retired: 17847974.)
       case 'forward-link':
@@ -1618,6 +1646,7 @@ export class PhoneE3 {
         this.scrollO = null; this.userScrolled = false; this.unseen = 0;   // her own forward, seen where it lands
         playOnce('phone_msg_2016.mp3'); this.bump(); return true;
       default:
+        if (r.id.startsWith('malta-open:')) return this.openPreview(r.id.slice(11));
         if (r.id.startsWith('evening:')) { this.openEvening(r.id.slice(8)); return true; }
         if (r.id.startsWith('photo-')) { this.photoIndex = Number(r.id.slice(6)); this.screen = 'photo'; this.bump(); return true; }
         if (r.id.startsWith('read-')) {
@@ -1629,6 +1658,13 @@ export class PhoneE3 {
         }
         return false;
     }
+  }
+  /** ⚑ S434 / S439 — a Malta card's preview, on her tap: only from the group, only while that card is hers to read (landed, not greyed
+   *  or removed by the review). The same link reader for every card; nothing on the monitor, nothing filed, nothing held back. */
+  private openPreview(key: string): boolean {
+    if (this.screen !== 'group' || !this.maltaOpenable(key)) return true;
+    this.previewKey = key;
+    this.screen = 'article'; this.banner = this.bannerFromGroup ? null : this.banner; this.bannerFromGroup = false; this.bump(); return true;
   }
 
   /** `floppy` is owned by the era, not by this module — it returns false so the

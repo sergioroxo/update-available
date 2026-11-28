@@ -16,9 +16,9 @@ import ACTS from '../../../data/dialog/s4_acts.json';
 import BALL from '../../../data/dialog/s4_ball.json';
 import V3DATA from '../../../data/dialog/s4_v3.json';
 
-export interface Said { who: string; text: string; gift?: boolean }
+export interface Said { who: string; text: string }
 export type ChatLine = Said & { sys?: boolean; mark?: 'joined' | 'ask' };
-const A4 = (ACTS as unknown as { act4: { b11: { fund: string; fundFrom: number; fundStep: number; friends: { junie: string; rae: string } } } }).act4;
+const A4 = (ACTS as unknown as { act4: { b11: { friends: { junie: string; rae: string } } } }).act4;
 const B11 = A4.b11;
 const KETTLE_NAME = (ACTS as unknown as { screen: { apps: Record<string, string> } }).screen.apps.kettle;
 /** the people's chat and the stream's own words (the retired stream space's data, kept live: s4_ball.json `stream`) */
@@ -31,9 +31,12 @@ const TITLE = (V3DATA as unknown as { fundraiser: { title: string } }).fundraise
 /** the stream's own frame rate: a stream's low steps, not the room's frames. In the room each step re-sends only the picture's
  *  own plane (960 × 660, era3Devices `streamPic`): ≈ 15 MB a second at 6, where the whole monitor at 6 measured 64–82 */
 export const STREAM_HZ = 6;
-const BAR = 24, FUND = 24, CHAT_W = 222;
+/** ⚑ S439 (UiB job 41 B19; his ruling on the 28 Nov run, point 38: "she's already Maya, that would be conversion therapy") — the fund's
+ *  strip under the bar ("for Maya's name change", FUND = 24 px, a bar a gift filled) is gone: the picture and the chat begin under the
+ *  stream's own bar. 3a96a24b holds the strip. */
+const BAR = 24, CHAT_W = 222;
 /** ⚑ the picture's rect on the monitor's 710 × 384 (the room puts its plane exactly here: era3Devices `streamPic`) */
-export const PICTURE = { x: 4, y: BAR + FUND + 2, w: 710 - CHAT_W - 8, h: 384 - (BAR + FUND + 2) - 4 } as const;
+export const PICTURE = { x: 4, y: BAR + 2, w: 710 - CHAT_W - 8, h: 384 - (BAR + 2) - 4 } as const;
 /** the light's colour for each of the stream's shots (theme hexes only): it changes with the cut, never flashes */
 export const SHOT_LIGHT: Record<StreamShot, string> = { wide: PLACE.textileHi, walker: PLACE.sun, crowd: CAL_2026.transPink, lights: PLACE.rugHi };
 
@@ -51,13 +54,11 @@ export class StreamCover {
   /** the stream's clock (its picture), stepped at STREAM_HZ */
   private t = 0;
   private frame = -1;
-  /** the chat so far, the count, the fund */
+  /** the chat so far, the count (⚑ S439: no fund) */
   chat: ChatLine[] = [];
   /** the night's lines not yet said when the system comes back (they go on under its band) */
   rest: ChatLine[] = [];
   count = ST.count;
-  fund = B11.fundFrom;
-  lastGift = '';
   /** Rae's candles are lit (from "maya joined") */
   candles = false;
   /** her two presses are up */
@@ -86,7 +87,7 @@ export class StreamCover {
   /** back to before the stream (a review jump, the acts begun again) */
   reset(): void {
     this.on = false; this.grow = 0; this.growFrom = null; this.t = 0; this.frame = -1; this.chat = []; this.rest = []; this.count = ST.count;
-    this.fund = B11.fundFrom; this.lastGift = ''; this.candles = false; this.asking = false; this.choice = null; this.landingUntil = -1;
+    this.candles = false; this.asking = false; this.choice = null; this.landingUntil = -1;
     this.band = null; this.terminated = false; this.frozenAt = -1; this.glitch = 0; this.dark = false;
     this.junie = null; this.lWords = null; this.title = null; this.junieCursor = null; this.hits = []; this.version++;
   }
@@ -122,7 +123,6 @@ export class StreamCover {
   say(l: ChatLine): void {
     this.chat.push(l);
     if (this.chat.length > 40) this.chat.shift();
-    if (l.gift) { this.fund = Math.min(0.97, this.fund + B11.fundStep); this.lastGift = l.who; }
     this.version++;
   }
 
@@ -157,18 +157,10 @@ export class StreamCover {
     const watching = ST.watching.replace('{n}', String(this.count));
     setFont(ctx, 11); ctx.fillStyle = this.count > ST.count ? PLACE.textileHi : ERA4.textHi;
     ctx.fillText(watching, W - 10 - Math.ceil(ctx.measureText(watching).width), 7);
-    // ── the fund: "for Maya's name change", a bar that fills a hair at each gift (no total, no thanks, no score) ──
-    px(ctx, 0, BAR, W, FUND, ERA4.panelHi);
-    setFont(ctx, 11); ctx.fillStyle = ERA4.textHi; ctx.fillText(B11.fund, 10, BAR + 6);
-    const fx = 22 + Math.ceil(ctx.measureText(B11.fund).width), gift = this.lastGift ? `✓ ${this.lastGift}` : '';
-    setFont(ctx, 10);
-    const gw = gift ? Math.ceil(ctx.measureText(gift).width) + 12 : 0, fw = W - fx - 12 - gw;
-    pill(ctx, fx, BAR + 9, fw, 6, ERA4.rule);
-    pill(ctx, fx, BAR + 9, Math.max(6, Math.round(fw * this.fund)), 6, PLACE.textileHi);
-    if (gift) { ctx.fillStyle = PLACE.textileHi; ctx.fillText(gift, W - 10 - gw + 12, BAR + 7); }
+    // (⚑ S439 — the fund's strip, "for Maya's name change" and its bar, is gone: his ruling, run point 38)
     // ── the picture: the community and TransJesus dancing, wordless (on its own plane over the monitor while it moves, in the
     //   room: here only the ground under it; drawn here when it is still, frozen, growing, or there is no room) ──
-    const top = BAR + FUND + 2, pw = W - CHAT_W - 8, ph = H - top - 4, pic: Rect = { x: 4, y: top, w: pw, h: ph };
+    const top = BAR + 2, pw = W - CHAT_W - 8, ph = H - top - 4, pic: Rect = { x: 4, y: top, w: pw, h: ph };
     if (this.planeOn && !scaled) px(ctx, pic.x, pic.y, pic.w, pic.h, ERA4.field);
     else this.paintPicture(ctx, pic, t);
     // SESSION TERMINATED, as built: the system's card over the frozen picture

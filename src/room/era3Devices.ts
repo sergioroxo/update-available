@@ -1194,7 +1194,7 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
    * monitor (beat 11), and its picture moves at the stream's own steps; drawn into the monitor's canvas, each step re-sent the
    * whole 2130 × 1152 texture (2840 × 1536 in a headset): measured 46–82 MB a second. So the picture is a child plane of the
    * monitor's glass, exactly over the picture's rect (streamCover.ts `PICTURE`), 4 mm in front of it, with its own 960 × 660
-   * canvas; the monitor is re-sent only when its own parts change (the chat, the count, the fund). It follows the glass
+   * canvas; the monitor is re-sent only when its own parts change (the chat, the count; ⚑ S439: no fund). It follows the glass
    * wherever it goes (the headset's ×1.2, the Close switching it off), is never pressed (nothing on the picture is a control;
    * presses go to the monitor's rects), and is on only while the picture moves: frozen, torn, dark or growing, the monitor
    * draws the picture itself. One draw call, while it is on.

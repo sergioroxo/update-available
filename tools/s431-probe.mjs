@@ -424,7 +424,9 @@ if (result.checks.find((c) => c.id === 'reach')?.ok && RUN !== 'xr-letgo') {
       if (MODE === 'phone') for (let i = 0; i < 120 && (await q(() => !!window.__camPose?.().driven)); i++) await ff(page, 0.1);
       const g = await flatGeo();
       result.flatGeo = g;
-      if (MODE === 'phone') check('C3-flat', 'phone (S435): the set to the LEFT of the monitor, the view taken to it; never over the Handset Window', g.fitted?.band === 'left' && !g.overHandset && g.set.x0 >= 0 && g.set.x1 <= view.width, g);
+      // ⚑ S439 (UiB job 41 A3) — taken to it, the set may pass the view's edges (its ears and tuft): its glass stays whole in the view
+      if (MODE === 'phone') check('C3-flat', 'phone (S435; S439: past the edges, its glass whole): the set to the LEFT of the monitor, the view taken to it; never over the Handset Window', g.fitted?.band === 'left' && !g.overHandset
+        && (g.fitted?.past ? g.glass.x0 >= 0 && g.glass.x1 <= view.width : g.set.x0 >= 0 && g.set.x1 <= view.width), g);
       else check('C3-flat', 'computer: the set where it stood before this job (S424/S425: beside, never over the monitor or the Handset Window)', !g.overMonitorGlass && !g.overHandset, g);
       await shot('02', 'set-beside');
     }

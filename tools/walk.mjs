@@ -241,7 +241,8 @@ const PREFER = [
   // ⚑ S426 — and her forward in the group (only ever a candidate with --forward yes: guidedAllows)
   // ⚑ S433 (UiB job 40) — and GracePlatform's welcome after Sign in: Show me around / Next on each card (`welcome-next`), the one
   //   press each of its steps waits for (Lambient's question inside it is answered by the /allow/ tier below)
-  /^vera-send$|^memory-look$|^memory-see$|^vera-kit-approve$|^vera-take-down$|^mirror:forward-link$|^welcome-next$/i,
+  // ⚑ S439 (UiB job 41 B5) — See what you wrote (`memory-see`) is gone: the memory page is one page; Look back, then Close
+  /^vera-send$|^memory-look$|^vera-kit-approve$|^vera-take-down$|^mirror:forward-link$|^welcome-next$/i,
   /^vera-send-close$|^memory-close$|^vera-kit-close$/i,
   // ⚑ S245 — the opening film (96 s) is MANDATORY and has no Skip: Show me is the only way on, and the walker sits
   //   the whole film out (stallCap below; the scripted entrance waits for the step after it).

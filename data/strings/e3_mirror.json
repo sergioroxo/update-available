@@ -23,10 +23,11 @@
     },
     "page": {
       "label": "Vera · 2014",
-      "hint": "Her story as it was published. See what you wrote turns the page to her own words. Close returns to the board.",
+      "hint": "Her story as it was published, and beside it her own words, the cuts in red. Close returns to the board.",
+      "_retiredS439": "⚑ S439 (UiB job 41 B5; his \"It could just be one panel\") — `hint` was \"Her story as it was published. See what you wrote turns the page to her own words. Close returns to the board.\" (one page now: no press turns it).",
       "_retiredS434": "⚑ S434 (UiB job 40 Part B item 1) — `hint` was \"Her story as it was published, then her own words. Close returns to the board.\" (the page turned by itself; it waits for her press now)."
     },
-    "pageOwn": {
+    "_retiredS439pageOwn": {
       "label": "Vera · 2014",
       "hint": "Her own words, as she sent them in 2014. Close returns to the board."
     },

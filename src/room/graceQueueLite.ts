@@ -748,7 +748,7 @@ export class GraceQueueLite {
   private mode: Mode = 'dark';
   private veraPage: 'send' | 'record' | 'kit' | null = null;   // ⚑ S426: 'removals' (the Review page) retired
   /** ⚑ S425 — the memory page has turned to her own words (See what you wrote, or the piece's turn) */
-  private recordSent = false;
+  /* (⚑ S439 — `recordSent`, the page turned to her own words, is retired: both are on the one page) */
   /** ⚑ S425 (UiB job 35 Part D, Act II, storyboard beat 8; 16-13/16-14) — KINDREDRAFT'S MEMORY CARD over the board: 'offer'
    *  (Look back · Not now), 'again' (after Not now, Look back alone), or null. (Was `storyOffer`, the Install card with its typed
    *  DRAFT box: retired, 76d0671d holds it.) */
@@ -756,7 +756,7 @@ export class GraceQueueLite {
   /** she said Not now (it works once); ⚑ S428: whether she has left the board since (the card comes back on her return: row 5b) */
   private memoryDeclined = false;
   private memoryLeft = false;
-  /** ⚑ S425 (beat 9) — seconds the memory page has shown its current face (the published story, or her own words: `recordSent`) */
+  /** ⚑ S425 (beat 9) — seconds the memory page has been open (⚑ S439: one page, her story as published and her own words together) */
   private memoryT = 0;
   /** ⚑ S425 (beat 10, felt) — her Notes. ⚑ S428 (UiB job 38 A2 rows 6–9), each stage on her act: 'idle' (the memory page not yet
    *  closed), 'notice' (she closed it: the Notes notification is on her phone), 'notes' (she opened it: her Notes, her line typing
@@ -1382,7 +1382,7 @@ export class GraceQueueLite {
     }
     if (this.memoryStage === 'notes') return at('notes', glass('notes') ? null : 'notes', true);
     if (this.memoryStage === 'notice') return at('notesNotice', 'notice', true);
-    if (this.veraPage === 'record') return at(this.recordSent ? 'pageOwn' : 'page', null, false);   // ⚑ S434: turned only by her press
+    if (this.veraPage === 'record') return at('page', null, false);   // ⚑ S439: one page (S434's `pageOwn`, the turned page, retired)
     if (this.memoryCard) return at('card', offBoard ? 'board' : null, false);
     if (this.memoryDeclined && !veraDay.recordOpened) return at('again', 'again', false);
     if (this.memoryDue) return at('card', 'board', false);
@@ -2669,19 +2669,14 @@ export class GraceQueueLite {
   /** ⚑ S425 (storyboard beat 9) — Look back: Kindredraft's page opens on her story as GracePlatform published it. The record is
    *  quiet while it is up (no guide, glow or music), and the phone holds its messages (her Notes come here, beat 10). */
   private openMemory(): void {
-    this.memoryCard = null; this.veraPage = 'record'; this.recordSent = false; this.memoryT = 0;
+    this.memoryCard = null; this.veraPage = 'record'; this.memoryT = 0;
     this.phone.bannersHidden = true;
     veraDay.recordOpened = true; veraDay.quiet = true;
     this.lambyGuide?.press('lg-x'); this.startPanel.close(); this.pauseOpen = false;
     this.bump();
   }
-  /** ⚑ S425 — the page turns to her own words as she sent them, the cuts struck through. ⚑ S434: on her press alone (See what you
-   *  wrote); the piece's own turn, once the published story had had its reading time, is retired (his "The automatic is 2026") */
-  private turnMemory(): void {
-    if (this.veraPage !== 'record' || this.recordSent) return;
-    this.recordSent = true; this.memoryT = 0;
-    this.bump();
-  }
+  /* (⚑ S439 — S425's turn of the page to her own words, `turnMemory`, and S434's press for it, See what you wrote (`memory-see`), are
+   *  retired: her story as published and her own words are on the one page (drawMemoryPage). 3a96a24b holds them.) */
   /** ⚑ S425 — Close on the memory page: back to the board. ⚑ S428 (UiB job 38 A2 row 6) — and a Notes notification on her phone (her
    *  Notes no longer open by themselves after a breath; she opens them, row 7). */
   private closeMemory(): void {
@@ -2727,7 +2722,7 @@ export class GraceQueueLite {
   }
   /** ⚑ S425 — the probes' handle on Act II (read-only) */
   get memoryState(): Record<string, unknown> {
-    return { card: this.memoryCard, declined: this.memoryDeclined, page: this.veraPage === 'record' ? (this.recordSent ? 'own' : 'published') : null,
+    return { card: this.memoryCard, declined: this.memoryDeclined, page: this.veraPage === 'record' ? 'both' : null,
       pageT: Math.round(this.memoryT * 10) / 10, stage: this.memoryStage, slide: 0, notes: this.phone.notesNow };
   }
 
@@ -2756,74 +2751,82 @@ export class GraceQueueLite {
     this.rects.unshift({ x: lx, y: by, w: lw, h: bh, id: 'memory-look' });
   }
 
-  /** ⚑ S425 (storyboard beat 9; 16-14) — KINDREDRAFT'S MEMORY PAGE, "Vera · 2014". First her story as GracePlatform published it (as
-   *  built), on its paper, and under it, small, the rule it was edited with (Lesson 1's); See what you wrote · Close. Turned, her
-   *  own words as she sent them, the cuts struck through in the same red as Renata's (S386's own cut, moved here from the end of
-   *  Lesson 1), ⚑ S426: on one paper in the middle (S425's left half, for the Handset Window coming over the right, is retired:
-   *  her Notes open in the window's own column, beside the page); then Close alone. The buttons sit at the left, never under the window. Felt reading: no guide, glow, audio or filing.
-   *  (S307's record — As published / As sent, the filed tag, the mentor's note, the footer, Next, Close record — is retired:
-   *  veraSurfaces `drawVeraArchive` at 76d0671d.) */
+  /** ⚑ S425 (storyboard beat 9; 16-14) — KINDREDRAFT'S MEMORY PAGE, "Vera · 2014". (S425: her story as GracePlatform published it,
+   *  then, turned, her own words as she sent them, the cuts struck through in the same red as Renata's (S386's own cut, moved here from
+   *  the end of Lesson 1); S426: on one paper in the middle; S434: turned only by her press, See what you wrote.) Felt reading: no
+   *  guide, glow, audio or filing. (S307's record — As published / As sent, the filed tag, the mentor's note, the footer, Next, Close
+   *  record — is retired: veraSurfaces `drawVeraArchive` at 76d0671d.)
+   *  ⚑ S439 (UiB job 41 B5; his call on the 28 Nov run, C15: "Maybe this doesn't need to be a two button. It could just be one panel …
+   *  so we can reduce the amount of clickings"; his "Yes to all three") — ONE PAGE: her story as published and her own words side by
+   *  side, each on its paper under a small label (`publishedLabel`, `ownLabel`): the published story on the left with the rule it was
+   *  edited with under it, her own words on the right with the platform's cuts struck through in red. See what you wrote is gone;
+   *  Close alone, on the page's right (S429 C4). Both papers the same height, the type as large as the page lets both fit (14 down to
+   *  11); a line is never cut. `memoryView` is the probes' handle on what was drawn. */
+  memoryView: { size: number; page: { x: number; y: number; w: number; h: number }; papers: { x: number; y: number; w: number; h: number }[];
+    lines: { t: string; paper: number; x0: number; x1: number; y0: number; y1: number }[]; labels: { t: string; x: number; y: number }[]; edited: { y0: number; y1: number }; close: { x: number; y: number; w: number; h: number } } | null = null;
   private drawMemoryPage(ctx: CanvasRenderingContext2D, a: aero.AeroContent): void {
-    const M = vera.memory, x = a.x + 12, w = a.w - 24;
+    const M = vera.memory as typeof vera.memory & { publishedLabel: string; ownLabel: string }, x = a.x + 12, w = a.w - 24;
     px(ctx, a.x, a.y, a.w, a.h, ERA3.sysBand);
     px(ctx, a.x, a.y, a.w, 39, ERA3.titleA);
     studioFont(ctx, 18, true); ctx.fillStyle = ERA3.titleText; ctx.fillText(vera.visual.archiveBrand, x, a.y + 7);
     studioFont(ctx, 13); const tw = Math.ceil(ctx.measureText(vera.visual.archiveTitle).width);
     ctx.fillText(vera.visual.archiveTitle, a.x + a.w - 12 - tw, a.y + 11);
-    const top = a.y + 54, bh = 28, by = a.y + a.h - bh - 4;
+    const top = a.y + 50, bh = 28, by = a.y + a.h - bh - 4;
     const paper = (px0: number, py0: number, pw: number, ph: number): void => {
       px(ctx, px0 + 2, py0 + 2, pw, ph, ERA3.glassEdge); px(ctx, px0, py0, pw, ph, ERA3.white); px(ctx, px0, py0, pw, 1, ERA3.glassEdge);
     };
-    let pw: number, px0: number, bottom: number;
-    if (!this.recordSent) {
-      // her story as it was published: one paper, in the middle, at a reading size
-      pw = Math.min(430, w - 16); px0 = a.x + Math.floor((a.w - pw) / 2);
-      studioFont(ctx, 14); const lines = wrapText(ctx, vera.record.publishedText, pw - 32);
-      const ph = 26 + lines.length * 21;
-      paper(px0, top, pw, ph);
-      ctx.fillStyle = ERA3.ink; lines.forEach((ln, i) => ctx.fillText(ln, px0 + 16, top + 14 + i * 21));
-      bottom = top + ph;
-    } else {
-      // her own words as she sent them, the cuts struck through — ⚑ S426 (his 24 Nov: "misaligned and on top of another layer"): on
-      //   one paper in the middle, at the published story's width, as the page's other face (S425 kept the page's right half for the
-      //   Handset Window coming over it; the window stays in its column now)
-      pw = Math.min(430, w - 16); px0 = a.x + Math.floor((a.w - pw) / 2);
-      const runs: TextRun[] = vera.ownCut.runs.map(r => ({ text: r.t, state: r.cut ? 'cut' : 'kept' }));
-      const room = by - 30 - top - 28;
-      let size = 15, lines: TextRun[][] = [];
-      for (; size >= 11; size--) { studioFont(ctx, size); lines = this.wrapRuns(ctx, runs, pw - 36); if (lines.length * (size + 6) <= room) break; }
-      const ph = 28 + lines.length * (size + 6);
-      paper(px0, top, pw, ph);
-      px(ctx, px0 + 12, top + 12, 3, ph - 24, ERA3.memberSpine);
-      lines.forEach((line, i) => {
-        let lx = px0 + 24; const ly = top + 14 + i * (size + 6);
-        for (const part of line) {
-          const tw2 = ctx.measureText(part.text).width;
-          ctx.fillStyle = part.state === 'cut' ? ERA3.alarm : ERA3.ink;
-          ctx.fillText(part.text, lx, ly);
-          if (part.state === 'cut') {   // the strike starts at the word, not at the space before it
-            const lead = ctx.measureText(part.text.match(/^\s*/)?.[0] ?? '').width;
-            px(ctx, Math.round(lx + lead), ly + Math.round(size / 2), Math.round(tw2 - lead), 1, ERA3.alarm);
-          }
-          lx += tw2;
+    // the two papers, side by side in the page's width: the published story left, her own words right
+    const GAP = 14, LABEL = 19, EDIT_STEP = 14;
+    const pw = Math.floor((Math.min(w, 600 + GAP) - GAP) / 2), px0 = a.x + Math.floor((a.w - (2 * pw + GAP)) / 2), px1 = px0 + pw + GAP;
+    studioFont(ctx, 11); const edited = wrapText(ctx, M.editedWith, pw);
+    const py = top + LABEL, room = by - 8 - (8 + edited.length * EDIT_STEP) - py;
+    const runs: TextRun[] = vera.ownCut.runs.map(r => ({ text: r.t, state: r.cut ? 'cut' : 'kept' }));
+    let size = 14, pub: string[] = [], own: TextRun[][] = [], ph = 0;
+    const lay = (sz: number): void => {
+      studioFont(ctx, sz); pub = wrapText(ctx, vera.record.publishedText, pw - 28); own = this.wrapRuns(ctx, runs, pw - 36);
+      ph = 24 + Math.max(pub.length, own.length) * (sz + 6);
+    };
+    for (; size > 11; size--) { lay(size); if (ph <= room) break; }
+    if (size === 11) lay(11);
+    const step = size + 6;
+    const lines: { t: string; paper: number; x0: number; x1: number; y0: number; y1: number }[] = [];
+    // the labels over the papers, small, in the page's own grey
+    studioFont(ctx, 11, true); ctx.fillStyle = ERA3.greyDk;
+    ctx.fillText(M.publishedLabel, px0, top); ctx.fillText(M.ownLabel, px1, top);
+    paper(px0, py, pw, ph); paper(px1, py, pw, ph);
+    // her story as GracePlatform published it
+    studioFont(ctx, size); ctx.fillStyle = ERA3.ink;
+    pub.forEach((ln, i) => {
+      const ly = py + 12 + i * step; ctx.fillText(ln, px0 + 14, ly);
+      lines.push({ t: ln, paper: 0, x0: px0 + 14, x1: Math.round(px0 + 14 + ctx.measureText(ln).width), y0: ly, y1: ly + size + 3 });
+    });
+    // her own words as she sent them, the platform's cuts struck through in red
+    px(ctx, px1 + 12, py + 12, 3, ph - 24, ERA3.memberSpine);
+    own.forEach((line, i) => {
+      let lx = px1 + 24; const ly = py + 12 + i * step;
+      for (const part of line) {
+        const tw2 = ctx.measureText(part.text).width;
+        ctx.fillStyle = part.state === 'cut' ? ERA3.alarm : ERA3.ink;
+        ctx.fillText(part.text, lx, ly);
+        if (part.state === 'cut') {   // the strike starts at the word, not at the space before it
+          const lead = ctx.measureText(part.text.match(/^\s*/)?.[0] ?? '').width;
+          px(ctx, Math.round(lx + lead), ly + Math.round(size / 2), Math.round(tw2 - lead), 1, ERA3.alarm);
         }
-      });
-      bottom = top + ph;
-    }
+        lx += tw2;
+      }
+      lines.push({ t: line.map((p) => p.text).join(''), paper: 1, x0: px1 + 24, x1: Math.round(lx), y0: ly, y1: ly + size + 3 });
+    });
+    // under the published story, small: the rule it was edited with (Lesson 1's)
     studioFont(ctx, 11); ctx.fillStyle = ERA3.greyDk;
-    wrapText(ctx, M.editedWith, pw).forEach((ln, i) => ctx.fillText(ln, px0, bottom + 10 + i * 15));
-    // her two presses: See what you wrote at the page's left, until the page has turned; Close at the page's RIGHT in both states
-    //   (⚑ S429, UiB job 38 C4; his 26 Nov: "the button should be on the right side and not on the left": it slid into See's place
-    //   on the left when the page turned)
+    const ey = py + ph + 8;
+    edited.forEach((ln, i) => ctx.fillText(ln, px0, ey + i * EDIT_STEP));
+    // Close, alone, at the page's right (⚑ S429 C4; his 26 Nov: "the button should be on the right side and not on the left")
     studioFont(ctx, 12);
-    if (!this.recordSent) {
-      const sw = Math.ceil(ctx.measureText(M.see).width) + 30;
-      aero.button(ctx, x, by, sw, bh, M.see, { primary: true, size: 12 });
-      this.rects.push({ x, y: by, w: sw, h: bh, id: 'memory-see' });
-    }
     const cw = Math.ceil(ctx.measureText(M.close).width) + 34, bx = x + w - cw;
-    aero.button(ctx, bx, by, cw, bh, M.close, { primary: this.recordSent, size: 12 });
+    aero.button(ctx, bx, by, cw, bh, M.close, { primary: true, size: 12 });
     this.rects.push({ x: bx, y: by, w: cw, h: bh, id: 'memory-close' });
+    this.memoryView = { size, page: { x: a.x, y: a.y, w: a.w, h: a.h }, papers: [{ x: px0, y: py, w: pw, h: ph }, { x: px1, y: py, w: pw, h: ph }], lines,
+      labels: [{ t: M.publishedLabel, x: px0, y: top }, { t: M.ownLabel, x: px1, y: top }], edited: { y0: ey, y1: ey + edited.length * EDIT_STEP }, close: { x: bx, y: by, w: cw, h: bh } };
     // the evening still comes: the campaign kit's pop-in, over the still page (Act III's first beat, as built)
     if (this.kitPopin) this.drawKitPopin(ctx, a);
   }
@@ -4334,14 +4337,13 @@ export class GraceQueueLite {
     const vh = this.rects.find(rr => hit(rr, x, y));
     if (vh?.id === 'welcome-next') { this.startMap.close(); this.welcomeNext(); return; }   // ⚑ S433 — the welcome's Next (and its Show me around)
     if (vh?.id === 'testimony-prev' || vh?.id === 'testimony-next') { this.submissionPage += vh.id === 'testimony-next' ? 1 : -1; this.bump(); return; }
-    // ⚑ S425 (Act II) — the memory: Look back, Not now (once; logged), See what you wrote, Close
+    // ⚑ S425 (Act II) — the memory: Look back, Not now (once; logged), Close (⚑ S439: See what you wrote is gone, one page)
     if (vh?.id === 'memory-look') { this.openMemory(); return; }
     if (vh?.id === 'memory-notnow') {
       this.memoryCard = null; this.memoryDeclined = true; this.memoryLeft = false;
       if (!ledger.records.includes('e3-memory-notnow')) ledger.records.push('e3-memory-notnow');
       this.bump(); return;
     }
-    if (vh?.id === 'memory-see') { this.turnMemory(); return; }
     if (vh?.id === 'memory-close') { this.closeMemory(); return; }
     if (vh?.id === 'kit-popin-open') { this.openKit(); return; }
     // (S332's Close record — Nuala earned on it, the kit pending — is retired at S425: Nuala's message lands after her Notes,
