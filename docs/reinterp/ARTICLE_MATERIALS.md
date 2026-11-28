@@ -63,6 +63,9 @@ ARTICLE_COMPANION; this file only says where things are.*
 
 | document | topic |
 |---|---|
+| `docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md` · `RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md` | S357hn/hs/ht (28–29 Nov; his "quite deep and throgrough so later we can make actual composition of images of the before and after"): every screen's real period references (archived addresses), then **§6/Lineage: where each screen came from** (first seen, how it changed, his words, earlier pictures on disk, the before/after pair to compose) for 41 + 48 screens, and the proposals that went into jobs 42–44. The strongest lineage strips for the article are listed at the end of the 2016/2026 file. |
+| `docs/reinterp/RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005_2026-11-29.md` | S357hv: the rainbow and other LGBT+ symbols on ex-gay and ministry pages, 1996–2005 (intent stated once, "Taking Back the Rainbow", 1999; the same rainbow file on Exodus International's and Courage's home pages; a counter-observance on National Coming Out Day's date); companion note 29 Nov. |
+| `docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md` §9 | S357hr: the sources re-read at their pages at his word (E3–E22), with every correction listed; the Cass Review's own words found (para 11.4, p. 150). |
 | `docs/reinterp/RESEARCH_CONLEY_LIA_2026-11-10.md` | Garrard Conley on Love in Action (Insider, 2025; transcript read): the map of safe places, and 18 other points mapped to the piece's beats |
 | `docs/reinterp/HEADSET_SESSION_2026-11-10.md` + `HEADSET_TRIAGE_2026-11-10.md` | His evening headset session observed through the Quest's cast (method: an observer session, frames every 4 s, his dictated notes), and its sort into H01–H51 with his decisions (keep the seat, to the side). Its frames were deleted 23 Nov: 10 kept for the article in `research/article-images-2026-11-10/headset-session-frames/` (README lists them). |
 | `docs/reinterp/RESEARCH_COMMONS_STREAM_2026-11-10.md` | AI-Jesus livestreams, Trans Academy, Freeman & Acena's embodied visibility |
@@ -276,6 +279,8 @@ documents before the article says anything about them. The earlier versions are 
 
 | where | what |
 |---|---|
+| `research/moodboards-2026-11-28/` (MANIFEST.md; per era; `rainbow-and-symbols-1996-2005/`) | **the period web references saved as pictures** (29 Nov, his "hope you are saving the images and the gifs for later"): screenshots of the archived pages without the archive's toolbar, and the period GIFs; reference only, not for publication without a rights check |
+| `~/Documents/YUHF-research-archive/main-uncommitted-2026-11-29/` (17 MB; README inside) | **the original build's June–July 2026 work that was never committed** (found by the lineage pass, 29 Nov): 146 files from `~/update-available` (2003's and 2016's first versions, the June docs), with the uncommitted edits as patches; the original folder untouched |
 | `~/Documents/Shame Database/` (1,164 files) | his source library; *The Hate Review* is at `Relevant/Part 12/c/` |
 | `~/Documents/YUHF-conversations-archive/<date>/` (2026-11-09, 2026-11-10) | every project conversation (personal, UiB, Codex), for the method section; private |
 | `research/codex-conversations-2026/` (INDEX.md + 599 files, 81 MB) | **every Codex conversation on this Mac, 19 Mar – Nov 2026, made readable** (26 Nov, S357gm): his words and Codex's replies, tool calls left out; exported from `~/.codex/sessions/2026/*.jsonl.zst`; includes the pre-repository sister games (JUST CHANGE, Turn For Me, Lesbianka, Fruit Pie Fury), the 16 May restructure and the 12 Jun first review; private | no (local) |
