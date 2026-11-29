@@ -263,3 +263,5 @@ encourage patience" = `p_maureen` 22:11:04), so the report is built with `--voic
 | 42-B1 2026: Second Thoughts, gentle | the record's `a2:asked` and `a2:added` | its consent card in L's window (every switch on, one Add to L); the OS's own light look, a pale peach wash, its breath circle; the review as a card like the catch-up's, with the calm ring; no black, no yellow, no score, no stickers. Gentle enough? still menacing in what it does? |
 | 42-B2 2026: the cursor's pause | the record's `a2:junie` to `a2:takeover`; each step card's time on the glass | after each act its card waits, its soft cursor drifts to Next while Next fills, and it presses for you. Is the pause long enough to read the step in the headset? Too long? (each step waits its words at 2.5 a second + 3 s, never under 6 s, then 2.8 s of approach; only while it is in front of you) |
 | 42-B3 2026: Hold on | the record's `a2:hold` | Hold on beside Next stops its cursor for as long as you like; Carry on lets it go on; "Memory updated" files it. Easy to find with the trigger? |
+
+Job 42 Part B's own list, with your four questions: `HEADSET_CHECKLIST_JOB42B_2026-11-29.md`.
