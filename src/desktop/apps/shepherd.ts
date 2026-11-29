@@ -185,6 +185,11 @@ export class ShepherdSession {
   private target: HTMLCanvasElement | null = null;
   /** ⚑ S443 — where the ring's own room begins on the stage (the plan lies to its left) */
   private ringLeft = 0;
+  /** ⚑ S444c — her friends' layer has come over the frozen session (Junie's message, the system's sheet, their tiles): from then
+   *  on, for the rest of the act, the session's pictures are put away (as under the Plan) and only the ring stays */
+  private layerSeen = false;
+  /** ⚑ S444c — the stage as last laid out (the call's room is worked out from it) */
+  private stageNow: Rect = { x: 0, y: 0, w: 0, h: 0 };
   /** ⚑ S444 — the middle of her picture in the viewer, as last drawn (its question card is centred on it) */
   private viewMid = 0;
 
@@ -227,7 +232,7 @@ export class ShepherdSession {
     this.line = ''; this.photos = 0; this.photoStep = 0; this.notes = []; this.booked = false;
     this.frozen = false; this.msg = null; this.sheet = null; this.tile.junie = blankTile(); this.tile.rae = blankTile(); this.caption = null;
     this.request = null; this.yesPressed = false; this.said = []; this.held = false;
-    this.breakT = -1; this.dark = false; this.tick = 0; this.tickT = 0;
+    this.breakT = -1; this.dark = false; this.tick = 0; this.tickT = 0; this.layerSeen = false;
     this.card = null; this.pressed = -1; this.view = null; this.show = false; this.closed = null; this.nextSession = ''; this.beatId = ''; this.ringDrawn = false; this.kept = [];
     for (const k of Object.keys(this.cur) as CurId[]) this.cur[k] = blank();
     this.version++;
@@ -368,6 +373,9 @@ export class ShepherdSession {
     const picBandY = r.y + r.h - (this.show ? TICK : 0) - BAND;
     const stage: Rect = { x: r.x, y: top, w: r.w - colW, h: bandY - top };
     const pic: Rect = { x: r.x, y: top, w: r.w - colW, h: picBandY - top };
+    // ⚑ S444c — once her friends' layer has come over the frozen session, it stays come (the pictures never come back mid-act)
+    this.stageNow = stage;
+    if (this.frozen && (this.callCards() || this.callLaid())) this.layerSeen = true;
     if (this.dark) {
       // dark: the session is gone; her friends (people, not the show) are still there until they sign out
       px(ctx, r.x, r.y, r.w, r.h, ERA4.field);
@@ -403,7 +411,7 @@ export class ShepherdSession {
       if (this.card) this.drawCard(ctx, pic, push, anchor);
     }
     // ── the edge: what it sent as her, as the show's captions (⚑ S444: her friends' words are theirs now, in the call) ──
-    if (colW) this.drawColumn(ctx, { x: r.x + r.w - colW, y: top, w: colW, h: bandY - top });
+    if (colW) this.drawColumn(ctx, { x: r.x + r.w - colW, y: top, w: colW, h: bandY - top }, anchor);
     // ⚑ S444 — step 1: the session frozen and dimmed (the overlap ends here); the band stays clear for what the system says
     if (this.frozen) { const was = ctx.globalAlpha; ctx.globalAlpha = 0.55; px(ctx, r.x, top, r.w, bandY - top, ERA4.field); ctx.globalAlpha = was; }
     // ── the bar: the LIVE bug, SHEPHERD LIVE™, "exploratory session · episode 1", its sponsors; the gear at its right ──
@@ -496,23 +504,18 @@ export class ShepherdSession {
   }
 
   // ── ⚑ S444 (UiB job 42 Part D) — HER FRIENDS' LAYER ────────────────────────────────────────────────────────────────────────
-  /** where the system's cursor is while it drags the request (it holds the card it drags), as last drawn; null otherwise */
-  private dragAt: { x: number; y: number } | null = null;
-  /**
-   * The call over the frozen session. Before any friend is in, Junie's message has the whole stage. Once Junie's tile has lit, the
-   * call's layout holds to the end: on a wide stage (the monitor) the two tiles stacked at the left and the cards beside them; on a
-   * narrow one (the headset's glass) the two tiles side by side across the top and the cards under them. Each tile has its name
-   * strip on top and her picture under it; what she says is in the session's caption band (one voice at a time). The cards, top
-   * down: the system's sheet, the request (hers: Yes), her friends' lines.
-   */
-  private drawCall(ctx: CanvasRenderingContext2D, st: Rect, push: (h: Hit) => void, anchor: (id: string, a: Rect) => void): void {
-    this.dragAt = null;
-    const J = this.tile.junie, R = this.tile.rae;
-    const laidOut = J.on || J.out || R.on || R.out;
-    const NAME = 16, wide = st.w >= 400;
+  /** ⚑ S444c — a card of her friends' layer is up (Junie's message, the system's sheet, the request, their lines beside it) */
+  private callCards(): boolean { return !!this.msg || !!this.sheet || !!this.request || this.said.length > 0; }
+  /** ⚑ S444c — their tiles are in (the call's layout holds from Junie's tile to the end) */
+  private callLaid(): boolean { const J = this.tile.junie, R = this.tile.rae; return J.on || J.out || R.on || R.out; }
+  /** the call's layout on a stage (S444's, drawCall's own, taken out so the frozen picture can keep clear of it): on a wide stage
+   *  (the monitor) the two tiles stacked at the left and the cards' room beside them; on a narrow one (the glass) the tiles side
+   *  by side across the top and the cards' room under them; before the tiles, the cards have the whole stage */
+  private callLayout(st: Rect): { laid: boolean; at: Record<Friend, Rect>; area: Rect } {
+    const laid = this.callLaid(), NAME = 16, wide = st.w >= 400;
     let area: Rect = { x: st.x + 8, y: st.y + 6, w: st.w - 16, h: st.h - 12 };
     const at: Record<Friend, Rect> = { junie: { x: 0, y: 0, w: 0, h: 0 }, rae: { x: 0, y: 0, w: 0, h: 0 } };
-    if (laidOut) {
+    if (laid) {
       if (wide) {
         const tw = Math.max(110, Math.min(184, Math.floor((((st.h - 20) / 2) - NAME) * 16 / 9))), th = NAME + Math.round(tw * 9 / 16);
         at.junie = { x: st.x + 8, y: st.y + 6, w: tw, h: th };
@@ -524,6 +527,23 @@ export class ShepherdSession {
         at.rae = { x: st.x + 16 + tw, y: st.y + 6, w: tw, h: th };
         area = { x: st.x + 8, y: st.y + 6 + th + 10, w: st.w - 16, h: st.h - 22 - th };
       }
+    }
+    return { laid, at, area };
+  }
+  /** where the system's cursor is while it drags the request (it holds the card it drags), as last drawn; null otherwise */
+  private dragAt: { x: number; y: number } | null = null;
+  /**
+   * The call over the frozen session. Before any friend is in, Junie's message has the whole stage. Once Junie's tile has lit, the
+   * call's layout holds to the end: on a wide stage (the monitor) the two tiles stacked at the left and the cards beside them; on a
+   * narrow one (the headset's glass) the two tiles side by side across the top and the cards under them. Each tile has its name
+   * strip on top and her picture under it; what she says is in the session's caption band (one voice at a time). The cards, top
+   * down: the system's sheet, the request (hers: Yes), her friends' lines.
+   */
+  private drawCall(ctx: CanvasRenderingContext2D, st: Rect, push: (h: Hit) => void, anchor: (id: string, a: Rect) => void): void {
+    this.dragAt = null;
+    const NAME = 16;
+    const { laid: laidOut, at, area } = this.callLayout(st);
+    if (laidOut) {
       for (const who of ['junie', 'rae'] as Friend[]) {
         const t = this.tile[who];
         if (!t.on || t.out) continue;
@@ -835,8 +855,9 @@ export class ShepherdSession {
     const y = s.y + Math.max(20, Math.round((s.h - fh - 22) / 2));
     let x = s.x + pad + (mirror ? 6 : 0);
     // ⚑ S443 — while the plan lies on the left, the pictures are put away under it (never a card over a picture's edge): only the
-    //   ring keeps its place
-    const away = this.card?.kind === 'plan';
+    //   ring keeps its place. ⚑ S444c — and so from the moment her friends' layer comes over the frozen session (the coordinator's
+    //   look at Part D's stills: their tiles and cards lay over the pictures, "Made with AI" cut to "vith AI")
+    const away = this.card?.kind === 'plan' || this.layerSeen;
     if (away) { /* the pictures are put away */ }
     else if (mirror) {
       // the mirror's frame, and the altered picture in it; her own photo, taken from her Photos, tucked into its corner
@@ -864,6 +885,30 @@ export class ShepherdSession {
     // (with a card on the left the ring keeps to the stage's right edge, so the card has the room the pictures had)
     const cx = away ? s.x + s.w - R - 26 : Math.round(x + (s.x + s.w - x) / 2), cy = y + Math.round(fh / 2) - 12;
     this.ringLeft = away ? cx - R - 22 : x + 4;
+    // ⚑ S444c — under her friends' layer the ring is WHOLE OR NOT AT ALL: once their tiles are in, it lies in the call's free room
+    //   (where their cards go), whole with its words, while no card is there; a card that comes covers it whole (it is not drawn),
+    //   and so do Junie's message and the system's sheet before the tiles. After her Yes it is there again, and it tears with the
+    //   rest of the picture (it is drawn here, under the tear).
+    if (this.frozen && this.layerSeen) {
+      const L = this.callLayout(this.stageNow);
+      if (L.laid && !this.callCards()) this.drawCallRing(ctx, L.area);
+      return;
+    }
+    this.drawBecoming(ctx, cx, cy, R);
+  }
+  /** ⚑ S444c — the ring in the call's free room: the largest (R ≤ 64) that fits it whole with its words, in its middle */
+  private drawCallRing(ctx: CanvasRenderingContext2D, area: Rect): void {
+    // above its centre: R + half its stroke + the applause marks (14); below: R + half the badge + the word, the file's name and
+    //   the sign (56) — drawBecoming's own measures
+    const ext = (r: number): { up: number; down: number } => {
+      const lw = Math.max(7, Math.round(r * 0.17)), bh = Math.max(14, Math.round(r * 0.3)) + 8;
+      return { up: r + lw / 2 + 14, down: r + bh / 2 + 56 };
+    };
+    let R = 64;
+    while (R > 30 && (ext(R).up + ext(R).down > area.h - 8 || 2 * ext(R).up > area.w - 8)) R--;
+    const e = ext(R);
+    if (e.up + e.down > area.h - 8 || 2 * e.up > area.w - 8) return;   // no room for it whole: not at all
+    const cx = area.x + Math.round(area.w / 2), cy = area.y + Math.round((area.h - e.up - e.down) / 2 + e.up);
     this.drawBecoming(ctx, cx, cy, R);
   }
   /**
@@ -1121,7 +1166,7 @@ export class ShepherdSession {
   /** the edge: each note under "Sent as Maya", Junie's answer under the lot's (through the mute), the booking.
    *  ⚑ S418 — what it sent as her are the show's on-screen captions now (dark plates, a gold bar, SENT AS MAYA); Junie's words
    *  keep their own plain card (felt stays bare); the booking is the show's green plate */
-  private drawColumn(ctx: CanvasRenderingContext2D, c: Rect): void {
+  private drawColumn(ctx: CanvasRenderingContext2D, c: Rect, anchor: (id: string, a: Rect) => void): void {
     const was = ctx.globalAlpha; ctx.globalAlpha = 0.94; px(ctx, c.x, c.y, c.w, c.h, OS26.shNavy); ctx.globalAlpha = was;
     px(ctx, c.x, c.y, 2, c.h, OS26.shGold);
     let y = c.y + 8;
@@ -1157,6 +1202,9 @@ export class ShepherdSession {
         y += nh + 6;
       }
     }
+    // ⚑ S444c — its free foot, under the last of what it sent as her: where the system's cursor rests once Rae holds it (on its own
+    //   side, over no word; it had rested on APPLAUSE)
+    if (c.y + c.h - y >= 30) anchor('rest', { x, y: y + 2, w, h: c.y + c.h - y - 6 });
   }
 
   // (⚑ S444 — `drawSettings` and S414's `drawTiles` are retired: her friends never open Settings on her glass, and their tiles are

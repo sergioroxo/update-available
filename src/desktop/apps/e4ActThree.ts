@@ -629,8 +629,9 @@ function* beat10(c: E4Acts, hooks: ActThreeHooks, door: Door): Beat {
     sh.share('rae', 'pausing');
     yield 0.9;
     sh.share('rae', 'paused');
-    //   …and the system's cursor stops where it was, greyed
-    sh.placeCursor('system', 'cards', 0.62, 0.86);
+    //   …and the system's cursor stops, greyed: ⚑ S444c — at its own side, in the free foot of the column of what it sent as her,
+    //   over no word (it rested on the ring's APPLAUSE); if that foot has no room, at the cards' room's bottom left corner
+    if (!sh.placeCursor('system', 'rest', 0.5, 0.35)) sh.placeCursor('system', 'cards', 0.06, 0.95);
     sh.held = true; sh.touch();
     yield* caption(c, 'rae', B10.captions.holding);
     sh.sheet = { title: B10.paused.title, sub: B10.paused.sub, state: 'done' }; sh.touch();

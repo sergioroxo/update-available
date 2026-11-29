@@ -2,7 +2,8 @@
 /**
  * ⚑ S444 (UiB job 42 Part D) — JUNIE AND RAE, THEIR SCREENS AND HER BUTTONS: PHOTOGRAPHED AND MEASURED.
  *
- *     node tools/s444-probe.mjs --port 5856 --run stills --look desktop|phone|xr --build before|after [--only d01,d02]
+ *     node tools/s444-probe.mjs --port 5856 --run stills --look desktop|phone|xr --build before|after [--list before|after] [--only d01,d02]
+ *     (⚑ S444c: `--list` picks the shot list apart from the folder: `--build before --list after` shoots S444's own frames into before/)
  *
  * `?era=4`, beat 10 by its review jumps (`e4Act3Friends`, `e4Act3FriendsVR`: the session laid in as 9p leaves it), then the
  * visitor's own presses on the published rects (`__os.e4.pressBrowser` on the monitor; the glass's `visorHits` through
@@ -21,6 +22,7 @@ const PORT = Number(flag('port', 0)); if (!PORT) throw Error('Pass --port');
 const RUN = flag('run', 'stills');
 const LOOK = flag('look', 'desktop');
 const BUILD = flag('build', 'after');
+const LIST = flag('list', BUILD === 'before' ? 'before' : 'after');
 const ONLY = flag('only', '') ? new Set(flag('only', '').split(',')) : null;
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-29/job42/S444'));
 const PROBES = path.join(OUT, 'probes');
@@ -247,6 +249,7 @@ const AFTER = [
   ['e18-yes', 'e4Act3Friends', LINK.concat(FR(`${SH}.said.length === 1`, 1.5))],
   ['e19-yes-wait', 'e4Act3Friends', LINK.concat(FR(`${SH}.said.length === 2`, 1.0))],
   ['e20-breaks', 'e4Act3Friends', LINK.concat(YESP, [['tick', 0.9]])],
+  ['e20b-tearing', 'e4Act3Friends', LINK.concat(YESP, FR(`${SH}.broken`, 0.4))],   // ⚑ S444c — the picture tearing, the ring with it
   ['e21-removed', 'e4Act3Friends', LINK.concat(YESP, FR(`${SH}.dark && ${SH}.tile.junie.lines.some((l) => l.includes('removed'))`, 0.6))],
   ['e22-signout-junie', 'e4Act3Friends', LINK.concat(YESP, FR(`!!${SH}.sheet && ${SH}.sheet.title.startsWith("Junie's laptop signed")`, 1.0))],
   ['e23-signout-rae', 'e4Act3Friends', LINK.concat(YESP, FR(`!!${SH}.sheet && ${SH}.sheet.title.startsWith("Rae's phone signed")`, 1.0))],
@@ -269,6 +272,7 @@ const AFTER = [
   ['v05-request', 'e4Act3FriendsVR', LINK.concat(FR(`!!${SH}.request && !${SH}.held`, 1.5)), ['desktop', 'phone', 'xr']],
   ['v06-held', 'e4Act3FriendsVR', LINK.concat(FR(`${SH}.held && ${SH}.caption?.who === 'rae'`, 1.5)), ['desktop', 'phone', 'xr']],
   ['v07-yes', 'e4Act3FriendsVR', LINK.concat(FR(`${SH}.said.length === 1`, 1.5)), ['desktop', 'phone', 'xr']],
+  ['v07b-tearing', 'e4Act3FriendsVR', LINK.concat(YESP, FR(`${SH}.broken`, 0.4)), ['desktop', 'phone', 'xr']],   // ⚑ S444c
   ['v08-signout', 'e4Act3FriendsVR', LINK.concat(YESP, FR(`!!${SH}.sheet && ${SH}.sheet.title.startsWith("Junie's laptop signed")`, 1.0)), ['desktop', 'phone', 'xr']],
   ['v09-invite', 'e4Act3FriendsVR', LINK.concat(YESP, FR(`!!${PAGE}?.invite && ${HIT('a4-join')}`, 1.5)), ['desktop', 'phone', 'xr']]
 ];
@@ -310,8 +314,8 @@ async function runSteps(page, steps, log) {
 const PHONE_AFTER = new Set(['e02-tell', 'e03-link', 'e05-alert', 'e08-junie-screen', 'e10-rae-screen', 'e12-request', 'e16-held', 'e18-yes', 'e19-yes-wait',
   'e22-signout-junie', 'e25-iknow', 'e27-invite-rae', 'e29-stream', 'e33-missed-terminated', 'v02-link', 'v05-request', 'v07-yes']);
 if (RUN === 'stills') {
-  const list = (BUILD === 'before' ? BEFORE : AFTER).filter(([n, , , looks]) => (!ONLY || ONLY.has(n)) && (looks ?? LOOKS_ALL).includes(LOOK)
-    && (LOOK !== 'phone' || BUILD === 'before' || ONLY || PHONE_AFTER.has(n)));
+  const list = (LIST === 'before' ? BEFORE : AFTER).filter(([n, , , looks]) => (!ONLY || ONLY.has(n)) && (looks ?? LOOKS_ALL).includes(LOOK)
+    && (LOOK !== 'phone' || LIST === 'before' || ONLY || PHONE_AFTER.has(n)));
   const sub = BUILD;
   const dir = path.join(OUT, sub, LOOK), close = path.join(OUT, sub, 'close');
   for (const [name, jump, steps] of list) {
