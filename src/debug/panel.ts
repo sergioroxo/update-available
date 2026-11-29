@@ -207,8 +207,8 @@ const OS_BEATS: BeatRow[] = [
   { label: '↳ 3b the catch-up — photos, last night, the end', id: 'e4Act1Photos' },
   { label: '↳ 5 L\'s present — the video, its end card (the seam)', id: 'e4Act1Video' },
   // ⚑ S413 (UiB job 33 Part B) — Act II (Second Thoughts) from each of its beats (Act I laid into the chat)
-  { label: '⚑ 2026 Act II · 5 it adds itself — L · Second Thoughts', id: 'e4Act2' },
-  { label: '↳ 6 the risk review, then the takeover', id: 'e4Act2Review' },
+  { label: '⚑ 2026 Act II · 5 the second step — its consent card (S441)', id: 'e4Act2' },
+  { label: '↳ 6 just checking in, then its steps (its cursor presses Next)', id: 'e4Act2Review' },
   { label: '↳ 7 (S440: the video is Act I\'s now) — her answer', id: 'e4Act2Video' },
   { label: '↳ 8 her answer, deleted — Booked ✓ · today', id: 'e4Act2Answer' },
   { label: '⚑ 2026 Act III · 9 the session — Join in VR · Join here', id: 'e4Act3' },

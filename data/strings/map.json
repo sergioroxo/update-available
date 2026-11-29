@@ -537,8 +537,17 @@
     {
      "id": "bot",
      "label": "Second Thoughts",
-     "done": "beat:bot",
+     "done": "e4:a2:asked",
+     "_docS441": "⚑ S441 (UiB job 42 Part B item 2) — done once Second Thoughts' consent card is in L's window (or it has added itself after Not now): the film's end card is answered. The card itself is the next beat, `consent` (it was `beat:bot`).",
      "hint": "At the end of the video: Add Second Thoughts to L, or Not now.",
+     "where": "the monitor"
+    },
+    {
+     "id": "consent",
+     "label": "Second Thoughts for L",
+     "done": "beat:bot",
+     "_docS441": "⚑ S441 (UiB job 42 Part B item 2) — the add-on's consent card in L's window: every switch on by default, one Add to L (hers). After Not now it is shown already accepted, and this beat is done at once.",
+     "hint": "Second Thoughts asks to join L, every switch already on. Add to L goes on.",
      "where": "the monitor"
     },
     {

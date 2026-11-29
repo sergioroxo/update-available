@@ -71,6 +71,7 @@ import { setStreamLight } from '../../room/streamLight';
 import type { Door } from './shepherd';
 import { OS as OS_WORDS } from './lScreen';
 import { MENU_H, APPS26, edgeRR, fillRR, type App26 } from './desk26';
+import { breathMark } from './brands26';
 import { OS26 } from '../theme/era4';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
@@ -231,6 +232,8 @@ export class E4Browser {
   /** ⚑ S413 (beat 6) — app.ts: Open it brings the console off the bed to her (heldDevice's grammar); and whether it is held */
   onConsole: (() => boolean) | null = null;
   consoleHeld: (() => boolean) | null = null;
+  /** ⚑ S441 (UiB job 42 Part B item 4) — app.ts: is this point of the monitor (u, v: 0…1) in view now (Second Thoughts' clock) */
+  inView: ((u: number, v: number) => boolean) | null = null;
   /** ⚑ S414 (Act III) — the shell (space.ts): is the headset on her face; the session dies in it (dark, set back on the desk);
    *  and the acts are over (Junie's "i know. come in."): the stream begins */
   headsetWorn: (() => boolean) | null = null;
@@ -406,7 +409,8 @@ export class E4Browser {
     return this.startMap.active || !this.pressable || this.phase !== 'open' || !!this.idleOrb || this.mode === 'game'
       || this.messenger.felt || this.enquiryOpen || this.draftLive
       || (this.step === 'acts' && (this.acts.feltNow || this.acts.screen.originalShown))   // S412: a person's words on the glass
-      || (this.step === 'acts' && (this.acts.respite || this.acts.stream.on));   // S415: the stream (respite) and the dark after it
+      || (this.step === 'acts' && (this.acts.respite || this.acts.stream.on))   // S415: the stream (respite) and the dark after it
+      || (this.step === 'acts' && this.acts.stepWait);   // ⚑ S441: a step of Second Thoughts' waits on its own clock (it moves by itself)
   }
   // ⚑ S370 — and while the clip owns the page (its narrator is the voice; one voice at a time): its 58 s now outlast the
   //   guide's 50 s tip, which would otherwise pop over the end slate
@@ -832,6 +836,8 @@ export class E4Browser {
     a.stream.reset(); a.respite = false; a.screen.cover = null; wireActFour(a);
     setStreamLight(null);
     a.bringTv = () => this.onHedge?.() ?? false;
+    // ⚑ S441 (UiB job 42 Part B item 4) — Second Thoughts' story clock counts only while its step is in view (the room answers)
+    a.viewHook = (u, v) => this.inView?.(u, v) ?? true;
     // ⚑ S440 (UiB job 42 Part A item 2) — help she asks for comes from L's own window (its Help chip) and from its status item:
     //   both are the guide's request (lambyGuide.press('lg-tray')); its answer is drawn in L's conversation
     a.screen.onHelp = () => { this.nowLine = null; this.waitNow = false; this.lambyGuide?.activity(); this.lambyGuide?.press('lg-tray'); this.version++; };
@@ -1570,11 +1576,12 @@ export class E4Browser {
     setFont(ctx, 11);
     const lw = Math.ceil(ctx.measureText(M.label ?? '').width), nw = Math.ceil(ctx.measureText(n).width) + 10;
     const w = 6 + 12 + 5 + lw + 6 + nw + 4, h = MENU_H - 6, x = right - w, y = 3;
-    // ⚑ S418 — Memory is Second Thoughts': on its yellow bar it is its own black and yellow
-    const st = this.acts.screen.desk.skin === 'secondThoughts' || this.acts.screen.desk.skin === 'shepherd';
+    // ⚑ S418 — Memory is Second Thoughts': on Shepherd Live™'s bar it is S418's black and yellow (Act III, Part C's)
+    // ⚑ S441 — on Second Thoughts' own (gentle) desktop it is the OS's light status item with its breath circle
+    const skin = this.acts.screen.desk.skin, st = skin === 'shepherd';
     const fill = st ? OS26.stInk : OS26.win, ink = st ? PLACE.sunHi : OS26.barInk, badge = st ? PLACE.sunHi : V3.primary, badgeInk = st ? OS26.stInk : V3.primaryInk;
     edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.stInk : OS26.barEdge, fill);
-    assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
+    if (skin === 'secondThoughts') breathMark(ctx, x + 11, y + h / 2, 12, this.acts.screen.slowStep); else assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
     ctx.fillStyle = ink; ctx.fillText(M.label ?? '', x + 22, y + 2);
     fillRR(ctx, x + 22 + lw + 5, y + 2, nw, h - 4, (h - 4) / 2, badge);
     ctx.fillStyle = badgeInk; ctx.fillText(n, x + 27 + lw + 5, y + 2);

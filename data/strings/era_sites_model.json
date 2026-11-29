@@ -4172,7 +4172,7 @@
     ],
     [
      "Beats",
-     "18"
+     "19"
     ]
    ],
    "tabs": {
@@ -6210,6 +6210,12 @@
         "label": "Second Thoughts",
         "opt": "",
         "hint": "At the end of the video: Add Second Thoughts to L, or Not now.",
+        "where": "Where: the monitor."
+       },
+       {
+        "label": "Second Thoughts for L",
+        "opt": "",
+        "hint": "Second Thoughts asks to join L, every switch already on. Add to L goes on.",
         "where": "Where: the monitor."
        },
        {

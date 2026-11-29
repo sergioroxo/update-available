@@ -1040,6 +1040,11 @@ async function main() {
     //   close and its status item (they fold and open L's window), Help (the guide's answer, asked for), a card's lines that open
     //   their source, and the video's Pause are a reader's presses, proved by tools/s440-probe.mjs (`--run opening`)
     if (st?.era === 'e4' && /^l-back$|^l-fold$|^l-status$|^l-help$|^src:|^video-pause$|^perm-not$/.test(id)) return false;
+    // ⚑ S441 (UiB job 42 Part B) — Act II, the second step: Add to L on Second Thoughts' consent card is the way on; its switches
+    //   are a reader's presses (Add to L adds it whatever they say); on each step's card Hold on and Carry on are a reader's
+    //   presses, and Next is left to Second Thoughts' own cursor, which presses it after the step's reading pause — so the walk
+    //   proves the act plays itself to the end (tools/s441-probe.mjs proves her own Next, Hold on, Carry on and the switches)
+    if (st?.era === 'e4' && /^st-(?:next|hold|carry|tog:\d+)$/.test(id)) return false;
     if (has('channel-joined') && /^web-/.test(id) && id !== 'web-close') return false;
     if (id === 'cancel' && t.surface === 'kit' && !has('went-online')) return false;
     if (/^dm-(?:up|down)$/.test(id) && (seen?.get(id) || 0) >= 1) return false;

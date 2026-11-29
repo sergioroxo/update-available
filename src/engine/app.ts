@@ -1385,6 +1385,26 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   her, before the eye (heldDevice's grammar: the same take as 1997's FIT IN); the director waits while it is in her hands
         b.onConsole = () => { if (!devices || os.era !== 'e4') return false; devices.take('e4', xr?.active ? logicalHead() : camera); return devices.held('e4'); };
         b.consoleHeld = () => !!devices && devices.held('e4');
+        // ⚑ S441 (UiB job 42 Part B item 4; his caution, 28 Nov: "be careful with this generous pause, what does it entail") —
+        //   Second Thoughts' story clock counts only while its step is IN VIEW: this point of the monitor (u, v: 0…1 across and
+        //   down) is in the headset within 32° across and 26° up or down of where the head looks, and on a computer or a phone
+        //   inside the camera's view; never while something is held before the eyes, the game menu is open or the OS is paused
+        b.inView = (u, v) => {
+          if (gameMenuBus.isOpen || os.paused || anythingHeld()) return false;
+          const mon = app.root.findByName('era3-device-monitor') as pc.Entity | null;
+          if (!mon || !mon.enabled) return false;
+          const p = new pc.Vec3();
+          mon.getWorldTransform().transformPoint(new pc.Vec3(u - 0.5, 0, v - 0.5), p);
+          const eye = xr?.active ? logicalHead() : camera;
+          const d = p.clone().sub(eye.getPosition()), z = d.dot(eye.forward);
+          if (z <= 0.05) return false;
+          if (xr?.active) {
+            return Math.abs(Math.atan2(d.dot(eye.right), z)) < 32 * pc.math.DEG_TO_RAD && Math.abs(Math.atan2(d.dot(eye.up), z)) < 26 * pc.math.DEG_TO_RAD;
+          }
+          const cam = camera.camera; if (!cam) return true;
+          const sp = cam.worldToScreen(p, new pc.Vec3()), r = app.graphicsDevice.clientRect;
+          return sp.x >= 0 && sp.x <= r.width && sp.y >= 0 && sp.y <= r.height;
+        };
         // ⚑ S415 (job 33 Part D, beat 12) — the stream is cut: LambyVision, if it is playing, stops with its picture (26-22)
         b.onStopTv = () => teachingTvs?.freezeAll();
         // ⚑ S321 — 2026 v3: the screens turn her to the screen the story has moved to (no beat waits on a look)

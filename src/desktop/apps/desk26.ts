@@ -24,17 +24,15 @@
  * or counts the visitor.
  */
 import { setFont, px } from '../theme/chrome';
-import { sansFor } from '../theme/fonts';
 import { OS26, ERA4, WEB, PLACE } from '../theme/era4';
 import { reducedMotion } from '../../state/motion';
 import { drawLamby26, type Lamby26State } from './lambyAvatar26';
+import { breathMark } from './brands26';
 import slice from '../../../data/strings/slice.json';
 import ACTS from '../../../data/dialog/s4_acts.json';
 /** the Menu button's word (every era's: slice.json desktop.startMenu.paperMenu) and a notification's time (s4_acts.json) */
 const MENU_WORD = slice.desktop.startMenu.paperMenu;
 const NOW_WORD = (ACTS as unknown as { screen: { os: { notes: { now: string } } } }).screen.os.notes.now;
-/** ⚑ S418 — Second Thoughts' tile's letters (s4_acts.json screen.os.brand.st.tile) */
-const BRAND_TILE = (ACTS as unknown as { screen: { os: { brand: { st: { tile: string } } } } }).screen.os.brand.st.tile;
 /** ⚑ S418 — Shepherd Live™'s LIVE bug's word (s4_acts.json act3.b9.studio.live) */
 const LIVE_WORD = (ACTS as unknown as { act3: { b9: { studio: { live: string } } } }).act3.b9.studio.live;
 
@@ -178,18 +176,12 @@ const PLAIN_LOOK: Look26 = {
   // the OS with nothing in front of it: L's window without its sheen or its glow
   aiSheen: null, aiGlow: null, appBold: false
 };
-/** ⚑ S418 — SECOND THOUGHTS' TAKEOVER (Act II): the sponsored card's yellow (PLACE.sunHi) on every surface of the desktop —
- *  the menu bar, the windows' chrome, the dock's shelf — and the wallpaper gone dark under its hazard stripes */
-const ST_LOOK: Look26 = {
-  ground: OS26.stGround,
-  shapes: [{ x: 640, y: 420, r: 300, c: PLACE.sunHi, a: 0.16 }, { x: 60, y: 30, r: 240, c: PLACE.sunHi, a: 0.1 }],
-  bar: PLACE.sunHi, barAlpha: 1, barInk: OS26.stInk, barInk2: OS26.stPanel2, barEdge: OS26.stInk,
-  menuButton: OS26.stInk, menuButtonInk: PLACE.sunHi,
-  dock: OS26.stInk, dockAlpha: 0.94, dockEdge: PLACE.sunHi,
-  win: OS26.stPanel, winTitle: PLACE.sunHi, winEdge: PLACE.sunHi, winEdgeW: 2, winRule: OS26.stInk, winInk: OS26.stInk, winInk2: OS26.stPanel2,
-  winControl: OS26.stInk, shadow: PLACE.sunHi, shadowA: 2.2, aiSheen: null, aiGlow: null,
-  dockDot: PLACE.sunHi, dim: 0.28, stripes: { c: PLACE.sunHi, a: 0.13, w: 22 }, appBold: true, menus: false, barHazard: true, status: false
-};
+/** ⚑ S418 — SECOND THOUGHTS' TAKEOVER (Act II) was the sponsored card's yellow on every surface and a dark wallpaper under
+ *  hazard stripes (in git at 63fec1e9). ⚑ S441 (UiB job 42 Part B item 1; his 28 Nov: "too garish … it needs to be gentle
+ *  visually"; research §4.3: "it should look like a wellness feature of L, not a different product") — IT LIVES IN THE OS'S OWN
+ *  LIGHT LOOK: L's menu bar, windows, dock and wallpaper, with only a pale wash of the wallpaper's own peach on the AI's window
+ *  (its title band and its glow). The edge glow, its breath circle and its soft cursor are brands26.ts's. */
+const ST_LOOK: Look26 = { ...L_LOOK, aiSheen: OS26.wallPeach, aiGlow: OS26.wallPeach };
 /** ⚑ S418 — SHEPHERD LIVE™ (Act III): live television about her — the studio's navy and gold over the whole desktop */
 const SH_LOOK: Look26 = {
   ground: OS26.shNavy,
@@ -201,7 +193,7 @@ const SH_LOOK: Look26 = {
   winControl: OS26.shGold, shadow: OS26.shGold, shadowA: 1.4, aiSheen: null, aiGlow: null,
   dockDot: OS26.shGold, dim: 0.26, stripes: null, appBold: true, menus: false, barHazard: false, status: true
 };
-/** the skins' looks (OS26; Second Thoughts' yellow is the sponsored card's, `PLACE.sunHi`) */
+/** the skins' looks (OS26; ⚑ S441: Second Thoughts has no colour of its own, only the wallpaper's peach as a wash) */
 export const LOOKS: Record<Skin26, Look26> = { l: L_LOOK, secondThoughts: ST_LOOK, shepherd: SH_LOOK, plain: PLAIN_LOOK };
 
 /** what a seam is handed: the screen's size, the desk's state, a way to publish a press */
@@ -424,7 +416,7 @@ export function drawMenuBar(ctx: CanvasRenderingContext2D, bar: MenuBar26, api: 
       }
     }
     // the last of the yellow, torn off the bar as it falls (the fall's middle step)
-    if (desk.peel) torn(ctx, Math.round(W * 0.58), 0, W - Math.round(W * 0.58), MENU_H, PLACE.sunHi);
+    if (desk.peel) torn(ctx, Math.round(W * 0.58), 0, W - Math.round(W * 0.58), MENU_H, OS26.wallPeach);   // ⚑ S441: its wash, not S418's yellow
     statusX = rx + 10;
   } else statusX = statusLeft(ctx, W, bar);
   api.push({ x: 0, y: 0, w: button.x + button.w + 4, h: MENU_H, id: 'start-menu' });
@@ -462,20 +454,17 @@ export function torn(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
 /** an app's tile: its colour and its glyph (invented, plain shapes) */
 export function appTile(ctx: CanvasRenderingContext2D, app: Tile26, x: number, y: number, d: number, dim: boolean | number = false): void {
   const fill = app === 'l' ? OS26.dockEdge : app === 'kettle' ? OS26.appKettle : app === 'lark' ? OS26.appLark
-    : app === 'search' ? OS26.appSearch : app === 'photos' ? OS26.appPhotos : app === 'st' ? PLACE.sunHi : app === 'shepherd' ? OS26.shNavy : OS26.appSettings;
+    : app === 'search' ? OS26.appSearch : app === 'photos' ? OS26.appPhotos : app === 'st' ? OS26.win : app === 'shepherd' ? OS26.shNavy : OS26.appSettings;
   ctx.save();
   if (dim) ctx.globalAlpha = typeof dim === 'number' ? dim : 0.38;
   fillRR(ctx, x, y, d, d, Math.round(d * 0.26), fill);
   const ink = OS26.appInk, cx = x + d / 2, cy = y + d / 2, k = d / 20;
   ctx.fillStyle = ink; ctx.strokeStyle = ink; ctx.lineWidth = 1.6 * k;
   if (app === 'st') {
-    // ⚑ S418 — Second Thoughts' tile: its two letters, black on its yellow, a hazard corner
-    hazard(ctx, x, y + d * 0.72, d, d * 0.28, OS26.stInk, 0.9, Math.max(2, d * 0.14));
-    // its letters at the reading floor's 11 px at least (S418b: text-angle counted a 20-px tile's 9 px letters)
-    const fs = Math.max(11, Math.round(d * 0.46));
-    ctx.font = `600 ${fs}px ${sansFor('e4')}`; ctx.textBaseline = 'top';
-    const t = BRAND_TILE, tw = ctx.measureText(t).width;
-    heavyText(ctx, t, Math.round(cx - tw / 2), Math.round(y + Math.max(1, d * 0.66 - fs)), OS26.stInk, 0.8 * k);
+    // ⚑ S441 — Second Thoughts' tile: the OS's white tile with its breath circle (S418's yellow tile, its letters and its hazard
+    //   corner are in git at 63fec1e9; no letters now, so nothing on it is under the reading floor)
+    fillRR(ctx, x, y, d, d, Math.round(d * 0.26), OS26.win);
+    breathMark(ctx, cx, cy, d * 0.66);
   } else if (app === 'shepherd') {
     // ⚑ S418 — Shepherd Live™'s tile: the studio's halo ring in gold over a red live dot
     ctx.strokeStyle = OS26.shGold; ctx.lineWidth = 2 * k;
@@ -530,7 +519,7 @@ export function drawDock(ctx: CanvasRenderingContext2D, apps: DockApp[], api: Se
       if (a.open) fillRR(ctx, x + DOCK_ICON / 2 - 1.5, r.y + r.h - 4, 3, 3, 1.5, L.dockDot);
     });
   }
-  if (desk.peel) torn(ctx, r.x + Math.round(r.w * 0.45), r.y - 2, Math.round(r.w * 0.55), 6, PLACE.sunHi);
+  if (desk.peel) torn(ctx, r.x + Math.round(r.w * 0.45), r.y - 2, Math.round(r.w * 0.55), 6, OS26.wallPeach);
   apps.forEach((a, i) => {
     const x = r.x + 8 + i * (DOCK_ICON + 8);
     api.push({ x: x - 4, y: r.y, w: DOCK_ICON + 8, h: r.h, id: `dock:${a.app}` });

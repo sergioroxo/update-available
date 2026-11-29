@@ -51,7 +51,7 @@ import { playOnce, stopClip } from '../../audio/tapeAudio';
 import { reducedMotion } from '../../state/motion';
 import { Desk26, drawWallpaper, drawMenuBar, drawDock, drawWindow, drawNote, aiWindow, worldWindow, contentOf, softShadow, rr, fillRR, alpha,
   edgeRR, fit26, look26, glow, dockRect, appTile, TITLE_H, WIN_RADIUS, APPS26, type App26, type Tile26, type DockApp, type MenuBar26, type SeamApi } from './desk26';
-import { drawScore, scoreHeight, BRAND, type StickerId } from './brands26';
+import { BRAND, WASH, breathMark, calmRing, softCursor, edgeGlow } from './brands26';
 import { drawLamby26, type Lamby26State } from './lambyAvatar26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
@@ -89,7 +89,22 @@ export type PageRenderer = (ctx: CanvasRenderingContext2D, r: Rect, page: Page, 
  * (`soft`: the original's press).
  */
 export interface LCard {
-  kind: 'permission' | 'summary' | 'end' | 'present';
+  kind: 'permission' | 'summary' | 'end' | 'present' | 'consent' | 'review' | 'step';
+  /** ⚑ S441 (Part B item 2) — the consent card: a second line under its head, its rows and their switches (on by default; hers
+   *  to press while it asks), its one Add to L (`add`; absent once added), and the line it shows once added (`done`) */
+  sub?: string;
+  toggles?: { label: string; on: boolean }[];
+  add?: string;
+  done?: string;
+  /** ⚑ S441 (Part B item 1, Part F item 3) — the review: the calm ring's word and how far round it is, its rows (words, not
+   *  numbers); its line of recommendation is `line` */
+  ring?: string;
+  ringK?: number;
+  rows?: { k: string; v: string }[];
+  /** ⚑ S441 (Part B item 4) — a step of Second Thoughts': Hold on beside Next (`hold`), Carry on in its place while held
+   *  (`held`); Next fills as its cursor comes (`LScreen.stepFill`) */
+  hold?: boolean;
+  held?: boolean;
   /** ⚑ S440 — the present's poster (L's video): drawn at the card's left, its Play at the foot */
   poster?: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void;
   play?: string;
@@ -119,7 +134,9 @@ interface OsWords { menus: string[]; status: string; apps: Record<App26, string>
   model: string; greeting: string; composer: string; menu: { apps: string; whatToDo: string }; osName: string;
   notes: { sorted: { title: string; text: string }; seconds: number } }
 /** ⚑ S440 — L at the side (s4_acts.json screen.l) */
-interface LWords { status: Record<Lamby26State, string>; help: string; close: string; next: string; back: string }
+interface LWords { status: Record<Lamby26State, string>; second: string; help: string; close: string; next: string; back: string }
+/** ⚑ S441 — Second Thoughts' step card's own words (s4_acts.json act2.hold) */
+const HOLD = (ACTS as unknown as { act2: { hold: { hold: string; carry: string; next: string } } }).act2.hold;
 export const OS = S.os;
 export const LW = S.l;
 /** Shepherd Live™'s own name, for the menu bar while its session has the screen */
@@ -173,7 +190,11 @@ const L_AI: AiLook = {
   chip: OS26.lPremium, chipInk: AI.ink, chipEdge: AI.edge, spark: false, send: AI.primary, sendInk: AI.primaryInk
 };
 const PLAIN_AI: AiLook = { ...L_AI };
-const ST_AI: AiLook = {
+/** ⚑ S441 (UiB job 42 Part B item 1) — SECOND THOUGHTS' WINDOW IS L'S WINDOW: the OS's light look (its pale wash is on its title
+ *  band, its cards and its marks); no alarm red (her unsent line is in the window's grey) */
+const ST_AI: AiLook = { ...L_AI, alarm: OS26.winInk2 };
+/** S418's dark-and-yellow window, kept for Shepherd Live™'s skin only (Act III is Part C's; Second Thoughts no longer wears it) */
+const SH_AI: AiLook = {
   ground: OS26.stPanel, ink: OS26.stText, ink2: OS26.stDim, title: OS26.stInk, title2: OS26.stPanel2, titleMark: OS26.stInk, titleMarkInk: PLACE.sunHi,
   mark: PLACE.sunHi, markInk: OS26.stInk,
   primary: PLACE.sunHi, primaryInk: OS26.stInk, primaryHi: null, quiet: OS26.stPanel2, quietInk: OS26.stText, quietEdge: PLACE.sunHi,
@@ -181,7 +202,9 @@ const ST_AI: AiLook = {
   booked: PLACE.sunHi, bookedInk: OS26.stInk, voice: OS26.stPanel2, voiceOn: OS26.stPanel2, voiceInk: PLACE.sunHi, voiceEdge: PLACE.sunHi, lock: OS26.stDim,
   chip: PLACE.sunHi, chipInk: OS26.stInk, chipEdge: PLACE.sunHi, spark: false, send: PLACE.sunHi, sendInk: OS26.stInk
 };
-const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: ST_AI };
+const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: SH_AI };
+/** ⚑ S441 — the fill of Next steps this many times a second (each step re-sends the monitor: half the animation clock) */
+export const FILL_HZ = 4;
 /** the padlock's ink on the locked ✦ (dark on a pale window, dim on Second Thoughts' dark one) */
 let lockInk: string = CHROME.ink;
 
@@ -251,10 +274,13 @@ export class LScreen {
   /** ⚑ S413 — the name on the AI's cursor */
   cursorLabel: string | null = null;
   private memoryCount = 0;
-  /** ⚑ S418 — Second Thoughts' achievement stickers */
-  stickers: StickerId[] = [];
-  sticker(id: StickerId): void { if (!this.stickers.includes(id)) { this.stickers.push(id); this.version++; } }
-  unsticker(id: StickerId): void { const n = this.stickers.length; this.stickers = this.stickers.filter((x) => x !== id); if (this.stickers.length !== n) this.version++; }
+  // (⚑ S441 — S418's achievement stickers are retired with the score dial: in git at 63fec1e9)
+  /** ⚑ S441 (Part B item 4) — how far Next has filled on Second Thoughts' step card (0…1, stepped at FILL_HZ: e4ActTwo's clock) */
+  stepFill = 0;
+  /** ⚑ S441 (Part B item 1) — Second Thoughts is using her computer: a low warm glow lies along the whole desktop's edge */
+  agentOn = false;
+  /** ⚑ S441 — where L's card was drawn at the last draw (monitor px; null: none): the act asks the room whether it is in view */
+  cardBox: Rect | null = null;
   // ── her world ──
   private stack: Page[] = [];
   /** ⚑ S440 — a window opening out of its dock icon, or going back into it: three steps at ANIM_HZ */
@@ -288,8 +314,18 @@ export class LScreen {
   // ── the layout ─────────────────────────────────────────────────────────────
   get aiWidth(): number { return this.aiW; }
   /** ⚑ S440 — L's own window may be folded; any other product's window is always there */
-  private get own(): boolean { return this.desk.skin === 'l' || this.desk.skin === 'plain'; }
+  /** ⚑ S441 (Part B item 2) — and Second Thoughts' too: it is an add-on IN L's window (its chip in the title row), which she may
+   *  close; Lamby keeps working with it closed ("away") and the status item reads "L · Second Thoughts" */
+  private get own(): boolean { return this.desk.skin === 'l' || this.desk.skin === 'plain' || this.desk.skin === 'secondThoughts'; }
   private get folded(): boolean { return this.own && !this.lOpen; }
+  /** ⚑ S441 — L's window is closed into its status item */
+  get lFolded(): boolean { return this.folded; }
+  /** ⚑ S441 — the monitor's size at the last draw */
+  get size(): { w: number; h: number } { return { w: this.lastW, h: this.lastH }; }
+  /** ⚑ S441 — what Lamby shows: with Second Thoughts on and L's window closed it is "away" (it keeps working) */
+  get shownState(): Lamby26State { return this.desk.skin === 'secondThoughts' && !this.lOpen ? 'away' : this.lState; }
+  /** ⚑ S441 — the slow clock (one step every BREATH seconds): the breath circle, the edge glow */
+  get slowStep(): number { return Math.floor(this.stepClock / BREATH); }
   setAiWidth(w: number, seconds = 0): void {
     if (seconds <= 0) { this.aiW = this.aiTo = this.aiFrom = w; this.aiT = 1; this.version++; return; }
     this.aiFrom = this.aiW; this.aiTo = w; this.aiT = 0; this.aiDur = seconds;
@@ -400,6 +436,19 @@ export class LScreen {
     this.version++;
   }
   get cursorArrived(): boolean { return this.cur.t >= 1; }
+  /** ⚑ S441 — where the AI's cursor is (it is shown, or would appear: just left of the AI's window) */
+  cursorXY(): { x: number; y: number } {
+    if (this.cur.on) return { x: this.cur.x, y: this.cur.y };
+    const ww = worldWindow(this.folded ? 0 : this.aiW, this.lastW, this.lastH);
+    return { x: ww.x + ww.w - 34, y: this.lastH - 64 };
+  }
+  /** ⚑ S441 — the cursor is put at (x, y) now (Second Thoughts' approach to Next is stepped by its own clock, which counts only
+   *  while the step is in view: so its position is set, never left to a timer); dirty only when it moves */
+  placeCursor(x: number, y: number): void {
+    const c = this.cur, nx = Math.round(x), ny = Math.round(y);
+    if (c.on && c.x === nx && c.y === ny && c.t >= 1) return;
+    c.on = true; c.x = c.fx = c.tx = nx; c.y = c.fy = c.ty = ny; c.t = 1; this.version++;
+  }
   /** the AI's press: a ring at the cursor for a moment. ⚑ S440 — silent (the AI's own clicks make no sound: his "popping") */
   clickCursor(): void { this.cur.flash = 0.3; this.version++; }
   hideCursor(): void { if (this.cur.on) { this.cur.on = false; this.version++; } }
@@ -456,7 +505,7 @@ export class LScreen {
     // ⚑ S440 — Lamby's own clock: a breath every BREATH seconds at rest; its fleece turns, its eyes move, on the steps while it works
     const sBefore = this.stepClock;
     this.stepClock += dt;
-    const per = this.lState === 'rest' ? BREATH : this.lState === 'away' ? 0.5 : 0.25;
+    const shown = this.shownState, per = shown === 'rest' ? BREATH : shown === 'away' ? 0.5 : 0.25;
     if (!reducedMotion() && Math.floor(sBefore / per) !== Math.floor(this.stepClock / per)) this.version++;
     if (this.clip && (this.clip.ended || this.clip.paused) && this.clip.currentTime > 0) this.clip = null;
     this.desk.hush = this.hush || this.originalShown || this.typing || this.streaming || this.speaking || this.coverOn;
@@ -465,10 +514,10 @@ export class LScreen {
     if (this.desk.version !== dv) this.version++;
   }
   /** the step Lamby's own drawing is on (its breath, its fleece) */
-  get avatarStep(): number { const per = this.lState === 'rest' ? BREATH : this.lState === 'away' ? 0.5 : 0.25; return Math.floor(this.stepClock / per); }
+  get avatarStep(): number { const st = this.shownState, per = st === 'rest' ? BREATH : st === 'away' ? 0.5 : 0.25; return Math.floor(this.stepClock / per); }
   notify(app: Tile26, title: string, text: string, seconds = OS.notes.seconds, tone?: 'st'): void { this.desk.notify({ app, title, text, seconds, tone }); }
-  setSkin(skin: Desk26['skin']): void { this.desk.setSkin(skin); if (skin !== 'l' && skin !== 'plain') this.lOpen = true; this.version++; }
-  fallToPlain(): void { this.stickers = []; this.desk.fall(['secondThoughts', 'peel', 'plain'], 0.4); this.version++; }
+  setSkin(skin: Desk26['skin']): void { this.desk.setSkin(skin); if (skin === 'shepherd') this.lOpen = true; this.version++; }
+  fallToPlain(): void { this.agentOn = false; this.desk.fall(['secondThoughts', 'peel', 'plain'], 0.4); this.version++; }
 
   // ── the picture ────────────────────────────────────────────────────────────
   /**
@@ -480,6 +529,7 @@ export class LScreen {
     this.controls = [];
     this.anchors.clear();
     this.lastW = W; this.lastH = H;
+    this.cardBox = null;
     const push = (h: Hit): void => { if (pressable) this.controls.push(h); };
     this.coverOn = !!this.cover && this.cover(ctx, W, H, push);
     if (this.coverOn) return this.controls;
@@ -509,18 +559,23 @@ export class LScreen {
     const front = this.page && !this.grow?.closing ? appOf(this.page.kind) : null;
     const frontName = front && front !== 'l' ? OS.apps[front] : this.page?.kind === 'player' ? S.lName : OS.osName;
     const waiting = this.own && !this.lOpen && (this.chips.length > 0 || !!this.card?.next || !!this.card?.buttons?.length);
+    // ⚑ S441 (Part B items 1–2) — with Second Thoughts on, the menu bar is the OS's own (the app in front, or GraceOS): no claim,
+    //   no greyed "Take back control"; it is named once, on the status item: "L · Second Thoughts"
     const bar: MenuBar26 = {
-      app: skin === 'secondThoughts' ? B.st.name : skin === 'shepherd' ? (this.fullOn ? SHEPHERD_NAME.toUpperCase() : B.st.name) : frontName,
+      app: skin === 'shepherd' ? (this.fullOn ? SHEPHERD_NAME.toUpperCase() : B.st.name) : frontName,
       menus: OS.menus, status: OS.status, date: this.date, menuOpen: this.menuOpen,
       appMark: skin === 'shepherd' && this.fullOn ? 'live' : null,
-      claim: skin === 'secondThoughts' ? B.st.using : null,
+      claim: null,
       boast: null,
-      control: skin === 'secondThoughts' && this.banner ? this.banner.control : null,
-      lItem: this.own ? { word: LW.status[this.lState], state: this.lState, step: this.avatarStep, dot: waiting } : null
+      control: null,
+      lItem: this.own ? { word: skin === 'secondThoughts' ? LW.second : LW.status[this.lState], state: this.shownState, step: this.avatarStep, dot: waiting } : null
     };
     this.statusX = drawMenuBar(ctx, bar, api).statusX;
     drawDock(ctx, this.dockApps(), api);
     for (const c of this.controls) if (c.id.startsWith('dock:')) this.anchor(c.id, c);
+    // ⚑ S441 (Part B item 1; research §4.3) — "the assistant is here": a low warm glow along the whole desktop's edge while
+    //   Second Thoughts uses her computer, in its peach, on the slow clock (nothing flashes)
+    if (this.agentOn && skin === 'secondThoughts') edgeGlow(ctx, W, H, this.slowStep);
     if (ww.w > 60 && this.page && !this.grow) drawNote(ctx, { x: ww.x, y: ww.y, w: ww.w, h: TITLE_H }, this.desk);
     if (this.overlayTop) this.overlayTop(ctx, W, H);
     if (this.cur.on) drawCursor(ctx, this.cur.x, this.cur.y, this.cur.flash > 0, this.cursorLabel, W, this.desk.skin === 'secondThoughts');
@@ -563,12 +618,13 @@ export class LScreen {
     if (page?.title) { setFont(ctx, 12); ctx.fillStyle = L.winInk; ctx.fillText(fit26(ctx, page.title, ww.x + ww.w - tx - 10), tx, ww.y + 5); }
     // ⚑ S440 — L's own close on the window it is reading (its cursor presses it when it is done; never hers to press)
     this.anchor('win-close', { x: ww.x + 9, y: ww.y + 6, w: 12, h: 12 });
-    if (this.banner) assistantMark(ctx, ww.x + ww.w - 24, ww.y + 4, 15, L.winInk, L.winTitle);
+    // ⚑ S441 — the window Second Thoughts is using carries its breath circle (as the window L reads carries Lamby, Act I)
+    if (this.banner) breathMark(ctx, ww.x + ww.w - 17, ww.y + Math.round(TITLE_H / 2), 14, this.slowStep);
     const pr = contentOf(ww);
     this.pageArea = pr;
     ctx.save(); rr(ctx, ww.x + 1, ww.y + 1, ww.w - 2, ww.h - 2, WIN_RADIUS - 1); ctx.clip();
     ctx.beginPath(); ctx.rect(pr.x, pr.y, pr.w, pr.h); ctx.clip();
-    px(ctx, pr.x, pr.y, pr.w, pr.h, this.desk.skin === 'secondThoughts' ? OS26.stGround : OS26.winSide);
+    px(ctx, pr.x, pr.y, pr.w, pr.h, OS26.winSide);
     const draw = page ? PAGES.get(page.kind) : undefined;
     const scroll = page ? Math.max(0, (page.scroll as number | undefined) ?? 0) : 0;
     const inView = (h: Rect): boolean => h.y + h.h > pr.y + 2 && h.y < pr.y + pr.h - 2;
@@ -623,9 +679,20 @@ export class LScreen {
     // ── the title row ──
     if (own) {
       // L's mark (Lamby) and its name; nothing else (research §3.1: no model chip, no "Premium", no boast)
-      drawLamby26(ctx, tx + 8, r.y + 11.5, 15, { state: this.lState, step: this.avatarStep });
+      drawLamby26(ctx, tx + 8, r.y + 11.5, 15, { state: this.shownState, step: this.avatarStep });
       ctx.font = sans26(13, 600); ctx.textBaseline = 'top'; ctx.fillStyle = P.title;
-      ctx.fillText(fit26(ctx, this.name, r.w - 70), tx + 22, r.y + 4);
+      if (this.desk.skin === 'secondThoughts') {
+        // ⚑ S441 (Part B item 2) — an add-on in L's window: "L", then its chip (its breath circle, its plain name), as a connected
+        //   app sits in an assistant's header (research §4.1; E4-10)
+        ctx.fillText('L', tx + 22, r.y + 4);
+        const lw = Math.ceil(ctx.measureText('L').width);
+        ctx.font = sans26(11, 600);
+        const name = fit26(ctx, BRAND.st.name, r.w - 100), cw = Math.ceil(ctx.measureText(name).width) + 30, cxp = tx + 22 + lw + 8;
+        fillRR(ctx, cxp, r.y + 4, cw, 16, 8, alpha(WASH.peach, 0.32));
+        fillRR(ctx, cxp + 2, r.y + 6, 12, 12, 6, OS26.win);
+        breathMark(ctx, cxp + 8, r.y + 12, 11, this.slowStep);
+        ctx.fillStyle = OS26.winInk; ctx.fillText(name, cxp + 19, r.y + 5);
+      } else ctx.fillText(fit26(ctx, this.name, r.w - 70), tx + 22, r.y + 4);
       // its close: L folds into the status item (pressable: a square, a hover)
       const bx = r.x + r.w - 25, by = r.y + 4, on = this.hover === 'l-fold';
       fillRR(ctx, bx, by, 16, 16, 5, on ? OS26.winSideOn : alpha(OS26.winControl, 0.18));
@@ -650,12 +717,7 @@ export class LScreen {
     ctx.restore();
     let top = body.y;
     const cx = body.x + PAD, cw = body.w - 2 * PAD;
-    if (this.desk.skin === 'secondThoughts' && !this.aiOverlay) {
-      const hh = scoreHeight(ctx, cw, this.stickers);
-      drawScore(ctx, cx, top + 8, cw, this.stickers);
-      top += hh;
-      px(ctx, body.x + 6, top - 4, body.w - 12, 1, OS26.stPanel2);
-    }
+    // (⚑ S441 — S418's wellbeing score dial and its stickers at the head of Second Thoughts' window are retired: in git at 63fec1e9)
     // ── the step list, only while L reads or acts ──
     if (own && this.steps?.show) {
       const h = this.drawSteps(ctx, cx, top + 8, cw);
@@ -821,7 +883,7 @@ export class LScreen {
           lines.forEach((l, i) => drawLine(ctx, l, bx + 12, y + 6 + i * herStep, HER_SIZE, own ? OS26.winInk : WEB.ink, herF));
         } else if (row && row.who === 'memory') {
           const M = S.memory, m = row.mem!;
-          assistantMark(ctx, cx, y + 1, 11, P.mark, P.markInk);
+          if (this.desk.skin === 'secondThoughts') breathMark(ctx, cx + 5.5, y + 6.5, 11); else assistantMark(ctx, cx, y + 1, 11, P.mark, P.markInk);
           setFont(ctx, 11); ctx.fillStyle = P.memInk;
           const lab = row.open ? M.updated : `${M.updated} ›`, lw = Math.ceil(ctx.measureText(lab).width);
           ctx.fillText(lab, cx + 15, y);
@@ -838,8 +900,14 @@ export class LScreen {
           }
         } else if (row && row.who === 'unsent') {
           const lw = Math.max(0, ...lines.map((l) => l.w)), lx = cx + cw - lw;
-          roundRect(ctx, lx - 16, y + 1, 11, 11, 5, P.alarm);
-          px(ctx, lx - 11, y + 3, 1, 4, WEB.card); px(ctx, lx - 11, y + 8, 1, 2, WEB.card);
+          if (this.desk.skin === 'secondThoughts') {
+            // ⚑ S441 — not the alarm's red: a quiet ring with its mark, in the window's own grey (the menace is in what it did)
+            ctx.strokeStyle = P.alarm; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(lx - 10.5, y + 6.5, 5, 0, Math.PI * 2); ctx.stroke();
+            px(ctx, lx - 11, y + 4, 1, 3, P.alarm); px(ctx, lx - 11, y + 8, 1, 1, P.alarm);
+          } else {
+            roundRect(ctx, lx - 16, y + 1, 11, 11, 5, P.alarm);
+            px(ctx, lx - 11, y + 3, 1, 4, WEB.card); px(ctx, lx - 11, y + 8, 1, 2, WEB.card);
+          }
           lines.forEach((l, i) => drawLine(ctx, l, lx + (lw - l.w), y + 1 + i * noteStep, 11, P.alarm, noteF));
         } else if (row && row.who === 'booked') {
           setFont(ctx, 12);
@@ -847,7 +915,9 @@ export class LScreen {
           pill(ctx, cx, y, bw, 22, P.booked);
           ctx.fillStyle = P.bookedInk; ctx.fillText(row.text, cx + 11, y + 5);
         } else if (row && row.who === 'note') {
-          lines.forEach((l, i) => { if (whole(y + 1 + i * noteStep, noteStep - 1)) drawLine(ctx, l, cx, y + 1 + i * noteStep, 11, P.ink2, noteF); });
+          // ⚑ S441 — a note is drawn whole or not at all, as S440b's rule says (in L's own window `whole` lets a line pass half
+          //   under the top edge; Second Thoughts' notes are in L's window now, and one was sliced at the title row)
+          lines.forEach((l, i) => { if (full(y + 1 + i * noteStep, noteStep - 1)) drawLine(ctx, l, cx, y + 1 + i * noteStep, 11, P.ink2, noteF); });
         } else if (row) {
           // L's words, streaming in (the line's place is kept whole from the first word: nothing below it moves)
           let budget = row.shown ?? Infinity;
@@ -890,6 +960,18 @@ export class LScreen {
   private cardLayout(ctx: CanvasRenderingContext2D, w: number): { head: number; lines: { l: Line[]; soft: boolean }[]; body: number; foot: number; total: number } {
     const c = this.card!; const inner = w - 26;
     const lineF = sans26(12, 400), st = lineStep(12, 1.36);
+    // ⚑ S441 (Part B) — Second Thoughts' three cards, in L's window and in L's own card style (that sameness is the point)
+    if (c.kind === 'consent') {
+      const rows = (c.toggles ?? []).map((t) => wrapRich(ctx, t.label, inner - 44, 12, lineF));
+      const rh = rows.reduce((a, l) => a + Math.max(24, l.length * st + 8), 0), head = 38, can = 18, foot = c.add ? 40 : 24;
+      return { head, lines: rows.map((l) => ({ l, soft: false })), body: can + rh, foot, total: 10 + head + can + rh + foot + 6 };
+    }
+    if (c.kind === 'review') {
+      const st2 = lineStep(12, 1.4), rec = c.line ? wrapRich(ctx, c.line, inner, 12, lineF) : [];
+      const head = 38, mid = Math.max(62, (c.rows?.length ?? 0) * 19 + 2), recH = rec.length * st2;
+      return { head, lines: [{ l: rec, soft: false }], body: mid + 10 + recH, foot: 4, total: 10 + head + mid + 10 + recH + 4 + 6 };
+    }
+    if (c.kind === 'step') return { head: 24, lines: [], body: 0, foot: 36, total: 10 + 24 + 36 + 4 };
     let body = 0;
     const lines: { l: Line[]; soft: boolean }[] = [];
     if (c.line) { const l = wrapRich(ctx, c.line, inner, 12, lineF); lines.push({ l, soft: false }); body += l.length * st + 6; }
@@ -906,9 +988,11 @@ export class LScreen {
   private cardHeight(ctx: CanvasRenderingContext2D, w: number): number { return this.cardLayout(ctx, w).total; }
   private drawCard(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, push: (h: Hit) => void): void {
     const c = this.card!, L = this.cardLayout(ctx, w);
+    this.cardBox = { x, y, w, h };
     softShadow(ctx, { x, y, w, h }, 12, 0.6);
     edgeRR(ctx, x, y, w, h, 12, OS26.winEdge, OS26.win);
     let yy = y + 10;
+    if (c.kind === 'consent' || c.kind === 'review' || c.kind === 'step') { this.drawStCard(ctx, c, L, x, y, w, h, push); return; }
     // the head: the source's tile (or Lamby for the permission), what it is, and where she is in the deck
     if (c.kind === 'permission') {
       drawLamby26(ctx, x + 22, yy + 11, 20, { state: this.lState, step: this.avatarStep });
@@ -986,6 +1070,114 @@ export class LScreen {
     }
   }
 
+  // ── ⚑ S441 — SECOND THOUGHTS' CARDS (UiB job 42 Part B): its consent card, its review, a step's card ───────────────────────────
+  /** L's own card style, with its pale wash at the head and its breath circle: the consent card (switches she may press while it
+   *  asks, one Add to L; once added, ticks and a quiet line), the review (the calm ring, four rows in words, a line of
+   *  recommendation), and a step's card (its name, "2 of 5", Hold on · Next, Next filling as its cursor comes) */
+  private drawStCard(ctx: CanvasRenderingContext2D, c: LCard, L: { head: number; lines: { l: Line[]; soft: boolean }[] }, x: number, y: number, w: number, h: number,
+    push: (h: Hit) => void): void {
+    const st = lineStep(12, 1.36), lineF = sans26(12, 400);
+    // its wash: the wallpaper's peach, pale, fading down from the card's top edge
+    ctx.save(); rr(ctx, x + 1, y + 1, w - 2, h - 2, 11); ctx.clip();
+    const g = ctx.createLinearGradient(0, y, 0, y + 40); g.addColorStop(0, alpha(WASH.peach, 0.24)); g.addColorStop(1, alpha(WASH.peach, 0));
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, 40);
+    ctx.restore();
+    let yy = y + 10;
+    const head = (big: boolean): void => {
+      breathMark(ctx, x + (big ? 22 : 19), yy + (big ? 13 : 8), big ? 22 : 14, this.slowStep);
+      ctx.font = sans26(big ? 13 : 12, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.winInk;
+      ctx.fillText(fit26(ctx, c.head, w - (big ? 56 : 100)), x + (big ? 40 : 32), yy + (big ? 2 : 1));
+      if (big && c.sub) { ctx.font = sans26(11, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(fit26(ctx, c.sub, w - 56), x + 40, yy + 19); }
+      if (!big && c.count) { ctx.font = sans26(11, 400); ctx.fillStyle = OS26.winInk2; const cw2 = Math.ceil(ctx.measureText(c.count).width); ctx.fillText(c.count, x + w - 12 - cw2, yy + 2); }
+    };
+    if (c.kind === 'consent') {
+      head(true);
+      yy += L.head;
+      if (c.line) { ctx.font = sans26(11, 600); ctx.fillStyle = OS26.winInk2; ctx.fillText(c.line, x + 12, yy); }
+      yy += 18;
+      const n = c.toggles?.length ?? 0;
+      (c.toggles ?? []).forEach((t, i) => {
+        const lines = L.lines[i]?.l ?? [], rh = Math.max(24, lines.length * st + 8), id = `st-tog:${i}`, on = !!c.add && this.hover === id;
+        if (on) fillRR(ctx, x + 6, yy, w - 12, rh - 1, 6, OS26.winSide);
+        const ty = yy + Math.round((rh - lines.length * st) / 2) + 1;
+        lines.forEach((l, k) => drawLine(ctx, l, x + 12, ty + k * st, 12, OS26.winInk, lineF));
+        const sy = yy + Math.round((rh - 16) / 2);
+        if (c.add) {
+          // a switch, hers to press while it asks: on by default
+          const sx = x + w - 12 - 30;
+          fillRR(ctx, sx, sy, 30, 16, 8, t.on ? WEB.primary : OS26.winEdge);
+          fillRR(ctx, t.on ? sx + 16 : sx + 2, sy + 2, 12, 12, 6, OS26.win);
+          push({ x: x + 6, y: yy, w: w - 12, h: rh, id }); this.anchor(id, { x: sx, y: sy, w: 30, h: 16 });
+        } else {
+          // added: what it can do now, ticked (nothing on the card is pressable any more)
+          const gx = x + w - 12 - 16;
+          if (t.on) {
+            fillRR(ctx, gx, sy, 16, 16, 8, WASH.peach);
+            ctx.strokeStyle = OS26.winInk; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(gx + 4.5, sy + 8.5); ctx.lineTo(gx + 7, sy + 11); ctx.lineTo(gx + 11.5, sy + 5.5); ctx.stroke(); ctx.lineCap = 'butt';
+          } else { ctx.strokeStyle = OS26.winEdge; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(gx + 8, sy + 8, 7, 0, Math.PI * 2); ctx.stroke(); }
+        }
+        if (i < n - 1) px(ctx, x + 12, yy + rh - 1, w - 24, 1, OS26.winRule);
+        yy += rh;
+      });
+      if (c.add) {
+        const by = y + h - 6 - 34, bh = 28, on = this.hover === 'st-consent';
+        fillRR(ctx, x + 12, by, w - 24, bh, bh / 2, WEB.primary); if (on) fillRR(ctx, x + 12, by, w - 24, bh, bh / 2, alpha(OS26.win, 0.16));
+        ctx.font = sans26(12, 600); ctx.fillStyle = WEB.primaryInk;
+        const tw = Math.ceil(ctx.measureText(c.add).width); ctx.fillText(c.add, x + Math.round((w - tw) / 2), by + 7);
+        push({ x: x + 12, y: by - 2, w: w - 24, h: bh + 4, id: 'st-consent' }); this.anchor('st-consent', { x: x + 12, y: by, w: w - 24, h: bh });
+      } else if (c.done) {
+        ctx.font = sans26(11, 600); ctx.fillStyle = OS26.winInk2; ctx.fillText(`✓ ${c.done}`, x + 12, y + h - 6 - 16);
+      }
+      return;
+    }
+    if (c.kind === 'review') {
+      head(true);
+      yy += L.head;
+      // THE CALM RING (Part F item 3): a third of the way round, one calm word, no number
+      const r0 = 26;
+      calmRing(ctx, x + 12 + r0 + 3, yy + 31, r0, c.ringK ?? 0.38, c.ring ?? '');
+      const rx = x + 12 + 2 * r0 + 20, rw = x + w - 12 - rx, n = c.rows?.length ?? 0;
+      (c.rows ?? []).forEach((row, i) => {
+        const ry = yy + 1 + i * 19;
+        ctx.font = sans26(12, 600); ctx.fillStyle = OS26.winInk;
+        const v = fit26(ctx, row.v, rw * 0.52), vw = Math.ceil(ctx.measureText(v).width);
+        ctx.fillText(v, rx + rw - vw, ry);
+        ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(fit26(ctx, row.k, rw - vw - 10), rx, ry);
+        if (i < n - 1) px(ctx, rx, ry + 17, rw, 1, OS26.winRule);
+      });
+      yy += Math.max(62, n * 19 + 2) + 10;
+      const st2 = lineStep(12, 1.4);
+      (L.lines[0]?.l ?? []).forEach((l, k) => drawLine(ctx, l, x + 12, yy + k * st2, 12, OS26.winInk, lineF));
+      return;
+    }
+    // a step's card: its name and where it is in the list; Hold on (or Carry on) on the left, Next on the right
+    head(false);
+    const fy = y + h - 6 - 27;
+    ctx.font = sans26(12, 600);
+    if (c.hold) {
+      const id = c.held ? 'st-carry' : 'st-hold', lab = c.held ? HOLD.carry : HOLD.hold, on = this.hover === id;
+      const bw = Math.ceil(ctx.measureText(lab).width) + 26, bx = x + 12;
+      if (c.held) { fillRR(ctx, bx, fy, bw, 26, 13, WEB.primary); if (on) fillRR(ctx, bx, fy, bw, 26, 13, alpha(OS26.win, 0.16)); ctx.fillStyle = WEB.primaryInk; }
+      else { edgeRR(ctx, bx, fy, bw, 26, 13, on ? OS26.winInk2 : OS26.winEdge, on ? OS26.winSide : OS26.win); ctx.fillStyle = OS26.winInk; }
+      ctx.fillText(lab, bx + 13, fy + 6);
+      push({ x: bx - 2, y: fy - 3, w: bw + 4, h: 32, id }); this.anchor(id, { x: bx, y: fy, w: bw, h: 26 });
+    }
+    if (c.next) {
+      // Next, outlined; it fills from the left as its cursor comes, for its last seconds (a "Next episode" button); never while held
+      const lab = `${HOLD.next} ›`, nw = Math.ceil(ctx.measureText(lab).width) + 30, nx = x + w - 12 - nw, on = this.hover === 'st-next';
+      edgeRR(ctx, nx, fy, nw, 26, 13, on ? OS26.winInk2 : OS26.winEdge, on ? OS26.winSide : OS26.win);
+      ctx.fillStyle = OS26.winInk; ctx.fillText(lab, nx + 15, fy + 6);
+      const k = c.held ? 0 : Math.max(0, Math.min(1, this.stepFill));
+      if (k > 0) {
+        ctx.save(); rr(ctx, nx, fy, nw, 26, 13); ctx.clip(); ctx.beginPath(); ctx.rect(nx, fy, Math.round(nw * k), 26); ctx.clip();
+        fillRR(ctx, nx, fy, nw, 26, 13, WEB.primary); ctx.fillStyle = WEB.primaryInk; ctx.fillText(lab, nx + 15, fy + 6);
+        ctx.restore();
+      }
+      push({ x: nx - 2, y: fy - 3, w: nw + 4, h: 32, id: 'st-next' }); this.anchor('st-next', { x: nx, y: fy, w: nw, h: 26 });
+    }
+  }
+
   // ── ⚑ S440 — the guide's balloon, in L's conversation (item 2: never a box in the corner) ─────────────────────────────────
   private guideHeight(ctx: CanvasRenderingContext2D, w: number): number {
     const g = this.guide!; const l = wrapRich(ctx, g.text, w - 52, 12, sans26(12, 400));
@@ -1031,6 +1223,8 @@ export class LScreen {
   }
   private reach(app: Tile26): boolean {
     if (app === 'st' || app === 'shepherd') return true;
+    // ⚑ S441 — L's own tile opens L's window again while Second Thoughts works (as its status item does)
+    if (app === 'l' && this.desk.skin === 'secondThoughts') return true;
     if (this.desk.skin === 'secondThoughts') return false;
     if (this.fullOn || this.banner || !this.pagePressable) return false;
     if (app === 'l') return true;
@@ -1204,6 +1398,9 @@ function drawTileMini(ctx: CanvasRenderingContext2D, app: Tile26, x: number, y: 
 /** the AI's cursor: an arrow in L's mint with a dark edge, and a ring when it presses. ⚑ S440 — L's carries a small tag with
  *  Lamby and "L" (whose pointer it is) */
 function drawCursor(ctx: CanvasRenderingContext2D, x: number, y: number, pressing: boolean, label: string | null = null, W = 9999, st = false): void {
+  // ⚑ S441 (Part B item 4; research §4.4) — Second Thoughts' own pointer: a soft round cursor in its wash, never L's arrow
+  //   (S418's yellow arrow is in git at 63fec1e9)
+  if (st) { softCursor(ctx, x, y, pressing, label, W); return; }
   const fill = st ? PLACE.sunHi : AI.primary, ink = st ? OS26.stInk : AI.primaryInk, body = st ? PLACE.sunHi : ERA4.l, edge = st ? OS26.stInk : AI.ink;
   if (label) {
     setFont(ctx, st ? 11 : 10);

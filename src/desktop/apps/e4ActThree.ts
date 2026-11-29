@@ -385,8 +385,8 @@ function* stutter(c: E4Acts, line: Spoken): Beat {
 export function layInActTwo(c: E4Acts): void {
   const s = c.screen;
   s.name = SCREEN.stName; s.sub = SCREEN.stSub;
-  s.setSkin('secondThoughts');   // ⚑ S417
-  s.stickers = ['junie', 'dad', 'calm'];   // ⚑ S418 — the takeover's stickers, as Act II leaves them
+  s.setSkin('secondThoughts');   // ⚑ S417 (⚑ S441: its gentle look; S418's stickers are retired, and its glow and steps end with Act II)
+  s.agentOn = false; s.steps = null;
   s.setAiWidth(SCREEN.aiWidth.act2);
   s.originalStage = 'locked';
   s.rows.push({ who: 'unsent', text: A2.unsentLine });
