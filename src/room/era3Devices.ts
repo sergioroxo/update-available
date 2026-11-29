@@ -385,7 +385,15 @@ const PLACEMENT = {
      * that finds the headset reads this place: the press (`rayNear` below, `hitPlane`), job 41's grip (`visorRest`, app.ts `takes`),
      * the frame's call, the walker's `(press) era4-visor`. Part C brings it to her face from here (`driveVisor`).
      */
-    pos: { x: 5.45, y: 0.9, z: 0.21 },
+    /**
+     * ⚑ S443a (UiB job 42 Part G follow-up; his 29 Nov answer: "I feel like it could be a tiny bit closer is seems easier to click
+     * on") — A LITTLE NEARER THE SEAT, ON THE SAME BEARING, translated with its prop: `e_headset` base (5.45, 0.76, 0.21) → (5.35,
+     * 0.76, 0.26), Δ (−0.10, 0, +0.05). From the seat eye its centre comes 11 cm nearer (0.98 → 0.87 m) on the same bearing (30.0° →
+     * 30.4°), so it is larger in every look and sits where it sat in the frame; its corner nearest the monitor stays as far from the
+     * glass (25.2° → 25.0°; the glass's left edge is ~16°). Still at the back left beside the screen, left of and behind the keyboard.
+     * Measured by tools/s442-desk-probe.mjs (BUILD_LOG S443a).
+     */
+    pos: { x: 5.35, y: 0.9, z: 0.26 },
     size: { w: 0.15, h: 0.075 },
     euler: { x: 0, y: 270, z: 0 }
   },
