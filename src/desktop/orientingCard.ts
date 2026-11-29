@@ -203,8 +203,6 @@ export function mountOrientingCard(onContinue: (choice: DoorChoice) => void): Or
   bevel(notes, true);
   notes.appendChild(line(copy.about, { fontSize: '12px', lineHeight: '1.55', color: FRAME.ink, marginBottom: '8px' }));
   notes.appendChild(line(copy.contentNote, { fontSize: '12px', lineHeight: '1.55', color: FRAME.ink, marginBottom: '8px' }));
-  // ⚑ S443 (UiB job 42 Part C item 8) — the note's line about 2026's session (orientingCard.json contentNoteSession; his draft)
-  if (copy.contentNoteSession) notes.appendChild(line(copy.contentNoteSession, { fontSize: '12px', lineHeight: '1.55', color: FRAME.ink, marginBottom: '8px' }));
   // ⚑ S77 — THE DEADNAME ADVISORY, and this panel is the only place it can
   // honestly go (08_STATUS_REGISTER §8 decision 9). An IN-FICTION advisory would
   // make the apparatus the thing offering you protection from itself, which is

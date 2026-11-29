@@ -2,14 +2,21 @@
 /**
  * ⚑ S443 (UiB job 42 Part C) — SHEPHERD'S SESSION, SLOWER AND FULLER: PHOTOGRAPHED AND MEASURED.
  *
- *     node tools/s443-probe.mjs --port 5855 --run stills --look desktop|phone|xr --build before|after [--cut full|short] [--only c01,c02]
- *     node tools/s443-probe.mjs --port 5855 --run note --look desktop|phone|xr --build before|after   # the content note
- *     node tools/s443-probe.mjs --port 5855 --run chips  [--cut full|short]   # (after) every chip at every beat files and moves on; 120 s waits
- *     node tools/s443-probe.mjs --port 5855 --run times                      # (after) both cuts: the session's first frame to its close, the notes
- *     node tools/s443-probe.mjs --port 5855 --run voice  [--cut full|short]  # (after) one voice at a time; each spoken line held for its clip + a breath
- *     node tools/s443-probe.mjs --port 5855 --run ring   [--cut full|short]  # (after) the ring absent in every frame before 9l
+ *     node tools/s443-probe.mjs --port 5855 --run stills --look desktop|phone|xr --build before|after [--only c01,c02]
+ *     node tools/s443-probe.mjs --port 5855 --run seq --look desktop|phone|xr --door here|vr --build <folder> [--only s20,s22]   # one visit, its stills in order
+ *     node tools/s443-probe.mjs --port 5855 --run note --look desktop|phone|xr --build before|after   # the content note (the setup's window)
+ *     node tools/s443-probe.mjs --port 5855 --run notexr --build <folder>    # the setup's content note in the headset (two eyes)
+ *     node tools/s443-probe.mjs --port 5855 --run doors --look desktop|phone --build <folder>   # LambyOS Home's notice card; the short door's card
+ *     node tools/s443-probe.mjs --port 5855 --run chips                      # (after) every chip at every beat files and moves on; 120 s waits; the count
+ *     node tools/s443-probe.mjs --port 5855 --run times                      # (after) the session's first frame to its close, the notes, the booking
+ *     node tools/s443-probe.mjs --port 5855 --run voice                      # (after) one voice at a time; each spoken line held for its clip + a breath
+ *     node tools/s443-probe.mjs --port 5855 --run ring                       # (after) the ring absent in every frame before 9l
  *     node tools/s443-probe.mjs --port 5855 --run frame --build before|after # the headset (two eyes) at the session: draws per eye, frame cost
  *     node tools/s443-probe.mjs --port 5855 --run wear  --build before|after --look desktop|xr   # Join in VR: the headset to her face, no fade
+ *
+ * ⚑ S444a (UiB job 42, his Part C answers of 29 Nov) — ONE SESSION: the shorter cut with the Plan in the readback's place (9m and
+ * `?session=short` are gone; the full session is kept in git at 2af7b0a9 as a research state), so `--cut` is gone too. The `seq`,
+ * `doors` and `notexr` runs are S444a's: the stills of one visit in order, and the content note at each door.
  *
  * `?era=4`, Act III by its review jumps (a still is not a reachability claim: the walker proves the path), then the visitor's
  * own presses on the published rects (`__os.e4.pressBrowser` on the monitor; the glass's `visorHits` through `handleClick`), and
@@ -28,18 +35,17 @@ const PORT = Number(flag('port', 0)); if (!PORT) throw Error('Pass --port');
 const RUN = flag('run', 'stills');
 const LOOK = flag('look', 'desktop');
 const BUILD = flag('build', 'after');
-const CUT = flag('cut', 'full');
 const ONLY = flag('only', '') ? new Set(flag('only', '').split(',')) : null;
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-29/job42/S443'));
 const PROBES = path.join(OUT, 'probes');
 fs.mkdirSync(PROBES, { recursive: true });
-const urlFor = (cut) => `http://127.0.0.1:${PORT}/?reinterp=1&kiosk=0&era=4&debug=1&descent=0&home=0${cut === 'short' ? '&session=short' : ''}`;
+const urlFor = () => `http://127.0.0.1:${PORT}/?reinterp=1&kiosk=0&era=4&debug=1&descent=0&home=0`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const ARGS = ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--autoplay-policy=no-user-gesture-required', '--disable-audio-output'];
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, timeout: 180000, protocolTimeout: 900000, args: ARGS });
-const report = { run: RUN, look: LOOK, build: BUILD, cut: CUT, at: new Date().toISOString(), checks: [], shots: [] };
+const report = { run: RUN, look: LOOK, build: BUILD, at: new Date().toISOString(), checks: [], shots: [] };
 const save = (name) => fs.writeFileSync(path.join(PROBES, name), JSON.stringify(report, null, 1));
 const check = (id, what, ok, detail = '') => {
   report.checks.push({ id, what, ok: ok === null ? null : !!ok, detail });
@@ -119,7 +125,7 @@ function xrTwoEyes(cfg) {
 }
 
 // ── a page at Maya's seat, in a look ─────────────────────────────────────────────────────────────────────────────────────────────
-async function openPage(look, { cut = CUT, url = null } = {}) {
+async function openPage(look, { url = null } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 240)));
@@ -136,7 +142,7 @@ async function openPage(look, { cut = CUT, url = null } = {}) {
       a.play = () => { rec.t = performance.now(); window.__sounds.push(rec); return play(); }; return a; };
     window.Audio.prototype = A.prototype;
   });
-  await page.goto(url ?? urlFor(cut), { waitUntil: 'load', timeout: 240000 });
+  await page.goto(url ?? urlFor(), { waitUntil: 'load', timeout: 240000 });
   if (url) return { page, errors };
   await page.waitForFunction(() => window.__app && window.__os && window.__os.e4 && window.__camPose, { timeout: 240000 });
   await page.addStyleTag({ content: '#debug-panel, .debug-panel, #motion-diagnostic, #debug-toggle { display: none !important; } body > *:not(canvas) { visibility: hidden !important; }' });
@@ -217,7 +223,6 @@ const BEFORE = [
 ];
 // (after: her press moves it on — `answer` presses her answer `k` (0: the first) whenever a card waits, until the state comes)
 const H = (cond) => [['ff', HIT('a3-here'), 60, 0.5], ['press', 'a3-here'], ['answer', cond, 400, 0]];
-const HK = (cond, k) => [['ff', HIT('a3-here'), 60, 0.5], ['press', 'a3-here'], ['answer', cond, 400, k]];
 const V = (cond) => [['ff', HIT('a3-vr'), 60, 0.5], ['press', 'a3-vr'], ['ff', 'window.__os.e4.deviceReady', 20, 0.1], ['tick', 1.2], ['wear', 1.0], ['thaw'], ['answer', cond, 400, 0]];
 const CARD = (beat, kind = 'ask') => `${SH}.beatId === '${beat}' && ${SH}.card?.kind === '${kind}' && ${SH}.pressed < 0`;
 const AFTER = [
@@ -229,7 +234,6 @@ const AFTER = [
   ['a07-underneath', 'e4Act3', H(`${SH}.line.includes('underneath')`).concat([['tick', 0.6]])],
   ['a08-when', 'e4Act3', H(`${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask' && ${SH}.pressed < 0`).concat([['tick', 0.3]])],
   ['a08b-when-pressed', 'e4Act3', H(`${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask' && ${SH}.pressed < 0`).concat([['ff', HIT('a3-ans:2'), 5, 0.1], ['press', 'a3-ans:2'], ['tick', 0.2]])],
-  ['a09-friends', 'e4Act3', H(CARD('9f')).concat([['tick', 0.3]]), ['desktop']],
   ['a10-underneath-q', 'e4Act3', H(CARD('9g')).concat([['tick', 0.3]])],
   ['a11-justgay', 'e4Act3', H(CARD('9i')).concat([['tick', 0.3]])],
   ['a12-mum', 'e4Act3', H(CARD('9j')).concat([['tick', 0.3]])],
@@ -241,14 +245,15 @@ const AFTER = [
   ['a18-edit-flag', 'e4Act3', H(`${SH}.photos === 2 && ${SH}.line.includes('distraction')`).concat([['tick', 1.4]])],
   ['a19-edit-hair', 'e4Act3', H(`${SH}.photos === 2 && ${SH}.line.includes('simpler')`).concat([['tick', 0.4]])],
   ['a20-edit-99', 'e4Act3', H(`${SH}.photos === 2 && ${SH}.becoming >= 99 && !${SH}.line`).concat([['tick', 0.6]])],
-  ['a21-readback', 'e4Act3', H(`${SH}.card?.kind === 'readback'`).concat([['tick', 1.0]])],
-  ['a21b-readback-held', 'e4Act3', HK(`${SH}.card?.kind === 'readback'`, 9).concat([['tick', 1.0]]), ['desktop']],
+  // ⚑ S444a — the Plan follows the photographs directly (no readback): its line over the picture at 99, then its card
+  ['a21-plan-line', 'e4Act3', H(`${SH}.line.startsWith('Before Monday')`).concat([['tick', 0.6]])],
   ['a22-plan', 'e4Act3', H(CARD('9n', 'plan')).concat([['tick', 0.3]])],
+  ['a22b-plan-no', 'e4Act3', H(CARD('9n', 'plan')).concat([['ff', HIT('a3-ans:1'), 5, 0.1], ['press', 'a3-ans:1'], ['ff', `${SH}.line.startsWith("I'll keep")`, 20, 0.2], ['tick', 0.6]])],
   ['a23-goodbye', 'e4Act3', H(`${SH}.line.startsWith("That's all")`).concat([['tick', 0.6]])],
   ['a24-closed', 'e4Act3', H(`!!${SH}.closed && ${SH}.notes.length === 0`).concat([['tick', 0.4]])],
   ['a25-note1', 'e4Act3', H(`${SH}.notes.length === 1`).concat([['tick', 0.6]])],
   ['a26-booked', 'e4Act3', H(`${SH}.booked`).concat([['tick', 0.8]])],
-  ['a27-junie', 'e4Act3', H(`${SH}.junie.length > 0`).concat([['tick', 1.0]])],
+  ['a27-junie', 'e4Act3', H(`!!${SH}.msg`).concat([['tick', 1.0]])],   // ⚑ S444a — Junie's message is `msg` since S444 (was `junie`)
   // the VR door: the headset comes to her face (no fade), then the session on the glass
   ['v01-headset-lit', 'e4Act3', [['ff', HIT('a3-vr'), 60, 0.5], ['press', 'a3-vr'], ['ff', 'window.__os.e4.deviceReady', 20, 0.1], ['tick', 1.2]], ['desktop', 'xr']],
   ['v02-journey-a', 'e4Act3', [['ff', HIT('a3-vr'), 60, 0.5], ['press', 'a3-vr'], ['ff', 'window.__os.e4.deviceReady', 20, 0.1], ['tick', 1.2], ['wear', 0.2]], ['desktop', 'xr']],
@@ -258,7 +263,8 @@ const AFTER = [
   ['v06-when', 'e4Act3', V(`${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask' && ${SH}.pressed < 0`).concat([['tick', 0.3]]), ['desktop', 'xr']],
   ['v07-photo1', 'e4Act3', V(`!!${SH}.view && ${SH}.card?.kind === 'ask' && ${SH}.view.variant === 2`).concat([['tick', 0.3]]), ['desktop', 'xr']],
   ['v08-edit-99', 'e4Act3', V(`${SH}.photos === 2 && ${SH}.becoming >= 99 && !${SH}.line`).concat([['tick', 0.6]]), ['desktop', 'xr']],
-  ['v09-readback', 'e4Act3', V(`${SH}.card?.kind === 'readback'`).concat([['tick', 1.0]]), ['desktop', 'xr']],
+  ['v09-plan-line', 'e4Act3', V(`${SH}.line.startsWith('Before Monday')`).concat([['tick', 0.6]]), ['desktop', 'xr']],
+  ['v09b-plan', 'e4Act3', V(CARD('9n', 'plan')).concat([['tick', 0.3]]), ['desktop', 'xr']],
   ['v10-booked', 'e4Act3', V(`${SH}.booked`).concat([['tick', 0.8]]), ['desktop', 'xr']]
 ];
 
@@ -298,7 +304,7 @@ async function runSteps(page, steps, log) {
 
 if (RUN === 'stills') {
   const list = (BUILD === 'before' ? BEFORE : AFTER).filter(([n, , , looks]) => (!ONLY || ONLY.has(n)) && (looks ?? LOOKS_ALL).includes(LOOK));
-  const sub = BUILD === 'before' ? BUILD : `${BUILD}${CUT === 'short' ? '-short' : ''}`;
+  const sub = BUILD;
   const dir = path.join(OUT, sub, LOOK), close = path.join(OUT, sub, 'close');
   for (const [name, jump, steps] of list) {
     const { page, errors } = await openPage(LOOK);
@@ -373,7 +379,8 @@ const SNAP = () => {
   const card = sh.card ? { kind: sh.card.kind, text: sh.card.text ?? sh.card.title ?? '', count: sh.card.count ?? '', chips: (sh.card.chips ?? []).map((c) => c.label), rows: (sh.card.rows ?? []).slice() } : null;
   return { t: +a.t.toFixed(2), beat: a.beat, id: sh.beatId, on: sh.on, intro: sh.intro, line: sh.line, speaking: sh.speaking, card, pressed: sh.pressed, kept: sh.kept.length,
     keptLast: sh.kept.slice(-1)[0] ?? null, photos: sh.photos, view: sh.view ? sh.view.file : null, photoAt: sh.photoAt, show: sh.show, notes: sh.notes.length, booked: sh.booked,
-    closed: !!sh.closed, junie: sh.junie.length, version: sh.version, ledger: window.__ledger().e4Space.length, hits: b.hits.filter((h) => h.id.startsWith('a3-ans:')).map((h) => h.id),
+    closed: !!sh.closed, junie: sh.msg ? 1 : 0, version: sh.version, ledger: window.__ledger().e4Space.length,
+    q: window.__ledger().e4Space.filter((e) => e.id.startsWith('a3:q:')).length, summary: window.__ledger().e4Space.some((e) => e.id === 'a3:summary'), hits: b.hits.filter((h) => h.id.startsWith('a3-ans:')).map((h) => h.id),
     visor: window.__os.e4.visorHits.filter((h) => h.id.startsWith('a3-ans:')).map((h) => h.id), floor: a.floor, felt: a.feltNow };
 };
 const stillOf = (x) => JSON.stringify({ t: 0, id: x.id, line: x.line, card: x.card, pressed: x.pressed, kept: x.kept, photos: x.photos, view: x.view, photoAt: x.photoAt, show: x.show, notes: x.notes, booked: x.booked, closed: x.closed, version: x.version, ledger: x.ledger });
@@ -396,7 +403,7 @@ async function drive(page, { door = 'here', pick = () => 0, wait120 = false, rea
     const st = await page.evaluate(SNAP);
     if (st.on && t0 === null) t0 = st.t;
     if (!prev || st.id !== prev.id || st.line !== prev.line || JSON.stringify(st.card) !== JSON.stringify(prev.card) || st.notes !== prev.notes || st.booked !== prev.booked || st.closed !== prev.closed || st.view !== prev.view || st.show !== prev.show)
-      tl.push({ t: st.t, id: st.id, line: st.line, speaking: st.speaking, card: st.card ? `${st.card.kind}: ${st.card.text}` : null, notes: st.notes, booked: st.booked, closed: st.closed, view: st.view, show: st.show, ledger: st.ledger, kept: st.kept });
+      tl.push({ t: st.t, id: st.id, line: st.line, speaking: st.speaking, card: st.card ? `${st.card.kind}: ${st.card.text}` : null, notes: st.notes, booked: st.booked, closed: st.closed, view: st.view, show: st.show, ledger: st.ledger, kept: st.kept, q: st.q, summary: st.summary });
     prev = st;
     if (stop(st)) break;
     const ids = door === 'vr' ? st.visor : st.hits;
@@ -414,7 +421,7 @@ async function drive(page, { door = 'here', pick = () => 0, wait120 = false, rea
       await pressId(page, `a3-ans:${i}`);
       await ff(page, 0.1);
       const mid = await page.evaluate(SNAP);
-      // it moves on: the card goes and something new comes (a line, a card, a picture, the readback) within 60 s of the fiction
+      // it moves on: the card goes and something new comes (a line, a card, a picture) within 60 s of the fiction
       let moved = null;
       for (let s2 = 0; s2 < 600; s2++) {
         const x = await page.evaluate(SNAP);
@@ -438,8 +445,8 @@ if (RUN === 'chips') {
   for (const k of [0, 1, 2]) {
     const { page, errors } = await openPage('desktop');
     const r = await drive(page, { pick: () => k, wait120: k === 0 });
-    out[`answer${k}`] = { presses: r.presses, waits: r.waits, ledger: r.ledger, kept: await page.evaluate(() => window.__os.e4.browser.acts.shepherd.kept), errors };
-    console.log(`\n— her answer ${k} at every card (${CUT}) —`);
+    out[`answer${k}`] = { presses: r.presses, waits: r.waits, ledger: r.ledger, tl: r.tl, kept: await page.evaluate(() => window.__os.e4.browser.acts.shepherd.kept), errors };
+    console.log(`\n— her answer ${k} at every card —`);
     for (const p2 of r.presses) console.log(`  ${p2.id.padEnd(6)} ${p2.kind.padEnd(6)} "${p2.pressed}" of [${p2.chips.join(' | ')}] → taken ${p2.taken} (${p2.note?.finding ?? ''}), moved on after ${p2.movedAfter} s`);
     if (k === 0) for (const w of r.waits) console.log(`  wait 120 s at ${w.id} "${w.card.slice(0, 50)}": ${w.still ? 'nothing moved' : 'MOVED'}`);
     await page.close();
@@ -459,10 +466,26 @@ if (RUN === 'chips') {
   const w = out.answer0.waits;
   check('wait-120', `at every card (${w.length}), 120 s of the fiction without her press: nothing moves (the surface's version, its line, card, notes, record)`, w.length > 0 && w.every((x) => x.still), w.filter((x) => !x.still).map((x) => x.id));
   for (const k of [0, 1, 2]) {
-    const L = out[`answer${k}`].ledger, kept = out[`answer${k}`].kept;
-    check(`record-${k}`, `run ${k}: every note the session took reached her file at the readback (${kept.length} answers, ${L.filter((x) => x.startsWith('a3:q:')).length} on the record)`, kept.every((x) => L.some((l) => l.startsWith(x.id + ' '))));
+    const L = out[`answer${k}`].ledger, kept = out[`answer${k}`].kept, tl = out[`answer${k}`].tl;
+    // ⚑ S444a — the notes reach her file AT THE CLOSE (no readback now): none on the record before it, all of them with it, and the
+    //   machine's own line, the summary shared with HEDGE™, on the record at the close
+    const before = tl.filter((e) => !e.closed), first = tl.find((e) => e.closed);
+    check(`record-${k}`, `run ${k}: every note the session took reached her file at the close (${kept.length} answers, ${L.filter((x) => x.startsWith('a3:q:')).length} on the record; none before the close, ${first?.q ?? '?'} with it)`,
+      kept.length > 0 && kept.every((x) => L.some((l) => l.startsWith(x.id + ' '))) && before.every((e) => e.q === 0 && !e.summary) && first?.q === kept.length && first?.summary === true);
   }
-  save(`s443-chips-${CUT}.json`);
+  // ⚑ S444a — the card's count counts this session's questions ("1 of 9" … "9 of 9", never the agreement or the plan), and the Plan
+  //   follows the photographs directly (no readback in between)
+  for (const k of [0, 1, 2]) {
+    const asks = out[`answer${k}`].presses.filter((p2) => p2.kind === 'ask'), N = asks.length;
+    const counts = asks.map((p2) => p2.count), want = asks.map((_, i) => `${i + 1} of ${N}`);
+    check(`count-${k}`, `run ${k}: the card counts this session's questions in order (${counts.join(', ')})`, N === 9 && counts.join('|') === want.join('|'));
+    const kinds = out[`answer${k}`].presses.map((p2) => `${p2.id}:${p2.kind}`), i9l = kinds.map((x) => x.startsWith('9l:')).lastIndexOf(true);
+    check(`plan-after-photos-${k}`, `run ${k}: the Plan is the next card after the last photograph (${kinds.slice(i9l, i9l + 2).join(' → ')}); no readback`, kinds[i9l + 1] === '9n:plan' && !kinds.some((x) => x.endsWith(':readback')));
+  }
+  const order = [...new Set(out.answer0.tl.map((e) => e.id).filter(Boolean))];
+  report.order = order;
+  check('order', `the one session's order: ${order.join(', ')}`, order.join(',') === '9b,9c+9d,9e+9f,9g,9i,9j,9k,9l,9n,close,9o,9p');
+  save('s443-chips.json');
 }
 
 if (RUN === 'ring' || RUN === 'voice' || RUN === 'times') {
@@ -472,7 +495,6 @@ if (RUN === 'ring' || RUN === 'voice' || RUN === 'times') {
     const r = await drive(page, { door, read: RUN === 'times', stop: (s) => s.junie > 0 });
     const order = (await page.evaluate(() => window.__s443)).draws;
     if (RUN === 'ring') {
-      const beats = (await page.evaluate((cut) => window.__os.e4.browser.acts.shepherd && cut, CUT));
       const i9l = r.draws.findIndex((d) => d.beat === '9l');
       const before = i9l < 0 ? r.draws : r.draws.slice(0, i9l);
       const firstRing = r.draws.find((d) => d.ring);
@@ -506,29 +528,29 @@ if (RUN === 'ring' || RUN === 'voice' || RUN === 'times') {
     if (RUN === 'times') {
       const T = r.tl, t0 = r.t0;
       const at = (pred) => { const e = T.find(pred); return e ? +(e.t - t0).toFixed(1) : null; };
-      report[`times_${CUT}`] = {
-        cut: CUT, reader: true,
+      report.times = {
+        reader: true,
         firstFrame: 0, closed: at((e) => e.closed), notes: T.filter((e) => e.notes > 0 && (T[T.indexOf(e) - 1]?.notes ?? 0) < e.notes).map((e) => ({ n: e.notes, at: +(e.t - t0).toFixed(1) })),
         booked: at((e) => e.booked), friends: at((e) => e.id === '9p' && false) ?? +(r.end.t - t0).toFixed(1),
         beats: [...new Set(T.map((e) => e.id))].map((id) => ({ id, at: at((e) => e.id === id) })), presses: r.presses.length
       };
-      console.log(`times (${CUT}, a reader who reads each card before pressing): closed ${report[`times_${CUT}`].closed} s, booked ${report[`times_${CUT}`].booked} s; notes ${JSON.stringify(report[`times_${CUT}`].notes)}`);
+      console.log(`times (a reader who reads each card before pressing): closed ${report.times.closed} s, booked ${report.times.booked} s; notes ${JSON.stringify(report.times.notes)}`);
       // and a visitor who answers at once (the floor)
       await page.close();
       const p2 = await openPage('desktop');
       const r2 = await drive(p2.page, { door, read: false, stop: (s) => s.junie > 0 });
       const at2 = (pred) => { const e = r2.tl.find(pred); return e ? +(e.t - r2.t0).toFixed(1) : null; };
-      report[`times_${CUT}`].atOnce = { closed: at2((e) => e.closed), booked: at2((e) => e.booked), notes: r2.tl.filter((e, i) => e.notes > (r2.tl[i - 1]?.notes ?? 0)).map((e) => ({ n: e.notes, at: +(e.t - r2.t0).toFixed(1) })) };
-      console.log(`times (${CUT}, answering at once): closed ${report[`times_${CUT}`].atOnce.closed} s, booked ${report[`times_${CUT}`].atOnce.booked} s`);
-      report[`times_${CUT}`].timeline = T.map((e) => ({ t: +(e.t - t0).toFixed(1), id: e.id, line: e.line, card: e.card }));
+      report.times.atOnce = { closed: at2((e) => e.closed), booked: at2((e) => e.booked), notes: r2.tl.filter((e, i) => e.notes > (r2.tl[i - 1]?.notes ?? 0)).map((e) => ({ n: e.notes, at: +(e.t - r2.t0).toFixed(1) })) };
+      console.log(`times (answering at once): closed ${report.times.atOnce.closed} s, booked ${report.times.atOnce.booked} s`);
+      report.times.timeline = T.map((e) => ({ t: +(e.t - t0).toFixed(1), id: e.id, line: e.line, card: e.card }));
       await p2.page.close();
-      save(`s443-times-${CUT}.json`);
+      save('s443-times.json');
       continue;
     }
     report.errors = errors;
     await page.close();
   }
-  if (RUN !== 'times') save(`s443-${RUN}-${CUT}.json`);
+  if (RUN !== 'times') save(`s443-${RUN}.json`);
 }
 
 // ── WEAR: Join in VR — the headset itself to her face from where it lies, no fade; and back down when the session dies in it ──────
@@ -623,9 +645,9 @@ if (RUN === 'frame') {
        ['here-hello', 'here', `${SH}.line.startsWith('Hello')`], ['here-booked', 'here', `${SH}.booked`]]
     : [['vr-hello', 'vr', `${SH}.line.startsWith('Hello')`], ['vr-question', 'vr', `${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask'`],
        ['vr-photo-view', 'vr', `!!${SH}.view && ${SH}.card?.kind === 'ask'`], ['vr-edit', 'vr', `${SH}.photos === 2 && ${SH}.photoAt >= 6 && ${SH}.photoAt < 14`],
-       ['vr-99', 'vr', `${SH}.photos === 2 && ${SH}.becoming >= 99 && !${SH}.line`], ['vr-readback', 'vr', `${SH}.card?.kind === 'readback'`], ['vr-booked', 'vr', `${SH}.booked`],
+       ['vr-99', 'vr', `${SH}.photos === 2 && ${SH}.becoming >= 99 && !${SH}.line`], ['vr-plan', 'vr', `${SH}.card?.kind === 'plan'`], ['vr-booked', 'vr', `${SH}.booked`],
        ['here-question', 'here', `${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask'`], ['here-edit', 'here', `${SH}.photos === 2 && ${SH}.photoAt >= 6 && ${SH}.photoAt < 14`],
-       ['here-readback', 'here', `${SH}.card?.kind === 'readback'`]];
+       ['here-plan', 'here', `${SH}.card?.kind === 'plan'`]];
   for (const [name, door, cond] of points) {
     const { page, errors } = await openPage('xr');
     await page.evaluate(GLWRAP);
@@ -696,6 +718,152 @@ if (RUN === 'pressxr') {
   report.pressXr = { tries, errors };
   check('press-xr', 'in the headset, a real trigger press with the controller\'s ray on the lit headset from the seat puts it on', tries.some((t) => t.wornAfter), tries.map((t) => `${t.name}: ${t.wornAfter}`));
   save(`s443-pressxr-${BUILD}.json`);
+}
+
+// ── SEQ (⚑ S444a): one visit through the session per look and door, the stills taken along it in order ───────────────────────────
+//   her first answer at every card (as the walker does), the clock frozen for each still; `--door here|vr`; the 99 % frame, then the
+//   Plan (its line, its card), the goodbye, the end plate, the notes and the booking. Stills to <out>/<build>/<look>[-vr]/ (the
+//   headset: xr-glass for Join in VR, xr-monitor for Join here) and, on the computer, the monitor and the glass at 2× to close/.
+const SEQ = [
+  ['s04-checkin', CARD('9b'), 0.3],
+  ['s05-agreement', `${SH}.beatId.startsWith('9c') && ${SH}.card?.kind === 'agree' && ${SH}.pressed < 0`, 0.3],
+  ['s08-when', `${SH}.beatId.startsWith('9e') && ${SH}.card?.kind === 'ask' && ${SH}.pressed < 0`, 0.3],
+  ['s11-justgay', CARD('9i'), 0.3],
+  ['s15-photo1', `!!${SH}.view && ${SH}.card?.kind === 'ask' && !${SH}.view.last && ${SH}.view.variant === 2`, 0.3],
+  ['s17-photo3', `!!${SH}.view && ${SH}.card?.kind === 'ask' && ${SH}.view.last`, 0.3],
+  ['s20-edit-99', `${SH}.photos === 2 && ${SH}.becoming >= 99 && !${SH}.line && !${SH}.card`, 0.6],
+  ['s22-plan-line', `${SH}.line.startsWith('Before Monday')`, 0.6],
+  ['s22b-plan', CARD('9n', 'plan'), 0.3],
+  ['s23-goodbye', `${SH}.line.startsWith("That's all")`, 0.6],
+  ['s24-closed', `!!${SH}.closed && ${SH}.notes.length === 0`, 0.4],
+  ['s25-note1', `${SH}.notes.length === 1`, 0.6],
+  ['s25b-note2', `${SH}.notes.length === 2`, 0.6],
+  ['s26-booked', `${SH}.booked`, 0.8]
+];
+if (RUN === 'seq') {
+  const DOOR = flag('door', 'here');
+  const sub = BUILD;
+  const tag = LOOK === 'xr' ? (DOOR === 'vr' ? 'xr-glass' : 'xr-monitor') : `${LOOK}${DOOR === 'vr' ? '-vr' : ''}`;
+  const dir = path.join(OUT, sub, tag), close = path.join(OUT, sub, 'close');
+  fs.mkdirSync(dir, { recursive: true });
+  const { page, errors } = await openPage(LOOK);
+  await page.evaluate(() => window.__os.debugJump('e4Act3'));
+  const log = [];
+  const pre = DOOR === 'vr'
+    ? [['ff', HIT('a3-vr'), 60, 0.5], ['press', 'a3-vr'], ['ff', 'window.__os.e4.deviceReady', 20, 0.1], ['tick', 1.2], ['wear', 1.0], ['thaw']]
+    : [['ff', HIT('a3-here'), 60, 0.5], ['press', 'a3-here']];
+  await runSteps(page, pre, log);
+  report.door = DOOR;
+  for (const [name, cond, tick] of SEQ.filter(([n]) => !ONLY || ONLY.has(n))) {
+    const l2 = [];
+    await runSteps(page, [['answer', cond, 600, 0]], l2);
+    const reached = l2[0]?.includes(': true');
+    if (!reached) { report.shots.push({ name, reached: false, log: l2 }); console.log(`${name}: not reached (${l2.join(' · ')})`); continue; }
+    await ff(page, tick);
+    await freeze(page, true);
+    let draws = null;
+    if (LOOK === 'xr') {
+      await page.evaluate(() => { window.__dc = []; window.__dcOn = true; });
+      await wait(700);
+      draws = await page.evaluate(() => { window.__dcOn = false; const d = (window.__dc ?? []).slice(2); return d.length ? Math.max(...d) : null; });
+      png(path.join(dir, `${name}_${tag}_${sub}.png`), await grabEyes(page));
+    } else {
+      await wait(500);
+      draws = await page.evaluate(() => window.__drawCalls ?? null);
+      await page.screenshot({ path: path.join(dir, `${name}_${tag}_${sub}.png`) });
+    }
+    if (LOOK === 'desktop') {
+      png(path.join(close, `${name}_monitor${DOOR === 'vr' ? '-vr' : ''}_${sub}.png`), await monitorClose(page));
+      const g = await glassClose(page); if (g) png(path.join(close, `${name}_glass_${sub}.png`), g);
+    }
+    const st = await page.evaluate(() => { const a = window.__os.e4.browser.acts, sh = a.shepherd; return { beat: a.beat, id: sh.beatId, line: sh.line, card: sh.card ? { kind: sh.card.kind, count: sh.card.count ?? null, title: sh.card.title ?? null, text: sh.card.text ?? null, rows: sh.card.rows ?? null } : null, photos: sh.photos, becoming: sh.becoming, notes: sh.notes.length, booked: sh.booked, closed: !!sh.closed,
+      hits: window.__os.e4.browser.hits.map((h) => h.id).filter((id) => id.startsWith('a3')), visor: window.__os.e4.visorHits.map((h) => h.id), stage: window.__os.e4.stage }; });
+    report.shots.push({ name, reached: true, draws, ...st, errors: errors.slice(0, 4) });
+    console.log(`${name} (${tag}) draws ${draws} beat ${st.id} card ${st.card ? `${st.card.kind} ${st.card.count ?? ''}` : '-'} line "${st.line}" · errors ${errors.length}`);
+    await freeze(page, false);
+    save(`seq-${sub}-${tag}.json`);
+  }
+  report.errors = errors;
+  save(`seq-${sub}-${tag}.json`);
+}
+
+// ── DOORS (S444a): the content note at LambyOS Home (its notice card) and at the short door (`?home=0`, the orienting card) ────────
+if (RUN === 'doors') {
+  const sub = BUILD, dir = path.join(OUT, sub, LOOK);
+  fs.mkdirSync(dir, { recursive: true });
+  // LambyOS Home: the notice on its wall, pressed
+  {
+    const { page, errors } = await openPage(LOOK, { url: `http://127.0.0.1:${PORT}/?reinterp=1&entrance=home&kiosk=0&descent=0` });
+    await page.waitForSelector('[data-home="notice"]', { timeout: 120000 });
+    await wait(3000);
+    await page.evaluate(() => document.querySelector('[data-home="notice"]').click());
+    await wait(5500);
+    await page.screenshot({ path: path.join(dir, `h01-home-notice_${LOOK}_${sub}.png`) });
+    const txt = await page.evaluate(() => document.body.innerText);
+    report.home = { errors, hasSession: txt.includes('an AI runs a session'), hasNote: txt.includes('conversion') };
+    console.log(`home notice (${LOOK}): note ${report.home.hasNote}, session line ${report.home.hasSession}, errors ${errors.length}`);
+    await page.close();
+  }
+  // the short door: the orienting card
+  {
+    const { page, errors } = await openPage(LOOK, { url: `http://127.0.0.1:${PORT}/?reinterp=1&home=0&kiosk=0&descent=0` });
+    await wait(6000);
+    await page.screenshot({ path: path.join(dir, `o01-short-door_${LOOK}_${sub}.png`) });
+    // and with the content note scrolled into view (if the card is taller than the screen)
+    const moved = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('div, p')].filter((e) => e.childElementCount === 0 && e.textContent.includes('This depicts how organised'));
+      const el = all[0]; if (!el) return null;
+      const r0 = el.getBoundingClientRect(); el.scrollIntoView({ block: 'center' }); const r1 = el.getBoundingClientRect();
+      return { before: Math.round(r0.top), after: Math.round(r1.top), vh: innerHeight };
+    });
+    await wait(600);
+    if (moved && moved.before !== moved.after) await page.screenshot({ path: path.join(dir, `o02-short-door-note_${LOOK}_${sub}.png`) });
+    const txt = await page.evaluate(() => document.body.innerText);
+    report.short = { errors, moved, hasSession: txt.includes('an AI runs a session'), hasNote: txt.includes('conversion') };
+    console.log(`short door (${LOOK}): note ${report.short.hasNote}, session line ${report.short.hasSession}, scrolled ${JSON.stringify(moved)}, errors ${errors.length}`);
+    await page.close();
+  }
+  save(`doors-${sub}-${LOOK}.json`);
+}
+
+// ── NOTEXR (S444a): the setup's content note in the headset (two eyes): the restore entrance in an emulated session, the seat set and
+//   the setup woken by the controller's select, its second greeting answer pressed by the controller's ray (tools/cx4-xr-check.mjs's
+//   path), then both eyes grabbed
+if (RUN === 'notexr') {
+  const sub = BUILD, dir = path.join(OUT, sub, 'xr');
+  fs.mkdirSync(dir, { recursive: true });
+  const page = await browser.newPage(), errors = [];
+  page.on('pageerror', (e) => errors.push(String(e).slice(0, 240)));
+  await page.setViewport({ width: 960, height: 600 });
+  await page.evaluateOnNewDocument(xrTwoEyes, { outer: 52, width: 2560, height: 1440 });
+  await page.goto(`http://127.0.0.1:${PORT}/?reinterp=1&debug=1&descent=0&kiosk=0`, { waitUntil: 'domcontentloaded', timeout: 240000 });
+  await page.waitForSelector('#restore-entrance[data-phase="wake"]', { timeout: 240000 });
+  await page.evaluate(() => { const a = window.__app; return new Promise((res, rej) => a.xr.start(a.root.findByName('camera').camera, 'immersive-vr', 'local', { callback: (e) => (e ? rej(e) : res()) })); });
+  await wait(1500);
+  await page.evaluate(() => {
+    const app = window.__app, head = app.root.findByName('camera');
+    const src = { targetRayMode: 'tracked-pointer', handedness: 'right', hand: null, gamepad: { buttons: Array.from({ length: 7 }, () => ({ pressed: false, touched: false, value: 0 })), axes: [0, 0, 0, 0] },
+      getOrigin: () => head.getPosition().clone(), getDirection: () => head.forward.clone(), getPosition: () => head.getPosition().clone(), getRotation: () => head.getRotation().clone() };
+    window.__setupController = src; app.xr.input.fire('add', src); app.xr.input.fire('select', src);
+  });
+  const cal = await page.waitForFunction(() => window.__xrComfort.calibrated && !window.__xrComfort.busy, { timeout: 30000 }).then(() => true).catch(() => false);
+  await page.evaluate(() => window.__app.xr.input.fire('select', window.__setupController));
+  const up = await page.waitForFunction(() => window.__os.setup?.hits.some((h) => h.id === 'setup-choice-1') && window.__app.root.findByName('setup-in-stars')?.render.material.opacity === 1, { timeout: 30000 }).then(() => true).catch(() => false);
+  await page.evaluate(() => {
+    const app = window.__app, head = app.root.findByName('camera'), plane = app.root.findByName('setup-in-stars'), h = window.__os.setup.hits.find((x) => x.id === 'setup-choice-1');
+    const target = plane.getWorldTransform().transformPoint(head.getLocalPosition().clone().set((h.x + h.w / 2) / 512 - 0.5, 0, (h.y + h.h / 2) / 384 - 0.5));
+    const origin = head.getPosition().clone(), direction = target.sub(origin).normalize(), src = window.__setupController;
+    src.getOrigin = () => origin; src.getDirection = () => direction; app.xr.input.fire('select', src);
+  });
+  const note = await page.waitForFunction(() => window.__os.setup?.stage === 'note', { timeout: 30000 }).then(() => true).catch(() => false);
+  // the controller put down (its ray off the window) and the review panel hidden, as in the session's stills
+  await page.evaluate(() => { const app = window.__app; app.xr.input.fire('remove', window.__setupController);
+    const off = () => { const d = app.root.findByName('xr-debug'); if (d) d.enabled = false; }; off(); app.on('update', off); });
+  await wait(1500);
+  png(path.join(dir, `n02-content-note-headset_xr_${sub}.png`), await grabEyes(page));
+  report.notexr = { calibrated: cal, setupUp: up, note, errors };
+  console.log(`setup note in the headset: calibrated ${cal}, setup up ${up}, note ${note}, errors ${errors.length}`);
+  save(`notexr-${sub}.json`);
 }
 
 if (RUN !== 'frame') await browser.close();

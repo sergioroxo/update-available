@@ -21,18 +21,18 @@ const PORT = Number(flag('port', 0)); if (!PORT) throw Error('Pass --port');
 const RUN = flag('run', 'stills');
 const LOOK = flag('look', 'desktop');
 const BUILD = flag('build', 'after');
-const CUT = flag('cut', 'full');
 const ONLY = flag('only', '') ? new Set(flag('only', '').split(',')) : null;
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-29/job42/S444'));
 const PROBES = path.join(OUT, 'probes');
 fs.mkdirSync(PROBES, { recursive: true });
-const urlFor = (cut) => `http://127.0.0.1:${PORT}/?reinterp=1&kiosk=0&era=4&debug=1&descent=0&home=0${cut === 'short' ? '&session=short' : ''}`;
+// ⚑ S444a — one session now (no `?session=short`, no `--cut`)
+const urlFor = () => `http://127.0.0.1:${PORT}/?reinterp=1&kiosk=0&era=4&debug=1&descent=0&home=0`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const ARGS = ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--autoplay-policy=no-user-gesture-required', '--disable-audio-output'];
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, timeout: 180000, protocolTimeout: 900000, args: ARGS });
-const report = { run: RUN, look: LOOK, build: BUILD, cut: CUT, at: new Date().toISOString(), checks: [], shots: [] };
+const report = { run: RUN, look: LOOK, build: BUILD, at: new Date().toISOString(), checks: [], shots: [] };
 const save = (name) => fs.writeFileSync(path.join(PROBES, name), JSON.stringify(report, null, 1));
 const check = (id, what, ok, detail = '') => {
   report.checks.push({ id, what, ok: ok === null ? null : !!ok, detail });
@@ -112,7 +112,7 @@ function xrTwoEyes(cfg) {
 }
 
 // ── a page at Maya's seat, in a look ─────────────────────────────────────────────────────────────────────────────────────────────
-async function openPage(look, { cut = CUT, url = null } = {}) {
+async function openPage(look, { url = null } = {}) {
   const page = await browser.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e).slice(0, 240)));
@@ -129,7 +129,7 @@ async function openPage(look, { cut = CUT, url = null } = {}) {
       a.play = () => { rec.t = performance.now(); window.__sounds.push(rec); return play(); }; return a; };
     window.Audio.prototype = A.prototype;
   });
-  await page.goto(url ?? urlFor(cut), { waitUntil: 'load', timeout: 240000 });
+  await page.goto(url ?? urlFor(), { waitUntil: 'load', timeout: 240000 });
   if (url) return { page, errors };
   await page.waitForFunction(() => window.__app && window.__os && window.__os.e4 && window.__camPose, { timeout: 240000 });
   await page.addStyleTag({ content: '#debug-panel, .debug-panel, #motion-diagnostic, #debug-toggle { display: none !important; } body > *:not(canvas) { visibility: hidden !important; }' });

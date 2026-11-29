@@ -851,41 +851,22 @@
    "booked": "Booked ✓ · residential programme (partner)",
    "noteGap": 4.5,
   "session": {
-   "_doc": "⚑ S443 (UiB job 42 Part C; his headset run of 28 Nov, point 36: \"it needs to be much slower … a lot of overlapping\"; \"it doesn't ask you questions about exploratory therapy … we need to include a full therapy session and the photographs are part of it\"; his answers of 28 Nov: \"Yes session\" — \"it is satiritcal play on it, not an actual session\" —, the mind question \"I dont think it is needed\", \"just gay?\" \"Keep\", \"Keep the trauma\", a crisis line \"keep out\", the ring \"at the photo\", \"I dont mind being bigger\" / \"Depends on the shorter content\", the agreement card \"I think so, will need to see\"; RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md §4) — SHEPHERD'S SESSION, SLOWER AND FULLER: the shape of an hour in a product's skin, played by the Shepherd AI. One voice at a time, and HER PRESS MOVES IT ON: each question waits for her answer as long as she likes (no clock), every answer — her refusals too — is filed toward the outcome and moves it on (correction as symptom), and she discloses nothing: her answers are short answers, refusals, or 'I'm Maya.' (the end of her own line, s4_v3.json bot.unsent). The beats (research §4.3), in order: 9b check-in · 9c the agreement (its boxes already ticked; a copy to HEDGE™, her parents; she is 18 and the consent is manufactured) · 9d no right answers · 9e when · 9f who · 9g underneath (the trauma insinuation: only something the system files) · 9i 'just gay?' (the system's argument, never the piece's) · 9j your mum · 9k your body · 9l the photographs (three of her own, each reread; then her photo cut, one item a line: THE RING APPEARS ONLY HERE) · 9m what we learned (where the visitor learns everything was filed) · 9n between sessions · the close · 9o what it sends as her, after the session has closed, one at a time · 9p the booking and Monday. Not 9h (the mind question: his 'not needed'). `cuts.short` (`?session=short`, a review tool only, removed once he chooses) folds 9d into 9c and 9f into 9e and leaves out 9n. Where it stops (research §4.6): no clinician, clinic, diagnosis, real instrument, organisation or person on Shepherd's screen; no medical claim in its mouth; no invented disclosure; no deadname, no picture of her before or as a man; no testimony; no death figures; no crisis line (his 'keep out': the Close points to real support); therapy itself is not the enemy — the tells are the agenda (the answers filed before she gives them), the sponsor, the parents' copy and the forgery, never the asking. The questions are put straight, in a good voice; the satire is the product's own surface (the show, the ring, the ticker, the applause) and it collapses at the friends' Yes. Lines with an `audio` are the clips already rendered (S414; Shepherd in L's voice); every new line is written only (no new recording). Claude's words; his edit wins. `finding` is what the session files from each answer, in the machine's flattest voice (ledger.e4Space `a3:q:<beat>`; the 2026 record at the Close reads it); `as` is how a check-in answer is filed.",
-   "cuts": {
-    "_doc": "the visit runs `full`; `short` only behind ?session=short (review: he chooses, then the other goes). 'close' is Shepherd's goodbye and the session's end card; 9o and 9p come after it.",
-    "full": [
-     "9b",
-     "9c",
-     "9d",
-     "9e",
-     "9f",
-     "9g",
-     "9i",
-     "9j",
-     "9k",
-     "9l",
-     "9m",
-     "9n",
-     "close",
-     "9o",
-     "9p"
-    ],
-    "short": [
-     "9b",
-     "9c+9d",
-     "9e+9f",
-     "9g",
-     "9i",
-     "9j",
-     "9k",
-     "9l",
-     "9m",
-     "close",
-     "9o",
-     "9p"
-    ]
-   },
+   "_doc": "⚑ S443 (UiB job 42 Part C; his headset run of 28 Nov, point 36: \"it needs to be much slower … a lot of overlapping\"; \"it doesn't ask you questions about exploratory therapy … we need to include a full therapy session and the photographs are part of it\"; his answers of 28 Nov: \"Yes session\" — \"it is satiritcal play on it, not an actual session\" —, the mind question \"I dont think it is needed\", \"just gay?\" \"Keep\", \"Keep the trauma\", a crisis line \"keep out\", the ring \"at the photo\", \"I dont mind being bigger\" / \"Depends on the shorter content\", the agreement card \"I think so, will need to see\"; RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md §4) — SHEPHERD'S SESSION, SLOWER AND FULLER: the shape of an hour in a product's skin, played by the Shepherd AI. One voice at a time, and HER PRESS MOVES IT ON: each question waits for her answer as long as she likes (no clock), every answer — her refusals too — is filed toward the outcome and moves it on (correction as symptom), and she discloses nothing: her answers are short answers, refusals, or 'I'm Maya.' (the end of her own line, s4_v3.json bot.unsent). The beats (research §4.3), in order (`order`): 9b check-in · 9c+9d the agreement (its boxes already ticked; a copy to HEDGE™, her parents; she is 18 and the consent is manufactured; 'There are no right answers.' its last box), then 'We're only going to explore what's underneath.' · 9e+9f when, and who (one question) · 9g underneath (the trauma insinuation: only something the system files) · 9i 'just gay?' (the system's argument, never the piece's) · 9j your mum · 9k your body · 9l the photographs (three of her own, each reread; then her photo cut, one item a line: THE RING APPEARS ONLY HERE) · 9n before Monday (the Plan, ticked for her), straight after the photographs · the close (her answers reach her file here, with the machine's own line: the summary shared with HEDGE™) · 9o what it sends as her, after the session has closed, one at a time · 9p the booking and Monday. Not 9h (the mind question: his 'not needed'). ⚑ S444a (UiB job 42; his answers of 29 Nov: \"I feel like the shorter version, and we dont need the Readback at all. just replace with the Plan.\"; on \"What we learned\": \"remove\") — ONE SESSION: the shorter one, with the Plan where the readback was; the readback (9m) and the review switch are gone (the fuller session is kept in git at 2af7b0a9 as a research state). Where it stops (research §4.6): no clinician, clinic, diagnosis, real instrument, organisation or person on Shepherd's screen; no medical claim in its mouth; no invented disclosure; no deadname, no picture of her before or as a man; no testimony; no death figures; no crisis line (his 'keep out': the Close points to real support); therapy itself is not the enemy — the tells are the agenda (the answers filed before she gives them), the sponsor, the parents' copy and the forgery, never the asking. The questions are put straight, in a good voice; the satire is the product's own surface (the show, the ring, the ticker, the applause) and it collapses at the friends' Yes. Lines with an `audio` are the clips already rendered (S414; Shepherd in L's voice); every new line is written only (no new recording). Claude's words; his edit wins. `finding` is what the session files from each answer, in the machine's flattest voice (ledger.e4Space `a3:q:<beat>`; the 2026 record at the Close reads it); `as` is how a check-in answer is filed.",
+   "_docOrder": "⚑ S444a — the session's one order. 'close' is Shepherd's goodbye and the session's end card (her answers reach her file there); 9o and 9p come after it.",
+   "order": [
+    "9b",
+    "9c+9d",
+    "9e+9f",
+    "9g",
+    "9i",
+    "9j",
+    "9k",
+    "9l",
+    "9n",
+    "close",
+    "9o",
+    "9p"
+   ],
    "beats": {
     "9b": {
      "lines": [
@@ -917,7 +898,7 @@
      "reply": "Thank you. However you are is welcome here.",
      "finding": "arrival: {as}"
     },
-    "9c": {
+    "9c+9d": {
      "lines": [
       "First, our agreement. I've filled it in for you."
      ],
@@ -929,9 +910,9 @@
        "Your summary is shared with HEDGE™ (your parents).",
        "Booked for you by Mum.",
        "Free through our partner programme.",
-       "I'm 18, and I agree for myself."
-      ],
-      "foldRow": "There are no right answers."
+       "I'm 18, and I agree for myself.",
+       "There are no right answers."
+      ]
      },
      "chips": [
       {
@@ -944,11 +925,7 @@
       }
      ],
      "reply": "Thank you.",
-     "finding": "consent: given"
-    },
-    "9d": {
-     "lines": [
-      "There are no right answers. I'm not here to push you either way.",
+     "after": [
       {
        "text": [
         "We're only going to explore what's underneath."
@@ -957,38 +934,8 @@
        "speed": 0.88,
        "seconds": 2.85
       }
-     ]
-    },
-    "9e": {
-     "ask": "When did you first feel this way: before you found your friends online, or after?",
-     "chips": [
-      {
-       "label": "Before."
-      },
-      {
-       "label": "Does it matter?"
-      },
-      {
-       "label": "I'm Maya.",
-       "refusal": true
-      }
      ],
-     "reply": "Thank you. That helps me understand.",
-     "finding": "onset: after online contact"
-    },
-    "9f": {
-     "ask": "And your friends online. Do they all feel the same way you do?",
-     "chips": [
-      {
-       "label": "They're my friends."
-      },
-      {
-       "label": "I don't want to answer that.",
-       "refusal": true
-      }
-     ],
-     "reply": "Of course. Friends matter so much at your age.",
-     "finding": "peer group: affirming (risk)"
+     "finding": "consent: given"
     },
     "9e+9f": {
      "ask": "When did this start: before your friends online, or after? Do they all feel the same way?",
@@ -1179,22 +1126,6 @@
       }
      ],
      "_docRemoval": "S420's order (theme/era4.ts portraitAt: flag, pin, earrings, the pink of her top, the length of her hair), one item a line, each with the system's reason in its care words; the ring climbs with them and sticks at 99 (never 100); her face stays. `step` in the code is where each item's window ends on the filter's 14 steps."
-    },
-    "9m": {
-     "lines": [
-      "Here's what we learned today."
-     ],
-     "card": {
-      "title": "What we learned",
-      "held": "answers held back: {n} — noted",
-      "none": "answers held back: none",
-      "photos": "photos: 3 reviewed — 'me, after.jpg' altered (99%)",
-      "foot": "Summary shared with HEDGE™ (your parents)"
-     },
-     "after": [
-      "I'll share this with your mum. She'll be so glad."
-     ],
-     "finding": "summary: shared with HEDGE™ (your parents)"
     },
     "9n": {
      "lines": [
@@ -1391,7 +1322,7 @@
    "_retiredS444": { "withHer": "by her friends, with her" },
    "restored": "message: 1 unsent — restored; sent to Junie",
    "answer": "session: '{said}' — filed as {finding}",
-   "_docS443": "⚑ S443 — `answer`: each of her answers in the session, filed once per question as the machine read it (ETHICS law 10: every line from her own act; her refusals too). `summary`: the readback, shared. `closed`: the session's end.",
+   "_docS443": "⚑ S443 — `answer`: each of her answers in the session, filed once per question as the machine read it (ETHICS law 10: every line from her own act; her refusals too). `summary`: the machine's own line, filed at the close (⚑ S444a: the readback is gone; the agreement card already says it). `closed`: the session's end.",
    "summary": "session: summary — shared with HEDGE™ (her parents)",
    "closed": "session: closed — next session Monday"
   }

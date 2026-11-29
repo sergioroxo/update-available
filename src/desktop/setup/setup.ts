@@ -420,7 +420,7 @@ export class LambySetup {
    * existing words, split; the heads and the Lexicon line are new — drafts for his eye, T77).
    */
   private drawNote(ctx: CanvasRenderingContext2D, c: { x: number; y: number; w: number; h: number }): void {
-    const N = copy.note as unknown as { aboutHead: string; about: string; session: string; lexiconHelp: string; lexicon: string;
+    const N = copy.note as unknown as { aboutHead: string; about: string; lexiconHelp: string; lexicon: string;
       practicalHead: string; practical: string; reduceMotion: string; leave: string; menu: string };
     const m = this.mobile;
     const x = c.x + 12, w = c.w - 24, tx = x + 10, tw = w - 20;
@@ -431,7 +431,7 @@ export class LambySetup {
     // the sizes: the subject's sentence, the help and practical lines, the heads
     let body = m ? 14 : 12, small = m ? 12 : 11, tiny = m ? 12 : 10;
     const heights = (): [number, number] => [
-      6 + lh(tiny) + lines(N.about, body) * lh(body) + 2 + lines(N.session, body) * lh(body) + 2 + lines(N.lexiconHelp, small) * lh(small) + 4 + btnH + 6,
+      6 + lh(tiny) + lines(N.about, body) * lh(body) + 2 + lines(N.lexiconHelp, small) * lh(small) + 4 + btnH + 6,
       6 + lh(tiny) + lines(N.practical, small) * lh(small) + 2 + boxH + 4 + lines(N.leave, small) * lh(small) + lines(N.menu, tiny) * lh(tiny) + 4
     ];
     let [h1, h2] = heights();
@@ -446,8 +446,6 @@ export class LambySetup {
     ui.px(ctx, x, top, w, 1, P.grey); ui.px(ctx, x, top, 1, h1, P.grey);
     let y = head(N.aboutHead, top + 6);
     y = this.text(ctx, N.about, tx, y, tw, body) + 2;
-    // ⚑ S443 (UiB job 42 Part C item 8) — and 2026's session, at the subject's size (setup.json note.session; his draft, his edit wins)
-    y = this.text(ctx, N.session, tx, y, tw, body) + 2;
     y = this.text(ctx, N.lexiconHelp, tx, y, tw, small) + 4;
     const lw = Math.min(tw, m ? 230 : 190);
     this.button(ctx, 'setup-lexicon', N.lexicon, tx, y, lw);

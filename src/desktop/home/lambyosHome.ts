@@ -752,8 +752,6 @@ export function mountLambyosHome(onContinue: (choice: DoorChoice) => void, opts:
         refreshState();
         openCard('notice', copy.notice.title, (body) => {
           body.appendChild(para(door.contentNote));
-          // ⚑ S443 (UiB job 42 Part C item 8) — and the line about 2026's session (orientingCard.json contentNoteSession)
-          if (door.contentNoteSession) body.appendChild(para(door.contentNoteSession));
           const sd = btn(copy.notice.shortDoor, () => takeShortDoor());
           Object.assign(sd.style, { fontSize: '12px', margin: '2px 0 4px' } as CSSStyleDeclaration);
           if (!immersive) body.appendChild(sd);

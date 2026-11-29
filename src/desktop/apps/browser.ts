@@ -1580,7 +1580,7 @@ export class E4Browser {
     // ⚑ S441 — on Second Thoughts' own (gentle) desktop it is the OS's light status item with its breath circle
     // ⚑ S443 (UiB job 42 Part C) — on Shepherd Live™'s bar it wears the show's own plate (navy, gold), not S418's black and yellow
     //   (Second Thoughts is gentle now); its count does not move while the session asks: the session's notes reach the file at
-    //   its readback (e4ActThree.ts `handOver`)
+    //   its close (e4ActThree.ts `handOver`; ⚑ S444a: there is no readback now)
     const skin = this.acts.screen.desk.skin, st = skin === 'shepherd';
     const fill = st ? OS26.shPlate : OS26.win, ink = st ? OS26.shText : OS26.barInk, badge = st ? OS26.shGold : V3.primary, badgeInk = st ? OS26.shNavy : V3.primaryInk;
     edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.shGoldLo : OS26.barEdge, fill);

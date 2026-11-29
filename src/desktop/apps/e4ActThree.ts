@@ -28,10 +28,13 @@
  * §4) — THE SESSION, SLOWER AND FULLER (`sessionFrom`): the shape of an hour in a product's skin, played by the Shepherd AI ("not an
  * actual session"): check-in, the agreement already ticked (a copy to HEDGE™, her parents), no right answers, when, who, underneath,
  * "just gay?", her mum, her body, THE PHOTOGRAPHS (three of hers reread, then her photo cut one item a line — the ring and the show
- * come only now), what we learned (the readback: where the visitor learns everything was filed), the plan for Monday, the close; then
- * what it sends as her, one note at a time, and the booking. Not the mind question. One voice at a time; each question waits for her
- * answer as long as she likes, and every answer, her refusals too, is filed and moves it on. `?session=short` plays the shorter cut
- * (a review tool only). Join in VR: the headset itself comes to her face (era3Devices `driveModel`).
+ * come only now), the plan for Monday, the close; then what it sends as her, one note at a time, and the booking. Not the mind
+ * question. One voice at a time; each question waits for her answer as long as she likes, and every answer, her refusals too, is
+ * filed and moves it on. Join in VR: the headset itself comes to her face (era3Devices `driveModel`).
+ * ⚑ S444a (UiB job 42; his answers of 29 Nov: "I feel like the shorter version, and we dont need the Readback at all. just replace
+ * with the Plan."; on "What we learned": "remove") — ONE SESSION, the shorter one: the agreement with "There are no right answers."
+ * as its last box, when and who as one question, and the Plan straight after the photographs. No readback: her answers reach her
+ * file at the close. (The fuller session is kept in git at 2af7b0a9 as a research state.)
  *
  * Every wait on her has a cap and a way out (Part A's lesson): the doors (the system opens it here for her), the headset
  * (the same). ⚑ S444 — not the link nor the Yes: they are hers alone, and nothing presses them for her; her friends wait, and say
@@ -51,7 +54,6 @@ import { E4Acts, type Beat, type Line, fillIn } from './e4Acts';
 import { ANIM_HZ } from './lScreen';
 import { HER_WORDS } from './e4ActTwo';
 import { ShepherdSession, type Door, type SessionChip, type Friend } from './shepherd';
-import { runtimeQuery } from '../../edition';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
 type Spoken = { text: string[]; audio?: string; seconds?: number; say?: string; cutAt?: number; stutterAt?: number; stutter?: string };
@@ -76,26 +78,20 @@ type SLine = string | Spoken;
 interface SChip { label: string; as?: string; refusal?: boolean; reply?: string }
 interface SBeat {
   lines?: SLine[]; ask?: string; chips?: SChip[]; reply?: string; after?: SLine[]; finding?: string | string[];
-  card?: { title: string; sub?: string; rows?: string[]; foldRow?: string; held?: string; none?: string; photos?: string; foot?: string };
+  card?: { title: string; sub?: string; rows?: string[] };
   photos?: { file: string; variant: number; ask: string; chips: SChip[]; finding: string }[];
   replyEach?: string; lead?: string; removal?: { item: string; line: string }[]; next?: string;
 }
-const SS = (ACTS as unknown as { act3: { b9: { session: { cuts: { full: string[]; short: string[] }; beats: Record<string, SBeat>;
+const SS = (ACTS as unknown as { act3: { b9: { session: { order: string[]; beats: Record<string, SBeat>;
   answerHead: string; ofN: string } } } }).act3.b9.session;
 const WS = (ACTS as unknown as { act3: { witness: { answer: string; summary: string; closed: string } } }).act3.witness;
-/** ⚑ S443 — which session plays: the visit's (full), or the shorter cut behind `?session=short` (a review tool only, removed once
- *  he chooses). ONE VERSION: the visit has no other way to the short cut. */
-export type SessionCut = 'full' | 'short';
-export function sessionCut(): SessionCut {
-  try { return runtimeQuery().get('session') === 'short' ? 'short' : 'full'; } catch { return 'full'; }
-}
-/** the beats of a cut, in order */
-export function sessionBeats(cut: SessionCut = sessionCut()): string[] { return SS.cuts[cut].slice(); }
+/** ⚑ S444a — the session's beats, in its one order */
+const SESSION: readonly string[] = SS.order;
 /** where each item of her photo ends on the filter's steps (theme/era4.ts portraitAt's windows on 14 steps): the ring climbs with
  *  them and sticks at 99 on the last */
 const ITEM_END: Record<string, number> = { flag: 3, pin: 5, earrings: 7, top: 10, hair: 13 };
-/** what the session has filed so far, for its readback (memory only) */
-interface SessionRun { found: string[]; held: number; n: number; total: number }
+/** where the session's questions are: how many it has asked so far, and how many it asks (the card's "3 of 9") */
+interface SessionRun { n: number; total: number }
 const A2 = (ACTS as unknown as { act2: { b8: { unsentLine: string; booked: string; composer: string } } }).act2.b8;
 const JUNIE_EARLIER = (ACTS as unknown as { act1: { b2: { junie: { name: string; msgs: { when: string; text: string }[] } } } }).act1.b2.junie;
 
@@ -219,7 +215,7 @@ export function* actThree(c: E4Acts, hooks: ActThreeHooks, from: ActThreeFrom = 
   if (at <= 0) d = yield* doors(c, hooks);
   // ⚑ S443 — the session is one script now, 9b to 9p (the photographs are its centre, from 9l); a review jump to the photo begins at 9l
   if (at <= 1) yield* session(c, d, at === 1);
-  else if (at === 2) { layInSession(c, d); yield* sessionFrom(c, '9l', layInRun()); }
+  else if (at === 2) { layInSession(c, d); yield* sessionFrom(c, '9l'); }
   else { layInSession(c, d); layInPhoto(c); }   // ⚑ S444 — the friends' jump began no session since S443 (the monitor showed Act II)
   yield* beat10(c, hooks, d);
 }
@@ -241,18 +237,6 @@ function layInPhoto(c: E4Acts): void {
   sh.photos = 2; sh.photoTo(ShepherdSession.PHOTO_STEPS); sh.show = true;
   sh.closed = closedPlate(); sh.nextSession = SS.beats['9p']?.next ?? '';
   sh.notes = B9.notes.slice(); sh.booked = true; sh.touch();
-}
-/** ⚑ S443 — a review jump past the questions: what the readback would hold had she pressed each first answer (review only) */
-function layInRun(): SessionRun {
-  const run: SessionRun = { found: [], held: 0, n: 0, total: 0 };
-  for (const id of sessionBeats()) {
-    const b = SS.beats[id];
-    if (!b || !b.chips || id === '9l') continue;
-    for (const f of findingsOf(b, b.chips[0])) run.found.push(f);
-  }
-  run.total = countQuestions(sessionBeats());
-  run.n = run.total - 3;
-  return run;
 }
 function closedPlate(): { title: string; sub: string } {
   const c = SS.beats.close?.card;
@@ -310,29 +294,29 @@ function* session(c: E4Acts, door: Door, jumped: boolean): Beat {
   yield 3.6;
   sh.intro = false; sh.hostOn = true; sh.touch();
   yield 0.8;
-  yield* sessionFrom(c, sessionBeats()[0], { found: [], held: 0, n: 0, total: countQuestions(sessionBeats()) });
+  yield* sessionFrom(c, SESSION[0]);
 }
 
 // ── ⚑ S443 (UiB job 42 Part C) — THE SESSION, SLOWER AND FULLER ──────────────────────────────────────────────────────────────
 /**
- * The session from beat `from` to its end (9p), in the cut's order (s4_acts.json act3.b9.session.cuts; `?session=short` is the
- * shorter cut, a review tool only). ONE VOICE AT A TIME: Shepherd's lines one after another, each held for its reading time, or for
- * its clip and a breath when it has one (`shepherdLine`); nothing else speaks meanwhile (`c.floor`: the guide waits). HER PRESS
- * MOVES IT ON: a question waits for her answer for as long as she likes (no clock, no way out but her press), and EVERY ANSWER,
- * HER REFUSALS TOO, IS FILED and moves it on (`sessionAsk`; ETHICS law 10: each line on the record from her own act). She discloses
- * nothing: her answers are short answers, refusals or "I'm Maya.". THE RING ONLY FROM THE PHOTOGRAPHS (`photographs`): until the
- * edit of her photo the session seems kind; its readback (9m) is where the visitor learns everything was filed. What it sends as
- * her comes after the session has closed, one note at a time (9o), then the booking and Monday (9p).
+ * The session from beat `from` to its end (9p), in its one order (s4_acts.json act3.b9.session.order). ONE VOICE AT A TIME:
+ * Shepherd's lines one after another, each held for its reading time, or for its clip and a breath when it has one
+ * (`shepherdLine`); nothing else speaks meanwhile (`c.floor`: the guide waits). HER PRESS MOVES IT ON: a question waits for her
+ * answer for as long as she likes (no clock, no way out but her press), and EVERY ANSWER, HER REFUSALS TOO, IS FILED and moves it
+ * on (`sessionAsk`; ETHICS law 10: each line on the record from her own act). She discloses nothing: her answers are short answers,
+ * refusals or "I'm Maya.". THE RING ONLY FROM THE PHOTOGRAPHS (`photographs`): until the edit of her photo the session seems kind;
+ * then the Plan, ticked for her, and the close, where everything she answered reaches her file. What it sends as her comes after the
+ * session has closed, one note at a time (9o), then the booking and Monday (9p). A review jump that begins past 9b (the photo's)
+ * counts the questions before it as asked, so the card's "n of 9" goes on from there.
  */
-function* sessionFrom(c: E4Acts, from: string, run: SessionRun): Beat {
+function* sessionFrom(c: E4Acts, from: string): Beat {
   const sh = c.shepherd;
   c.floor = true;
-  const order = sessionBeats();
-  const at = Math.max(0, order.indexOf(from));
-  for (const id of order.slice(at)) {
+  const at = Math.max(0, SESSION.indexOf(from));
+  const run: SessionRun = { n: countQuestions(SESSION.slice(0, at)), total: countQuestions(SESSION) };
+  for (const id of SESSION.slice(at)) {
     sh.beatId = id;
     if (id === '9l') yield* photographs(c, run);
-    else if (id === '9m') yield* readback(c, run);
     else if (id === 'close') yield* closeSession(c);
     else if (id === '9o') yield* sentAsHer(c);
     else if (id === '9p') yield* booking(c);
@@ -340,14 +324,13 @@ function* sessionFrom(c: E4Acts, from: string, run: SessionRun): Beat {
   }
   c.floor = false;
 }
-/** how many questions a cut asks her (the card's "3 of 10"): every beat with answers, the three photographs, never the agreement
- *  or the plan (they are not questions) */
-function countQuestions(order: string[]): number {
+/** how many questions these beats ask her (the card's "3 of 9"): every beat with a question, the three photographs, never the
+ *  agreement or the plan (they are not questions) */
+function countQuestions(beats: readonly string[]): number {
   let n = 0;
-  for (const id of order) {
-    const b = SS.beats[id.includes('+') ? id : id];
+  for (const id of beats) {
     if (id === '9l') n += SS.beats['9l'].photos?.length ?? 0;
-    else if (b?.ask) n++;
+    else if (SS.beats[id]?.ask) n++;
   }
   return n;
 }
@@ -392,12 +375,10 @@ function* sessionAsk(c: E4Acts, card: Omit<import('./shepherd').SessionCard, 'ch
 }
 /**
  * file one answer, once per question, as the machine read it. THE SESSION TAKES ITS NOTES AT ONCE (`sh.kept`, memory only: the
- * moment she presses, whatever she pressed) and HANDS THEM TO HER FILE AT THE READBACK (9m: `handOver`): the menu bar's Memory
- * item counts her file (witness/fileItem.ts), and a count going up at each answer would tell the visitor before 9m does.
+ * moment she presses, whatever she pressed) and HANDS THEM TO HER FILE AT THE CLOSE (`handOver`; ⚑ S444a: there is no readback
+ * now): the menu bar's Memory item counts her file (witness/fileItem.ts), and its count jumps there, all at once.
  */
-function fileAnswer(c: E4Acts, id: string, chip: SChip, findings: string[], run: SessionRun): void {
-  for (const f of findings) run.found.push(f);
-  if (chip.refusal) run.held++;
+function fileAnswer(c: E4Acts, id: string, chip: SChip, findings: string[]): void {
   c.shepherd.kept.push({ id: `a3:q:${id}`, said: chip.label, finding: findings.join('; '), refusal: !!chip.refusal });
 }
 /** the session's notes reach her file (ledger.e4Space; the Close's record reads it), each once, in the order she gave them */
@@ -406,18 +387,17 @@ function handOver(c: E4Acts): void {
 }
 /** one beat: its lines, its question (or the agreement, or the plan) and her answer, filed, then its reply and what follows */
 function* sessionBeat(c: E4Acts, id: string, run: SessionRun): Beat {
-  const fold = id === '9c+9d';
-  const b = SS.beats[fold ? '9c' : id];
+  const b = SS.beats[id];
   if (!b) return;
   for (const l of b.lines ?? []) yield* shepherdLine(c, l);
   if (b.chips?.length) {
     let i: number;
     const chips = b.chips;
-    const taken = (k: number): void => fileAnswer(c, id, chips[k], findingsOf(b, chips[k]), run);
+    const taken = (k: number): void => fileAnswer(c, id, chips[k], findingsOf(b, chips[k]));
     if (b.card) {
-      // the agreement (9c) or the plan (9n): ticked before she came in; Begin is the product's own button
-      const rows = (b.card.rows ?? []).concat(fold && b.card.foldRow ? [b.card.foldRow] : []);
-      i = yield* sessionAsk(c, { kind: id === '9n' ? 'plan' : 'agree', title: b.card.title, sub: b.card.sub, rows }, chips, id === '9n' ? -1 : 0, taken);
+      // the agreement (9c+9d) or the plan (9n): ticked before she came in; Begin is the product's own button
+      const plan = id === '9n';
+      i = yield* sessionAsk(c, { kind: plan ? 'plan' : 'agree', title: b.card.title, sub: b.card.sub, rows: b.card.rows ?? [] }, chips, plan ? -1 : 0, taken);
     } else {
       run.n++;
       i = yield* sessionAsk(c, { kind: 'ask', head: SS.answerHead, count: fillIn(SS.ofN, { n: String(run.n), total: String(run.total) }), text: b.ask }, chips, -1, taken);
@@ -427,8 +407,6 @@ function* sessionBeat(c: E4Acts, id: string, run: SessionRun): Beat {
     if (reply) yield* shepherdLine(c, reply);
   }
   for (const l of b.after ?? []) yield* shepherdLine(c, l);
-  // 9d folded into the agreement (the short cut): its spoken line, after her answer
-  if (fold) { const d = SS.beats['9d']; const spoken = (d?.lines ?? []).find((l) => typeof l !== 'string'); if (spoken) yield* shepherdLine(c, spoken); }
 }
 
 /**
@@ -458,7 +436,7 @@ function* photographs(c: E4Acts, run: SessionRun): Beat {
     yield 1.2;   // she sees it before it asks
     run.n++;
     yield* sessionAsk(c, { kind: 'ask', head: SS.answerHead, count: fillIn(SS.ofN, { n: String(run.n), total: String(run.total) }), text: ph.ask }, ph.chips, -1,
-      (i) => { const chip = ph.chips[i]; if (chip.refusal) run.held++; c.shepherd.kept.push({ id: `a3:q:9l-${k + 1}`, said: chip.label, finding: ph.finding, refusal: !!chip.refusal }); });
+      (i) => { const chip = ph.chips[i]; c.shepherd.kept.push({ id: `a3:q:9l-${k + 1}`, said: chip.label, finding: ph.finding, refusal: !!chip.refusal }); });
     if (P.replyEach) yield* shepherdLine(c, P.replyEach);
     if (k < photos.length - 1) {
       // its cursor turns to the next one (navigation, never an answer)
@@ -492,32 +470,15 @@ function* photographs(c: E4Acts, run: SessionRun): Beat {
   yield 1.8;
 }
 
-/** 9m, WHAT WE LEARNED: the readback beside the ring — every answer as the machine filed it, her refusals counted as held back, and
- *  the copy to her parents. This is where the visitor learns everything was filed. */
-function* readback(c: E4Acts, run: SessionRun): Beat {
-  const sh = c.shepherd, b = SS.beats['9m'], K = b.card!;
-  for (const l of b.lines ?? []) yield* shepherdLine(c, l);
-  const rows = run.found.slice();
-  if (K.photos) rows.push(K.photos);
-  rows.push(run.held ? fillIn(K.held ?? '', { n: String(run.held) }) : (K.none ?? ''));
-  sh.silent();
-  sh.card = { kind: 'readback', title: K.title, rows, foot: K.foot }; sh.touch();
-  playOnce('step_done_2026.mp3');
-  handOver(c);   // everything she answered reaches her file now, at once: the Memory item's count jumps
-  c.file('a3:summary', 'done', WS.summary);
-  // the reading rule (S368): the whole card, at a slow reader's pace
-  yield readHold([K.title, ...rows, K.foot ?? '']);
-  for (const l of b.after ?? []) yield* shepherdLine(c, l);
-  sh.card = null; sh.touch();
-  yield 0.4;
-}
-
-/** the close: Shepherd's goodbye; the session's end plate */
+/** the close: Shepherd's goodbye; the session's end plate. ⚑ S444a — everything she answered reaches her file here, at once (the
+ *  Memory item's count jumps), with the machine's own line on the record, the summary shared with HEDGE™ (the agreement card
+ *  said so): the record's line, never a card on her glass */
 function* closeSession(c: E4Acts): Beat {
   const sh = c.shepherd, b = SS.beats.close;
   for (const l of b?.lines ?? []) yield* shepherdLine(c, l);
   sh.silent(); sh.closed = closedPlate(); sh.touch();
-  handOver(c);   // what she answered after the readback (the plan for Monday) reaches her file with the close
+  handOver(c);
+  c.file('a3:summary', 'done', WS.summary);
   c.file('a3:closed', 'done', WS.closed);
   yield 1.4;
 }
