@@ -286,3 +286,5 @@ Job 42 Part G's own list, with your two questions: `HEADSET_CHECKLIST_JOB42G_202
 | 42-C6 2026: after the close | the record's `a3:closed`, `a3:sent`, `a3:booked` | "Session complete" in the caption band; then the two "Sent as Maya" notes, one at a time; then the booking and "Next session · Monday, 10:00". One voice at a time? |
 | 42-C7 2026: the length | the record's `a3:session` to `a3:booked` | the full session against the shorter cut (`?session=short`, a review tool only): which one? |
 
+Job 42 Part C's own list, with your six questions: `HEADSET_CHECKLIST_JOB42C_2026-11-29.md`.
+
