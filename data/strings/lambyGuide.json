@@ -450,8 +450,9 @@
         ]
       },
       "headset": {
-        "tip": "Your headset is lit, on the desk in front of you. Shall I put it on for you?",
-        "here": "It's on the desk, under the screen.",
+        "_docS442": "⚑ S442 (UiB job 42 Part G) — the headset lies at the back of the desk, left of the screen now (reinterp_deltas e_headset `_docS442`). Was: \"… on the desk in front of you.\" / \"It's on the desk, under the screen.\"",
+        "tip": "Your headset is lit, on the desk left of the screen. Shall I put it on for you?",
+        "here": "It's at the back of the desk, left of the screen.",
         "again": "Shall I put the headset on for you?",
         "target": [],
         "act": "move:headset"
@@ -644,8 +645,9 @@
         },
         "headset": {
           "_docS414": "⚑ S414 — Act III's Join in VR: the headset lies lit on the desk in front of her (no turn); the offer puts it on for her (the door is already hers: navigation, not an answer).",
-          "tip": "The headset is lit on the desk in front of you. Shall I put it on for you?",
-          "here": "It's on the desk, under the screen.",
+          "_docS442": "⚑ S442 (UiB job 42 Part G) — the headset lies at the back of the desk, left of the screen now (reinterp_deltas e_headset `_docS442`). Was: \"… on the desk in front of you.\" / \"It's on the desk, under the screen.\"",
+          "tip": "The headset is lit on the desk, left of the screen. Shall I put it on for you?",
+          "here": "It's at the back of the desk, left of the screen.",
           "again": "Shall I put the headset on for you?",
           "target": [],
           "act": "move:headset"

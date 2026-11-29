@@ -265,3 +265,9 @@ encourage patience" = `p_maureen` 22:11:04), so the report is built with `--voic
 | 42-B3 2026: Hold on | the record's `a2:hold` | Hold on beside Next stops its cursor for as long as you like; Carry on lets it go on; "Memory updated" files it. Easy to find with the trigger? |
 
 Job 42 Part B's own list, with your four questions: `HEADSET_CHECKLIST_JOB42B_2026-11-29.md`.
+
+## Added by job 42 Part G (29 Nov): 2026's desk
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-G1 2026: the desk | 2026 at the desk, from the seat's first look and a look down (any frame before Act I's first card) | the headset at the back left corner, beside the monitor, never in front of you or over the screen; a dark mouse at the keyboard's right; the desk lamp back at the back right corner, its bulb warm (it dims with the room while Second Thoughts works). Do all three read? Is the headset easy to point at, and to take with the grip, from where it stands? |

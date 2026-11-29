@@ -591,7 +591,8 @@
      "id": "headset",
      "label": "The headset",
      "done": "e4:a3:session",
-     "hint": "Put the headset on: press it, on the desk in front of you.",
+     "_docS442": "⚑ S442 (UiB job 42 Part G) — the headset is no longer in front of her: it lies at the back of the desk, left of the screen (reinterp_deltas e_headset `_docS442`). Was: \"… press it, on the desk in front of you.\"",
+     "hint": "Put the headset on: press it, on the desk left of the screen.",
      "where": "the headset on the desk"
     },
     {

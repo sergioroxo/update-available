@@ -2798,17 +2798,20 @@
   "_retiredS401": [
    {"id": "inst_statusLed", "pos": [-0.9, 1.0, 3.685], "size": [0.02, 0.02, 0.01], "color": "#3A9AFF", "emissive": true, "_docS181": "⚑ S181 / R5-03 — THE VIEW TO THE SYSTEM. Sérgio, 2026-09-27: in the pre-reinterp version 'the wall behind us had a symbolic representation of the institutional side, like a desk with a computer, a filing cabinet… I kinda miss that connection'; 'can we make the pressure for the fact Daniel is going to be sent out to a camp more visible? Does it make sense to add suitcases?'. The institution's corner returns around the record on the back wall — the record's own card already reads 'index · era 1 · drawer 12' — and it ages with the eras: paper (1997), scanned (2003), networked (2016), a light (2026). 2026: nothing left of the institution but a status light under the record — the file lives nowhere you can point to."}
   ],
-  "_docRetiredS412": "⚑ S412 (UiB job 33 Part A; T97·26-10, his headset 20 Nov, the second time he asked: \"we talked about the lamps … and this one is here\") — the desk lamp on Maya's desk (S179's beacon) is retired; one line to restore. Its warm LIGHT stays where it stood (cluster.ts carryLampLight / E4_DUSK): the room keeps its evening warmth, and no lamp stands on the desk.",
-  "_retiredS412": [{"id": "e_lampBeacon", "model": "deskLamp", "pos": [5.5, 0.75, 1.2], "size": [0.14, 0.4, 0.14], "yaw": 270, "color": "#2E2A3A", "partColors": {"Black": "#2E2A3A", "LightMetal": "#B8B4C0", "White": "#FFE2A8"}, "partGlow": ["White"], "_docS179": "⚑ S179 / R5-01 — THE BEACON (his 2026-09-27: 2026 'cannot be fully just a screen-lit one, needs like a small beacon of light'). Quaternius's 'Light Desk' (CC0, credited), freed when Vera's lamp became box-built again, on the back corner of Maya's desk behind the laptop, its head turned to her, its bulb glowing warm (partGlow). The carried lamp light (cluster.ts) sits at its head. The one warm thing in 2026's room the rig never takes."}],
+  "_docRetiredS412": "⚑ S412 (UiB job 33 Part A; T97·26-10, his headset 20 Nov, the second time he asked: \"we talked about the lamps … and this one is here\") — the desk lamp on Maya's desk (S179's beacon) is retired; one line to restore. Its warm LIGHT stays where it stood (cluster.ts carryLampLight / E4_DUSK): the room keeps its evening warmth, and no lamp stands on the desk. ⚑ CORRECTED BY S442 (UiB job 42 Part G): S412 RETIRED THE LAMP ON A MISREADING. His 20 Nov words, in full (his transcript, `Headset run 20NOV.txt` lines 545–546), are \"do you notice that we talked about the lamps maintaining the lamps and this one is here\": the lamps are to be KEPT, and this one is here — a lamp he expected and found, not a lamp he wanted gone. His words since ask for it back: 28 Nov in the headset, \"why is the headset now in front of me and why is there no lamp\"; 29 Nov, \"it removed the mouse and replaced it with the headset and the lamp is still missing\". The one line is restored to `add` below (e_lampBeacon, `_docS442`), where it stood; `_retiredS412` is empty now.",
+  "_retiredS412": [],
   "add": [
+   {"id": "e_lampBeacon", "model": "deskLamp", "pos": [5.5, 0.75, 1.2], "size": [0.14, 0.4, 0.14], "yaw": 270, "color": "#2E2A3A", "partColors": {"Black": "#2E2A3A", "LightMetal": "#B8B4C0", "White": "#FFE2A8"}, "partGlow": ["White"], "_docS442": "⚑ S442 (UiB job 42 Part G) — RESTORED, the one line from `_retiredS412`, unchanged and where it stood: the back right corner of the desk, beside the monitor, its head over the warm light that never left (cluster.ts carryLampLight (5.44, 1.02, 1.2)). S412 had retired it on a misreading of his 20 Nov words (see `_docRetiredS412`). Still never batched (cluster.ts `excluded`), so S398's fade while the assistant talks dims its bulb with its light (measured: tools/s442-desk-probe.mjs, run dusk). The headset went to the OTHER back corner (e_headset `_docS442`), so the lamp, the headset and the monitor each have a place of their own.", "_docS179": "⚑ S179 / R5-01 — THE BEACON (his 2026-09-27: 2026 'cannot be fully just a screen-lit one, needs like a small beacon of light'). Quaternius's 'Light Desk' (CC0, credited), freed when Vera's lamp became box-built again, on the back corner of Maya's desk behind the laptop, its head turned to her, its bulb glowing warm (partGlow). The carried lamp light (cluster.ts) sits at its head. The one warm thing in 2026's room the rig never takes."},
+   {"id": "e_mouse", "model": "mouse", "pos": [5.12, 0.75, 0.99], "size": [0.06, 0.02, 0.09], "yaw": 270, "color": "#2A2A30", "_docS442": "⚑ S442 (UiB job 42 Part G; his 29 Nov: \"it removed the mouse and replaced it with the headset\") — A MOUSE WHERE A MOUSE GOES, at the keyboard's right, where the headset lay since S414. Vera's own mouse in 2016 (r2 `w_mouse`: CreativeTrio's 'Mouse', CC0, its size) turned to face this seat (her yaw 90, his 270), in the keyboard's own dark (#2A2A30, e_keyboard's colour): nothing new. A prop only: it presses nothing, has no hit and nothing hovers on it (no rect anywhere names it), and nothing writes to its material, so it may join the room's batch."},
    {
     "id": "e_keyboard",
+    "_docS442": "⚑ S442 (UiB job 42 Part G) — BACK TO S358's PLACE, z 0.5 → 0.7: centred under the monitor and on the seat's line again. S414 moved it 0.2 m to the left only to make room for the headset in front of the seat; the headset has gone to the back of the desk (e_headset `_docS442`), and the mouse lies at the keyboard's right (e_mouse).",
     "_docS414": "⚑ S414 — 0.2 m to the left (z 0.7 → 0.5), still in front of the monitor: the headset lies on the desk in front of the seat now, right of centre under the screen (e_headset `_docS414`), and the two would have met.",
     "_doc": "⚑ S358 / H17 (his headset, 10 Nov: 'no keyboard… supposed to be on top of the table') — a keyboard in front of the monitor again (the 2026-09-01 clearing took the old CRT's peripherals; this one belongs to the monitor she types on). Kenney's board (computerKeyboard, CC0), as Room 2's w_keyboard. Non-interactive by law: no hit rect, ever (no free-text input in this piece).",
     "pos": [
      5.12,
      0.75,
-     0.5
+     0.7
     ],
     "size": [
      0.42,
@@ -2821,12 +2824,13 @@
    },
    {
     "id": "e_headset",
+    "_docS442": "⚑ S442 (UiB job 42 Part G; his headset, 28 Nov: \"why is the headset now in front of me and why is there no lamp\"; 29 Nov, after the Part A stills: \"it removed the mouse and replaced it with the headset and the lamp is still missing\") — TO THE BACK LEFT CORNER OF THE DESK, BESIDE THE MONITOR. S414 laid it in front of the seat, right of the keyboard, where a mouse goes, and since job 41's seat it lay straight in front of him. Base (5.2, 0.76, 0.9) → (5.45, 0.76, 0.21): a pure translation, so its pad and its light (era3Devices PLACEMENT.visor) move with it; and the model turns 180° (yaw 90 → 270) so its visor body, not its strap, is the part beside the monitor and inside the computer's frame (its box is the same either way: measured x 5.333–5.567, y 0.76–0.895, z 0.065–0.355). It still lies flat on its pad: S414's reason stands (a 0.15 m stand would lift it toward the glass). It never covers the monitor's glass or L's window, in any look or pitch (tools/s442-desk-probe.mjs, its triangles against the glass; BUILD_LOG S442). Beside the monitor the corner is tight, as S414 found: the headset's ×1.2 monitor (xrGlass) reaches z 0.362 and this ends at 0.355, so the corner cannot come nearer the glass; from the computer's seat about 70% of it is inside the frame (its strap's end past the left edge), whole in the headset's left eye, and on an upright phone it is outside the picture until the phone is turned (its light is pressed there at 25°). The frame's call (\"The headset is ready — press to put it on\") and Lamby's offer reach it from anywhere; Part C brings it to her face from here.",
     "_docS414": "⚑ S414 (UiB job 33 Part C; draft 3 beat 9, job 33: \"Put the headset on the desk in front of the seat, so nobody has to turn to find it\"; his 26-21 \"I don't want you to go back … not what is in my back\") — FROM 41.6° ASIDE TO THE DESK IN FRONT OF HER, UNDER THE SCREEN, RIGHT OF CENTRE. It was (5.2, 0.9, 0.1) on its stand: 41.6° off the seat bearing, outside every flat frame, so the computer turned the camera to it (S413) and the walker turned too. Now it lies on a flat charging pad on the desk in front of the monitor's foot, base at (5.2, 0.76, 0.9) (its pos is its base: measured AABB x 5.083–5.317, y 0.76–0.895, z 0.755–1.045). From the seat eye (4.6, 1.16, 0.70) its top is ~18° right and 20.3°–28.7° down: inside the computer's frame (its bottom is 29° down) and the headset's at rest, and ALL of it below the monitor's glass as the seat sees it (the glass's bottom edge is 19.7° down), so it never covers the screen. Beside the monitor there is no room for it: the frame leaves ~10° between the glass's edge and its own, and a headset is 0.29 m across. Its light is on its top (the visor plane lies flat there, era3Devices PLACEMENT.visor), where the seat can see it. Nobody is turned to it.",
     "_doc": "⚑ S118 — THE HEADSET COMES TO THE PLAYER (Sérgio, 2026-09-04: \"You can put the VR headset closer to the user, ive asked for that already before, it needs a better placing, and maybe it can help with 'The Walk'?\"). He is right on all three counts, and the third one is the sharpest. MEASURED from the r3 seat (4.4, 1.16, 0.7) at pitch −3, against a 29.7° horizontal and 21° vertical half-FOV: the old pose (5.53, 0.75, 0.25) put this 24.1° off the seat bearing and 15.8° below the view centre — **81% and 75% of the way to the frame's own edges.** That is not 'a bit left', it is the corner, and the corner is where the frame keeps its chrome: S117 is the whole story of a chrome button landing on top of it and taking the era's one touch with it. A control at the corner of the frame is a control one small change away from being unreachable. ⚑ AND IT COULD NOT COME CLOSER WHILE IT SAT ON THE DESK: eye 1.16, desk 0.75, so anything on that surface drops 0.41 m, and closing the distance only steepens the angle — at 0.80 m it would sit 23° down, 96% of the half-FOV, effectively off the bottom. So it goes UP, onto a stand, which is what every comment in era3Devices.ts has called it for months (\"what you are pressing is a headset on a stand, not a button\") while no stand existed. New pose: 9.9° off the bearing, 10.7° below centre — 33% and 51% — and 0.83 m from the eye instead of 1.15 m.",
     "pos": [
-     5.2,
+     5.45,
      0.76,
-     0.9
+     0.21
     ],
     "size": [
      0.29,
@@ -2835,7 +2839,7 @@
     ],
     "color": "#3A3A44",
     "model": "vr_headset",
-    "yaw": 90
+    "yaw": 270
    },
    {
     "id": "e_monitor",
@@ -2857,11 +2861,12 @@
    {
     "id": "e_headsetStand",
     "_doc": "S118: the stand the code has been describing for months. Desk top 0.75 to 0.90, and the headset's own base sits on it. A charging stand is what a 2026 headset lives on when it is not on your face — and it is the only reason 'closer to the player' and 'inside the frame' can both be true at once.",
+    "_docS442": "⚑ S442 — with the headset to the back left corner, beside the monitor (e_headset `_docS442`): the same flat pad, under it.",
     "_docS414": "⚑ S414 — a flat charging pad now (0.01 m), under the headset on the desk in front of the seat (see e_headset `_docS414`): a 0.15 m stand there would lift the headset over the monitor's glass as the seat sees it.",
     "pos": [
-     5.2,
+     5.45,
      0.755,
-     0.9
+     0.21
     ],
     "size": [
      0.22,
