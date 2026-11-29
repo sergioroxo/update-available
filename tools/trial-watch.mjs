@@ -17,9 +17,10 @@
 // Usage:  node tools/trial-watch.mjs --out out/trial-2026-11-24 [--every 4] [--frames adb|screen|both|none]
 //                                     [--port 9222] [--match update-available]
 //         (desktop test: open Chrome with --remote-debugging-port=9333 on the piece with ?debug=1, then --port 9333 --no-adb)
+// Pictures are saved as JPEG (S357ig). After the run, keep only the frames the report names (his 23 Nov and 29 Nov words).
 // After the run: node tools/trial-report.mjs --out out/trial-2026-11-24 [--voice <whisper _clock.tsv>]
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, appendFileSync, existsSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, appendFileSync, existsSync, writeFileSync, readFileSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import puppeteer from 'puppeteer-core';
 
@@ -157,10 +158,16 @@ function grabFrames(device) {
   const s = stamp();
   if ((FRAMES === 'adb' || FRAMES === 'both') && device) {
     const r = spawnSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 * 1024 * 1024 });
-    if (r.status === 0 && r.stdout?.length > 1000) writeFileSync(join(OUT, 'frames', `${s}.png`), r.stdout);
-    else log({ kind: 'frame-fail', src: 'adb', status: r.status, err: String(r.stderr ?? '').slice(0, 200) });
+    if (r.status === 0 && r.stdout?.length > 1000) {
+      // ⚑ S357ig (29 Nov) — saved as JPEG (quality 85): a full-size PNG every 4 s filled 5.6 GB in one run (28 Nov).
+      //   The PNG is kept only if the conversion fails. His word: "Just make a selection and in JPG".
+      const png = join(OUT, 'frames', `${s}.png`), jpg = join(OUT, 'frames', `${s}.jpg`);
+      writeFileSync(png, r.stdout);
+      const c = spawnSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '85', png, '--out', jpg]);
+      if (c.status === 0 && existsSync(jpg)) unlinkSync(png);
+    } else log({ kind: 'frame-fail', src: 'adb', status: r.status, err: String(r.stderr ?? '').slice(0, 200) });
   }
-  if (FRAMES === 'screen' || FRAMES === 'both') spawnSync('screencapture', ['-x', join(OUT, 'screen', `${s}.png`)]);
+  if (FRAMES === 'screen' || FRAMES === 'both') spawnSync('screencapture', ['-x', '-t', 'jpg', join(OUT, 'screen', `${s}.jpg`)]);
 }
 
 async function main() {

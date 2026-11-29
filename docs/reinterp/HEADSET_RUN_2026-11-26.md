@@ -11,7 +11,7 @@ The sheets are local (`out/trial-2026-11-26/sheets/`, untracked).*
 
 Era 3 (2016, Vera's room), Quest 3, live build 5d7cc91, about 22:00 to 22:17:11 (Mac clock; he left VR at 22:17:11).
 His words are moved to Mac time (the recording's clock minus 8 min 10 s).
-Frames: `out/trial-2026-11-26/frames/HHMMSS.png`, left eye. Contact sheets and zooms: `out/trial-2026-11-26/sheets/`.
+Frames: `out/trial-2026-11-26/frames/HHMMSS.jpg`, left eye (since 29 Nov only the frames named here or in TRIAL_REPORT.md, as JPEG; S357ig). Contact sheets and zooms: `out/trial-2026-11-26/sheets/`.
 
 The dark see-through plate over the lower left of the monitor in every frame is the `?debug=1` readout. It is a test-mode thing. It is not counted below, except once (finding 40), where it sat over the Start menu's last two rows.
 

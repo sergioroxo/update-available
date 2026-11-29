@@ -101,7 +101,7 @@ for (let n = 0; n < found.length; n++) {
 }
 
 // ── what lies in each window
-const frameList = (dir) => (existsSync(join(OUT, dir)) ? readdirSync(join(OUT, dir)).filter((f) => /^\d{6}\.png$/.test(f)).sort() : []);
+const frameList = (dir) => (existsSync(join(OUT, dir)) ? readdirSync(join(OUT, dir)).filter((f) => /^\d{6}\.(png|jpg)$/.test(f)).sort() : []);
 const frames = { adb: frameList('frames'), screen: frameList('screen') };
 const frameT = (f) => tOf(`${f.slice(0, 2)}:${f.slice(2, 4)}:${f.slice(4, 6)}`);
 let voice = [];

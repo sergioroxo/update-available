@@ -993,7 +993,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
   are the beats of `STORYBOARD_2026_BEATS_v3` (B01 the card · B02 Dad · B03 the three doors and Mum's course · B04 the search
   · B05 it adds itself · B06 the review and takeover · B07 the film · B08 her answer · B09 the session · B10 the friends ·
   B11 the stream · B12 the shutdown · B13 "coming soon"). I opened B03d, B03m, B05, B06, B07 and B09d to confirm.
-- `RUN28` = `out/trial-2026-11-28/frames/` (the headset frames this file's §0 cites).
+- `RUN28` = `out/trial-2026-11-28/frames/` (the headset frames this file's §0 cites).  Since 29 Nov only the frames this file and the run's reports name are kept, as `.jpg` (S357ig).
 - His words come from `research/co-creation-evidence-2026-11-20/logs_A_jun-aug.txt`, `logs_B_sep-oct.txt` and
   `logs_C_nov.txt` (his typed messages, extracted 20 Nov), and, after 20 Nov, from the docs that record them. The big
   archive `~/Documents/YUHF-conversations-archive/2026-11-10/` is three `.tar.gz` files: **listed, not opened**.
@@ -1045,7 +1045,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
 - **His words:** "Different fonts. This is not well done." (8 Nov, logs_C) · "no spacing of the text … doesn't read as a real
   layout" (28 Nov, `HEADSET_RUN_2026-11-28.md` item 31).
 - **Earlier pictures on disk:** the T44 pairs (`vc-before/` and `vc-after/`: `e3-close-board.png`, `e3-close-handset-group.png`,
-  `e4-close-browser-kettle.png`, `e4-close-bot.png`); `RUN28/120201.png`, `120758.png`, `121212.png`.
+  `e4-close-browser-kettle.png`, `e4-close-bot.png`); `RUN28/120201.jpg`, `120758.png`, `121212.png`.
 - **Dropped along the way:** monospace everywhere (until 24 Aug); Windows 7 Aero glass on the workstation (until 9 Nov).
 - **The pair to compose:** the Material 2016 *Typography* spec (link in E3-13) and the BBC GEL type page (E4-09) beside the
   T44 pair `e3-close-board.png` before/after. It shows one screen in two idioms, and neither is laid out at its real width.
@@ -1248,7 +1248,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
   - 3 Nov: `out/tour-e3-v2/03-lambient-question.png`. 7 Nov: `MIRROR/guide-consent.png`, `MIRROR/guide-work.png`.
   - 10 Nov (headset): `research/article-images-2026-11-10/headset-session-frames/205817_2016-lambient-alongside.png`.
   - 26 Nov: `UIB/article-images-2026-11-26/job38/S429/before/03_lambient-board_desktop.png`.
-  - 28 Nov: `out/trial-2026-11-28/small/D_lambient.png`; `RUN28/101937.png`.
+  - 28 Nov: `out/trial-2026-11-28/small/D_lambient.png`; `RUN28/101937.jpg`.
 - **Dropped along the way:** "distributed across the crowd" (June); the wake word (24 Aug, gone 27 Nov); Focus mode (S324);
   blocking the link itself (24 Aug) in favour of the platform's review (S426).
 - **The pair to compose:** his own reference, https://en.wikipedia.org/wiki/Cortana_(virtual_assistant) (his link, 24 Aug), or a
@@ -1446,7 +1446,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
   - 23 Nov: `S421-today/T25_malta-bea-first_desktop.png` to `T35_lambient-last-lines_desktop.png`.
   - 24 Nov: `UIB/article-images-2026-11-23/job35/S426/after-9974fe1f-maximised/16_forwards_desktop.png`,
     `17_her-forward_desktop.png`; `…/S426/SHEET_act3_outnumbered.png`.
-  - 28 Nov: `RUN28/102727.png`.
+  - 28 Nov: `RUN28/102727.jpg`.
 - **Dropped along the way:** the June "Today" divider (which the mood board now asks for again as a date chip); Vera's reply
   "finally. about time x"; the PRIORITY ALERT, the takeover alert and the Review page (all retired in S426); the wide desktop
   chat (S426e, kept at 9974fe1f).
@@ -1637,7 +1637,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
   - 22 Sep: `REVIEW/e4-01-saver.png`, `e4-02-boot-restoring.png`.
   - 7 Nov: `V3/01-seat-saver.png`, `02-seat-restoring.png`. 11 Nov: `S363/01-seat-saver.png`.
   - 22 Nov: `UIB/article-images-2026-11-22/job34/S417/SHEET_menu.png`, `…/S417/screen/e4Act1_9000.png`; `S418-after/B00_desktop.png`.
-  - 28 Nov: `RUN28/120201.png`.
+  - 28 Nov: `RUN28/120201.jpg`.
 - **Dropped along the way:** the ultrawide and the smart speaker (June); "Settle" (it survives only as an icon label in
   `slice.json`, helper's check); the laptop (S328). The name **GraceOS** is in `s4_boot.json` and on the Close's receipt, but
   `desk26.ts` draws no OS name (checked by grep).
@@ -1698,7 +1698,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
   - 2 Nov: `out/tour-e4-v2/20-look-threads.png`, `21-look-junie.png`.
   - 7 Nov: `V3/04-lid-house.png` to `16-lid-mum-link.png`. 9 Nov: `T44 e4-close-browser-kettle.png` (before and after).
   - 11 Nov: `S363/05-lid-house.png`, `07-lid-dad.png`.
-  - 22 Nov: `S417-after/B02_desktop.png`, `B02b-original_desktop.png`. 28 Nov: `RUN28/120201.png`.
+  - 22 Nov: `S417-after/B02_desktop.png`, `B02b-original_desktop.png`. 28 Nov: `RUN28/120201.jpg`.
 - **Dropped along the way:** the laptop lid (S328); Mum's thread "one page per year" (S321) and her years thread (S360); Kettle's
   wallpaper with her photo, and the goal picture "You, restored · 2027" (removed by 21 Nov, S357fb).
 - **The pair to compose:** WhatsApp's *Private Message Summaries* (Jun 2025) and the iOS 26 summary subtitle (links in E4-04)
@@ -1851,7 +1851,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
 - **His words:** "this needs to be the point of weaponized care, it should be similar to a ChatGPT style of conversational AI"
   (11 Nov, logs_C) · "it needs to be gentle visually" (28 Nov, item 34).
 - **Earlier pictures on disk:** 11 Nov `S364/10-seat-act-read-1.png`, `19-seat-act-mute.png`, `26-seat-bot-booked.png`; 21 Nov
-  `UIB/article-images-2026-11-21/job33/S413/`; 22 Nov `S418-after/B06_desktop.png`; 28 Nov `RUN28/120758.png`, `121212.png`.
+  `UIB/article-images-2026-11-21/job33/S413/`; 22 Nov `S418-after/B06_desktop.png`; 28 Nov `RUN28/120758.jpg`, `121212.png`.
 - **Dropped along the way:** "Your week, so far" (S413); "18 days on track" (S360); after job 42, the hazard look and
   "MUTED FOR YOU".
 - **The pair to compose:** Oura's *Readiness score* and Headspace's companion (links in E4-11) beside `S418-after/B06_desktop.png`
@@ -2079,7 +2079,7 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
 - **Dropped along the way:** the ultrawide and the smart speaker (June); the niche (July); the CRT on her desk (S97); the laptop
   (S328); the wall's news strips and ticket (S365); "The Place", a headset home room (Aug; the inventory could not confirm it
   still shows); the Sunroom (7 Sep).
-- **The pair to compose:** the project's own: `PLATES/E4_2026-09-07/E4_14_maya_seat.png` (7 Sep) beside `RUN28/120201.png`
+- **The pair to compose:** the project's own: `PLATES/E4_2026-09-07/E4_14_maya_seat.png` (7 Sep) beside `RUN28/120201.jpg`
   (28 Nov). No external reference was ever chosen for the room.
 
 ### Lineage · L (Lamby's 2026 skin)
