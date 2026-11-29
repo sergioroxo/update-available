@@ -34,8 +34,8 @@
  * copied; `version` bumps only when a step lands. The surface that shows it is re-uploaded on those bumps and never else.
  */
 import { setFont, px } from '../theme/chrome';
-import { fontFor, monoFor } from '../theme/fonts';
-import { ERA4, PLACE, WEB, V3, CLIP, KETTLE, CHROME, OS26, roundRect, roundEdge, pill, assistantMark, mayaPhoto, paintPortrait, portraitAt, paintDefaultAvatar, thumb } from '../theme/era4';
+import { fontFor, monoFor, sans26, lineStep } from '../theme/fonts';
+import { ERA4, PLACE, WEB, V3, CLIP, KETTLE, CHROME, OS26, roundRect, roundEdge, pill, assistantMark, mayaPhoto, paintPortrait, portraitAt, paintDefaultAvatar, thumb, photograph } from '../theme/era4';
 import { reducedMotion } from '../../state/motion';
 import { wrapRich, drawLine, AI, ANIM_HZ, type Hit, type Rect } from './lScreen';
 import { fillRR, edgeRR, rr, softShadow, hazard, heavyText, alpha } from './desk26';
@@ -43,6 +43,19 @@ import { BRAND } from './brands26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
 export type Door = 'vr' | 'here';
+/**
+ * ⚑ S443 (UiB job 42 Part C) — THE SESSION'S OWN CARDS, drawn on the stage's right (the host on its left): the question with her
+ * answers ('ask', one question a card, an intake form inside the call); the agreement with its boxes already ticked ('agree');
+ * what it learned ('readback', beside the ring); the plan for Monday ('plan', ticked for her). Her answers are plain (the OS's
+ * own white and ink, never the show's gold): they are hers. `primary` is the product's own button (Begin).
+ */
+export interface SessionChip { id: string; label: string; primary?: boolean }
+export interface SessionCard {
+  kind: 'ask' | 'agree' | 'readback' | 'plan';
+  head?: string; count?: string; text?: string;
+  title?: string; sub?: string; rows?: string[]; foot?: string;
+  chips?: SessionChip[];
+}
 type CurId = 'shepherd' | 'system' | 'junie' | 'rae';
 interface Cur { on: boolean; x: number; y: number; fx: number; fy: number; tx: number; ty: number; t: number; dur: number; flash: number }
 interface Note { to: string; text: string }
@@ -55,6 +68,8 @@ const A3 = (ACTS as unknown as { act3: {
     settings: { title: string; row: string; sub: string; remove: string }; securing: string; ask: string; yes: string };
 } }).act3;
 const ST = A3.b9.studio, PH = A3.b9.photo, B10 = A3.b10;
+/** ⚑ S443 — the session's own words (s4_acts.json act3.b9.session): here only what the surface draws by itself */
+const SS = (ACTS as unknown as { act3: { b9: { session: { beats: { '9l': { photos: { file: string }[] } }; her: string; camOff: string } } } }).act3.b9.session;
 /** ⚑ S418 — the show's own words: its episode, its sponsors, its ticker, the ring's word, the applause sign */
 const SH = BRAND.shepherd;
 const AGENT_NAME = (ACTS as unknown as { screen: { stName: string } }).screen.stName;
@@ -67,7 +82,9 @@ const INK = { junie: PLACE.sunHi, rae: PLACE.textileHi, system: ERA4.l, shepherd
 const PHOTO_STEPS = 14;
 /** the size the portraits are painted at (cells of the 24 × 30 grid × 5), then copied */
 const PW = 120, PH_ = 150;
-const BAR = 26, BAND = 34;
+const BAR = 26;
+/** ⚑ S443 — the caption band holds two lines (the session's sentences are longer than job 33's four lines; never cut with "…") */
+const BAND = 44;
 const BREAK_SECONDS = 0.9;
 /** ⚑ S418 — the ticker along the foot (its height). ⚑ S418c — A FLIP TICKER, as TV news has it: one whole phrase at a time,
  *  held FLIP_SECONDS, a hard cut to the next (no scrolling, no fade); the applause marks round the ring change on the same
@@ -130,19 +147,49 @@ export class ShepherdSession {
   private altStep = -1;
   /** ⚑ S420 — default.png, the system's target, painted once (the ring holds it) */
   private target: HTMLCanvasElement | null = null;
+  /** ⚑ S443 — where the ring's own room begins on the stage (the readback lies to its left) */
+  private ringLeft = 0;
 
+  // ── ⚑ S443 (UiB job 42 Part C) — the session, slower and fuller ──
+  /** the card on the stage's right (a question and her answers, the agreement, the readback, the plan), or none */
+  card: SessionCard | null = null;
+  /** her answer as she pressed it (its chip filled for a breath before the card goes) */
+  pressed = -1;
+  /** one of her own pictures, opened big beside its question (the photographs, before the edit) */
+  view: { file: string; variant: number; last: boolean } | null = null;
+  /** THE RING ONLY FROM THE PHOTOGRAPHS (his "at the photo", "only later"): the show's own surface — the ticker, the ring, the
+   *  applause — comes on with the edit of her photo; until then the session looks kind */
+  show = false;
+  /** the session has closed (Shepherd's goodbye): the end plate, until her friends break in */
+  closed: { title: string; sub: string } | null = null;
+  /** the next session, under the booking */
+  nextSession = '';
+  /** ⚑ S443 — the session's own notes of her answers, taken the moment she presses (whatever she pressed), handed to her file at
+   *  the readback (e4ActThree.ts `handOver`). Memory only. */
+  kept: { id: string; said: string; finding: string; refusal: boolean }[] = [];
+  /** the beat now (probes): '9b' … '9p' */
+  beatId = '';
+  /** the ring was drawn in the last picture (probes: never before 9l) */
+  ringDrawn = false;
+  /** the control under the pointer (the monitor's hover), for her answers' hover */
+  hover = '';
+  /** her name and the camera's state, on her own tile (the piece never asks for a camera: hers is off) */
+  herTile = { name: 'Maya', off: 'camera off' };
   /** where the session is drawn: the glass of the held headset (VR) */
   get onGlass(): boolean { return this.on && this.door === 'vr'; }
   get broken(): boolean { return this.breakT >= 0; }
   /** the ring's number: 0 … 99, and never 100 */
   get becoming(): number { return Math.round((this.photoStep / PHOTO_STEPS) * PH.stopAt); }
   get photoDone(): boolean { return this.photoStep >= PHOTO_STEPS; }
+  /** ⚑ S443 — the filter's step now (0 … PHOTO_STEPS) */
+  get photoAt(): number { return this.photoStep; }
 
   begin(door: Door): void {
     this.on = true; this.door = door; this.t = 0; this.step = -1; this.intro = true; this.hostOn = false;
     this.line = ''; this.photos = 0; this.photoStep = 0; this.notes = []; this.booked = false;
     this.junie = []; this.signins = []; this.tiles = 0; this.settings = false; this.securing = false;
     this.ask = false; this.yesRing = false; this.breakT = -1; this.dark = false; this.tick = 0; this.tickT = 0;
+    this.card = null; this.pressed = -1; this.view = null; this.show = false; this.closed = null; this.nextSession = ''; this.beatId = ''; this.ringDrawn = false; this.kept = [];
     for (const k of Object.keys(this.cur) as CurId[]) this.cur[k] = blank();
     this.version++;
   }
@@ -185,7 +232,10 @@ export class ShepherdSession {
     //   under reduced motion, and still once the picture breaks (the show stops where it is). ⚑ S418b — HELD while the filter
     //   is altering her photo (26-18, the moment his headset run measured at 13–16 fps): it waits for the ring to stop at 99
     const altering = this.photos === 2 && this.photoStep < PHOTO_STEPS;
-    if (!reducedMotion() && this.breakT < 0 && !altering) {
+    // ⚑ S443 — and only once the show is on (the ring, from the photographs), and held while a question waits for her (nothing on
+    //   the glass moves until she answers)
+    const waiting = !!this.card?.chips?.length;
+    if (!reducedMotion() && this.breakT < 0 && !altering && this.show && !waiting) {
       this.tickT += dt;
       const k = Math.floor(this.tickT / FLIP_SECONDS); if (k !== this.tick) { this.tick = k; this.version++; }
     }
@@ -243,7 +293,8 @@ export class ShepherdSession {
     setFont(ctx, 11);
     const subText = `${ST.sub} · ${SH.episode}`, subW = Math.ceil(ctx.measureText(subText).width);
     const sponsorOnBar = 62 + titleW + 10 + subW + 16 + sponsorW + 28 <= r.w;
-    const top = r.y + BAR + (sponsorOnBar ? 0 : SPONSOR_H), tickY = r.y + r.h - TICK, bandY = tickY - BAND;
+    // ⚑ S443 — the ticker is the show's: it is there only once the show is on (the photographs' edit), and the stage has its room until then
+    const top = r.y + BAR + (sponsorOnBar ? 0 : SPONSOR_H), tickY = r.y + r.h - (this.show ? TICK : 0), bandY = tickY - BAND;
     const stage: Rect = { x: r.x, y: top, w: r.w - colW, h: bandY - top };
     // ── the studio: a navy set, a row of stage lights along its top, a floor with a gold rim ──
     const floorY = stage.y + Math.round(stage.h * 0.78);
@@ -256,16 +307,22 @@ export class ShepherdSession {
       fillRR(ctx, lx, stage.y + 5, 8, 8, 4, OS26.shGoldLo);
       fillRR(ctx, lx + 2, stage.y + 7, 4, 4, 2, OS26.shGoldHi);
     }
+    this.ringDrawn = false;
     if (this.intro) this.drawTitle(ctx, stage);
     else {
       const photoUp = this.photos === 2;
-      // the host: centre stage in its key light — until her photo becomes the show's graphic, which has the stage then
-      if (this.hostOn && !photoUp) {
-        const hs = Math.max(0.6, Math.min(1.25, stage.h / 260));
-        this.drawHost(ctx, stage.x + Math.round(stage.w / 2), floorY, hs);
-      }
+      // ⚑ S443 — the session's stage: the host on the left third in its key light, and on the right her own tile (camera off) or
+      //   the card of the moment (a question and her answers, the agreement, the plan); her Photos and one picture at a time beside
+      //   its question; then her photo as the show's graphic, with the ring (from the edit on), the readback beside the ring
       if (photoUp) this.drawPhoto(ctx, stage, floorY);
-      if (this.photos === 1) this.drawPhotos(ctx, stage, anchor);
+      else if (this.view) this.drawViewer(ctx, stage, anchor);
+      else if (this.photos === 1) this.drawPhotos(ctx, stage, anchor);
+      else if (this.hostOn) {
+        const hs = Math.max(0.6, Math.min(1.25, stage.h / 260));
+        this.drawHost(ctx, stage.x + Math.round(stage.w * 0.27), floorY, hs);
+        if (!this.card && !friends) this.drawHerTile(ctx, stage);
+      }
+      if (this.card) this.drawCard(ctx, stage, push, anchor);
     }
     // the friends' tiles at the glass's left edge (what they say is in Junie's thread at the edge)
     if (this.tiles > 0) this.drawTiles(ctx, stage);
@@ -329,12 +386,15 @@ export class ShepherdSession {
       const tw = Math.ceil(ctx.measureText(ST.host).width) + 14;
       fillRR(ctx, r.x + 8, bandY - 16, tw, 16, 3, this.speaking ? OS26.shGold : OS26.shGoldLo);
       ctx.fillStyle = OS26.shNavy; ctx.fillText(ST.host, r.x + 15, bandY - 14);
-      ctx.font = fontFor(r.w < 560 ? 14 : 16, 'e4'); ctx.fillStyle = OS26.shText;
-      const t = fitIn(ctx, this.line, r.w - 20), lw = Math.ceil(ctx.measureText(t).width);
-      ctx.fillText(t, r.x + Math.max(10, Math.round((r.w - lw) / 2)), bandY + 9);
-    }
-    // ── the ticker along the foot, crawling in steps ──
-    this.drawTicker(ctx, { x: r.x, y: tickY, w: r.w, h: TICK });
+      // ⚑ S443 — up to two lines, each centred (a sentence is never cut short)
+      const size = r.w < 560 ? 14 : 16;
+      ctx.font = fontFor(size, 'e4'); ctx.fillStyle = OS26.shText;
+      const lines = breakLines(ctx, this.line, r.w - 24, 2), step = Math.round(lineStep(size, 1.3));
+      const y0 = bandY + Math.round((BAND - lines.length * step) / 2) + 1;
+      lines.forEach((t, i) => { const lw = Math.ceil(ctx.measureText(t).width); ctx.fillText(t, r.x + Math.max(10, Math.round((r.w - lw) / 2)), y0 + i * step); });
+    } else if (this.closed && !friends) this.drawClosed(ctx, { x: r.x, y: bandY, w: r.w, h: BAND });
+    // ── the ticker along the foot, flipping in steps (⚑ S443: the show's, from the photographs' edit on) ──
+    if (this.show) this.drawTicker(ctx, { x: r.x, y: tickY, w: r.w, h: TICK });
     // ── the cursors: Shepherd's (taking her photo), the system's, and her friends' ──
     for (const k of ['shepherd', 'system', 'junie', 'rae'] as CurId[]) {
       const c = this.cur[k];
@@ -471,6 +531,12 @@ export class ShepherdSession {
         anchor('photo-file', { x: tx, y: ty, w: tw, h: th });
       } else {
         thumb(ctx, tx, ty, tw, th, i % 3, false, 4);   // her other pictures (variant 3 is a portrait like hers: not used here)
+        // ⚑ S443 — the two the session opens first, named: her with the lot (the ball's warm room), her room
+        const named = i === 2 ? SS.beats['9l'].photos[0] : i === 0 ? SS.beats['9l'].photos[1] : null;
+        if (named) {
+          setFont(ctx, 11); ctx.fillStyle = V3.ink; ctx.fillText(fitIn(ctx, named.file, tw + 6), tx, ty + th + 3);
+          anchor(i === 2 ? 'photo-lot' : 'photo-room', { x: tx, y: ty, w: tw, h: th });
+        }
       }
     }
   }
@@ -489,7 +555,11 @@ export class ShepherdSession {
     if (need(fw) > avail) { fw = Math.floor(mirror ? avail - 10 : (avail - 18) / 2); fh = Math.round(fw / 0.8); }
     const y = s.y + Math.max(20, Math.round((s.h - fh - 22) / 2));
     let x = s.x + pad + (mirror ? 6 : 0);
-    if (mirror) {
+    // ⚑ S443 — while the readback or the plan lies on the left, the pictures are put away under it (never a card over a picture's
+    //   edge): only the ring keeps its place
+    const away = this.card?.kind === 'readback' || this.card?.kind === 'plan';
+    if (away) { /* the pictures are put away */ }
+    else if (mirror) {
       // the mirror's frame, and the altered picture in it; her own photo, taken from her Photos, tucked into its corner
       roundEdge(ctx, x - 7, y - 7, fw + 14, fh + 14, 10, OS26.shGold, OS26.shNavy2);
       this.blitAlt(ctx, x, y, fw, fh);
@@ -512,7 +582,9 @@ export class ShepherdSession {
       for (let i = 0; i < 3; i++) px(ctx, x + fw + 4 + i * 4, ay - 1, 3, 3, OS26.shGold);
       x = x1 + fw;
     }
-    const cx = Math.round(x + (s.x + s.w - x) / 2), cy = y + Math.round(fh / 2) - 12;
+    // (with a card on the left the ring keeps to the stage's right edge, so the card has the room the pictures had)
+    const cx = away ? s.x + s.w - R - 26 : Math.round(x + (s.x + s.w - x) / 2), cy = y + Math.round(fh / 2) - 12;
+    this.ringLeft = away ? cx - R - 22 : x + 4;
     this.drawBecoming(ctx, cx, cy, R);
   }
   /**
@@ -524,6 +596,7 @@ export class ShepherdSession {
    * "default.png", is written under the word — "BECOMING · default.png".
    */
   private drawBecoming(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number): void {
+    this.ringDrawn = true;
     const n = this.becoming, lw = Math.max(7, Math.round(R * 0.17));
     // its glow
     const g = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 1.55);
@@ -570,6 +643,154 @@ export class ShepherdSession {
       }
       ctx.lineCap = 'butt';
     }
+  }
+
+  // ── ⚑ S443 (UiB job 42 Part C) — the session's own parts ────────────────────────────────────────────────────────────────
+  /** her own tile, on the stage's right while no card is up: the call's other half. A rounded tile of the set's navy, her initial
+   *  in her own pink (the profile glyph's), and her name with the camera's state: off (the piece never asks for a camera) */
+  private drawHerTile(ctx: CanvasRenderingContext2D, st: Rect): void {
+    const half = Math.round(st.w / 2);
+    const w = Math.min(Math.round(half * 0.86), 280), h = Math.min(Math.round(w * 0.64), st.h - 24);
+    const x = st.x + half + Math.round((half - w) / 2) - 4, y = st.y + Math.round((st.h - h) / 2) - 4;
+    edgeRR(ctx, x, y, w, h, 10, OS26.shGoldLo, OS26.shNavy2);
+    const d = Math.max(28, Math.round(h * 0.38)), cx = x + Math.round(w / 2), cy = y + Math.round(h * 0.44);
+    roundRect(ctx, cx - Math.round(d / 2), cy - Math.round(d / 2), d, d, Math.round(d / 2), PLACE.textile);
+    ctx.font = sans26(Math.round(d * 0.46), 600); ctx.fillStyle = OS26.win; ctx.textBaseline = 'top';
+    const ini = this.herTile.name.slice(0, 1), iw = Math.ceil(ctx.measureText(ini).width);
+    ctx.fillText(ini, cx - Math.round(iw / 2), cy - Math.round(d * 0.27));
+    ctx.font = sans26(11, 400);
+    const label = `${this.herTile.name} · ${this.herTile.off}`, lw = Math.ceil(ctx.measureText(label).width) + 14;
+    fillRR(ctx, x + 8, y + h - 24, Math.min(lw, w - 16), 17, 4, OS26.shPlate);
+    ctx.fillStyle = OS26.shText; ctx.fillText(fitIn(ctx, label, w - 30), x + 15, y + h - 22);
+  }
+
+  /** one of her own pictures, opened big on the stage's left (her Photos' own viewer), its name under it; › for the next one
+   *  (Shepherd's cursor presses it: navigation, never an answer) */
+  private drawViewer(ctx: CanvasRenderingContext2D, st: Rect, anchor: (id: string, a: Rect) => void): void {
+    const v = this.view!;
+    const aw = Math.round(st.w / 2) - 22, portrait = v.variant === 3;
+    let ph = st.h - 46, pw = Math.round(portrait ? ph * 0.8 : ph * 1.25);
+    if (pw > aw) { pw = aw; ph = Math.round(portrait ? pw / 0.8 : pw / 1.25); }
+    const x = st.x + 12 + Math.round((aw - pw) / 2), y = st.y + Math.max(8, Math.round((st.h - ph - 20) / 2));
+    roundEdge(ctx, x - 6, y - 6, pw + 12, ph + 12, 8, V3.edge, V3.card);
+    if (portrait) {
+      this.ensureHer();
+      if (this.her) { const was = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(this.her, x, y, pw, ph); ctx.imageSmoothingEnabled = was; }
+    } else photograph(ctx, x, y, pw, ph, false, v.variant);
+    ctx.font = sans26(11, 400); ctx.fillStyle = OS26.shText; ctx.textBaseline = 'top';
+    ctx.fillText(fitIn(ctx, v.file, pw), x, y + ph + 10);
+    if (!v.last) {
+      const d = 22, bx = x + pw + 6 - Math.round(d / 2) - 2, by = y + Math.round(ph / 2) - Math.round(d / 2);
+      roundRect(ctx, bx, by, d, d, Math.round(d / 2), OS26.win);
+      ctx.strokeStyle = OS26.winInk; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 9, by + 6); ctx.lineTo(bx + 14, by + 11); ctx.lineTo(bx + 9, by + 16); ctx.stroke();
+      anchor('photo-next', { x: bx, y: by, w: d, h: d });
+    }
+  }
+
+  /**
+   * the card of the moment. A question ('ask': who asks and which of how many, the question, her answers), the agreement ('agree':
+   * its boxes ticked, Begin, and hers), the plan ('plan': ticked for her, and hers) — on the stage's right, the host or her picture
+   * on its left; what it learned ('readback') on the left, beside the ring. White, rounded, the OS's own ink: a form inside the call.
+   * Her answers are plain chips with an edge and a fill (and a hover on the monitor), each published as `a3-ans:<n>`.
+   */
+  private drawCard(ctx: CanvasRenderingContext2D, st: Rect, push: (h: Hit) => void, anchor: (id: string, a: Rect) => void): void {
+    const c = this.card!, read = c.kind === 'readback';
+    // after the edit (the ring on the stage) the card lies on the left, beside the ring; before it, on the right of the host
+    const left = this.photos === 2;
+    const x = left ? st.x + 10 : st.x + Math.round(st.w / 2) + 4;
+    const right = left ? (this.ringLeft > st.x + 120 ? this.ringLeft - 8 : st.x + Math.round(st.w * 0.62)) : st.x + st.w - 10;
+    const w = Math.max(120, right - x), pad = 12, tw = w - 2 * pad;
+    // ── the layout at a size (1: as designed); it steps down together until the card fits the stage, never under 11 px ──
+    const lay = (k: number) => {
+      const z = (n: number): number => Math.max(11, Math.round(n * k));
+      const sz = { head: 11, q: z(15), title: z(15), sub: 11, row: z(12), chip: z(13), rec: 11 };
+      const F = { head: sans26(sz.head, 400), q: sans26(sz.q, 600), title: sans26(sz.title, 600), sub: sans26(sz.sub, 400), row: sans26(sz.row, 400),
+        chip: sans26(sz.chip, 400), chipOn: sans26(sz.chip, 600), rec: monoFor(sz.rec) };
+      const S = { head: lineStep(sz.head, 1.35), q: lineStep(sz.q, 1.3), title: lineStep(sz.title, 1.25), sub: lineStep(sz.sub, 1.35), row: lineStep(sz.row, 1.3),
+        chip: lineStep(sz.chip, 1.25), rec: Math.max(lineStep(sz.rec, 1.15), Math.round(lineStep(sz.rec, 1.4) * k)) };
+      const gap = Math.round(6 * k), chipMin = Math.round(28 * k);
+      const qLines = c.text ? wrapRich(ctx, c.text, tw, sz.q, F.q) : [];
+      const rows = (c.rows ?? []).map((r) => wrapRich(ctx, r, read ? tw : tw - 22, read ? sz.rec : sz.row, read ? F.rec : F.row));
+      const chips = c.chips ?? [];
+      // two short answers side by side (the agreement's Begin and hers; the plan's two), else one under another
+      ctx.font = F.chip;
+      const natural = chips.map((ch) => Math.ceil(ctx.measureText(ch.label).width) + 28);
+      const inRow = chips.length === 2 && natural[0] + natural[1] + gap <= tw;
+      const chipLines = chips.map((ch) => (inRow ? wrapRich(ctx, ch.label, tw, sz.chip, F.chip).slice(0, 1) : wrapRich(ctx, ch.label, tw - 24, sz.chip, F.chip).slice(0, 2)));
+      const chipH = (n: number): number => Math.max(chipMin, n * S.chip + Math.round(12 * k));
+      let h = pad;
+      if (c.head || c.count) h += S.head + 4;
+      if (c.title) h += S.title + (c.sub ? S.sub : 0) + 8;
+      if (qLines.length) h += qLines.length * S.q + Math.round(10 * k);
+      for (const r of rows) h += r.length * (read ? S.rec : S.row) + (read ? 3 : Math.round(5 * k));
+      if (rows.length) h += 6;
+      if (c.foot) h += 10 + S.sub;
+      if (inRow) h += chipH(1);
+      else { for (const cl of chipLines) h += chipH(cl.length) + gap; if (chipLines.length) h -= gap; }
+      h += pad;
+      return { sz, F, S, gap, qLines, rows, chipLines, chipH, inRow, natural, h };
+    };
+    let L = lay(1);
+    for (let k = 0.95; L.h > st.h - 8 && k >= 0.7; k -= 0.05) L = lay(k);
+    const { sz, F, S, gap, qLines, rows, chipLines, chipH, inRow, natural, h } = L;
+    const y = st.y + Math.max(4, Math.round((st.h - h) / 2));
+    // ── the card ──
+    softShadow(ctx, { x, y, w, h }, 12, 1.2);
+    edgeRR(ctx, x, y, w, h, 12, OS26.winEdge, OS26.win);
+    ctx.textBaseline = 'top';
+    let yy = y + pad;
+    if (c.head || c.count) {
+      ctx.font = F.head; ctx.fillStyle = OS26.winInk2;
+      if (c.head) ctx.fillText(fitIn(ctx, c.head, tw * 0.6), x + pad, yy);
+      if (c.count) { const cw = Math.ceil(ctx.measureText(c.count).width); ctx.fillText(c.count, x + w - pad - cw, yy); }
+      yy += S.head + 4;
+    }
+    if (c.title) {
+      ctx.font = F.title; ctx.fillStyle = OS26.winInk; ctx.fillText(fitIn(ctx, c.title, tw), x + pad, yy); yy += S.title;
+      if (c.sub) { ctx.font = F.sub; ctx.fillStyle = OS26.winInk2; ctx.fillText(fitIn(ctx, c.sub, tw), x + pad, yy); yy += S.sub; }
+      px(ctx, x + pad, yy + 3, tw, 1, OS26.winRule); yy += 8;
+    }
+    qLines.forEach((l) => { drawLine(ctx, l, x + pad, yy, sz.q, OS26.winInk, F.q); yy += S.q; });
+    if (qLines.length) yy += Math.round(10 * (sz.q / 15));
+    rows.forEach((r) => {
+      const step = read ? S.rec : S.row;
+      if (!read) tickBox(ctx, x + pad, yy + Math.max(0, Math.round((step - 14) / 2)), 14);
+      r.forEach((l, j) => drawLine(ctx, l, x + pad + (read ? 0 : 22), yy + j * step, read ? sz.rec : sz.row, OS26.winInk, read ? F.rec : F.row));
+      yy += r.length * step + (read ? 3 : Math.round(5 * (sz.row / 12)));
+    });
+    if (rows.length) yy += 6;
+    if (c.foot) {
+      px(ctx, x + pad, yy + 2, tw, 1, OS26.winRule); yy += 10;
+      shareGlyph(ctx, x + pad, yy + 1, OS26.winInk2);
+      ctx.font = F.sub; ctx.fillStyle = OS26.winInk2; ctx.fillText(fitIn(ctx, c.foot, tw - 18), x + pad + 18, yy); yy += S.sub;
+    }
+    const chips = c.chips ?? [];
+    let bx = x + pad;
+    chips.forEach((ch, i) => {
+      const lines = chipLines[i], bh = chipH(lines.length);
+      const bw = inRow ? (i === 0 ? natural[0] : tw - natural[0] - gap) : tw;
+      const on = this.pressed === i, hov = this.hover === ch.id && this.pressed < 0;
+      const dark = on || !!ch.primary;
+      edgeRR(ctx, bx, yy, bw, bh, Math.min(14, Math.round(bh / 2)), dark ? OS26.menuButton : hov ? OS26.winInk2 : OS26.winEdge, dark ? OS26.menuButton : hov ? OS26.winSideOn : OS26.winSide);
+      const ty = yy + Math.round((bh - lines.length * S.chip) / 2) + 1;
+      lines.forEach((l, j) => drawLine(ctx, l, bx + 12, ty + j * S.chip, sz.chip, dark ? OS26.menuButtonInk : OS26.winInk, on ? F.chipOn : F.chip));
+      anchor(ch.id, { x: bx, y: yy, w: bw, h: bh });
+      if (this.pressed < 0) push({ x: bx, y: yy, w: bw, h: bh, id: ch.id });
+      if (inRow) bx += bw + gap; else yy += bh + gap;
+    });
+  }
+
+  /** the session's end, in the caption band where Shepherd's words were, until her friends break in: a green dot, "Session complete"
+   *  (the broadcast's own status line: no one is speaking) */
+  private drawClosed(ctx: CanvasRenderingContext2D, band: Rect): void {
+    const c = this.closed!;
+    const size = band.w < 560 ? 14 : 16;
+    ctx.font = sans26(size, 600); ctx.textBaseline = 'top';
+    const t = c.sub ? `${c.title} · ${c.sub}` : c.title, tw = Math.ceil(ctx.measureText(t).width), d = 8;
+    const x = band.x + Math.round((band.w - tw - d - 8) / 2), y = band.y + Math.round((band.h - size) / 2) - 1;
+    fillRR(ctx, x, y + Math.round((size - d) / 2) + 1, d, d, d / 2, OS26.shBooked);
+    ctx.fillStyle = OS26.shText; ctx.fillText(t, x + d + 8, y);
   }
 
   /** the altered picture, copied in slices out of register: its seams show, and her own picture shows through them */
@@ -659,6 +880,14 @@ export class ShepherdSession {
       fillRR(ctx, x, y, w, bh, 4, OS26.shBooked);
       lines.forEach((l, j) => drawLine(ctx, l, x + 9, y + 5 + j * 14, 11, OS26.shText));
       y += bh + 6;
+      // ⚑ S443 (9p) — and Monday, under it
+      const nl = this.nextSession ? wrapRich(ctx, this.nextSession, w - 18, 11).slice(0, 2) : [];
+      const nh = nl.length * 14 + 10;
+      if (nl.length && y + nh <= c.y + c.h - 4) {   // whole, or not at all (never a row cut in half)
+        edgeRR(ctx, x, y, w, nh, 4, OS26.shBooked, OS26.shNavy2);
+        nl.forEach((l, j) => drawLine(ctx, l, x + 9, y + 5 + j * 14, 11, OS26.shText));
+        y += nh + 6;
+      }
     }
   }
 
@@ -745,4 +974,28 @@ export function drawCursor(ctx: CanvasRenderingContext2D, x: number, y: number, 
   const path = (): void => { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 17); ctx.lineTo(x + 4, y + 13); ctx.lineTo(x + 7, y + 19); ctx.lineTo(x + 10, y + 18); ctx.lineTo(x + 7, y + 12); ctx.lineTo(x + 12, y + 12); ctx.closePath(); };
   path(); ctx.fillStyle = V3.ink; ctx.fill();
   ctx.save(); ctx.translate(x, y); ctx.scale(0.78, 0.78); ctx.translate(-x + 1.2, -y + 3); path(); ctx.fillStyle = ink; ctx.fill(); ctx.restore();
+}
+/** ⚑ S443 — a ticked box (the agreement's and the plan's: ticked before she came in), in the OS's own dark */
+function tickBox(ctx: CanvasRenderingContext2D, x: number, y: number, d: number): void {
+  roundRect(ctx, x, y, d, d, 3, OS26.menuButton);
+  ctx.strokeStyle = OS26.menuButtonInk; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x + d * 0.24, y + d * 0.52); ctx.lineTo(x + d * 0.43, y + d * 0.72); ctx.lineTo(x + d * 0.78, y + d * 0.3); ctx.stroke();
+  ctx.lineCap = 'butt';
+}
+/** ⚑ S443 — the share glyph beside "Summary shared with …": a box with an arrow leaving it */
+function shareGlyph(ctx: CanvasRenderingContext2D, x: number, y: number, ink: string): void {
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + 1, y + 5); ctx.lineTo(x + 1, y + 12); ctx.lineTo(x + 11, y + 12); ctx.lineTo(x + 11, y + 5); ctx.lineTo(x + 8, y + 5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 6, y + 9); ctx.lineTo(x + 6, y); ctx.moveTo(x + 3, y + 3); ctx.lineTo(x + 6, y); ctx.lineTo(x + 9, y + 3); ctx.stroke();
+}
+/** ⚑ S443 — a sentence broken into at most `max` lines of width `w` in the current font (never cut: the last line takes the rest) */
+function breakLines(ctx: CanvasRenderingContext2D, text: string, w: number, max: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean), out: string[] = [];
+  let cur = '';
+  for (const word of words) {
+    const next = cur ? `${cur} ${word}` : word;
+    if (cur && ctx.measureText(next).width > w && out.length < max - 1) { out.push(cur); cur = word; } else cur = next;
+  }
+  if (cur) out.push(cur);
+  return out;
 }

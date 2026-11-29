@@ -716,7 +716,13 @@ void TOTAL_CORRECTIONS;   // S149: no longer the era's trigger (see tick); kept 
 const WORN = { distance: 0.55, w: 0.56, h: 0.42 } as const;
 /** the touch is not a movement (Sérgio, 2026-08-06) — no donning animation.
  *  This is only the picture arriving, and it is short enough not to be one. */
-const WEAR_SECONDS = 0.55;
+// ⚑ S443 (UiB job 42 Part C item 7; his headset run, 28 Nov, point 28: "the VR headset should come to my face") — 0.55 → 0.9 s: what
+//   travels now is the headset itself, from the desk to the face (`driveVisor`), and a journey of most of a metre needs time to be
+//   seen. Still one press and no donning animation: it comes, and it is on.
+const WEAR_SECONDS = 0.9;
+/** ⚑ S443 — how far in front of the eye the headset's lenses are when the journey ends and the glass takes over (a cut, no fade):
+ *  near enough that its body fills the view (its foam's back edge is then ~12 cm from the eye, well past the camera's near clip) */
+const FACE_LENS = 0.17;
 /**
  * ⚑ S366 / J15-07 (his, 11 Nov, in the headset: "the N12 moment should be a bit more on the side instead of being in
  * front of you. It is not so harsh.") — THE SIDE PLANE, headset only. The try-on's mirror (the morph of her photograph) and
@@ -1409,6 +1415,110 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     }
     return headsetEntity;
   }
+  // ── ⚑ S443 (UiB job 42 Part C item 7) — THE HEADSET ITSELF COMES TO HER FACE ──
+  /** its rest on the desk (local to its parent, and in the world), taken while it lies there and nothing of ours has moved it */
+  let modelRestLocal: { p: pc.Vec3; q: pc.Quat } | null = null;
+  const modelRestWorld = { p: new pc.Vec3(), q: new pc.Quat() };
+  let modelMoved = false;
+  /** where a journey began (the desk, or the hand that brought it up), in the world */
+  const journeyFrom = { p: new pc.Vec3(), q: new pc.Quat() };
+  let lastK = 0;
+  /** the centre of its lenses in its own frame (measured once from its `Lens` meshes), so the lenses meet the eyes */
+  let lensLocal: pc.Vec3 | null = null;
+  const faceQ = new pc.Quat(), faceP = new pc.Vec3(), nowP2 = new pc.Vec3(), nowQ2 = new pc.Quat(), tmpV = new pc.Vec3(), tmpM = new pc.Mat4();
+  /** the model's own frame turned so its lenses face back along `look` (its front plate, native +X, faces away from the eye) */
+  const LENS_TO_EYE = new pc.Quat().setFromEulerAngles(0, 90, 0);
+  const LENS_TO_TARGET = new pc.Quat().setFromEulerAngles(0, -90, 0);
+  function measureLens(model: pc.Entity): pc.Vec3 | null {
+    const all: pc.Vec3[] = [], lens: pc.Vec3[] = [];
+    for (const r of model.findComponents('render') as pc.RenderComponent[]) {
+      for (const mi of r.meshInstances) { const c = mi.aabb.center.clone(); all.push(c); if (/lens/i.test(mi.material?.name ?? '')) lens.push(c); }
+    }
+    const pts = lens.length ? lens : all;
+    if (!pts.length) return null;
+    const c = pts.reduce((a, b) => a.add(b), new pc.Vec3()).mulScalar(1 / pts.length);
+    return model.getWorldTransform().clone().invert().transformPoint(c);
+  }
+  /** place the model so its lenses are at `at`, turned by `q` (world) */
+  function placeModel(model: pc.Entity, at: pc.Vec3, q: pc.Quat): void {
+    const s = model.getWorldTransform().getScale(tmpV).clone();
+    const off = lensLocal ? new pc.Vec3(lensLocal.x * s.x, lensLocal.y * s.y, lensLocal.z * s.z) : new pc.Vec3();
+    model.setPosition(at.clone().sub(q.transformVector(off)));
+    model.setRotation(q);
+  }
+  /**
+   * ⚑ S443 — THE HEADSET ITSELF COMES TO HER FACE (his headset run, 28 Nov, point 28: Shepherd's "Join in VR": "the VR headset should
+   * come to my face"). Until S443 the model vanished from the desk the frame it was pressed and a flat glass flew to the eyes. Now the
+   * device makes the journey, in the held-device grammar (heldDevice.ts: lifted to the eye, face on, smoothstep; no fade, no
+   * conducted turn): from where it lies on the desk (or from the hand that carried it) it rises to in front of her eyes, its lenses
+   * turned to them and its front plate away, upright, and grows to fill the view; at the end of it (`FACE_LENS` from the eye) it is
+   * on — the model goes and the glass (the session) is there, a cut. Set down (the session dies in it; the glitch's end), it makes
+   * the same journey back to the desk, and lies where it lay. Carried in a hand (job 41's grip, VR), the model is what the hand
+   * holds, its lenses turned to the eyes. The glass is hidden while the model travels or is held (the visor plane's gate below).
+   */
+  /** its strap (the GLB's `Strap_Cube.003`): it reaches ~19 cm behind the lenses, so on its way to the face it would cross the eyes.
+   *  It is on the desk with the headset, and off while the headset travels or is held — what comes to her face is the body, its
+   *  lenses and foam (the inside of a headset, as it is put on) */
+  let strapNode: pc.GraphNode | null | undefined;
+  function strapOf(model: pc.Entity): pc.Entity | null {
+    if (strapNode === undefined || (strapNode && !strapNode.parent)) strapNode = model.findOne((n) => /^Strap/.test(n.name)) ?? null;
+    return strapNode instanceof pc.Entity ? strapNode : null;
+  }
+  function driveModel(cam: pc.Entity | null): void {
+    const model = headsetModel();
+    if (!model) return;
+    const atRest = visorK === 0 && !visorCarry;
+    const strap = strapOf(model);
+    if (strap && strap.enabled !== atRest) strap.enabled = atRest;
+    if (atRest) {
+      if (modelMoved && modelRestLocal) { model.setLocalPosition(modelRestLocal.p); model.setLocalRotation(modelRestLocal.q); modelMoved = false; }
+      else { modelRestLocal = { p: model.getLocalPosition().clone(), q: model.getLocalRotation().clone() }; }
+      modelRestWorld.p.copy(model.getPosition()); modelRestWorld.q.copy(model.getRotation());
+      if (!lensLocal && model.enabled) lensLocal = measureLens(model);
+      if (!model.enabled) model.enabled = true;
+      lastK = 0;
+      return;
+    }
+    if (visorK >= 1 || !cam) { if (model.enabled) model.enabled = false; lastK = visorK; return; }
+    if (!model.enabled) model.enabled = true;
+    const eye = cam.getPosition();
+    if (visorK === 0 && visorCarry) {
+      // in the hand: its lenses at the carry point, turned to the eyes (lookAt's −Z to the eye, then the model's −X onto it)
+      tmpM.setLookAt(visorCarry, eye, pc.Vec3.UP);
+      nowQ2.setFromMat4(tmpM).mul(LENS_TO_TARGET);
+      placeModel(model, visorCarry, nowQ2);
+      modelMoved = true; lastK = 0;
+      journeyFrom.p.copy(visorCarry); journeyFrom.q.copy(nowQ2);
+      return;
+    }
+    // on its way (up, or back down): from where the journey began to in front of the eyes
+    if (lastK === 0 && !modelMoved) { journeyFrom.p.copy(modelRestWorld.p); journeyFrom.q.copy(modelRestWorld.q); }
+    else if (lastK >= 1) {
+      // coming down from the face: back to where it lay
+      journeyFrom.p.copy(modelRestWorld.p); journeyFrom.q.copy(modelRestWorld.q);
+    }
+    faceQ.copy(cam.getRotation()).mul(LENS_TO_EYE);
+    faceP.copy(eye).add(tmpV.copy(cam.forward).mulScalar(FACE_LENS));
+    const k = visorK * visorK * (3 - 2 * visorK);
+    // the start is the model's own pose (its base): turn it into the lens's place, so the lenses travel on a straight line
+    if (!modelMoved && lastK === 0) {
+      const s = model.getWorldTransform().getScale(tmpV).clone();
+      const off = lensLocal ? new pc.Vec3(lensLocal.x * s.x, lensLocal.y * s.y, lensLocal.z * s.z) : new pc.Vec3();
+      journeyFrom.p.copy(modelRestWorld.p).add(modelRestWorld.q.transformVector(off));
+    }
+    if (lastK >= 1) {
+      const s = model.getWorldTransform().getScale(tmpV).clone();
+      const off = lensLocal ? new pc.Vec3(lensLocal.x * s.x, lensLocal.y * s.y, lensLocal.z * s.z) : new pc.Vec3();
+      journeyFrom.p.copy(modelRestWorld.p).add(modelRestWorld.q.transformVector(off));
+    }
+    nowP2.lerp(journeyFrom.p, faceP, k);
+    nowQ2.slerp(journeyFrom.q, faceQ, k);
+    placeModel(model, nowP2, nowQ2);
+    modelMoved = true;
+    lastK = visorK;
+  }
+  /** ⚑ S443 — the glass is away while the model travels or is in a hand (the plane's gate reads it) */
+  function glassAway(): boolean { return (visorK > 0 && visorK < 1) || !!visorCarry; }
   function driveVisor(dt: number): void {
     const shell = e4Bridge()?.shell();
     if (!visor || !shell) return;
@@ -1437,11 +1547,9 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     //   on them, or coming back down — or carried in a hand), the model is not lying on the desk under the screen as well: it is
     //   hidden, and it is there again the frame the glass is back at rest. No fade (the held-device grammar). Its pad stays. The
     //   model is kept out of the room's batch for this (app.ts `setNeverBatch`), so the toggle costs no rebatch.
-    {
-      const model = headsetModel();
-      const onDesk = visorK === 0 && !visorCarry;
-      if (model && model.enabled !== onDesk) model.enabled = onDesk;
-    }
+    // ⚑ S443 — and since S443 the model is what makes the journey: it travels from the desk to her face (or back), and is hidden only
+    //   while it is on her face (the glass is the picture then). See `driveModel`.
+    driveModel(cam);
     if (visorK === 0 && visorCarry && cam) {
       // in the hand: held at the carry point, its glass turned to the eyes
       visor.entity.setPosition(visorCarry);
@@ -1699,7 +1807,8 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
           // ⚑ S414 — and while it is being set back on the desk (Act III's session dies in it): it goes dark and comes down,
           //   no fade — the glass eases from the eyes to its rest (visorK → 0) and only then is it the model alone
           s.entity.enabled = !!sh && !sh.handedOffToClose
-            && (sh.pinned || sh.deviceReady || sh.deviceReturnable || visorK > 0);
+            && (sh.pinned || sh.deviceReady || sh.deviceReturnable || visorK > 0)
+            && !glassAway();   // ⚑ S443 — the headset itself is travelling (or in a hand): the glass waits for it to arrive
         }
         if (s.name === 'backstage') {
           // ⚑ S356 — only while she faces it (one draw call, never while the crowd is up in front of her)
@@ -1748,7 +1857,8 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
           // ⚑ S414 — and while it is being set back on the desk (Act III's session dies in it): it goes dark and comes down,
           //   no fade — the glass eases from the eyes to its rest (visorK → 0) and only then is it the model alone
           s.entity.enabled = !!sh && !sh.handedOffToClose
-            && (sh.pinned || sh.deviceReady || sh.deviceReturnable || visorK > 0);
+            && (sh.pinned || sh.deviceReady || sh.deviceReturnable || visorK > 0)
+            && !glassAway();   // ⚑ S443 — the headset itself is travelling (or in a hand): the glass waits for it to arrive
         }
         if (s.name === 'backstage') {
           // ⚑ S356 — only while she faces it (one draw call, never while the crowd is up in front of her)

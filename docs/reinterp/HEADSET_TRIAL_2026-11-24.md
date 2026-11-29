@@ -273,3 +273,16 @@ Job 42 Part B's own list, with your four questions: `HEADSET_CHECKLIST_JOB42B_20
 | 42-G1 2026: the desk | 2026 at the desk, from the seat's first look and a look down (any frame before Act I's first card) | the headset at the back left corner, beside the monitor, never in front of you or over the screen; a dark mouse at the keyboard's right; the desk lamp back at the back right corner, its bulb warm (it dims with the room while Second Thoughts works). Do all three read? Is the headset easy to point at, and to take with the grip, from where it stands? |
 
 Job 42 Part G's own list, with your two questions: `HEADSET_CHECKLIST_JOB42G_2026-11-29.md`.
+
+## Added by job 42 Part C (29 Nov): Shepherd's session
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-C1 2026: Join in VR, the headset to your face | the record's `a3:door` ("joined in VR"), then `a3:session` | pressed on the desk (now a little nearer, at the back left), the headset itself rises from the desk and comes to your face, its lenses turned to you, in under a second, no fade; then the session is on the glass. Does it read as putting a headset on? Too fast? Too close at the end? |
+| 42-C2 2026: the session asks, and waits | the record's `a3:q:9b` … `a3:q:9n` (they arrive together at the readback) | Shepherd's questions one at a time on a white card beside the host ("Shepherd asks · 3 of 10"), your answers as plain buttons; nothing moves until you press; every answer, "I'm Maya." too, moves it on. Readable at the glass's distance? Is any line too long for the caption band? |
+| 42-C3 2026: the agreement | the record's `a3:q:9c` | the card's boxes are already ticked (confidential, a copy to HEDGE™ for your parents, booked by Mum, free through the partner, "I'm 18, and I agree for myself"); "I didn't agree to this." gets "You're here, Maya. That counts as a yes." Does it land for an adult? (your "I think so, will need to see") |
+| 42-C4 2026: the photographs, and the ring only now | the record's `a3:q:9l-1` to `9l-3`, then `a3:photo` | her Photos; three of her own pictures, one question each; then "me, after.jpg" cut one item a line, and only now the ring (BECOMING), the ticker and the applause. Until then, did the session seem kind? |
+| 42-C5 2026: what we learned | the record's `a3:summary` | the readback beside the ring: every answer as the machine filed it, the answers held back counted, "Summary shared with HEDGE™ (your parents)"; the Memory item's count jumps here. Does the visitor learn here that everything was filed? |
+| 42-C6 2026: after the close | the record's `a3:closed`, `a3:sent`, `a3:booked` | "Session complete" in the caption band; then the two "Sent as Maya" notes, one at a time; then the booking and "Next session · Monday, 10:00". One voice at a time? |
+| 42-C7 2026: the length | the record's `a3:session` to `a3:booked` | the full session against the shorter cut (`?session=short`, a review tool only): which one? |
+

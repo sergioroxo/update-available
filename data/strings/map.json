@@ -600,7 +600,8 @@
      "label": "Shepherd Live™",
      "done": "e4:a3:booked",
      "quiet": true,
-     "hint": "Shepherd is in session. Nothing to press.",
+     "_docS443": "⚑ S443 (UiB job 42 Part C) — the session asks now, and waits for her answer: every answer goes on (it is all filed). Was: \"Shepherd is in session. Nothing to press.\"",
+     "hint": "Shepherd asks you questions. Any answer goes on.",
      "where": "the glass"
     },
     {

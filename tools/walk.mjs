@@ -1027,6 +1027,10 @@ async function main() {
       && !(t.id === '(press) era4-visor' && st?.bstate?.headset)) return false;
     // ⚑ S414 (UiB job 33 Part C) — Act III's two doors: the walk takes the one `--door` names and refuses the other
     if (st?.era === 'e4' && /^a3-(?:vr|here)$/.test(id) && id !== 'a3-' + DOOR) return false;
+    // ⚑ S443 (UiB job 42 Part C) — the session asks now and waits for her answer: its answers (`a3-ans:<n>`, on the monitor in
+    //   Join here and on the headset's glass in Join in VR, published like the Yes) are each the way on — every answer, her refusals
+    //   too, is filed and moves it on (tools/s443-probe.mjs --run chips proves every one). None is refused here; Shepherd's cursor
+    //   turning her photographs (`photo-next`) is the session's own, never a press of hers.
     // ⚑ S413 (UiB job 33 Part B) — Act II's optional doors and reader's choices, proved by tools/s413-act2-probe.mjs: Undo
     //   (it works once), the console's Open it (it comes to the eye), a Memory note opened in place, the conversation's
     //   Newest pill, Memory on the taskbar. The walk follows Second Thoughts: Review each or Do it for me, the video's play,

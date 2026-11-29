@@ -1578,9 +1578,12 @@ export class E4Browser {
     const w = 6 + 12 + 5 + lw + 6 + nw + 4, h = MENU_H - 6, x = right - w, y = 3;
     // ⚑ S418 — Memory is Second Thoughts': on Shepherd Live™'s bar it is S418's black and yellow (Act III, Part C's)
     // ⚑ S441 — on Second Thoughts' own (gentle) desktop it is the OS's light status item with its breath circle
+    // ⚑ S443 (UiB job 42 Part C) — on Shepherd Live™'s bar it wears the show's own plate (navy, gold), not S418's black and yellow
+    //   (Second Thoughts is gentle now); its count does not move while the session asks: the session's notes reach the file at
+    //   its readback (e4ActThree.ts `handOver`)
     const skin = this.acts.screen.desk.skin, st = skin === 'shepherd';
-    const fill = st ? OS26.stInk : OS26.win, ink = st ? PLACE.sunHi : OS26.barInk, badge = st ? PLACE.sunHi : V3.primary, badgeInk = st ? OS26.stInk : V3.primaryInk;
-    edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.stInk : OS26.barEdge, fill);
+    const fill = st ? OS26.shPlate : OS26.win, ink = st ? OS26.shText : OS26.barInk, badge = st ? OS26.shGold : V3.primary, badgeInk = st ? OS26.shNavy : V3.primaryInk;
+    edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.shGoldLo : OS26.barEdge, fill);
     if (skin === 'secondThoughts') breathMark(ctx, x + 11, y + h / 2, 12, this.acts.screen.slowStep); else assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
     ctx.fillStyle = ink; ctx.fillText(M.label ?? '', x + 22, y + 2);
     fillRR(ctx, x + 22 + lw + 5, y + 2, nw, h - 4, (h - 4) / 2, badge);
