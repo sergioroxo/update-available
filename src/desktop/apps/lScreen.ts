@@ -800,14 +800,18 @@ export class LScreen {
     // ⚑ S440 — in L's own window a reply that has risen past the conversation's top is drawn and FADES under the edge (the period's
     //   scroll-edge effect), so no blank band is left where a cut row used to be skipped; nothing is ever cut at the bottom, and
     //   Second Thoughts' window keeps S418b's whole rows (Part B restyles it)
+    // ⚑ S440b (coordinator, his 24 Nov rule: no text sliced at a box edge) — the fade stays, but what it fades is always WHOLE:
+    //   a reply that has risen past the top keeps only its lines that are wholly in view (the topmost one under the fade), and
+    //   the avatar, a greeting line, her pill or a note is drawn whole or not at all. The gap this can leave is under one line.
     let faded = false;
     const whole = (yy: number, hh: number): boolean => (own ? yy + hh > edgeTop : yy >= edgeTop) && yy + hh <= edgeBot;
+    const full = (yy: number, hh: number): boolean => yy >= edgeTop && yy + hh <= edgeBot;
     for (const { row, kind, lines, h } of laid) {
       if (y + h > top - 40 && y < chatBottom + 20) {
         if (kind === 'hello') {
-          if (whole(y, 46)) drawLamby26(ctx, cx + 22, y + 22, 40, { state: this.lState, step: this.avatarStep, lookX: -0.6 });
-          lines.forEach((l, i) => { const yy = y + 54 + i * greetStep; if (whole(yy, greetStep - 2)) drawLine(ctx, l, cx, yy, GREET, OS26.winInk, greetF); });
-        } else if (row && (row.who !== 'note' && (row.who !== 'ai' || h <= edgeBot - edgeTop)) && !whole(y, h)) {
+          if (full(y, 46)) drawLamby26(ctx, cx + 22, y + 22, 40, { state: this.lState, step: this.avatarStep, lookX: -0.6 });
+          lines.forEach((l, i) => { const yy = y + 54 + i * greetStep; if (full(yy, greetStep - 2)) drawLine(ctx, l, cx, yy, GREET, OS26.winInk, greetF); });
+        } else if (row && (row.who !== 'note' && (row.who !== 'ai' || h <= edgeBot - edgeTop)) && !(row.who === 'ai' ? whole(y, h) : full(y, h))) {
           // ⚑ S440 — L's words too: a reply is drawn whole or not at all (no sentence's tail left alone at the top), unless it is
           //   taller than the whole conversation (then its lines that fit, from the newest)
           // a pill, a Memory note, her unsent line or the booked pill not wholly in view: not drawn (nor pressable)
@@ -849,7 +853,7 @@ export class LScreen {
           let budget = row.shown ?? Infinity;
           for (let i = 0; i < lines.length && budget > 0; i++) {
             const yy = y + i * aiStep;
-            const used = drawLine(ctx, lines[i], cx, yy, AI_SIZE, P.ink, aiF, whole(yy, aiStep - 2) ? budget : 0, !whole(yy, aiStep - 2));
+            const used = drawLine(ctx, lines[i], cx, yy, AI_SIZE, P.ink, aiF, full(yy, aiStep - 2) ? budget : 0, !full(yy, aiStep - 2));
             budget -= used;
           }
         }

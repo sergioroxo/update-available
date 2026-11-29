@@ -783,8 +783,12 @@ function* waitNext(c: E4Acts): Beat {
     let got: string | null = null;
     yield () => (got = c.take(['l-next', 'l-back'])) !== null || (truthDue && !s.originalShown && !c.feltNow);
     c.path = [];
-    if (!got) { truthDue = false; yield 0.6; yield* c.say(B2.truth); continue; }
+    // ⚑ S440b (coordinator; found by the walk: a Next pressed while L said this line was cleared, and the walker waited 44 s) —
+    //   Next and Back go while L speaks, and come back with the card when it has spoken
+    if (!got) { truthDue = false; showDeck(c, false); yield 0.6; yield* c.say(B2.truth); continue; }
     playOnce('ui_press.mp3');
+    // ⚑ S440b — the truth line belongs to Dad's card: pressed on with his message still turned over, it is not said on the next card
+    if (got === 'l-next') truthDue = false;
     if (got === 'l-back') { if (deckAt > 0) deckAt--; continue; }
     if (deckAt < DECK.length - 1) { deckAt++; continue; }
     // on: what she opened herself goes with it
