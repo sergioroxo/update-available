@@ -271,3 +271,5 @@ Job 42 Part B's own list, with your four questions: `HEADSET_CHECKLIST_JOB42B_20
 | check | the Mac finds it by | what only your eye can judge |
 |---|---|---|
 | 42-G1 2026: the desk | 2026 at the desk, from the seat's first look and a look down (any frame before Act I's first card) | the headset at the back left corner, beside the monitor, never in front of you or over the screen; a dark mouse at the keyboard's right; the desk lamp back at the back right corner, its bulb warm (it dims with the room while Second Thoughts works). Do all three read? Is the headset easy to point at, and to take with the grip, from where it stands? |
+
+Job 42 Part G's own list, with your two questions: `HEADSET_CHECKLIST_JOB42G_2026-11-29.md`.
