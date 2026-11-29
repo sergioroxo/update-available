@@ -179,3 +179,30 @@ console.log('System hand-offs: per-opener 20 s cap, immediate dismissal, retaine
   assert.equal(fresh.offersLeft('e3'), copy.timing.capPerEra, 'ask-only: asked lines are uncapped and spend nothing of the cap');
 }
 console.log('Ask-only surfaces (S428): no unasked balloons; the button answers once any voice ends; Got it / × logged; silenced on a felt page; uncapped.');
+// ⚑ S438 (UiB job 41 B9; his 28 Nov run at Sign in: "Have you checked the Start menu? · Take me there" … "It doesn't come from Lambient")
+//   — at Sign in the third stall balloon points at Sign in (its own `nudge`, its target ringed, Take me there a focus), never the Start
+//   menu; a step without a `nudge` keeps the Start-menu nudge. And (B8b, B10) an asked answer rings the press its surface names; a tip's
+//   Show me rings it where the step has no target of its own.
+{
+  const e3 = (beat, extra = {}) => ({ era: 'e3', map: { current: { era: 'e3', beat: { id: beat, hint: 'Nothing here needs you now.' } }, quiet: false }, silent: false, voice: false, idleScale: 1, startTarget: 'start-menu', ...extra });
+  const s = make();
+  s.tick(50, e3('signin')); assert.equal(s.view.rung, 'tip', 'Sign in: the tip first'); s.press('lg-later');
+  s.tick(90, e3('signin')); assert.equal(s.view.rung, 'again', 'Sign in: again'); s.press('lg-later');
+  s.tick(90, e3('signin'));
+  assert.equal(s.view.rung, 'start', 'Sign in: the third balloon comes');
+  assert.equal(s.view.text, copy.eras.e3.signin.nudge, 'S438 B9: its words are Sign in\'s own');
+  assert.doesNotMatch(s.view.text, /Start menu/, 'S438 B9: not the Start menu');
+  assert.deepEqual(s.view.targets, ['signin'], 'S438 B9: it points at Sign in');
+  assert.equal(s.view.act, 'focus:signin', 'S438 B9: Take me there rings Sign in (a focus, never a press for her)');
+  const other = make();   // a step with no nudge of its own keeps the Start-menu nudge
+  other.tick(50, e3('consent')); other.press('lg-later'); other.tick(90, e3('consent')); other.press('lg-later'); other.tick(90, e3('consent'));
+  assert.equal(other.view.text, copy.ui.startNudge, 'a step with no nudge of its own keeps the Start-menu nudge');
+  const asked = make();
+  asked.tick(0, e3('chain-end', { askOnly: true, ring: ['mirror:back'] })); asked.press('lg-tray'); asked.tick(0, e3('chain-end', { askOnly: true, ring: ['mirror:back'] }));
+  assert.equal(asked.view.rung, 'asked'); assert.deepEqual(asked.view.targets, ['mirror:back'], 'S438 B8b: the asked answer rings the press its surface names');
+  const tip = make();
+  tip.tick(0, e3('chain-mam', { ring: ['mirror:lock-card:Mam'] })); tip.press('lg-tray');
+  assert.equal(tip.view.rung, 'tip'); tip.press('lg-show');
+  assert.equal(tip.view.rung, 'show'); assert.deepEqual(tip.view.targets, ['mirror:lock-card:Mam'], 'S438 B10: Show me rings the message on the phone');
+}
+console.log('Sign in (S438): the third stall balloon points at Sign in, never the Start menu; asked answers and Show me ring the press their surface names.');

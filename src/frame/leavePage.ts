@@ -52,6 +52,21 @@ export function mountLeavePage(): LeavePage {
   return (shared ??= createLeavePage());
 }
 
+/** ⚑ S436 (UiB job 41 B20) — the `?debug=1` review panel (its map, its Enter VR, the device readout: z 9999–10000) stands aside while the
+ *  page is up, as the headset's debug plate does for the Start menu (S428): the page hides the piece, and a review build's panel over
+ *  its corner gave it away (the headset's Leave, photographed, his 24 Nov rule). A visitor's build has no panel; nothing else moves. */
+const REVIEW_ASIDE = 'leave-page-up';
+let asideStyled = false;
+function asideReview(): void {
+  if (!asideStyled) {
+    asideStyled = true;
+    const st = document.createElement('style');
+    st.textContent = `body.${REVIEW_ASIDE} [data-debug-ui], body.${REVIEW_ASIDE} #motion-diagnostic { visibility: hidden !important; }`;
+    document.head.appendChild(st);
+  }
+  document.body.classList.add(REVIEW_ASIDE);
+}
+
 function createLeavePage(): LeavePage {
   let root: HTMLDivElement | null = null;
   let savedTitle = '';
@@ -70,6 +85,7 @@ function createLeavePage(): LeavePage {
     stopSaver?.(); stopSaver = null;
     root.remove();
     root = null;
+    document.body.classList.remove(REVIEW_ASIDE);
     document.title = savedTitle;
     roomBed.setMuted(false);
     setOneShotsMuted(false);
@@ -207,6 +223,7 @@ function createLeavePage(): LeavePage {
       setOneShotsMuted(true);
       root = build(onLeaveForGood);
       document.body.appendChild(root);
+      asideReview();
       document.title = copy.docTitle;
       window.addEventListener('keydown', onKey, { capture: true });
       root.scrollTop = 0;

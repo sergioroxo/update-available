@@ -235,6 +235,24 @@ export class IrcApp {
     }
   }
 
+  /** ⚑ S436 (UiB job 41 B18; his 28 Nov: "make sure that all of the scrolling actions can be used [with] the joystick") — the headset's
+   *  thumbstick (y down +, −1…1, over `dt` s) scrolls the DM a row at a time, up to STICK_ROWS a second: up reads back, down returns to
+   *  the newest (the ▲ ▼ page it). True when it moved. */
+  stickScroll(y: number, dt: number): boolean {
+    if (!this.dmOpen || this.dmRowsTotal <= this.dmRowsShown) { this.stickRows = 0; return false; }
+    this.stickRows += -y * IrcApp.STICK_ROWS * dt;
+    const n = Math.trunc(this.stickRows);
+    if (!n) return false;
+    this.stickRows -= n;
+    const was = this.dmScroll;
+    this.dmScroll = Math.max(0, Math.min(this.dmScroll + n, this.dmRowsTotal - this.dmRowsShown));
+    if (this.dmScroll === was) { this.stickRows = 0; return false; }
+    this.dirty = true;
+    return true;
+  }
+  private stickRows = 0;
+  private static readonly STICK_ROWS = 7;
+
   /** debug: jump straight to the hooked state — the room + DM appear at once */
   debugHook(): void {
     this.ambientFed = true;

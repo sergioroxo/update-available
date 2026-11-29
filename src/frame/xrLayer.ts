@@ -32,7 +32,9 @@ export interface XrLayerDeps {
     screenPoint(x: number, y: number): pc.Vec3;
   };
   frame: { notice(text: string | null, seconds?: number): void; readonly layerId: number };
-  strings: { ask: string; done: string; none: string; offer: string };
+  /** ⚑ S436 — and what it reads while it waits: every controller in a hand (`held`), one down but moving (`settling`), one lying still
+   *  (`count`, with {n}: the seconds left) */
+  strings: { ask: string; done: string; none: string; offer: string; held?: string; settling?: string; count?: string };
   era(): string;
   /** the guide's balloon is up this frame */
   guideShowing(): boolean;
@@ -166,9 +168,25 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
    * ⚑ The headset's own table (WebXR plane detection, "use the camera") is NOT built: it asks the visitor for a permission, and
    * the piece never requests one (CLAUDE.md).
    */
-  const TABLE_GRACE = 3, TABLE_HOLD = 1.5, TABLE_STILL = 0.004, GRIP_ABOVE_TABLE = 0.03;
-  let table: { t: number; hist: { t: number; p: pc.Vec3 }[][] } | null = null;
+  /**
+   * ⚑ S436 (UiB job 41 B2; his Quest, 28 Nov: three tries, never taken; "Maybe we need a visual element here telling us?") — WHAT IT
+   * READS, SAID WHILE IT WAITS. After the first TABLE_GRACE s (the ask), the plate says what the controllers are doing, in the frame's
+   * voice: every one in a hand (`held`), one down but not yet still (`settling`), or one lying still, counting down the seconds to the
+   * match (`count`, TABLE_HOLD 2 s: "2", "1"). A controller is in a hand only by the xr-standard buttons 0–6 (xrInput `inHand`): his
+   * Quest reported button 7 touched on both controllers at all times, so the lying one always read "in a hand" (the probe replays his
+   * pads: tools/s436-headset-probe.mjs `table`). Still is within TABLE_STILL of where it came to rest, for TABLE_HOLD, TABLE_BELOW the eye.
+   */
+  // ⚑ S436 — STILL IS 2 mm, AND A TABLE IS 0.25–0.75 m UNDER THE EYE: in his pads a controller lying on the table moved 0.0 mm in every 2 s
+  //   (the Quest holds a resting controller's pose), one held in the hand with no finger on a button (his right, 10:14:29–36, thumb off
+  //   A) 2.3–5.3 mm, 0.21–0.24 m under the eye; the old 4 mm and 0.2 m would have taken it (the probe's held run: taken at 19.4 s, the
+  //   desk set 14 cm above his table). His table was 0.38 m under his eye.
+  const TABLE_GRACE = 3, TABLE_HOLD = 2, TABLE_STILL = 0.002, TABLE_BELOW = [0.25, 0.75], GRIP_ABOVE_TABLE = 0.03;
+  let table: { t: number; rest: ({ at: pc.Vec3; since: number } | null)[]; said: string } | null = null;
   let offered = false;
+  const say = (text: string): void => {
+    if (!table || table.said === text) return;
+    table.said = text; deps.frame.notice(text, Math.max(1, 24 - table.t + 0.5));
+  };
   const tickTable = (dt: number): void => {
     if (!live()) { table = null; return; }
     // ⚑ S407 (UiB job 32, E2; his headset 20 Nov, frame 212627) — the room's own offer is gone: hung 0.6 m out at keyboard
@@ -180,19 +198,25 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
     table.t += dt;
     if (table.t > 24) { table = null; deps.frame.notice(deps.strings.none, 4); return; }
     // ⚑ S271 (his 31 Oct: "Okay, no, that's too fast. I wasn't even able to try") — the hand that pressed the menu row
-    //   was still, so it was taken at once. The first 3 s only ask; then a fingertip must stay still for 1.5 s.
-    if (table.t < TABLE_GRACE) return;
+    //   was still, so it was taken at once. The first 3 s only ask; then a controller must lie still for TABLE_HOLD.
     const eyeY = head.getPosition().y, pads = deps.input.controllers?.() ?? [];
-    if (pads.length !== table.hist.length) table.hist = pads.map(() => []);   // a controller came or went: start again
+    if (pads.length !== table.rest.length) table.rest = pads.map(() => null);   // a controller came or went: start again
+    let best: number | null = null, down = false;
     for (let i = 0; i < pads.length; i++) {
-      const { at, touched } = pads[i], h = table.hist[i];
-      if (touched) { h.length = 0; continue; }   // in a hand
-      h.push({ t: table.t, p: at }); while (h.length && table.t - h[0].t > TABLE_HOLD) h.shift();
-      if (table.t - h[0].t < TABLE_HOLD - 0.05) continue;
-      const still = h.every((s) => s.p.distance(at) < TABLE_STILL);
-      const below = eyeY - at.y;
-      if (still && below > 0.2 && below < 0.85) { deps.comfort.matchDesk(at.y - GRIP_ABOVE_TABLE); table = null; deps.frame.notice(deps.strings.done, 4); return; }
+      const { at, touched } = pads[i], below = eyeY - at.y;
+      if (touched || below <= TABLE_BELOW[0] || below >= TABLE_BELOW[1]) { table.rest[i] = null; continue; }   // in a hand, or nowhere near a table
+      down = true;
+      const r = table.rest[i];
+      if (!r || r.at.distance(at) >= TABLE_STILL) { table.rest[i] = { at: at.clone(), since: table.t }; continue; }
+      const stillFor = table.t - r.since;
+      if (best === null || stillFor > best) best = stillFor;
+      if (stillFor >= TABLE_HOLD && table.t >= TABLE_GRACE) { deps.comfort.matchDesk(at.y - GRIP_ABOVE_TABLE); table = null; deps.frame.notice(deps.strings.done, 4); return; }
     }
+    if (table.t < TABLE_GRACE) return;
+    const { held, settling, count } = deps.strings;
+    if (best !== null && count && best > 0.25) say(count.replace('{n}', String(Math.max(1, Math.ceil(TABLE_HOLD - best)))));
+    else if (down && settling) say(settling);
+    else if (!down && held) say(held);
   };
 
   // ── VR-06 the dollhouse: REMOVED (S346, his ruling 9 Nov: "we just remove the dollhouse, we add that to the research").
@@ -260,7 +284,7 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
   app.xr?.on('end', () => { grip = null; cursorE.enabled = false; if (rest) deps.mouse.prop()?.setPosition(rest); lamby.enabled = false; lens.enabled = false; lensK = 0; table = null; deps.input.setStyle('own'); });
 
   return {
-    matchTable() { if (!live()) return; table = { t: 0, hist: [] }; deps.frame.notice(deps.strings.ask, 24); },
+    matchTable() { if (!live()) return; table = { t: 0, rest: [], said: deps.strings.ask }; deps.frame.notice(deps.strings.ask, 24); },
     mouseClick() { if (!grip) return false; deps.mouse.click(cursor.x, cursor.y); return true; },
     get mouseEngaged() { return !!grip; },
     review(what) {

@@ -14,7 +14,8 @@
  *     lines recorded): no line past the page's right or bottom edge, no line over another line, the welcome page's five chips each
  *     holding its label, the welcome's card and This week under the tiles (never over one), every press of the page inside it.
  *  3. The lessons: each page's head says TRAINING · STEP n OF 4, what the step teaches, and NOW with the one thing to do (read from
- *     the drawn lines), at every moment of the lesson (Lambient showing, her turn, done).
+ *     the drawn lines), at every moment of the lesson (Lambient showing, her turn, done). ⚑ S438 (UiB job 41 B4): while Lambient shows,
+ *     the NOW line names HER press (Press Apply; Press Encourage patience), two minutes with no press move nothing, and her press goes on.
  *  4. Lambient's unasked balloons in 2016 up to the end of the training (the era's count, ≤ 8), and none during the welcome.
  * Writes probe_<mode>.json; prints PASS/FAIL lines.
  */
@@ -89,17 +90,20 @@ const layout = async (label) => {
   if (card && tiles.length && (d.welcome && d.welcome !== 'hello' || d.week)) {
     const cardTop = card.y - 30;   // the card's top is above its button; the tiles' labels must end above the card's frame
     const cv = d.covers.find((x) => x.id === 'cover:this-week');
-    const top = cv ? cv.y : Math.min(...own.filter((l) => /^WELCOME ·/.test(l.t)).map((l) => l.y0 - 11), cardTop);
+    const top = cv ? cv.y : Math.min(...own.filter((l) => /^(?:WELCOME|THE TOUR) ·/.test(l.t)).map((l) => l.y0 - 11), cardTop);   // ⚑ S438: THE TOUR
     const low = Math.max(...tiles.map((l) => l.y1));
     check(low < top, `${label}: the card lies under the tiles`, `tile labels end ${Math.round(low)}, card from ${Math.round(top)}`);
   }
   // the welcome page's five chips each hold their label
   if (d.welcome === 'hello') {
     const CW = Math.min(480, c.w - 48), cx = c.x + Math.round((c.w - CW) / 2), chipW = Math.floor((CW - 20) / 5);
-    const parts = ['Your', 'board', 'A', 'lesson', 'Lambient', 'phone', 'record'];
-    const labs = own.filter((l) => parts.includes(l.t));
+    // ⚑ S438 — the labels on one line each now ("Your board"), or wrapped a word a line (S433's chips): either way every chip's label
+    //   is drawn and ends inside its chip
+    const PARTS = ['Your board', 'A lesson', 'Lambient', 'Your phone', 'Your record'];
+    const labs = own.filter((l) => PARTS.some((p) => p === l.t || p.split(' ').includes(l.t)));
+    const covered = PARTS.filter((p) => labs.some((l) => l.t === p) || p.split(' ').every((w) => labs.some((l) => l.t === w)));
     const bad = labs.filter((l) => { const i = Math.floor((l.x0 - cx) / (chipW + 5)); return l.x1 > cx + i * (chipW + 5) + chipW - 1; });
-    check(labs.length >= 7 && bad.length === 0, `${label}: the five chips each hold their label`, bad.map((l) => l.t).join(', '));
+    check(covered.length === 5 && bad.length === 0, `${label}: the five chips each hold their label`, `${covered.length} of 5 drawn; ${bad.map((l) => l.t).join(', ') || 'none past its chip'}`);
   }
   return d;
 };
@@ -112,7 +116,7 @@ const askedBalloon = async (label) => {
   const d = await drawn();
   const lg = d.rects.find((r) => r.id === 'lg-cover');
   const cardPress = d.rects.find((r) => ['welcome-next', 'week-begin', 'pause-close'].includes(r.id));
-  const tiles = d.lines.filter((l) => /^Step [234] ·|^Start here$|^after step/.test(l.t));
+  const tiles = d.lines.filter((l) => /^Step [234] ·|^Start here$|^NOW$|^after step/.test(l.t));   // ⚑ S438: the lit card's NOW tag
   const hitsTile = lg ? tiles.filter((l) => l.x1 > lg.x && l.x0 < lg.x + lg.w && l.y1 > lg.y && l.y0 < lg.y + lg.h) : [];
   check(!!lg && !cardPress && hitsTile.length === 0, `${label}: Lambient asked — its balloon up, the card waits, no tile under the balloon`,
     `${lg ? `balloon ${lg.x},${lg.y} ${lg.w}×${lg.h}` : 'no balloon'} · card press ${cardPress?.id ?? 'none'} · tile lines under it ${hitsTile.length}`);
@@ -180,8 +184,12 @@ const readHead = async (label) => {
   return heads[label];
 };
 await pressOne('week-begin');
-let h = await readHead('step 2 (Lambient shows the first rule)');
-check(/STEP 2 OF 4/.test(h.kicker ?? '') && /^Nothing to press/.test(h.now ?? ''), 'step 2 opens on "nothing to press" while Lambient shows the rule');
+await ff(page, 0.5);
+let h = await readHead('step 2 (Lambient shows the press)');
+check(/STEP 2 OF 4/.test(h.kicker ?? '') && /^Press Apply/.test(h.now ?? ''), 'step 2 opens on "Press Apply" while Lambient shows the press (⚑ S438)');
+await idle('step 2 (Lambient shows the press: hers to make)');
+check(!(await page.evaluate(() => window.__graceQueue().decisions.has(1))), 'step 2: two minutes with no press, Lambient has pressed nothing for her');
+await pressOne('apply');
 for (let i = 0; i < 40 && (await e3(page)).watch; i++) await ff(page, 1);
 await ff(page, 1);
 h = await readHead('step 2 (her turn)');
@@ -208,9 +216,11 @@ h = await readHead('step 3 (done)');
 check(/for step 4/.test(h.now ?? ''), 'step 3 done: Back to Today, for step 4');
 await pressOne('board-back'); await ff(page, 12);
 await pressOne('task-2');
-h = await readHead('step 4 (Lambient answers Maureen)');
-check(/STEP 4 OF 4/.test(h.kicker ?? '') && /^Nothing to press/.test(h.now ?? ''), 'step 4 opens on "nothing to press" while Lambient answers Maureen');
-for (let k = 0; k < 30 && !(await page.evaluate(() => window.__graceQueue().surfaces.get('family').lessonSent)); k++) await ff(page, 0.5);
+await ff(page, 0.5);
+h = await readHead('step 4 (Lambient shows the reply)');
+check(/STEP 4 OF 4/.test(h.kicker ?? '') && /^Press Encourage patience/.test(h.now ?? ''), 'step 4 opens on "Press Encourage patience" while Lambient rings it (⚑ S438)');
+await idle('step 4 (Lambient rings the reply: hers to press)');
+await pressOne('family-reply-r_patience');
 await ff(page, 1);
 h = await readHead('step 4 (Annette, her turn)');
 check(/Answer Annette/.test(h.now ?? ''), 'step 4: Answer Annette, or don\'t send a script');
@@ -218,6 +228,10 @@ await pressOne('family-reply-r_grief');
 h = await readHead('step 4 (done)');
 check(/training is done/.test(h.now ?? ''), 'step 4 done: Back to Today, your training is done');
 await pressOne('board-back'); await ff(page, 3);
+// ⚑ S438 (UiB job 41 B7) — Heartwood's offer had not come (step 3 was opened at once): it comes at this rest; Not now (the probe is
+//   about the platform; tools/s431-probe.mjs and tools/s438-probe.mjs prove the offer itself)
+for (let k = 0; k < 40; k++) { const l = await liveIds(); if (l.has('lg-later')) { await pressOne('lg-later'); break; } await ff(page, 1); }
+await ff(page, 1);
 const dEnd = await layout('the board, training done');
 check(dEnd.lines.some((l) => l.t === 'TRAINING · DONE') && dEnd.lines.some((l) => /^Training done · 4 of 4/.test(l.t)), 'the board: TRAINING · DONE, "Training done · 4 of 4"');
 const saidEnd = await said();

@@ -17,7 +17,9 @@ const OFFER_ERAS = new Set(Object.values((tvData as unknown as { tvs: Record<str
 const OFFER_WORDS = (tvWords as unknown as { lamby: { offer: { yes: string; no: string } } }).lamby.offer;
 export interface GuideHit { id: string; x: number; y: number; w: number; h: number; label?: string; tip?: string }
 /** `box` (S407 / 97-13): the balloon's own rectangle while it is up — what lies under it cannot be aimed at or pressed */
-export interface GuidePaint { rings: GuideHit[]; balloon: boolean; box?: { x: number; y: number; w: number; h: number }; placed?: { x: number; y: number; w: number; h: number; score: number } }
+export interface GuidePaint { rings: GuideHit[]; balloon: boolean; box?: { x: number; y: number; w: number; h: number }; placed?: { x: number; y: number; w: number; h: number; score: number };
+  /** ⚑ S438 — 2016's tail: its left x (6 px wide) and its tip's y (the probes check it stands over Lambient's taskbar button) */
+  tail?: { x: number; y: number } }
 /** Extracted from Lamblippy's tooltip: 1px border and a stepped tail toward the lamb. */
 export function drawLambyTooltip(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number,
   ground: string = ERA1.tooltip, tailX = x + w - 36, tail = 6): void {
@@ -124,14 +126,21 @@ export function drawLambyGuide(ctx: CanvasRenderingContext2D, skin: GuideEra, st
     // narrower than 200 only where the page's own column is (Lesson 2's right column is 180 wide, Lesson 3's lower left 184): a
     //   last resort before cutting an item, and before covering part of a picture
     for (const [k, ww] of [w, 260, 248, 236, 224, 212, 200, 196, 190, 184, 180].filter((v, i, a) => v <= w && a.indexOf(v) === i).entries()) {
-      const hh = heightFor(ww), lo = 26, hi = H - 22 - hh - 8, base = pinnedTop ? 26 : H - 22 - hh - 70;
+      // ⚑ S438 (UiB job 41 B9; his run: "It doesn't come from Lambient") — 2016's balloon stands as close over Lambient's taskbar button
+      //   as the page lets it (its tail on the button): the lowest place is the one it prefers (it was 70 px higher, floating)
+      //   (its tail's tip on the button's top edge, H − 25: touching it, never over it)
+      const hh = heightFor(ww), lo = 26, hi = H - 31 - hh, base = skin === 'e3' ? hi : pinnedTop ? 26 : H - 22 - hh - 70;
       // where its side may stand: the content's right edge, its left edge, or a column's own left edge (an item's or a line's start)
       const xs = new Map<number, number>([[cR - ww, 0], [cL, 60]]);
       for (const r of [...items, ...lines]) { const xx = Math.round(r.x0); if (xx > cL + 20 && xx + ww <= cR && !xs.has(xx) && xs.size < 12) xs.set(xx, 120); }
       for (const [xx, pref] of xs) {
         const tl = Math.max(xx + 8, Math.min(xx + ww - 8, tx + 7));
         const nearX = (r: Box): boolean => r.x1 > xx - 1 && r.x0 < xx + ww + 1;
-        const L = lines.filter(nearX), I = items.filter(nearX), P = pics.filter(nearX), K = controls.filter((r) => r.x < xx + ww && r.x + r.w > xx);
+        // ⚑ S438 (his 24 Nov rule: no plate against another's edge) — every control of the page keeps 4 px of air round it: the balloon
+        //   never touches one (Sign in, beside which 2016's balloon now stands, and the press it points at, with its ring)
+        //   (not the taskbar's own buttons under it: the balloon's tail stands on the taskbar, on Lambient's)
+        const air = (r: GuideHit): number => (r.y >= H - 30 ? 0 : 4);
+        const L = lines.filter(nearX), I = items.filter(nearX), P = pics.filter(nearX), K = controls.filter((r) => r.x - air(r) < xx + ww && r.x + r.w + air(r) > xx);
         for (let yy = lo; yy <= hi; yy++) {
           const body = { x0: xx, x1: xx + ww, y0: yy, y1: yy + hh }, tail = { x0: tl, x1: tl + 6, y0: yy + hh, y1: yy + hh + 6 };
           const cuts = (r: Box): boolean => (meets(r, body) && !inside(r, body)) || meets(r, tail);
@@ -141,14 +150,19 @@ export function drawLambyGuide(ctx: CanvasRenderingContext2D, skin: GuideEra, st
           for (const r of I) if (cuts(r)) itemCut++;
           for (const p of P) if (meets(p, body) || meets(p, tail)) picCut++;
           for (const r of K) {
-            if (r.y >= yy + hh + 6 || r.y + r.h <= yy) continue;
+            if (r.y - air(r) >= yy + hh + 6 || r.y + r.h + air(r) <= yy) continue;
             if (isButton(r)) guarded++; else if (!(r.x >= xx && r.x + r.w <= xx + ww && r.y >= yy && r.y + r.h <= yy + hh)) ctrl++;
           }
           // one column: what it covers wholly stands in one column (no two covered things side by side with a gap between them)
           const covered = [...L, ...I].filter((r) => inside(r, body));
           let twoCols = 0;
           for (const a2 of covered) { for (const b2 of covered) if (a2.x1 + 6 < b2.x0 && a2.y1 > b2.y0 && a2.y0 < b2.y1) { twoCols = 1; break; } if (twoCols) break; }
-          const score = guarded * 1e9 + lineCut * 1e7 + itemCut * 1e6 + twoCols * 5e5 + picCut * 1e5 + (ww < 200 ? 2e4 : 0) + ctrl * 1e4 + Math.abs(yy - base) * 10 + pref + k;
+          // ⚑ S438 — and over the button: a place whose tail cannot stand over Lambient's taskbar button comes after one whose can
+          const tailOff = tx + 7 < xx + 8 || tx + 7 > xx + ww - 8 ? 3e4 : 0;
+          // (⚑ S438 — 2016's balloon stays by Lambient's button: it narrows to 190 rather than float up over the page; at Sign in it
+          //  stands right of Sign in, over Lambient's button. Below 190 only where the page's own column is, as S429c)
+          const narrow = ww >= 200 ? 0 : ww >= 190 ? 500 : 2e4;
+          const score = guarded * 1e9 + lineCut * 1e7 + itemCut * 1e6 + twoCols * 5e5 + picCut * 1e5 + tailOff + narrow + ctrl * 1e4 + Math.abs(yy - base) * 10 + pref + k;
           if (!best || score < best.score) best = { score, w: ww, x: xx, y: yy, h: hh };
         }
       }
@@ -175,6 +189,7 @@ export function drawLambyGuide(ctx: CanvasRenderingContext2D, skin: GuideEra, st
     ui.px(ctx, x + 1, y + 1, w - 2, 2, accent);
     const tailX = Math.max(x + 8, Math.min(x + w - 8, cx - 3));
     ui.px(ctx, tailX, y + h, 6, 6, edge); ui.px(ctx, tailX + 1, y + h - 1, 4, 6, ground);
+    if (skin === 'e3') out.tail = { x: tailX, y: y + h + 6 };
   }
   let textX = x + 12, textW = w - 36;
   if (skin === 'e4') {
@@ -182,7 +197,14 @@ export function drawLambyGuide(ctx: CanvasRenderingContext2D, skin: GuideEra, st
     textX += 30; textW -= 30;
   }
   ui.setFont(ctx, 11); ctx.fillStyle = skin === 'e4' ? OS26.winInk : ink;
-  ui.wrapText(ctx, state.text, textW).forEach((line, i) => ctx.fillText(line, textX, y + 14 + i * 15));
+  const said = ui.wrapText(ctx, state.text, textW);
+  // ⚑ S438 (his 24 Nov rule: no lone word on a line) — 2016's balloon: a last line of one word takes the line above's last word with it
+  //   where that line keeps two or more and the two fit (the same number of lines: its height is unchanged)
+  if (skin === 'e3' && said.length >= 2 && !/\s/.test(said[said.length - 1].trim())) {
+    const prev = said[said.length - 2].trim().split(/\s+/), moved = `${prev[prev.length - 1]} ${said[said.length - 1].trim()}`;
+    if (prev.length >= 3 && ctx.measureText(moved).width <= textW) { said[said.length - 2] = prev.slice(0, -1).join(' '); said[said.length - 1] = moved; }
+  }
+  said.forEach((line, i) => ctx.fillText(line, textX, y + 14 + i * 15));
   ui.setFont(ctx, 11); ctx.fillText(copy.ui.close, x + w - 16, y + 5);
   hits.push({ id: 'lg-x', x: x + w - 23, y: y + 2, w: 21, h: 20 });
   let buttons: [string, string][];

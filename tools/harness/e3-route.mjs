@@ -80,7 +80,9 @@ export const e3 = (page) => page.evaluate(() => {
   return {
     mode: q.mode, page: q.veraPage ?? null, job: q.openSurface?.id ?? (q.mode === 'list' ? 'testimony' : null), week: !!q.pauseOpen,
     welcome: q.welcomeStep ?? null,   // ⚑ S433 — GracePlatform's welcome (the training's step 1): 'hello' … 'record', or null
-    watch: !!q.watch, storyDone: !!q.storyDone, minimised: !!q.minimised, card: q.memoryCard ?? null, declined: !!q.memoryDeclined,
+    // ⚑ S438 (UiB job 41 B4) — `watch`: the lesson's example is being cut and taught (nothing to press); `show`: Lambient rings Apply and
+    //   the press is hers (on a build before S438 the whole example was Lambient's own: `watch` throughout)
+    watch: !!q.watch && q.watch.phase !== 'show', show: q.watch?.phase === 'show', storyDone: !!q.storyDone, minimised: !!q.minimised, card: q.memoryCard ?? null, declined: !!q.memoryDeclined,
     memoryStage: q.memoryStage, kitPopin: !!q.kitPopin, kitApproved: !!q.kitApproved, takenDown: !!q.takenDown,
     phone: p ? { screen: p.screen, stage: p.stage, notice: p.noticeId ?? (p.notice?.id ?? null), banner: p.banner ? `${p.banner.from}: ${p.banner.text}`.slice(0, 60) : null,
       delivered: (p.evening || []).map((e) => e.id), newsN: p.newsN, conducting: !!p.conductingNotes, written: !!p.refusalWritten,
@@ -129,8 +131,9 @@ export async function playTo(page, view, goal, { limit = 400, log = () => {}, he
     const live = new Map((await targets(page, view)).map((t) => [t.id, t]));
     const has = (id) => live.has(id);
     const go = async (id) => { if (has(id)) { await press(page, view, id, log); await ff(page, 0.6); return true; } return false; };
-    // Lamby's Heartwood offer (the set's card, in view)
-    if (await go(heartwood === 'notnow' ? 'lg-later@call' : 'lg-take@call')) continue;
+    // Lamby's Heartwood offer (the set's card, in view; since S431 Lambient's balloon on the glass, published as `@call`). ⚑ S438: 'none'
+    //   leaves it to the goal (a probe that stops at the offer)
+    if (heartwood !== 'none' && await go(heartwood === 'notnow' ? 'lg-later@call' : 'lg-take@call')) continue;
     // a balloon of Lambient's on the glass (asked for, or a tip) is put away first: its body covers what is under it
     if (s.guide?.balloon && (await go('lg-ok') || await go('lg-later') || await go('lg-x'))) continue;
     if (s.update) { await ff(page, 1); continue; }
@@ -148,10 +151,11 @@ export async function playTo(page, view, goal, { limit = 400, log = () => {}, he
       if (s.job === 'testimony') { if (await go('apply') || await go('vera-send') || await go('board-back')) continue; }
       if (s.job === 'places') { if (await go('places-add') || await go('board-back')) continue; }
       if (s.job === 'family') {
-        // Lesson 3: Lambient answers Maureen first (its own time), then Annette is hers
-        const sel = await page.evaluate(() => { const f = window.__graceQueue().surfaces.get('family'); return { sel: f.sel, moved: !!f.lessonMoved, done: f.complete() }; });
+        // Lesson 3: Maureen first — ⚑ S438 (UiB job 41 B4): Lambient rings a reply and she presses it (before S438 Lambient answered her
+        //   in its own time) — then Annette is hers
+        const sel = await page.evaluate(() => { const f = window.__graceQueue().surfaces.get('family'); return { sel: f.sel, moved: !!f.lessonMoved, done: f.complete(), ringed: f.ringed ?? null }; });
         if (sel.done) { if (await go('board-back')) continue; await ff(page, 1); continue; }
-        if (!sel.moved) { if (sel.sel !== 0 && await go('family-sel-0')) continue; await ff(page, 2); continue; }
+        if (!sel.moved) { if (sel.sel !== 0 && await go('family-sel-0')) continue; if (sel.ringed && await go(sel.ringed)) continue; await ff(page, 2); continue; }
         if (sel.sel !== 1 && await go('family-sel-1')) continue;
         if (await go('family-reply-r_grief')) continue;
         log(`family: no reply live (${[...live.keys()].filter((k) => k.startsWith('family')).join(',')})`);

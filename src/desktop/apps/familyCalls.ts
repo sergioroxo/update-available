@@ -49,8 +49,6 @@ import { familyCheckinId } from '../../witness/record';
 import type { TaskSurface, TaskArea, TaskHit } from './taskSurface';
 import f from '../../../data/dialog/s3_family.json';
 import { refuse, drawLambientNote, measureLambientNote, noteBand, type DeskNote, type Voice } from './lambientDesk';
-import { readHold } from '../readHold';
-import { playOnce } from '../../audio/tapeAudio';
 
 type ParentDef = { id: string; from: string; meta: string; body: string; witnessOpened: string };
 type ReplyDef = { id: string; label: string; preview: string; witness: string };
@@ -82,50 +80,31 @@ export class FamilyCallsApp implements TaskSurface {
   private forcedBy = new Map<string, Voice>();
   private note: DeskNote | null = null;
   /**
-   * ⚑ S424 (UiB job 35 Part D, Act I beat 7; 16-11, his 20 Nov: the Grace Platform as a tutorial for Vera) — LESSON 3 · WATCH.
-   * The job opens on Maureen, and Lambient answers her itself, to show how: its line ("Watch: warmth first, then the truth.")
-   * is read, the reply it chooses lights, and it is sent ("sent by Lambient · lesson"); then the screen takes her to Annette —
-   * her turn — for whom no reply here fits. The clock runs only while Maureen's message is the one on the screen, and nothing
-   * on Maureen's row is hers to press while it runs. `lessonT` < 0: not started; `lessonSent` once Lambient has sent it.
+   * ⚑ S424 (UiB job 35 Part D, Act I beat 7; 16-11, his 20 Nov: the Grace Platform as a tutorial for Vera) — LESSON 3'S EXAMPLE.
+   * ⚑ S438 (UiB job 41 B4; his 28 Nov run, call 1: "I think we need to be the one to press it") — the job opens on Maureen; Lambient's
+   * note in the list column says the press in its own voice ("Like this: warmth first, then the truth. Press Encourage patience.") and
+   * it rings that reply, and SHE presses it: Lambient never sends for her, and nothing here has a clock (S424's LIGHT_AT / SEND_AT are
+   * retired: 3a96a24b). The replies and "Don't send a script" are hers throughout. Sent (whichever reply she chose), the screen goes to
+   * Annette at once (S429 C3, his 26 Nov: "when I do Maureen it should jump to Annette"), Lambient's note saying Maureen has her answer;
+   * the ringed reply is filed and tagged as hers, shown by Lambient. Her refusal climbs the shift's ladder as any does.
    */
-  private lessonT = -1;
-  private lessonSent = false;
+  private lessonOpened = false;
+  /** read by the walker's state (visitor-state) */
+  lessonSent = false;
   private lessonMoved = false;
   private lessonBy = new Set<string>();
   private get lessonReply(): ReplyDef | undefined { return REPLIES.find((r) => r.id === f.lambient.lessonReply); }
-  /** the seconds Lambient's line is read before the chosen reply lights, and before it is sent; then the step to Annette */
-  private static readonly LIGHT_AT = Math.max(3, readHold(f.lambient.teach));
-  private static readonly SEND_AT = FamilyCallsApp.LIGHT_AT + 1.6;
-  /* (⚑ S429 — MOVE_AT, the 2.4 s held on Maureen after Lambient had sent, is retired: 282003e0. His 26 Nov, "when I do Maureen it
-   *  should jump to Annette" — he was ahead of it, and took Lambient's send for his own.) */
-  tick(dt: number): void {
-    if (this.lessonMoved) return;
+  /** ⚑ S438 — the example is up: Maureen on the screen, unanswered, the lesson not moved on */
+  private get showing(): boolean { const p = this.current(); return p.id === 'p_maureen' && !this.lessonMoved && !this.outcomes.has(p.id); }
+  /** ⚑ S438 — the reply Lambient rings while it shows (its id as drawn, and where), for the probes */
+  ringed: string | null = null;
+  ringRect: { x: number; y: number; w: number; h: number; id: string } | null = null;
+  tick(_dt: number): void {
+    if (this.lessonOpened || this.lessonMoved) return;
     const maureen = PARENTS.find((p) => p.id === 'p_maureen');
     if (!maureen) { this.lessonMoved = true; return; }
-    // she answered Maureen herself before the lesson could (or a review jump did): the lesson is over
-    if (this.outcomes.has(maureen.id) && !this.lessonSent) { this.lessonMoved = true; return; }
     if (this.current().id !== maureen.id) return;
-    if (this.lessonT < 0) { this.lessonT = 0; this.markOpened(maureen); }
-    const before = this.lessonT;
-    this.lessonT += dt;
-    const crossed = (at: number): boolean => before < at && this.lessonT >= at;
-    if (crossed(FamilyCallsApp.LIGHT_AT)) this.bump();
-    if (crossed(FamilyCallsApp.SEND_AT) && !this.lessonSent) {
-      const r = this.lessonReply, p = maureen;
-      if (r) {
-        this.outcomes.set(p.id, 'replied'); this.sent.set(p.id, r.label); this.lessonBy.add(p.id);
-        ledger.checkins.push({ id: familyCheckinId(p.id), witness: f.lambient.lessonWitness });
-        playOnce('tick_task.mp3');
-      }
-      this.lessonSent = true;
-      // ⚑ S429 (UiB job 38 C3; his 26 Nov: "when I do Maureen it should jump to Annette") — sent, the screen goes to Annette AT ONCE,
-      //   and Lambient's note in the list column says plainly that it answered Maureen (`lambient.answered`); her row keeps "sent by
-      //   Lambient · lesson". The note goes when she answers Annette, as any note does.
-      this.lessonMoved = true;
-      if (r) this.note = { line: f.lambient.answered.replace('{reply}', r.label), voice: 'lambient' };
-      const ann = PARENTS.findIndex((q) => q.id === QUIET.id);
-      if (ann >= 0 && !this.outcomes.has(QUIET.id)) this.select(ann); else this.bump();
-    }
+    this.lessonOpened = true; this.markOpened(maureen);   // the job opens on her: her message is read from its first frame
   }
 
   /** ⚑ S429b (G2) — the replies and "Don't send a script" as drawn, pressable or not (while Lambient shows how, they are drawn and
@@ -164,12 +143,23 @@ export class FamilyCallsApp implements TaskSurface {
     if (this.outcomes.has(p.id)) return;
     const r = REPLIES.find(rr => rr.id === replyId);
     if (!r) return;
+    const example = this.showing;
     this.outcomes.set(p.id, 'replied');
     this.sent.set(p.id, r.label);
     // ⚑ the quiet one files its OWN witness when a template is sent at it, so
     //   the record distinguishes an answer from a thing sent instead of one.
-    const witness = p.id === QUIET.id ? QUIET.witnessSentAnyway : r.witness;
+    // ⚑ S438 — the reply Lambient rang, pressed by her: filed as hers, Lambient showing how
+    const shown = example && r.id === this.lessonReply?.id;
+    const witness = p.id === QUIET.id ? QUIET.witnessSentAnyway : shown ? f.lambient.lessonWitness : r.witness;
     ledger.checkins.push({ id: familyCheckinId(p.id), witness });
+    if (example) {
+      // ⚑ S438 (S429 C3) — Maureen answered by her: the lesson moves on, the screen on Annette at once, Lambient's note saying so
+      if (shown) this.lessonBy.add(p.id);
+      this.lessonSent = true; this.lessonMoved = true;
+      this.note = { line: f.lambient.answered.replace('{reply}', r.label), voice: 'lambient' };
+      const ann = PARENTS.findIndex((q) => q.id === QUIET.id);
+      if (ann >= 0 && !this.outcomes.has(QUIET.id)) { this.select(ann); return; }
+    }
     this.bump();
   }
 
@@ -181,6 +171,7 @@ export class FamilyCallsApp implements TaskSurface {
     if (this.outcomes.has(p.id)) return;
     const ans = refuse(`family: ${p.from}`, 'family');
     this.note = { line: ans.line, voice: ans.voice };
+    if (ans.forced && this.showing) this.lessonMoved = true;   // ⚑ S438 — done for her by the ladder: no example, no move
     if (ans.forced) {
       const r = REPLIES.find(rr => rr.id === f.forcedReply) ?? REPLIES[0];
       this.outcomes.set(p.id, 'replied');
@@ -254,12 +245,11 @@ export class FamilyCallsApp implements TaskSurface {
     });
   }
 
-  /** ⚑ S433 (UiB job 40) — the lesson's moment, for its NOW line: 'watch' while Lambient answers Maureen (nothing of hers to press),
+  /** ⚑ S433 (UiB job 40) — the lesson's moment, for its NOW line: ⚑ S438 'show' while Lambient rings Maureen's reply (hers to press),
    *  'turn' when Annette is hers, 'done' once both are answered */
   nowMoment(): string {
     if (this.complete()) return 'done';
-    const p = this.current();
-    return p.id === 'p_maureen' && !this.lessonSent && !this.lessonMoved && !this.outcomes.has(p.id) ? 'watch' : 'turn';
+    return this.showing ? 'show' : 'turn';
   }
 
   // ── the open job ─────────────────────────────────────────────────────────
@@ -354,11 +344,11 @@ export class FamilyCallsApp implements TaskSurface {
 
     const bw = Math.floor((readW - 10) / 2);
     const bh = 32;
-    // ⚑ S424 — while Lambient answers Maureen (the lesson's example) nothing on her row is hers to press; the reply it chooses
-    //   lights a moment before it is sent, and stays lit on her row as the one that was sent
-    const watching = p.id === 'p_maureen' && !this.lessonSent && !this.lessonMoved && !this.outcomes.has(p.id);
-    const chosen = (watching && this.lessonT >= FamilyCallsApp.LIGHT_AT) || this.lessonBy.has(p.id) ? this.lessonReply?.id : undefined;
-    this.drawnPresses = [];
+    // ⚑ S424 — the lesson's example. ⚑ S438 (B4): every reply is hers to press; Lambient rings the one its note names (a still ring in
+    //   its blue, 2 px clear of the button); once she has sent it, it stays lit on Maureen's row as the one sent
+    const showing = this.showing;
+    const chosen = this.lessonBy.has(p.id) ? this.lessonReply?.id : undefined;
+    this.drawnPresses = []; this.ringed = null; this.ringRect = null;
     REPLIES.forEach((r, i) => {
       const bx = readX + (i % 2) * (bw + 10);
       const by = verbsY + 22 + Math.floor(i / 2) * (bh + 6);
@@ -366,15 +356,21 @@ export class FamilyCallsApp implements TaskSurface {
       aero.button(ctx, bx, by, bw, bh, '', { disabled: done && !lit, primary: lit, size: 10 });
       setFont(ctx, 10); ctx.fillStyle = lit ? ERA3.white : done ? ERA3.grey : ERA3.ink;
       wrapText(ctx, r.label, bw - 12).forEach((line, n) => ctx.fillText(line, bx + 6, by + 4 + n * 12));
-      if (!done && !watching) hit({ x: bx, y: by, w: bw, h: bh, id: 'family-reply-' + r.id });
+      if (!done) hit({ x: bx, y: by, w: bw, h: bh, id: 'family-reply-' + r.id });
       this.drawnPresses.push({ x: bx, y: by, w: bw, h: bh, id: 'family-reply-' + r.id });
+      if (showing && r.id === this.lessonReply?.id) {
+        ctx.save(); ctx.strokeStyle = ERA3.accent; ctx.lineWidth = 2;
+        ctx.strokeRect(Math.round(bx) - 2, Math.round(by) - 2, Math.round(bw) + 4, Math.round(bh) + 4);
+        ctx.restore();
+        this.ringed = 'family-reply-' + r.id; this.ringRect = { x: bx, y: by, w: bw, h: bh, id: this.ringed };
+      }
     });
 
     // ⚑ and the row that is always available and never labelled as a refusal:
     //   marking a mother handled without a word. It files. Nothing objects.
     const hy = verbsY + 22 + Math.ceil(REPLIES.length / 2) * (bh + 6) + 4;
-    if (!this.complete()) aero.button(ctx, readX, hy, readW, bh, f.app.noReplyLabel, { disabled: done || watching, size: 10 });
-    if (!done && !watching) hit({ x: readX, y: hy, w: readW, h: bh, id: 'family-refuse' });
+    if (!this.complete()) aero.button(ctx, readX, hy, readW, bh, f.app.noReplyLabel, { disabled: done, size: 10 });
+    if (!done) hit({ x: readX, y: hy, w: readW, h: bh, id: 'family-refuse' });
     if (!this.complete()) this.drawnPresses.push({ x: readX, y: hy, w: readW, h: bh, id: 'family-refuse' });
 
     if (this.complete()) {

@@ -65,6 +65,22 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   //   him "on top of the chair" on 26 Nov was Recentre taking the head as it was when the menu opened (6 cm low, 7 cm back once
   //   he sat up, in the emulated run of his gesture) and that head's turn — both fixed above (seatFacing, restingHead).
   const LEAN = 0.15;
+  /**
+   * ⚑ S436 (UiB job 41 B1; his Quest, 28 Nov: "my starting position is on top of the back of the chair … I should be there in the
+   * middle of the chair, closer to the screen") — THE EYE OVER THE MIDDLE OF EACH ROOM'S OWN SEAT, 4 cm TOWARD THE SCREEN. One LEAN
+   * for all three rooms put the eye in three different places, because the three chairs stand differently against their seats.
+   * Measured from the chairs' own meshes (tools/s436-headset-probe.mjs `seat`: the cushion's front edge and the backrest's front face,
+   * along the seat's facing from the authored eye, + toward the screen): Room 1 −0.024 … +0.298 (middle +0.137), Room 2 +0.033 …
+   * +0.360 (middle +0.196), Room 3 −0.094 … +0.228 (middle +0.067). LEAN 0.15 put the eye +1.3, −4.6 and +8.3 cm from those
+   * middles; each seat's own lean puts it +4 cm in all three (to the desk's edge then: 28.4, 13.7 and 28.2 cm; to the glass 52, 55
+   * and 69 cm). Any other seat (a device's, the Close's) keeps LEAN. (What put him over the backrest is below: `settle`.)
+   */
+  const SEAT_LEAN: { x: number; z: number; lean: number }[] = [
+    { x: 0, z: 0.7, lean: 0.177 },      // Room 1, Daniel's chair (1997, 2003)
+    { x: -4.4, z: 0.7, lean: 0.236 },   // Room 2, Vera's (2016)
+    { x: 4.6, z: 0.7, lean: 0.107 }     // Room 3, Maya's (2026)
+  ];
+  const leanAt = (p: pc.Vec3): number => SEAT_LEAN.find((s) => Math.hypot(p.x - s.x, p.z - s.z) < 0.05)?.lean ?? LEAN;
   // ⚑ S270g / VR-04 — the desk meets the visitor's own table: a vertical shift of the whole presentation space, kept
   //   through re-seats and re-forms (the table does not move when the head does). Set by matchDesk().
   let lift = 0;
@@ -80,7 +96,7 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   let tableBelowHead: number | null = null, lastHeadY = 0;
   const updateMapping = () => {
     const facing = level(rot);
-    view.setTRS(pos.clone().add(facing.transformVector(new pc.Vec3(0, 0, -LEAN))), facing, pc.Vec3.ONE); inverse.copy(view).invert();
+    view.setTRS(pos.clone().add(facing.transformVector(new pc.Vec3(0, 0, -leanAt(pos)))), facing, pc.Vec3.ONE); inverse.copy(view).invert();
     physicalMap.mul2(fixed, inverse);
     if (tableY !== null) lift = Math.max(-0.3, Math.min(0.3, tableY - (fixed.getTranslation().y - DESK_BELOW_EYE)));
     physicalMap.data[13] += lift;
@@ -99,7 +115,10 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
    * at the Handset Window turned the whole room by that much. The probe's numbers (tools/s430-headset-probe.mjs): head turned
    * 35° at the menu → the room 35° round; now 0°.
    */
-  const seatFacing = (): pc.Quat => level(rig.getRotation());
+  /** ⚑ S436 (B14) — the space's forward, turned by `facingOffset`: 0 unless the arrival's settle found the visitor sitting another way
+   *  (below). The Quest's own recentre sets it back to 0 (its forward IS where he faced when he held the button). */
+  let facingOffset = 0;
+  const seatFacing = (): pc.Quat => new pc.Quat().setFromEulerAngles(0, yawOf(rig.getRotation()) + facingOffset, 0);
   /**
    * ⚑ S430 — AND THE HEAD'S RESTING PLACE, not its place at the moment the menu opened. Opening the menu is a movement (a look
    * down at the left wrist, a lean towards the panel): his debug plate read the head 5 cm forward and 4 cm aside of its seat at
@@ -156,10 +175,64 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     if (tableBelowHead !== null) { tableY = head.getPosition().y - tableBelowHead; tableBelowHead = null; }   // S407: re-origined
     calibrated = true; calibrationPending = false; updateMapping();
   };
+  /**
+   * ⚑ S436 (UiB job 41 B1 + B14; his Quest, 28 Nov) — THE SEAT, TAKEN AGAIN WHERE THE HEAD SETTLES. Every automatic re-seat (entering
+   * the headset, the Quest's own recentre, the arrival from the stars, a head that stood up) took the head at ONE moment, 0.15–0.5 s
+   * after it began. On his Quest that moment is not where he sits: the plate eight seconds after his Meta press read `head −0.02 −0.08
+   * 0.22` with `room shift 0.15 0.00 −0.01` (the seat taken with the head at the space's origin, LEAN alone), and at 10:14 the
+   * controller lying on his table sat 6 cm in front of that origin: his resting head was 22 cm behind and 8 cm below the head the seat
+   * was taken from, so the eye sat 7 cm behind the authored eye, over Vera's backrest ("on top of the back of the chair") — and in
+   * 2026, 46 cm from the desk's edge ("it just moved the table away from me"). S430's emulation put the head at the origin and kept it
+   * there, so it measured 0.0 cm. Now each of those re-seats is followed by a SETTLE: for up to SETTLE.window s the head is sampled
+   * (15 a second); once it has held still (all samples of the last SETTLE.still s within SETTLE.tol of their mean, its turn within
+   * SETTLE.yawTol) the seat is taken again from that place, as one cut (the Recentre's grammar), if it is SETTLE.min or more from the
+   * first. The menu's Recentre needs none (it takes the head's resting median, S430). The menu open cancels it; a re-form or a flight
+   * holds it.
+   * ⚑ B14 (his 2026 arrival: "it just moved the table away from me again … it's fixated on one side, on one angle"). At an ARRIVAL
+   * (the session's first SETTLE.arrival s, its own `reset` included) the settle also takes the way the head FACES, when it looks
+   * roughly ahead (pitch within SETTLE.pitch): S430 turned the room to the space's forward, and a Quest whose forward is not where he
+   * sits (the space set where he stood or faced before) fixed the room to one side for the whole visit. A turn of SETTLE.minYaw or more
+   * becomes `facingOffset`, kept by every later re-seat until the Quest's own recentre (its forward is then his) sets it back to 0.
+   */
+  const SETTLE = { after: 0.5, still: 0.6, tol: 0.02, yawTol: 6, window: 6, min: 0.03, minYaw: 8, pitch: 35, arrival: 3 };
+  let settle: { t: number; yaw: boolean; clock: number; buf: { t: number; p: pc.Vec3; yaw: number; pitch: number }[] } | null = null;
+  let settles = 0, sessionT = 0, faceSeatNext = false;
+  const wrap = (a: number): number => ((a % 360) + 540) % 360 - 180;
+  const startSettle = (yaw: boolean): void => { settle = { t: 0, yaw, clock: 0, buf: [] }; };
+  const tickSettle = (dt: number): void => {
+    if (!settle) return;
+    if (gameMenuBus.isOpen) { settle = null; return; }
+    if (!calibrated || elapsed >= 0 || following) return;
+    settle.t += dt;
+    if (settle.t > SETTLE.window) { settle = null; return; }
+    if ((settle.clock -= dt) > 0) return;
+    settle.clock = 1 / 15;
+    const f = head.forward;
+    settle.buf.push({ t: settle.t, p: head.getPosition().clone(), yaw: Math.atan2(-f.x, -f.z) * pc.math.RAD_TO_DEG, pitch: Math.asin(Math.max(-1, Math.min(1, f.y))) * pc.math.RAD_TO_DEG });
+    while (settle.buf.length && settle.t - settle.buf[0].t > SETTLE.still) settle.buf.shift();
+    if (settle.t < SETTLE.after + SETTLE.still || settle.buf.length < 6) return;
+    const b = settle.buf, mean = new pc.Vec3();
+    for (const s of b) mean.add(s.p);
+    mean.mulScalar(1 / b.length);
+    if (b.some((s) => s.p.distance(mean) > SETTLE.tol)) return;
+    const yaw0 = b[0].yaw, dys = b.map((s) => wrap(s.yaw - yaw0)), meanYaw = yaw0 + dys.reduce((a, v) => a + v, 0) / b.length;
+    if (Math.max(...dys) - Math.min(...dys) > SETTLE.yawTol) return;
+    const pitch = b.reduce((a, s) => a + s.pitch, 0) / b.length;
+    const turn = settle.yaw && Math.abs(pitch) <= SETTLE.pitch ? wrap(meanYaw - yawOf(seatFacing())) : 0;
+    const take = Math.abs(turn) >= SETTLE.minYaw;
+    settle = null;
+    if (mean.distance(fixed.getTranslation()) < SETTLE.min && !take) return;
+    if (take) facingOffset = wrap(facingOffset + turn);
+    fixed.setTRS(mean, seatFacing(), pc.Vec3.ONE);
+    calibrated = true; calibrationPending = false; updateMapping(); settles++;
+    for (const fn of xrRecentred) fn(mean.clone(), yawOf(seatFacing()));
+  };
   const onSpaceReset = (): void => {
     if (tableY !== null) tableBelowHead = lastHeadY - tableY;   // S407: the table, by its distance below the head before
     rig.setLocalPosition(authored.getLocalPosition()); rig.setLocalRotation(level(authored.getLocalRotation()));
-    fixed.setTRS(rig.getPosition().clone(), rig.getRotation().clone(), pc.Vec3.ONE);
+    // S436: the Quest's own recentre puts its forward where he faces; at the arrival the settle decides
+    if (sessionT >= SETTLE.arrival) facingOffset = 0;
+    fixed.setTRS(rig.getPosition().clone(), seatFacing(), pc.Vec3.ONE);
     calibrationPending = false; updateMapping(); seatIn = 0.15; resets++; forgetSamples();
   };
   app.xr?.on('start', () => {
@@ -183,16 +256,18 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
       rig.setLocalPosition(authored.getLocalPosition()); rig.setLocalRotation(level(authored.getLocalRotation()));
       active = true; fixed.setTRS(rig.getPosition().clone(), rig.getRotation().clone(), pc.Vec3.ONE);
       pos.copy(authored.getLocalPosition()); rot.copy(authored.getLocalRotation()); applied = key(); updateMapping();
-      seatIn = 0.5;
+      seatIn = 0.5; sessionT = 0; facingOffset = 0; settle = null;
     }
+    sessionT += dt;
     // ⚑ S270c (his third pass: still "on top of the room" on entering VR) — the first frames of a session can carry no
     //   tracked pose yet, so the countdown only runs once the head has really been placed; and a head more than 0.45 m
     //   above or below its seat for 1.5 s (a late pose, standing up) is seated again. Leaning and stepping stay free.
     const tracked = head.getLocalPosition().lengthSq() > 1e-6 || Math.abs(head.getLocalRotation().w) < 0.99999;
-    if (seatIn >= 0 && tracked && (seatIn -= dt) < 0) seatFromHead();
+    if (seatIn >= 0 && tracked && (seatIn -= dt) < 0) { seatFromHead(); startSettle(sessionT < SETTLE.arrival); }   // S436
     const off = calibrated && !gameMenuBus.isOpen && elapsed < 0 && Math.abs(head.getPosition().y - fixed.getTranslation().y) > 0.45;
     offFor = off ? offFor + dt : 0;
-    if (offFor > 1.5) { offFor = 0; seatFromHead(); }
+    if (offFor > 1.5) { offFor = 0; seatFromHead(); startSettle(false); }
+    tickSettle(dt);
     lastHeadY = head.getPosition().y;   // S407: the table's distance below the head, should the space be re-origined
     // S430: where the head sits (sampled only while it is seated: menu shut, nothing re-forming, no flight)
     sampleT += dt;
@@ -222,7 +297,10 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     if (elapsed === 0 && !committed) {
       // the start of a re-form: decide where the head will be mapped, and photograph the room from there
       if (calibrationPending) pendingFixed.copy(calibration);
-      else pendingFixed.setTRS(fixed.getTranslation(), new pc.Quat().setFromEulerAngles(0, yawOf(head.getRotation()), 0), pc.Vec3.ONE);
+      // ⚑ S436 (B14) — an era jump (the menu's Go here, the team skip) is an ARRIVAL, not a send: its room faces the seat's own
+      //   direction, as entering does, never where the head was turned when the menu took the press
+      else pendingFixed.setTRS(fixed.getTranslation(), faceSeatNext ? seatFacing() : new pc.Quat().setFromEulerAngles(0, yawOf(head.getRotation()), 0), pc.Vec3.ONE);
+      faceSeatNext = false;
       captureDestination();
     }
     if (elapsed >= 0) {
@@ -245,7 +323,7 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   function captureDestination(): void {
     const toPos = applied !== pending ? destinationPos : pos, toRot = applied !== pending ? destinationRot : rot;
     const facing = level(toRot);
-    const viewAfter = new pc.Mat4().setTRS(toPos.clone().add(facing.transformVector(new pc.Vec3(0, 0, -LEAN))), facing, pc.Vec3.ONE);
+    const viewAfter = new pc.Mat4().setTRS(toPos.clone().add(facing.transformVector(new pc.Vec3(0, 0, -leanAt(toPos)))), facing, pc.Vec3.ONE);
     const physAfter = new pc.Mat4().mul2(pendingFixed, viewAfter.clone().invert());
     physAfter.data[13] += lift;
     const logicalAfter = physAfter.clone().invert();
@@ -351,15 +429,17 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   const reseat = (): void => {
     if (!app.xr?.active || !active) return;
     menuHead.held = false;
-    seatFromHead(); forgetSamples();
+    seatFromHead(); forgetSamples(); startSettle(false);   // S436: and again where the head settles
   };
   const stageYaw = (): number => yawOf(new pc.Quat().setFromMat4(physicalMap));
   /** ⚑ S430 — the eye a seated head is mapped to (the authored seat, LEAN in), in room coordinates, and the seat's facing */
   const seatEye = (): { eye: pc.Vec3; yaw: number } => {
     const facing = level(authored.getLocalRotation());
-    return { eye: authored.getLocalPosition().clone().add(facing.transformVector(new pc.Vec3(0, 0, -LEAN))), yaw: yawOf(facing) };
+    return { eye: authored.getLocalPosition().clone().add(facing.transformVector(new pc.Vec3(0, 0, -leanAt(authored.getLocalPosition())))), yaw: yawOf(facing) };
   };
-  return { authored, calibrate, reseat, logicalRay, physicalPoint, logicalPoint, matchDesk, stageYaw, seatEye,
+  /** ⚑ S436 (B14) — the next re-form (an era jump's) faces the seat's own direction, not the head's turn */
+  const faceSeat = (): void => { if (app.xr?.active) faceSeatNext = true; };
+  return { authored, calibrate, reseat, faceSeat, logicalRay, physicalPoint, logicalPoint, matchDesk, stageYaw, seatEye,
     get deskLift() { return lift; },
     setWorldReady(ready: boolean) { worldReady = ready; },
     /** Available to the existing debug-only global; deterministic transition review, not a runtime input. */
@@ -368,7 +448,9 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     /** S348 — follow the authored seat every frame (an era change's flight), or stop following */
     setFollow(on: boolean) { following = on; },
     get following() { return following; },
-    status: () => ({ active, calibrated, elapsed, cuts, worldReady, recentres, resets, tables, lean: LEAN, shift: physicalMap.getTranslation().toArray(), shiftYaw: yawOf(new pc.Quat().setFromMat4(physicalMap)),
+    status: () => ({ active, calibrated, elapsed, cuts, worldReady, recentres, resets, tables, settles, lean: leanAt(pos),
+      /** ⚑ S436 — the eye against where the seat puts it (cm along the seat's facing, + toward the screen; 0 = the middle of the chair, 4 cm in) */
+      seatCm: (() => { const se = seatEye(), r = se.yaw * pc.math.DEG_TO_RAD, e = logicalPoint(head.getPosition().clone()); return +(100 * ((e.x - se.eye.x) * -Math.sin(r) + (e.z - se.eye.z) * -Math.cos(r))).toFixed(1); })(), shift: physicalMap.getTranslation().toArray(), shiftYaw: yawOf(new pc.Quat().setFromMat4(physicalMap)),
       batchesOnStage: ((app.batcher as unknown as { _batchList?: { meshInstance: { node: pc.GraphNode } | null }[] } | null)?._batchList ?? []).filter(b => b.meshInstance?.node === stage).length,
       batches: ((app.batcher as unknown as { _batchList?: unknown[] } | null)?._batchList ?? []).length, authored: authored.getLocalPosition().toArray(), head: head.getLocalPosition().toArray(), rig: rig.getPosition().toArray() }) };
 }

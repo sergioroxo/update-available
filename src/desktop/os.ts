@@ -243,6 +243,14 @@ export class DesktopOS {
   /** ⚑ S406 / H4 — paint now if something changed since the last paint (app.ts asks this before an upload, so a change
    *  made after this frame's update is never sent as the picture from before it) */
   drawIfChanged(): void { if (this.needsDraw) this.draw(); }
+  /**
+   * ⚑ S437 (UiB job 41 B3) — WHAT THE LAST PAINT WAS, WHEN IT IS KNOWN TO BE THE SAME PICTURE. From 2016 on Daniel's CRT is dark
+   * (the room is mounted: drawDesktop's blackout), yet every `dirty` (Lambient's balloon, a hover, each frame of the update's
+   * notice) re-sent the whole 2048 × 1536 canvas, black, to a screen nobody can read. While the paint is that dark screen this is a
+   * key of everything on it (the size, the review marker, the pause card, the Start ring, the headset's outline); null otherwise.
+   * app.ts sends the canvas only when the key differs from the one it last sent.
+   */
+  paintKey: string | null = null;
   /** The pre-story setup owns this same canvas, never a second UI surface. */
   setup: LambySetup | null = null;
 
@@ -651,7 +659,7 @@ export class DesktopOS {
   guideIdleScale: () => number = () => 1;
   /** ⚑ S428 (UiB job 38 B3/B4) — a surface the OS does not own (2016's workstation) may also say that its button answers when asked
    *  (`askOnly`), and name its own step for the guide (`beat`: the step's id and the line an asked answer says) */
-  guideExternal: (() => { silent: boolean; voice: boolean; askOnly?: boolean; beat?: { id: string; label: string; hint: string } }) | null = null;
+  guideExternal: (() => { silent: boolean; voice: boolean; askOnly?: boolean; beat?: { id: string; label: string; hint: string }; ring?: string[]; ringHere?: string }) | null = null;
   onGuidePress: ((id: string) => void) | null = null;
   onGuideFocus: ((id: string) => void) | null = null;
   onGuideMove: ((target: string) => void) | null = null;
@@ -762,7 +770,8 @@ export class DesktopOS {
       ...this.fileOffer(),   // S401: Lamby's one pointer per era at the person's file
       messageDue: this.messageOfferDue && this.messagePending && !this.caleb ? lambyGuideCopy.message.text : undefined,   // S408 / 03-13
       remindDue: this.remindOfferDue && this.updateApp?.deferred ? this.remindOfferDue : undefined, remindAct: this.remindOfferAct,   // S408 / 03-19
-      idleScale: this.guideIdleScale(), reducedMotion: reducedMotion(), startTarget: 'start-menu' };
+      idleScale: this.guideIdleScale(), reducedMotion: reducedMotion(), startTarget: 'start-menu',
+      ring: this.guideExternal?.()?.ring, ringHere: this.guideExternal?.()?.ringHere };   // ⚑ S438 (UiB job 41 B8b, B10): 2016's chain names the press on her phone the guide may ring
     this.lambyGuide.tick(dt, input);
     // ⚑ S283 (headset B: "I pressed show me, and it didn't show me because the NetPilot window is closed, so it needs to
     //   show me to open the NetPilot and then take me there") — Lamby is pointing at something on a window that is
@@ -3049,6 +3058,9 @@ export class DesktopOS {
       if (st) drawGlow(this.ctx, st, 'path', ERA1.tooltip, ERA1.silver);
     }
     if (this.xrScale && this.xrHover) xrOutline(this.ctx, this.xrHover, this.hits);   // S406 / H2: never across Lamby's balloon
+    // ⚑ S437 — the dark CRT's key (see `paintKey`): the blackout is taken whenever the room is mounted in 2016
+    const dark = this.phase === 'desktop' && this.desktopEra === 'e3' && roomIsMounted() && !this.residueDark && !this.paused;
+    this.paintKey = dark ? `e3-dark|${this.canvas.width}|${this.glowPath.has('start-menu') ? 1 : 0}|${this.xrScale && this.xrHover ? JSON.stringify(this.xrHover) : ''}` : null;
   }
 
   /** ⚑ S408 / 03-2 — keep the film's last drawn frame (the screen as it stands, its lyric band included) to dissolve away */
@@ -5297,6 +5309,16 @@ export class DesktopOS {
     this.messageOfferDue = false; this.remindOfferDue = null; this.remindOfferAct = undefined; this.deferHeldT = 0; this.womensTrack = null;   // S408
     this.startPanels.e1.close(); this.startPanels.e2.close();
     this.retireEra1Windows(); this.dirty = true;
+  }
+
+  /** ⚑ S436 (UiB job 41 B18) — the headset's thumbstick (y down +, −1…1, over `dt` s) on 1997's DM with Rob and 2003's thread with
+   *  Caleb: they scroll, as their ▲ ▼ do. True when one of them took it. (2016's phone and 2026's browser have their own: app.ts.) */
+  stickScroll(y: number, dt: number): boolean {
+    if (this.paused) return false;
+    const on = this.desktopEra === 'e1' && this.irc?.open && this.irc.dmOpen ? this.irc : this.desktopEra === 'e2' && this.caleb?.open ? this.caleb : null;
+    if (!on) return false;
+    if (on.stickScroll(y, dt)) { this.lambyGuide.activity(); this.dirty = true; }
+    return true;
   }
 
   /** external Leave — the reinterp O1 start-screen overlay lives outside the

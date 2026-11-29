@@ -389,12 +389,14 @@ await playTo(page, view, (s) => s.job === 'family', { log: () => {} });
 await ff(page, 0.2);
 await asked('Lesson 3\'s page', GP?.family ?? '(no page line on this build)', ['10', 'lambient-lesson3']);
 await dismiss();
-{ const fam = () => q(() => { const f = window.__graceQueue().surfaces.get('family'); return { sent: !!f.lessonSent, on: f.current().id, note: f.note?.line ?? null }; });
+{ const fam = () => q(() => { const f = window.__graceQueue().surfaces.get('family'); return { sent: !!f.lessonSent, on: f.current().id, note: f.note?.line ?? null, ringed: f.ringed ?? null }; });
+  // ⚑ S438 (UiB job 41 B4) — since S438 Lambient rings the reply and SHE presses it (before, Lambient sent it in its own time)
+  const r0 = await fam(); if (r0.ringed) await tryPress(r0.ringed);
   let n = 0; while (!(await fam()).sent && n++ < 300) await ff(page, 0.1);
   const at0 = await fam(); let t = 0;
   while ((await fam()).on !== 'p_annette' && t < 6) { await ff(page, 0.1); t += 0.1; }
-  check('C3', 'Lambient answers Maureen, then Annette at once', at0.sent && t < 0.05, `on Annette ${Math.round(t * 10) / 10} s after Lambient's send (screen at the send: ${at0.on})`);
-  check('C3', 'it says plainly that Lambient answered', /answered Maureen/.test(at0.note ?? ''), at0.note ?? '(no line)');
+  check('C3', 'Maureen answered, then Annette at once', at0.sent && t < 0.05, `on Annette ${Math.round(t * 10) / 10} s after the send (screen at the send: ${at0.on})`);
+  check('C3', 'Lambient\'s note says plainly that Maureen is answered', /answered Maureen|Maureen has her answer/.test(at0.note ?? ''), at0.note ?? '(no line)');
   // the still: the moment of the send (on this build)
 }
 await shot('11', 'lesson3-sent');

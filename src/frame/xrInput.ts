@@ -41,8 +41,9 @@ export interface XrInput {
   palms(): pc.Vec3[];
   /** ⚑ S343 / T11 — tracked hands only (a controller is never a palm on the desk mouse) */
   handPalms(): pc.Vec3[];
-  /** ⚑ S430 / UiB job 39 B — controllers only (a `tracked-pointer` source with no hand): each grip's centre, and whether any of
-   *  its buttons is touched or pressed (a finger or thumb on it: it is in a hand). Match my table reads these, never a hand. */
+  /** ⚑ S430 / UiB job 39 B — controllers only (a `tracked-pointer` source with no hand): each grip's centre, and whether a finger or
+   *  thumb is on it (it is in a hand). Match my table reads these, never a hand. ⚑ S436: only the xr-standard buttons 0–6 count
+   *  (`inHand`): his Quest reports button 7 touched on both controllers all the time, lying down too. */
   controllers(): { at: pc.Vec3; touched: boolean }[];
   /** ⚑ S435 / UiB job 40 C4 — a controller is present now (a `tracked-pointer` source with no hand, in a hand or laid down and still
    *  tracked): the hands' line that waits for a balloon is never said once one is picked up (app.ts `handsLine`) */
@@ -113,7 +114,7 @@ export function mountXrInput(app: pc.Application, opts: {
   const TIP = { rest: { color: new pc.Color().fromString(FRAME.dim), size: 0.006 },
     touch: { color: new pc.Color().fromString(ERA1.titleBlue), size: 0.013 },
     press: { color: new pc.Color().fromString(FRAME.bright), size: 0.022 } };
-  const gestures = new Map<pc.XrInputSource, { pinch: boolean; since: number; held: boolean; near: boolean; buttons: boolean[]; aim: Ray | null; drag: boolean; contact: boolean }>();
+  const gestures = new Map<pc.XrInputSource, { pinch: boolean; since: number; held: boolean; near: boolean; buttons: boolean[]; stick: boolean[]; aim: Ray | null; drag: boolean; contact: boolean }>();
   const wands = new Map<pc.XrInputSource, pc.Entity>();
   const mat = new pc.StandardMaterial();
   mat.useLighting = false;
@@ -163,7 +164,7 @@ export function mountXrInput(app: pc.Application, opts: {
     app.root.addChild(e);
     wands.set(src, e);
     const dot = new pc.Entity('xr-cursor'); dot.setLocalScale(DOT, DOT, DOT); app.root.addChild(dot); dot.enabled = false; dots.set(src, dot);
-    gestures.set(src, { pinch: false, since: 0, held: false, near: false, buttons: [], aim: null, drag: false, contact: false });
+    gestures.set(src, { pinch: false, since: 0, held: false, near: false, buttons: [], stick: [false, false, false, false], aim: null, drag: false, contact: false });
     if (src.hand) {
       const entity = new pc.Entity('xr-hand');
       app.root.addChild(entity); entity.enabled = false; hands.set(src, { entity, mesh });
@@ -362,6 +363,15 @@ export function mountXrInput(app: pc.Application, opts: {
   }
 
   const stickNow = { x: 0, y: 0 }, stickLast = { x: 0, y: 0 };
+  /**
+   * ⚑ S436 (UiB job 41 B2; his Quest, 28 Nov, out/trial-2026-11-28/pads-table.jsonl) — A CONTROLLER IS IN A HAND WHEN A FINGER OR THUMB
+   * IS ON ONE OF THE XR-STANDARD BUTTONS 0–6: trigger, squeeze, touchpad, thumbstick, A/X, B/Y, thumbrest. The Quest Browser reports
+   * 12–13 buttons, and button 7 TOUCHED on both controllers at all times (in the hand and lying on the table), 8–10 often: counting
+   * any button made a controller lying still on his table read "in a hand", so Match my table never took it (three tries). The
+   * buttons past 6 are the browser's own; nothing here reads them.
+   */
+  const XR_STANDARD = 7;
+  const inHand = (src: pc.XrInputSource): boolean => (src.gamepad?.buttons ?? []).slice(0, XR_STANDARD).some((b) => b.touched || b.pressed);
   return {
     points(): pc.Vec3[] {
       const out: pc.Vec3[] = [];
@@ -397,8 +407,7 @@ export function mountXrInput(app: pc.Application, opts: {
       for (const src of wands.keys()) {
         if (src.hand || src.targetRayMode !== pc.XRTARGETRAY_POINTER) continue;
         const g = src.getPosition?.(); if (!g) continue;
-        const touched = (src.gamepad?.buttons ?? []).some((b) => b.touched || b.pressed);
-        out.push({ at: g.clone(), touched });
+        out.push({ at: g.clone(), touched: inHand(src) });
       }
       return out;
     },
@@ -511,16 +520,20 @@ export function mountXrInput(app: pc.Application, opts: {
         }
         if (state.held) opts.onHold?.(src, r);
         if (state.drag || dragging.has(src)) opts.onDragMove?.(src, r);   // S383: the scroll thumb follows the ray
+        // ⚑ S436 (the coordinator's two, from the controller research) — only A/X (4) and B/Y (5) are keys: every newly pressed
+        //   button from 5 up used to be B (the back, and ten of them the review's team skip), and the Quest's own buttons 7–12 with it
         const buttons = src.gamepad?.buttons ?? [];
-        buttons.forEach((b, i) => { if (b.pressed && !state.buttons[i] && i >= 4) opts.onKey?.(i === 4 ? 'a' : 'b'); state.buttons[i] = b.pressed; });
+        for (const i of [4, 5]) { const b = buttons[i]; if (!b) continue; if (b.pressed && !state.buttons[i]) opts.onKey?.(i === 4 ? 'a' : 'b'); state.buttons[i] = b.pressed; }
         const axes = src.gamepad?.axes ?? [];
         // S290 — the strongest thumbstick this frame, (the dollhouse's turntable used it until S346)
         const sx = axes[2] ?? 0, sy = axes[3] ?? 0;
         if (Math.hypot(sx, sy) > Math.hypot(stickNow.x, stickNow.y)) { stickNow.x = sx; stickNow.y = sy; }
         const keys = ['left', 'right', 'up', 'down'] as const;
         if (opts.onStick && axes.length >= 4) opts.onStick(axes[2] ?? 0, axes[3] ?? 0);
+        // ⚑ S436 — the stick's four directions latch in their OWN slots: they shared `buttons[8–11]` with the gamepad's real buttons
+        //   8–11, which the line above rewrote every frame (the Quest has 12–13), so a held direction sent its key every frame
         const directions = [(axes[2] ?? 0) < -0.6, (axes[2] ?? 0) > 0.6, (axes[3] ?? 0) < -0.6, (axes[3] ?? 0) > 0.6];
-        directions.forEach((pressed, i) => { if (pressed && !state.buttons[8 + i]) opts.onKey?.(keys[i]); state.buttons[8 + i] = pressed; });
+        directions.forEach((pressed, i) => { if (pressed && !state.stick[i]) opts.onKey?.(keys[i]); state.stick[i] = pressed; });
         drawSource(src, r, length, hit, flashing);
       }
     },

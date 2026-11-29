@@ -19,6 +19,9 @@
  *   xr-pinch-bring · xr-pinch-notnow · xr-touch-bring · xr-touch-notnow — a hand on each
  *   xr-letgo                                   — the offer left alone: its own quiet close after `offerHold`, logged as a let-go
  *   card97-ctl · card97-pinch · card97-touch · card97-touchx — the floating card in 1997 (armed): Bring it here by each input; × by touch
+ *   ⚑ S438 (UiB job 41 B7) — `-late` in a run's name (desktop-late-bring · xr-ctl-late-notnow · xr-ctl-late-bring · phone-late-bring):
+ *   2016 played STRAIGHT ON (step 3 opened at once, before the Mentor's message: the offer is not made after step 2), to the end of the
+ *   training and the board's rest, where the offer comes with its own words (teaching_tv.json `call.e3Later`), then the same checks.
  * Checks (after build): the offer is Lambient's balloon on the monitor, its tail from the taskbar button; the card in the room is not
  * shown; it counts once in the era's eight; the press reaches the guide (ledger `guide:tvcall` begun / dismissed) and the moment
  * (brought / declined); the set beside the monitor (headset: left of it, at its height, measured from the seat at several pitches:
@@ -42,6 +45,7 @@ const MODE = RUN.startsWith('desktop') ? 'desktop' : RUN.startsWith('phone') ? '
 const INPUT = /-ctl/.test(RUN) ? 'controller' : /-pinch/.test(RUN) ? 'pinch' : /-touch/.test(RUN) ? 'touch' : MODE === 'phone' ? 'tap' : MODE === 'desktop' ? 'mouse' : 'none';
 const ANSWER = /notnow$/.test(RUN) ? 'lg-later' : /touchx$/.test(RUN) ? 'lg-x' : 'lg-take';
 const ERA1 = RUN.startsWith('card97');
+const LATE = /-late-/.test(RUN);
 /** one Quest-like eye (the probes' convention, tools/j15-07-side-probe.mjs): ~104° wide, 96° tall; a 16:9 still shows its width */
 const EYE_H = 52, EYE_V = 48;
 const STILL_FOV = 2 * Math.atan(Math.tan(EYE_H * Math.PI / 180) * 9 / 16) * 180 / Math.PI;
@@ -291,12 +295,15 @@ const flatGeo = () => q(() => {
 });
 
 // ── 2016: to the offer ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-const OFFER = 'Session Two of Heartwood';
+const OFFER = LATE ? 'Your training is done' : 'Session Two of Heartwood';   // ⚑ S438: the later offer's own words
+const LATE_WORDS = JSON.parse(fs.readFileSync('data/strings/teaching_tv.json', 'utf8')).lamby.call.e3Later ?? null;
 let countsBefore = null;
 if (!ERA1) {
-  // Lesson 1 done and back at the board (Lesson 2 not opened: the offer is not made once it is)
-  let reached = await playTo(page, view, (s) => !!s?.guide?.text?.startsWith(OFFER) || (s?.lessons?.[0] === 'done' && s.mode === 'board' && !s.job && !s.page && !s.week),
-    { limit: 200, log: (m) => say(m), heartwood: 'none' });
+  // Lesson 1 done and back at the board (Lesson 2 not opened: the offer is not made once it is). ⚑ S438 — `-late`: straight on through the
+  //   three lessons (playTo opens each lit lesson at once) to the board after the training
+  let reached = await playTo(page, view, (s) => !!s?.guide?.text?.startsWith(OFFER)
+    || (LATE ? s?.lessons?.every((x) => x === 'done') : s?.lessons?.[0] === 'done') && (s.mode === 'board' || s.mode === 'done') && !s.job && !s.page && !s.week,
+    { limit: 300, log: (m) => say(m), heartwood: 'none' });
   // then the offer comes once the Mentor's message has landed and had its reading time, the board at rest (as the walker waits, ≤ 60 s);
   //   a message waiting on the phone is opened as a visitor opens it (its banner or its card), a balloon of Lambient's put away first
   for (let i = 0; i < 120 && !reached?.guide?.text?.startsWith(OFFER); i++) {
@@ -311,6 +318,10 @@ if (!ERA1) {
   if (!st.text?.startsWith(OFFER)) { check('reach', 'the 2016 offer was reached by presses', false, { e3: reached?.chain, lessons: reached?.lessons, text: st.text }); }
   else {
     check('reach', 'the 2016 offer was reached by presses', true, { lessons: reached.lessons, page: st.page });
+    if (LATE) {
+      check('B7-late', 'it had not come after step 2 (step 3 opened at once) and comes after the training, at the board\'s rest', reached.lessons.every((x) => x === 'done') && st.page?.mode !== 'list', { lessons: reached.lessons, page: st.page });
+      check('B7-words', 'with words for that moment (not "goes with this lesson")', st.text === LATE_WORDS && !/goes with this lesson/.test(st.text), st.text);
+    }
     // ── C1: Lambient's own balloon on the monitor, from its taskbar button ──
     const onGlass = st.balloon && st.rung === 'tvcall' && !st.card;
     check('C1-glass', "the offer is Lambient's balloon on the monitor (no card in the room)", BUILD === 'before' ? null : onGlass, { balloon: st.balloon, card: st.card, rung: st.rung, box: st.box });
@@ -413,7 +424,9 @@ if (result.checks.find((c) => c.id === 'reach')?.ok && RUN !== 'xr-letgo') {
       if (MODE === 'phone') for (let i = 0; i < 120 && (await q(() => !!window.__camPose?.().driven)); i++) await ff(page, 0.1);
       const g = await flatGeo();
       result.flatGeo = g;
-      if (MODE === 'phone') check('C3-flat', 'phone (S435): the set to the LEFT of the monitor, the view taken to it; never over the Handset Window', g.fitted?.band === 'left' && !g.overHandset && g.set.x0 >= 0 && g.set.x1 <= view.width, g);
+      // ⚑ S439 (UiB job 41 A3) — taken to it, the set may pass the view's edges (its ears and tuft): its glass stays whole in the view
+      if (MODE === 'phone') check('C3-flat', 'phone (S435; S439: past the edges, its glass whole): the set to the LEFT of the monitor, the view taken to it; never over the Handset Window', g.fitted?.band === 'left' && !g.overHandset
+        && (g.fitted?.past ? g.glass.x0 >= 0 && g.glass.x1 <= view.width : g.set.x0 >= 0 && g.set.x1 <= view.width), g);
       else check('C3-flat', 'computer: the set where it stood before this job (S424/S425: beside, never over the monitor or the Handset Window)', !g.overMonitorGlass && !g.overHandset, g);
       await shot('02', 'set-beside');
     }

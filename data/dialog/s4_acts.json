@@ -747,16 +747,23 @@
  "act4": {
   "_doc": "⚑ S415 (UiB job 33 Part D; draft 3 §4 beats 11–13 with his §8 answers; T97·26-19, 26-19b, 26-20, 26-22) — THE STREAM, THE SHUTDOWN, THE END. Beat 11, the stream: because Junie's \"i know. come in.\" — her link arrives in her thread and her own cursor opens it, and transjesus.str (the birthday stream for trans youth on the poster on Maya's wall, e_ballPoster) fills the desktop monitor, whichever door she took (his 21 Nov: \"the TransJesus to be now only a thing to be present on the desktop and not the VR headset\"), and its light fills the room. Respite: no L, no Lamby, no mechanics, nothing filed by the stream, never a trap, nothing revealed as fake; the chat's lines are the people's (s4_ball.json `stream`, kept live; the birthday and gift lines here are new). Beat 12, the shutdown: because the system was only damaged, not gone — a thin grey band of its own lines across the stream, then SESSION TERMINATED as built (s4_ball.json `system`, 26-22: \"the only part that is working\"); the picture freezes on the people mid-dance, the music is cut, LambyVision (if it is playing) stops with its picture; then the system's own update fails, tearing the screen and the room's light in bands, never more than three changes a second (reduced motion: a cut). Her room keeps its things; the light goes. Beat 13, coming soon: the screen dark; Junie's \"we'll still exist.\" (his words); then L's line (close_message.json `laptopLine`, his P7-48), its voice slowing and breaking; then \"Your update has failed.\" (updates.json close.restarting) and the turn into the Close. Claude's wording where the storyboard left it open; his edit wins.",
   "b11": {
-   "_doc": "Beat 11 · the stream (respite). The link preview carries the poster's own words (s4_v3.json fundraiser.poster). The fund is the one draft 3 names: \"for Maya's name change\" — a bar that fills a hair at each gift, with no total, no thanks and no score (S350's rule). Rae has the candles: Act I's lot ended on Rae's \"who has the candles\"; here she holds them to her camera when Maya joins. The chat runs on its own lines (s4_ball.json stream.before → \"maya joined\" → welcome → `birthday` → ask), then her one press, dance or stay; with no press in `askSeconds` the chat carries on as if she stayed (nothing waits on her). Lines arrive `lineSeconds` apart; `afterSeconds` after her answer the system comes back (beat 12).",
+   "_doc": "Beat 11 · the stream (respite). The link preview carries the poster's own words (s4_v3.json fundraiser.poster). (⚑ S439: no fund; see `_docS439`.) Rae has the candles: Act I's lot ended on Rae's \"who has the candles\"; here she holds them to her camera when Maya joins. The chat runs on its own lines (s4_ball.json stream.before → \"maya joined\" → welcome → `birthday` → ask), then her one press, dance or stay; with no press in `askSeconds` the chat carries on as if she stayed (nothing waits on her). Lines arrive `lineSeconds` apart; `afterSeconds` after her answer the system comes back (beat 12).",
    "register": "respite",
    "link": {
     "url": "transjesus.str/live",
     "title": "TransJesus birthday · LIVE",
     "sub": "for trans youth · come as you are"
    },
-   "fund": "for Maya's name change",
-   "fundFrom": 0.58,
-   "fundStep": 0.04,
+   "_docS439": "⚑ S439 (UiB job 41 B19; his ruling on the 28 Nov run, point 38: \"This is not for Maya's name change, don't do this because she's already Maya, that would be conversion therapy … the system failing to understand\") — THE FUND IS GONE, and its bar, and the two gifts that filled it (`_retiredS439`, word for word). She is already Maya: nothing in her own night asks for money to become who she is. The stream stays her birthday stream for trans youth (s4_v3.json fundraiser.title, on its bar), with her friends, the candles, the birthday lines and the chat; respite, never a trap. The picture now begins under the stream's bar (streamCover.ts `PICTURE`).",
+   "_retiredS439": {
+    "fund": "for Maya's name change",
+    "fundFrom": 0.58,
+    "fundStep": 0.04,
+    "gifts": [
+     { "who": "mira", "text": "put a bit in for the name change", "gift": true },
+     { "who": "sib", "text": "me too. bus money", "gift": true }
+    ]
+   },
    "friends": {
     "junie": "junie",
     "rae": "rae"
@@ -777,18 +784,6 @@
     {
      "who": "okra",
      "text": "make a wish"
-    }
-   ],
-   "gifts": [
-    {
-     "who": "mira",
-     "text": "put a bit in for the name change",
-     "gift": true
-    },
-    {
-     "who": "sib",
-     "text": "me too. bus money",
-     "gift": true
     }
    ],
    "askSeconds": 25,

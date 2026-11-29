@@ -73,6 +73,8 @@ const INSTALL = () => {
     const sq = [[-0.5, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [-0.5, 0, 0.5]];
     const monitor = local(ws, sq), glass = local(tv.entity, sq);
     const set = local(tv.set.root, [[-0.4, 0, 0.19], [0.4, 0, 0.19], [0.4, 0.665, 0.19], [-0.4, 0.665, 0.19]]);
+    // ⚑ S439 — the keys (each with its press's reach), from the set's own data (src/room/lambyVision.ts KEY_POINTS, read by the page)
+    const keys = (window.__s435keys || []).map((kp) => ({ id: kp.id, q: local(tv.set.root, [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => [kp.at[0] + sx * kp.r, kp.at[1] + sy * kp.r, kp.at[2]])) }));
     const hw0 = (676 - 200) / 676 - 0.5, handset = local(ws, [[hw0, 0, -0.5], [0.5, 0, -0.5], [0.5, 0, 0.5], [hw0, 0, 0.5]]);
     // the calendar: its meshes' boxes together, the face it shows the room (S431: it hangs on the west wall facing east, x = max)
     let calendar = null; const cal = app.root.findByName('w_calendar');
@@ -99,7 +101,9 @@ const INSTALL = () => {
     const dpr = window.devicePixelRatio || 1, drawn = app.graphicsDevice.width / Math.max(1, W);
     const glassH = Math.hypot(glass[3].x - glass[0].x, glass[3].y - glass[0].y), monH = Math.hypot(monitor[3].x - monitor[0].x, monitor[3].y - monitor[0].y);
     const cssCap = glassH * 20 / 720, monCap = monH * 8 / 390;
-    return { view: [W, H], drawnPerCss: +drawn.toFixed(2), dpr, facing: S.facing(), monitor: M, glass: G, set: Sb, handset: box(handset), calendar: box(calendar), row,
+    const keysInView = keys.length > 0 && keys.every((kk) => inView(kk.q) && !overlap(kk.q, rowQuad));
+    const glassClearOfRow = !overlap(glass, rowQuad);
+    return { keysInView, keysFound: keys.length, glassClearOfRow, view: [W, H], drawnPerCss: +drawn.toFixed(2), dpr, facing: S.facing(), monitor: M, glass: G, set: Sb, handset: box(handset), calendar: box(calendar), row,
       setInView: inView(set), setShare: share(set), monitorInView: inView(monitor), monitorShare: share(monitor), glassInView: inView(glass),
       overMonitorGlass: overlap(set, monitor), overHandset: overlap(set, handset), overCalendar: overlap(set, calendar), overRow: overlap(set, rowQuad), calendarFound: !!calendar,
       leftOfMonitor: (Sb.x0 + Sb.x1) / 2 < M.x0, glassOfMonitor: +((G.x1 - G.x0) / Math.max(1, M.x1 - M.x0)).toFixed(3), glassOfViewW: +((G.x1 - G.x0) / W).toFixed(3),
@@ -159,6 +163,9 @@ async function drive(list, max, done, photoAt) {
   return false;
 }
 
+// ⚑ S439 — the set's keys, from its own data (a second import of the module: constants only)
+await q(async () => { const m = await import('/src/room/lambyVision.ts'); window.__s435keys = m.KEY_POINTS.map((k) => ({ id: k.id, at: [...k.at], r: k.r })); });
+
 // ── to the offer ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const OFFER = 'Session Two of Heartwood';
 await q(INSTALL);
@@ -210,7 +217,14 @@ if (atOffer.text?.startsWith(OFFER)) {
   check('C3-side', 'it stands to the left of the monitor, never over its glass, the Handset Window or the calendar',
     BUILD === 'before' ? null : geo.leftOfMonitor && !geo.overMonitorGlass && !geo.overHandset && !geo.overCalendar && geo.calendarFound,
     { left: geo.leftOfMonitor, overMonitorGlass: geo.overMonitorGlass, overHandset: geo.overHandset, overCalendar: geo.overCalendar, calendarFound: geo.calendarFound, set: geo.set, monitor: geo.monitor, calendar: geo.calendar, band: geo.fitted?.band });
-  check('C3-whole', 'the whole set is in the view (ears and tuft), clear of the top row', RUN === 'desktop' ? null : geo.setInView && !geo.overRow, { setInView: geo.setInView, setShare: geo.setShare, overRow: geo.overRow, row: geo.row, set: geo.set, view: geo.view });
+  // ⚑ S439 (UiB job 41 A3) — taken to it, the set may pass the view's edges (ears and tuft): what stays whole is the glass and the keys
+  const past = !!geo.fitted?.past;
+  if (past) {
+    check('C3-essentials', 'the glass (the slide, its source line) and every key whole in the view, clear of the top row', geo.glassInView && geo.glassClearOfRow && geo.keysInView,
+      { glassInView: geo.glassInView, glassClearOfRow: geo.glassClearOfRow, keysInView: geo.keysInView, keys: geo.keysFound, glass: geo.glass, view: geo.view });
+    check('C3-pass', 'about 1.5 times the size that held it whole (the ears or the tuft past the view\'s edges)', geo.fitted.k / geo.fitted.kWhole >= 1.3 && !geo.setInView,
+      { k: geo.fitted.k, kWhole: geo.fitted.kWhole, times: +(geo.fitted.k / geo.fitted.kWhole).toFixed(2), setInView: geo.setInView, setShare: geo.setShare, set: geo.set });
+  } else check('C3-whole', 'the whole set is in the view (ears and tuft), clear of the top row', RUN === 'desktop' ? null : geo.setInView && !geo.overRow, { setInView: geo.setInView, setShare: geo.setShare, overRow: geo.overRow, row: geo.row, set: geo.set, view: geo.view });
   check('C3-size', "at least the computer's size: its glass ≥ 0.36 of the monitor's width", BUILD === 'before' ? null : geo.fitted?.glassOfMonitor >= 0.355, { glassOfMonitor: geo.fitted?.glassOfMonitor, onScreen: geo.glassOfMonitor, glassOfViewW: geo.glassOfViewW, k: geo.fitted?.k });
   const turnedShape = geo.fitted?.how ? geo.fitted.how === 'taken' : Math.abs(result.there.turned.yaw) > 5;
   check('C3-how', 'the view: taken to the set (a conducted turn, comfort pace) where the shape cannot hold both; else both framed, the monitor whole', BUILD === 'before' || RUN === 'desktop' ? null

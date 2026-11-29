@@ -65,13 +65,61 @@ export const TH = 7;
  *  type's size in degrees can be measured like any fillText. A property read and a no-op call otherwise. */
 const seen = (c: Painter, s: number, str: string): void => (globalThis as { __f57?: (c: Painter, s: number, str: string) => void }).__f57?.(c, s, str);
 
+/**
+ * ⚑ S437 (UiB job 41 B16; his headset, 28 Nov: MATCH MADE SIMPLE in his hands at 22–54 fps) — A GLYPH'S DOTS IN AS FEW RECTANGLES
+ * AS COVER THEM. Every lit dot was its own `fillRect`: a picture of 2026's console game is ~22,000 rectangles, ~80 % of them this
+ * type's dots (tools/s437-frame-probe.mjs; its outlined words draw each line nine times). Each glyph's dots are now covered once,
+ * at first use, by rectangles: runs along a row, a run carried down while the rows below repeat it. THE SAME PIXELS: at a whole
+ * place and a whole scale every dot is a whole square, the rectangles neither overlap nor leave a gap, so any colour, opaque or
+ * not, lands on exactly the pixels the dots did (the probe compares whole pictures both ways). At a fractional place or scale a
+ * canvas softens a rectangle's edges, so there the dots are drawn one by one, as before. `setTextMerge(false)` = the old way.
+ */
+let MERGE = true;
+export function setTextMerge(on: boolean): void { MERGE = on; }
+const RECTS = new Map<Glyph, number[]>();
+/** a glyph's cover, in dot units: [i, j, w, h, …] (its rows, from the glyph's left column `l`) */
+function coverOf(g: Glyph): number[] {
+  let r = RECTS.get(g);
+  if (r) return r;
+  r = [];
+  const lit = (i: number, j: number): boolean => j < g.rows.length && i < g.w && g.rows[j][g.l + i] === '1';
+  const used = g.rows.map(() => new Array<boolean>(g.w).fill(false));
+  for (let j = 0; j < g.rows.length; j++) {
+    for (let i = 0; i < g.w;) {
+      if (!lit(i, j) || used[j][i]) { i++; continue; }
+      let k = i + 1;
+      while (k < g.w && lit(k, j) && !used[j][k]) k++;
+      // carried down while the row below has exactly this run (lit across it, unlit just outside it), none of it used
+      const same = (jj: number): boolean => {
+        for (let q = i; q < k; q++) if (!lit(q, jj) || used[jj][q]) return false;
+        return !(i > 0 && lit(i - 1, jj) && !used[jj][i - 1]) && !(k < g.w && lit(k, jj) && !used[jj][k]);
+      };
+      let h = 1;
+      while (j + h < g.rows.length && same(j + h)) h++;
+      for (let jj = j; jj < j + h; jj++) for (let q = i; q < k; q++) used[jj][q] = true;
+      r.push(i, j, k - i, h);
+      i = k;
+    }
+  }
+  RECTS.set(g, r);
+  return r;
+}
+function dots(c: Painter, g: Glyph, cx: number, y: number, col: string, s: number): void {
+  if (MERGE && Number.isInteger(cx) && Number.isInteger(y) && Number.isInteger(s)) {
+    const r = coverOf(g);
+    for (let k = 0; k < r.length; k += 4) px(c, cx + r[k] * s, y + r[k + 1] * s, col, r[k + 2] * s, r[k + 3] * s);
+    return;
+  }
+  for (let j = 0; j < g.rows.length; j++) for (let i = 0; i < g.w; i++) if (g.rows[j][g.l + i] === '1') px(c, cx + i * s, y + j * s, col, s, s);
+}
+
 /** one line of 5×7 text; `s` scales every dot. Returns the width drawn. */
 export function text(c: Painter, str: string, x: number, y: number, col: string, s = 1): number {
   seen(c, s, str);
   let cx = x;
   for (const ch of str.toUpperCase()) {
     const g = gOf(ch);
-    for (let j = 0; j < g.rows.length; j++) for (let i = 0; i < g.w; i++) if (g.rows[j][g.l + i] === '1') px(c, cx + i * s, y + j * s, col, s, s);
+    dots(c, g, cx, y, col, s);
     cx += (g.w + 1) * s;
   }
   return cx - x - s;
@@ -90,7 +138,7 @@ export function textCased(c: Painter, str: string, x: number, y: number, col: st
   let cx = x;
   for (const ch0 of str) {
     const g = GLY[ch0] ?? gOf(ch0.toUpperCase());
-    for (let j = 0; j < g.rows.length; j++) for (let i = 0; i < g.w; i++) if (g.rows[j][g.l + i] === '1') px(c, cx + i * s, y + j * s, col, s, s);
+    dots(c, g, cx, y, col, s);   // S437: the glyph's cover (see `dots`)
     cx += (g.w + 1) * s;
   }
   return cx - x - s;

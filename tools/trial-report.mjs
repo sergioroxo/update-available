@@ -28,8 +28,8 @@ const tOf = (hhmmss) => day.getTime() + secOfDay(hhmmss) * 1000;
 const tokens = [];
 let lastPhone = '', lastEra = '', lastAb = '';
 // ⚑ S430 — the headset's own acts (trial-watch `xrc`, `ab`): xr:recentre (the menu's row), xr:quest-recentre (the Meta button: the
-//   space's reset), xr:table (Match my table set the desk), ab:<normal|nobatch|noseatcull> (the popping A/B's address, on a change)
-const lastXr = { recentres: null, resets: null, tables: null };
+//   space's reset), xr:table (Match my table set the desk), ab:<normal|nobatch|noseatcull|eyecull0> (the popping A/B's address, on a change; S437: eyecull0)
+const lastXr = { recentres: null, resets: null, tables: null, settles: null };
 // ⚑ S432 — the hands (trial-watch `hands`): xr:hands-only when the last controller has gone and hands are in (the headset's own switch:
 //   nothing should show then), xr:controllers when a controller comes back, xr:hands-line when the hands' line goes up (once a visit, and
 //   only after a hand's press)
@@ -54,7 +54,8 @@ for (const l of lines) {
     const ph = l.phone ? `${l.phone.stage}/${l.phone.screen}` : '';
     if (ph && ph !== lastPhone) { tokens.push({ t: l.t, tok: `phone:${ph}` }); lastPhone = ph; }
     if (l.era && l.era !== lastEra) { tokens.push({ t: l.t, tok: `era:${l.era}` }); lastEra = l.era; }
-    if (l.xrc) for (const [k, tok] of [['recentres', 'xr:recentre'], ['resets', 'xr:quest-recentre'], ['tables', 'xr:table']]) {
+    // ⚑ S436 — xr:settle: the seat taken again where his head came to rest (after entering, the Meta button, the arrival)
+    if (l.xrc) for (const [k, tok] of [['recentres', 'xr:recentre'], ['resets', 'xr:quest-recentre'], ['tables', 'xr:table'], ['settles', 'xr:settle']]) {
       const v = l.xrc[k];
       if (typeof v === 'number' && lastXr[k] !== null && v > lastXr[k]) tokens.push({ t: l.t, tok });
       if (typeof v === 'number') lastXr[k] = v;
@@ -140,6 +141,7 @@ found.forEach((f, n) => {
   md += `| ${n + 1} | ${f.it.id} · ${f.it.name} | FOUND | ${clock(f.start)} → ${clock(f.end)} | ${Math.round((f.end - f.start) / 1000)} | ${fps.length ? `${Math.min(...fps)} / ${med(fps)}` : '—'} | ${dr.length ? Math.max(...dr) : '—'} | ${ce || ''} |\n`;
 });
 md += `\n`;
+const w0 = (f) => ticks.filter((l) => l.t >= f.start && l.t < f.end);
 found.forEach((f, n) => {
   md += `## ${n + 1}. ${f.it.id} · ${f.it.name}\n\n`;
   md += `- **What to look for:** ${f.it.eye}\n- **The log can tell:** ${f.it.machine}\n`;
@@ -150,6 +152,13 @@ found.forEach((f, n) => {
   for (const [src, list] of Object.entries(frames)) {
     const inF = list.filter((x) => { const t = frameT(x); return t >= f.start && t < f.end; });
     if (inF.length) md += `- **${src === 'adb' ? 'Headset pictures' : 'Screen pictures'}** (${inF.length}): ${pick(inF, 6).map((x) => `\`${src === 'adb' ? 'frames' : 'screen'}/${x}\``).join(' ')}\n`;
+  }
+  // ⚑ S436 — `show`: fields of the log's ticks this item reads (dotted paths, e.g. xrc.head, the debug plate's `head` line): each distinct
+  //   value in the window, with its time (at most 12)
+  for (const path of f.it.show ?? []) {
+    const seen = []; let last = '';
+    for (const l of w0(f)) { const v = path.split('.').reduce((o, k) => (o == null ? o : o[k]), l); const t = v == null ? '' : JSON.stringify(v); if (t && t !== last) { seen.push(`${clock(l.t)} ${t}`); last = t; } }
+    md += `- **${path}:** ${seen.length ? seen.slice(0, 12).join(' · ') + (seen.length > 12 ? ` · … ${seen.length - 12} more` : '') : 'not in the log'}\n`;
   }
   const errsIn = errs.filter((l) => l.t >= f.start && l.t < f.end);
   if (errsIn.length) md += `- **Console:**\n${errsIn.slice(0, 8).map((l) => `  - ${clock(l.t)} ${l.level ?? 'error'}: ${l.text}`).join('\n')}\n`;

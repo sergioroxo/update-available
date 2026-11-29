@@ -80,6 +80,9 @@ import callStrings from '../../data/strings/calls.json';
 import { mountXrFrame, type XrFrame } from '../frame/xrFrame';
 import { siteViewerBus, ERA_TARGET, mountSiteViewerDom, mountSiteViewerXr, type XrViewer } from '../frame/siteViewer';
 import { mountXrComfort } from '../frame/xrComfort';
+import { mountLeavePage } from '../frame/leavePage';
+import { mountXrEyeCull } from '../frame/xrEyeCull';
+import { setTextMerge } from '../room/font57';
 import { mountXrDebug, sceneDrawCalls } from '../frame/xrDebug';
 import { mountTextSizeCard } from '../frame/xrTextCard';
 import { mountXrMonitorQuad, quadSessionOptions } from '../frame/xrMonitorQuad';
@@ -98,6 +101,8 @@ import { setVertexColourMerge, vertexColourMergeOn } from '../room/batching';
 import { TAPES } from '../narrative/teachingTapes';
 import { viewerFilm, viewerAudio } from '../frame/siteViewer/audio';
 import { voiceHeld, voiceWanted, setFilmAudible, setGameAudible } from '../state/voiceHold';
+// ⚑ S438 (UiB job 41 B7) — 2016's Heartwood offer made after the training has its own words
+import TV_WORDS from '../../data/strings/teaching_tv.json';
 
 /** ⚑ S381 (UiB job 21 Part B; his headset: "To close the website…" with the Lexicon open) — the headset's note for the
  *  window that is open: the Lexicon, the machine's page (or its Receipt), or a website (gameMenu.json xr*Close / xr*Minimised) */
@@ -844,6 +849,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *  from the era (the frame loop, beside the cloud's update). */
   let plainCutEra = false;
   const xrComfort = mountXrComfort(app, cameraRig, camera, () => reducedMotion() || plainCutEra, viewMorph);
+  // ⚑ S437 (UiB job 41 B13) — the headset culls against a frustum that holds BOTH eyes (src/frame/xrEyeCull.ts: the engine's two-eye
+  //   union kept the inner plane on both sides away from the origin, so the side of each eye's view popped). ?eyecull=0 = the A/B.
+  const xrEyeCull = mountXrEyeCull(app);
+  if (runtimeQuery().get('debug') === '1') (window as { __xrEyeCull?: unknown }).__xrEyeCull = xrEyeCull;
   mountXrTextures(app);
   const authoredRig = xrComfort.authored;
   xrComfort.setWorldReady(!options.restoreEntrance);
@@ -909,6 +918,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   }
   /** ⚑ S396 — while anything is held, nothing of the page layer covers it (src/frame/heldClearance.ts) */
   let heldClearance: HeldClearance | null = null;
+  /** ⚑ S436 (B15) — a carried thing is taken by a hand that reaches it (the controller's grip within TAKE_REACH of it) or points at it
+   *  from arm's length (its ray passing within TAKE_AIM of it, the thing within TAKE_ARM); a hand merely near it never takes it */
+  const TAKE_REACH = 0.12, TAKE_AIM = 0.07, TAKE_ARM = 0.9;
+  function takes(ray: { p0: pc.Vec3; p1: pc.Vec3 }, at: pc.Vec3): boolean {
+    if (ray.p0.distance(at) < TAKE_REACH) return true;
+    const d = ray.p1.clone().sub(ray.p0).normalize(), t = at.clone().sub(ray.p0).dot(d);
+    return t > 0 && t < TAKE_ARM && ray.p0.clone().add(d.mulScalar(t)).distance(at) < TAKE_AIM;
+  }
   const grabHand = new pc.Entity('logical-grip');
   function poseGrabHand(ray: { p0: pc.Vec3; p1: pc.Vec3 }): void {
     grabHand.setPosition(ray.p0); grabHand.lookAt(ray.p1);
@@ -1113,8 +1130,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   answer) has landed; `quiet` then waits for that message's reading time and a board at rest
         // ⚑ S428 (UiB job 38 A2 row 3) — and not once Lesson 2 has been opened: Lesson 2 no longer waits for the offer, and the offer's
         //   words ("goes with this lesson") are not said after it
-        if (tape === '2016') return os.era === 'e3' && ledger.records.includes('e3-job:testimony') && !!era3Devices?.debugQueue().phone.delivered('mentor')
-          && !era3Devices?.debugQueue().placesOpened;
+        // ⚑ S438 (UiB job 41 B7; his 28 Nov run: Heartwood never came — he opened Step 3 before the Mentor's message, while This week
+        //   names the set) — if it has not come by then, it is due again once the training is done: offered at the next rest (`quiet`),
+        //   with its own words (`callLine`). Still once (the moment runs once), in Lambient's balloon, inside the eight.
+        if (tape === '2016') {
+          const q3 = era3Devices?.debugQueue();
+          if (os.era !== 'e3' || !q3) return false;
+          return (ledger.records.includes('e3-job:testimony') && q3.phone.delivered('mentor') && !q3.placesOpened) || q3.trainingOver;
+        }
         // ⚑ S412 (UiB job 33 Part A; 26-4, 26-5) — 2026's set has no moment of its own any more: the parents' course comes
         //   through Mum's email, and only if Maya presses its link (os.e4.browser.onHedge → TeachingTvs.bringBeside). Dad's read
         //   no longer sends it (his: "a course for parents, so it doesn't make sense that the father would send it").
@@ -1130,7 +1153,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           return os.inDesktop && !os.toastUp && !(tapes?.isPlaying) && !(pcPrayer && !pcPrayer.paused && !pcPrayer.ended)
             && !os.irc?.open && !os.packet?.open && !os.diary?.open && !os.provotype && !os.kit?.onPrayerPage && !os.kit?.dialing;
         }
-        if (tape === '2016') return !!era3Devices?.debugQueue().tvMomentFree && !era3Devices?.phoneInHand;
+        // ⚑ S438 (B7) — after the training, the board at rest: nothing over it (the memory card, a page), nothing on the phone being read
+        if (tape === '2016') { const q3 = era3Devices?.debugQueue(); return !!q3?.tvMomentFree && !era3Devices?.phoneInHand && (!q3.trainingOver || q3.heartwoodRest); }
         return !!os.e4 && os.e4.stage === 'closed' && !os.e4.browser.draftLive;   // Dad's own notification may still be up: his link replaces it · ⚑ S404: never while Maya types her unsent line
       },
       held: () => os.paused || gameMenuBus.isOpen,
@@ -1144,6 +1168,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       callOpen: () => os.lambyGuide.view.rung === 'tvcall' && os.lambyGuide.active,
       guidePress: (id) => { os.lambyGuide.press(id); os.dirty = true; },
       letGo: () => { os.lambyGuide.letGo(); os.dirty = true; },   // ⚑ S431: 2016's offer left unanswered closes itself, logged as a let-go
+      // ⚑ S438 (B7) — 2016's offer made after the training says so ("Your training is done. Heartwood, Session Two, is on the TV by the door…")
+      callLine: (tape) => (tape === '2016' && era3Devices?.debugQueue().trainingOver ? TV_WORDS.lamby.call.e3Later : undefined),
       // ⚑ S425 — on a computer, 2016's set brought beside the monitor turns the look (as little as it takes) so the set can stand
       //   large enough to read at the monitor's left, the monitor whole; it gives the look back when she puts the set back. A free
       //   move (her drag takes it at any time); never in a headset (no conducted turns there), never under the gyro
@@ -1206,6 +1232,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     (window as { __sound?: unknown }).__sound = { playingNow, setOneShotsMuted, setOneShotsPaused };
     // ⚑ S364 (job 14 B7) the console session, for review (?debug=1 only): light(), draw(), tap(u,v), stats
     (window as { __consoleSession?: unknown }).__consoleSession = consoleSession;
+    // ⚑ S437 — the 5×7 type's merged dots, off and on (?debug=1 only): the probe draws one picture both ways and compares them
+    (window as { __f57Merge?: unknown }).__f57Merge = setTextMerge;
     // ⚑ S390 — the teaching TVs (?debug=1 only): their state, hits and places for the walker and the probes; `play`/`press` are
     //   review aids for photographs and probes (a probe that proves a control presses it in the room, not through these)
     (window as { __teachingTv?: unknown }).__teachingTv = Object.assign(() => teachingTvs?.debug() ?? null, {
@@ -1397,7 +1425,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           // ⚑ S429 (UiB job 38 F2) — on a lesson's own page the asked line speaks to that page (the map's beat keeps its id: its tips)
           : page ? { id: cur?.id ?? 'page', label: cur?.label ?? '', hint: page } : undefined;
         // one voice at a time: Lambient's own lane, and her phone while a message is being read or her line types
-        return { silent: (queueGuide?.guideSilent ?? true) || !queueGuide?.guideAskable, voice: (queueGuide?.guideVoice ?? false) || !!queueGuide?.phone.voiceBusy, askOnly: !!queueGuide?.guideAskOnly, beat };
+        // ⚑ S438 (UiB job 41 B8b, B10) — and the press on her phone the step waits for, which Lambient's answer (or its Show me) rings
+        return { silent: (queueGuide?.guideSilent ?? true) || !queueGuide?.guideAskable, voice: (queueGuide?.guideVoice ?? false) || !!queueGuide?.phone.voiceBusy, askOnly: !!queueGuide?.guideAskOnly, beat,
+          ring: c?.ring.length ? c.ring : undefined, ringHere: c ? (c.step === 'end' ? c.lambient : c.hint) : undefined };
       }
       if (os.era === 'e4') {
         const active = os.lambyGuide.active;
@@ -1482,7 +1512,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       window.setTimeout(() => restartVisit({ armed: true }), 3200);
     }
     xrFrame = mountXrFrame(app, camera, {
-      onLeave: () => os.leaveNow(),
+      // ⚑ S436 (UiB job 41 B20; his 28 Nov: "shouldn't it also go to the fake Wikipedia page?") — the headset's Leave is the browser's
+      //   Leave: the session ends and the Leave page (the plain article, with its ways back) is what the Quest Browser's window shows,
+      //   once the session has ended. It was the old Leave for good (the ledger wiped, the "You left." screen): that is the page's own
+      //   last link, as in the browser (src/desktop/gameMenu.ts `doLeave` / `leaveForGood`).
+      onLeave: () => {
+        const show = (): void => mountLeavePage().show(() => { os.leaveNow(); gameMenuBus.close(); });
+        if (xr?.active) { xr.once('end', show); xr.end(); } else show();
+      },
       onRestart: () => restartPiece(),
       onRecentre: () => xrComfort.calibrate(),
       onDesk: () => xrLayer?.matchTable(),
@@ -1497,13 +1534,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     });
     siteViewerBus.xrActive = () => !!xr?.active;
     let teamSkipPresses: number[] = [];   // S339: the team skip (debug builds only)
+    let stickAt = 0; const STICK_PX_2026 = 288;   // S436: the stick's last scroll (ms), and 2026's speed at full tilt (px a second)
     xrInput = mountXrInput(app, {
       // ⚑ S343 / T11 — a ray that lands on the monitor presses where it lands, even with a hand on the desk mouse
-      onSelect: (physicalRay) => { if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
+      onSelect: (physicalRay) => { roomBed.retry(); if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
       // ⚑ S271 (his 31 Oct: "I entered the menu, but I cannot get out") — a press that misses the menu closes it, as
       //   Resume does; the menu is never a room you have to find the door of
       onMenuSelect: (ray) => { if (document.getElementById('lambyos-home')) return; if (siteViewerXr?.pressRay(ray)) return; noteHumanInput(); if (xrFrame && !xrFrame.press(ray)) gameMenuBus.close(); },
-      onSqueeze: () => { if (document.getElementById('lambyos-home')) return; noteHumanInput(); if (siteViewerXr?.isOpen) { siteViewerXr.close(); return; } gameMenuBus.toggle(); },
+      onSqueeze: () => { if (document.getElementById('lambyos-home')) return; noteHumanInput(); roomBed.retry(); if (siteViewerXr?.isOpen) { siteViewerXr.close(); return; } gameMenuBus.toggle(); },
       menuOpen: () => gameMenuBus.isOpen,
       layers: [xrFrame.pointerLayerId],   // S406 / H1: drawn after the frame's planes (the site window, the menu)
       toSceneRay: ray => xrComfort.logicalRay(ray),
@@ -1514,12 +1552,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S270g / VR-08 — 2026's visor is taken by hand (a grip or a held pinch within reach of it), carried, and
         //   put on by bringing it to the face. The press near it still works as before.
         // ⚑ S270h / VR-03 — 2016: Vera's phone is taken in the hand the same way, and is the era's main surface there
+        // ⚑ S436 (UiB job 41 B15; his 2026, 28 Nov: "when I press the side button on the right controller the headset pops in and
+        //   out … why is the headset now in front of me") — the visor and Vera's phone are taken only by a hand that REACHES them or
+        //   points AT them (`takes`). Any grip within 0.35 m of the visor took it (0.3 m of the phone): his right hand resting on the
+        //   desk by the headset took it on every squeeze (into his hand, in front of him) and put it back on release, and the grip never
+        //   opened the menu there. Now that squeeze opens the menu, as the grip does everywhere away from a device.
         const phone = cluster.era === 'e3' ? era3Devices?.phoneScreen : null;
-        if (phone?.enabled && ray.p0.distance(phone.getPosition()) < 0.3 && era3Devices?.carryPhone(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.07)))) {
+        if (phone?.enabled && takes(ray, phone.getPosition()) && era3Devices?.carryPhone(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.07)))) {
           grabbingSource = source; carryingPhone = true; phoneBuzzSeen = era3Devices.phoneBuzz; return true;
         }
         const rest = cluster.era === 'e4' ? era3Devices?.visorRest : null;
-        if (rest && ray.p0.distance(rest) < 0.35 && era3Devices?.carryVisor(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.08)))) {
+        if (rest && takes(ray, rest) && era3Devices?.carryVisor(ray.p0.clone().add(ray.p1.clone().sub(ray.p0).normalize().mulScalar(0.08)))) {
           grabbingSource = source; carryingVisor = true; return true;
         }
         if (!devices?.grab(ray, cluster.era, grabHand, logicalHead().getPosition().clone())) return false;
@@ -1592,7 +1635,18 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       onDragEnd: () => { siteViewerXr?.grabEnd(); },
       // ⚑ S328 — and in 2026 the stick scrolls Kettle's open thread (time by scroll, his ruling) when the sites are shut
       // ⚑ S429 (UiB job 38 C1) — and in 2016 it scrolls the thread open on her phone, line by line (≤ 7 a second)
-      onStick: (_x, y) => { if (siteViewerXr?.isOpen) siteViewerXr.stick(y); else if (os.era === 'e4' && Math.abs(y) > 0.2) os.e4?.browser.scrollAt(null, null, y * 4); else if (os.era === 'e3' && !gameMenuBus.isOpen) era3Devices?.phoneStick(y); },
+      // ⚑ S436 (UiB job 41 B18; his 28 Nov: "make sure that all of the scrolling actions can be used [with] the joystick") — and in 1997
+      //   Rob's DM, in 2003 Caleb's thread (os.stickScroll); 2026's speed is by the second now (STICK_PX_2026), not by the frame (4 px a
+      //   frame was 288 px a second at 72 fps and 360 at 90): `stickDt` is the time since the stick last scrolled (≤ 50 ms), so a second
+      //   controller's stick in the same frame adds nothing
+      onStick: (_x, y) => {
+        if (siteViewerXr?.isOpen) { siteViewerXr.stick(y); return; }
+        if (os.era === 'e3') { if (!gameMenuBus.isOpen) era3Devices?.phoneStick(y); return; }
+        if (Math.abs(y) <= 0.2 || gameMenuBus.isOpen || anythingHeld()) return;   // a handheld before the eyes takes the stick as its own
+        const now = performance.now(), dt = Math.min(0.05, Math.max(0, (now - stickAt) / 1000)); stickAt = now;
+        if (os.era === 'e4') os.e4?.browser.scrollAt(null, null, y * STICK_PX_2026 * dt);
+        else os.stickScroll(y, dt);
+      },
       // ⚑ S432 — the hands' line (`handsLine`, above): a hand alone makes it due (never from Home's window: that press is Home's); a
       //   controller takes it down, only when it is the notice showing
       onPressBy: (by) => {
@@ -1606,7 +1660,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // ⚑ S270g — the headset's own layer: the table, Lamby in the room, the visor's lens (the dollhouse went in S346)
     xrLayer = mountXrLayer(app, {
       head: camera, comfort: xrComfort, input: xrInput, frame: xrFrame,
-      strings: { ask: menuStrings.xrDeskAsk, done: menuStrings.xrDeskDone, none: menuStrings.xrDeskNone, offer: menuStrings.xrDeskOffer },
+      strings: { ask: menuStrings.xrDeskAsk, done: menuStrings.xrDeskDone, none: menuStrings.xrDeskNone, offer: menuStrings.xrDeskOffer,
+        held: menuStrings.xrDeskHeld, settling: menuStrings.xrDeskSettling, count: menuStrings.xrDeskCount },   // S436: what it reads while it waits
       era: () => cluster?.era ?? os.era,
       guideShowing: () => os.lambyGuidePaint.balloon,
       bodyOut: (out) => { if (guideBody.inRoom !== out) { guideBody.inRoom = out; os.dirty = true; } },
@@ -1635,7 +1690,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S270 — the debug panel's read-only half, in the headset (his: "I cannot see the debug panel inside of the VR")
       // ⚑ S428 (UiB job 38 B2; HEADSET_RUN answer b: "the debug plate covers the Start corner") — the plate stands aside while a Start
       //   menu is open, so Shut Down… and Leave… are never under it
-      mountXrDebug(app, camera, { hide: () => (os.era === 'e3' && !!queueGuide?.startMenuOpen) || os.startMenuOpen, seat: () => xrComfort.seatEye(), lines: () => {
+      mountXrDebug(app, camera, { hide: () => (os.era === 'e3' && !!queueGuide?.startMenuOpen) || os.startMenuOpen, hintUp: () => !!xrFrame?.hintShown(), lines: () => {
         const c = xrComfort.status(), f = (n: number) => n.toFixed(2), h = camera.getLocalPosition();
         return [`build ${BUILD_STAMP}`,   // S349 / T12: which build the headset loaded
           `${os.era} · ${os.inDesktop ? "desktop" : "screen"} · ${spine?.step ?? "-"}`,
@@ -1764,6 +1819,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   let frontHeldOff = false;
   /** ⚑ S414 — the OS canvas changed while Daniel's screen was out of the room (2026): send it when he is back */
   let frontStale = false;
+  /** ⚑ S437 — the dark CRT's key as last sent (os.ts `paintKey`); null: the last send was anything else */
+  let frontSentKey: string | null = null;
   app.on('update', () => {
     if (os.era === 'e4' && front.enabled) { front.enabled = false; frontHeldOff = true; }
     else if (frontHeldOff && os.era !== 'e4') { front.enabled = true; frontHeldOff = false; }
@@ -4469,6 +4526,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   };
   canvasEl.addEventListener('pointerdown', startFirstBed);
   document.addEventListener('pointerdown', startFirstBed);
+  document.addEventListener('pointerdown', () => roomBed.retry(), { capture: true });   // ⚑ S436 (B15): a bed refused before any gesture plays now
   // S149 — and it starts NOW: the Log in press that built this app is the gesture
   //   the browser needs (Sérgio, 09-17 R3-04: "the sound of the room only starts
   //   with the movement"). The listeners above stay as the fallback for a review
@@ -5401,12 +5459,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // ⚑ S414 (26-18) — and in 2026 Daniel's screen is not in the room (P8 F1 switches it off): the OS canvas is the headset's glass
     //   there, and the glass uploads its own texture (era3Devices). Sending Daniel's copy too doubled every 1536 × 1152 upload
     //   while Shepherd's session ran on the glass; it is sent once he is back (`frontStale`)
+    // ⚑ S437 (UiB job 41 B3) — and from 2016 on, Daniel's dark CRT is sent once, not on every change elsewhere on the canvas's
+    //   owner (os.ts `paintKey`: the same dark picture is not sent again)
     if (os.dirty) {
       os.drawIfChanged();
-      if (os.era !== 'e4' || front.enabled) frontTex.upload(); else frontStale = true;
+      const key = os.paintKey;
+      if (key !== null && key === frontSentKey) { /* the same dark picture: nothing to send */ }
+      else if (os.era !== 'e4' || front.enabled) { frontTex.upload(); frontSentKey = key; }
+      else { frontStale = true; frontSentKey = null; }
       monitorQuad.changed(); os.dirty = false;
     }   // S406 / H4: painted only when changed
-    if (frontStale && (os.era !== 'e4' || front.enabled)) { frontTex.upload(); frontStale = false; }
+    if (frontStale && (os.era !== 'e4' || front.enabled)) { frontTex.upload(); frontStale = false; frontSentKey = os.paintKey; }
     /**
      * ⚑ S106 — the record READS the era rather than being told it. Two
      * independent paths set the room's decade (the played `driveMorphSpace`
@@ -6262,6 +6325,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     os.closeForEraJump();
     era3Devices?.closeForEraJump();
     setCommonsWorld(false);
+    xrComfort.faceSeat();   // ⚑ S436 (B14): in a headset the new era's room faces the seat's own direction, not the head's turn at the menu
     if (closeStage || cloud?.visible) leaveClose(era, true);
     else { jumpToEraSettled(era, true); spine?.reopen(era); }
     gameMenuBus.close();
@@ -6447,7 +6511,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
             os.setup = null; os.dirty = true; os.update(0);
             // The floating texture holds its final uploaded frame through the
             // fold. Erase the shared CPU canvas before the monitor first draws.
-            frontTex.upload(); monitorQuad.changed(); os.dirty = false;
+            frontTex.upload(); frontSentKey = null; monitorQuad.changed(); os.dirty = false;
           }
           paintMotionBtn();
         },

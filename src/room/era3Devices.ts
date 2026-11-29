@@ -1045,6 +1045,8 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     if (!wickStamped && era === 'e3' && graceQueueLite.wickBanReady) { graceQueueLite.takeWickBan(); stampWick(); }
   };
   let ritualTick = 0;
+  /** ⚑ S437 — the ritual's picture as last drawn (update.ts `stillKey`; 'shut' while none is open) */
+  let ritualKey: string | null = 'shut';
   function drawWorkstation(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     graceQueueLite.draw(ctx, w, h);
     const ritual = e4Bridge()?.update();
@@ -1194,7 +1196,7 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
    * monitor (beat 11), and its picture moves at the stream's own steps; drawn into the monitor's canvas, each step re-sent the
    * whole 2130 × 1152 texture (2840 × 1536 in a headset): measured 46–82 MB a second. So the picture is a child plane of the
    * monitor's glass, exactly over the picture's rect (streamCover.ts `PICTURE`), 4 mm in front of it, with its own 960 × 660
-   * canvas; the monitor is re-sent only when its own parts change (the chat, the count, the fund). It follows the glass
+   * canvas; the monitor is re-sent only when its own parts change (the chat, the count; ⚑ S439: no fund). It follows the glass
    * wherever it goes (the headset's ×1.2, the Close switching it off), is never pressed (nothing on the picture is a control;
    * presses go to the monitor's rects), and is on only while the picture moves: frozen, torn, dark or growing, the monitor
    * draws the picture itself. One draw call, while it is on.
@@ -1538,7 +1540,15 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     hoverXr(ray) { xrRay = ray; },
     tick(dt: number): void {
       // S76: the last update's own frames — see `drawWorkstation`
-      if (e4Bridge()?.update()?.open) ritualTick++;
+      // ⚑ S437 (UiB job 41 B3; his headset, 28 Nov: the notice and the terms at 49–61 fps, 44 draws) — only when its picture
+      //   changes: the notice and the terms are stills (update.ts `stillKey`), and every frame re-sent the whole 2704 × 1560
+      //   workstation for them; the install, which moves, still steps every frame. And once when it closes.
+      {
+        const rit = e4Bridge()?.update();
+        const k = rit?.open ? rit.stillKey : 'shut';
+        if (k === null || k !== ritualKey) ritualTick++;
+        ritualKey = k;
+      }
       // ⚑ S336 — ONLY the 2016 → 2026 update disconnects Vera's phone. The same update app also runs 2003 → 2016, and
       //   without this guard her phone arrived in 2016 already disconnected: no message could ever be delivered, and
       //   the era froze for any player who came from 2003 (the jump straight into 2016 never runs that update, so

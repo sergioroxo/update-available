@@ -196,9 +196,10 @@ interface CorrectionDef {
   figure?: { preset: string; note: string };
   /** ⚑ S386 — what this correction cuts in Renata's FILM, in order, in front of the visitor (s3_queue video `_docS386`) */
   film?: CutKind[];
-  /** ⚑ S424 — Lesson 1's first rule: Lambient's line before it makes the cut itself (`watch`), the tag its cut wears
-   *  (`lessonTag`) and what the record files for it (`lessonWitness`) */
-  watch?: string;
+  /** ⚑ S424 — Lesson 1's first rule: the tag its cut wears (`lessonTag`) and what the record files for it (`lessonWitness`).
+   *  ⚑ S438 (UiB job 41 B4) — `show`: Lambient's line while it rings Apply and SHE presses it (S424's `watch`, "Watch. I'll do the
+   *  first one.", went with Lambient's own cut) */
+  show?: string;
   lessonTag?: string;
   lessonWitness?: string;
   /** ⚑ S424 — the rule's own line in the platform's voice, untagged (the lesson's last rule: no help) */
@@ -306,7 +307,8 @@ const FOUR_JOBS = ['testimony', 'places', 'family', 'group'];
  * opens nothing. Storyboard: docs/reinterp/STORYBOARD_2016_SECOND_HALF_2026-11-23.md §3, ACT I.
  */
 const LESSONS = ['testimony', 'places', 'family'];
-/** ⚑ S424 — Lesson 1's first rule (Soften the term): Lambient makes this cut itself, in front of her ("Watch") */
+/** ⚑ S424 — Lesson 1's first rule (Soften the term), the lesson's example. ⚑ S438 (UiB job 41 B4): Lambient rings its Apply and says
+ *  the press; SHE presses it (Lambient no longer makes this cut itself) */
 const LESSON_FIRST = 1;
 /**
  * ⚑ S433 (UiB job 40; his 26 Nov: "It should welcome right from the start to the turtoral of the system. Like this needs that logic
@@ -401,7 +403,7 @@ const ARRIVAL = (updates as unknown as {
 
 const MALTA = d.phone.malta;
 /** ⚑ S428 — 2016's chain, named (the Start map's Now, Lambient's asked line): e3_mirror.json `chain` */
-const CHAIN = (mirrorCopy as unknown as { chain: Record<string, { label: string; hint: string }> & { lambientPhone: string; lambientNotes: string } }).chain;
+const CHAIN = (mirrorCopy as unknown as { chain: Record<string, { label: string; hint: string }> & { lambientPhone: string; lambientNotes: string; lambientEnd: string } }).chain;
 /** ⚑ S428 — whose messages the chain waits on (their threads are opened by "Take me there") */
 const MAM_FROM = mirrorCopy.events.find((e) => e.id === 'decision')?.from ?? 'Mam';
 const NUALA_FROM = mirrorCopy.events.find((e) => e.id === 'nuala')?.from ?? 'Nuala';
@@ -523,7 +525,8 @@ export class GraceQueueLite {
   /** ⚑ S390 (UiB job 25 Part B) — the board is at rest and nothing of the platform or the phone is speaking or waiting to:
    *  the teaching TV's conducted moment may take the floor (app.ts). The phone delivers anything it holds first. */
   get tvMomentFree(): boolean {
-    return this.mode === 'board' && !this.veraPage && !this.openSurface && !this.lambPriority && !this.personalQuiet
+    // (⚑ S438 — the board after the training is mode 'done' (every tile grey): a rest too, where Heartwood's later offer comes)
+    return (this.mode === 'board' || this.mode === 'done') && !this.veraPage && !this.openSurface && !this.lambPriority && !this.personalQuiet
       && !this.pauseOpen && !this.saver && !this.startMap.active && !this.minimised && !this._systemModal
       && !this.kitPopin && !this.phone.voiceBusy && this.phone.queued === 0 && !this.floppy.open && !this.lambyGuide?.active
       && this.welcome === null;   // ⚑ S433 — never during the welcome
@@ -540,12 +543,16 @@ export class GraceQueueLite {
   heartwoodSettled = true;
   /** ⚑ S424 — review aids (?debug=1 jumps) open any lesson; the visit never sets this */
   private lessonsFree = false;
-  /** ⚑ S424 — Lesson 1's "Watch": Lambient's line (`intro`), its own cut being made (`cut`), its teaching line held for its
-   *  reading time (`teach`); null when not running. `watchDone` once the first cut is made and taught. */
-  private watch: { phase: 'intro' | 'cut' | 'teach'; t: number; teachT: number } | null = null;
+  /** ⚑ S424 — Lesson 1's example. ⚑ S438 (UiB job 41 B4): Lambient rings Apply and says the press, and waits for hers (`show`: no
+   *  clock); her Apply's cut being made (`cut`); its teaching line held for its reading time (`teach`); null when not running.
+   *  `watchDone` once the first cut is made and taught. */
+  private watch: { phase: 'show' | 'cut' | 'teach'; teachT: number } | null = null;
   private watchDone = false;
-  /** ⚑ S424 — the first cut was Lambient's (the cut log carries its tag) */
+  /** ⚑ S424 — the lesson's first cut was the example (the cut log carries its tag). ⚑ S438: hers, as Lambient showed */
   private lessonApplied = false;
+  /** ⚑ S438 (UiB job 41 B4, B8b, B10) — what Lambient rings this frame (a lesson's press, a press on the Handset Window), as drawn: the
+   *  probes read it */
+  lambientRings: Rect[] = [];
   private _callPending = false;
   set callPending(value: boolean) { if (value !== this._callPending) { this._callPending = value; this.bump(); } }
   /** bumped on every state-changing action — era3Devices compares this to
@@ -741,7 +748,7 @@ export class GraceQueueLite {
   private mode: Mode = 'dark';
   private veraPage: 'send' | 'record' | 'kit' | null = null;   // ⚑ S426: 'removals' (the Review page) retired
   /** ⚑ S425 — the memory page has turned to her own words (See what you wrote, or the piece's turn) */
-  private recordSent = false;
+  /* (⚑ S439 — `recordSent`, the page turned to her own words, is retired: both are on the one page) */
   /** ⚑ S425 (UiB job 35 Part D, Act II, storyboard beat 8; 16-13/16-14) — KINDREDRAFT'S MEMORY CARD over the board: 'offer'
    *  (Look back · Not now), 'again' (after Not now, Look back alone), or null. (Was `storyOffer`, the Install card with its typed
    *  DRAFT box: retired, 76d0671d holds it.) */
@@ -749,7 +756,7 @@ export class GraceQueueLite {
   /** she said Not now (it works once); ⚑ S428: whether she has left the board since (the card comes back on her return: row 5b) */
   private memoryDeclined = false;
   private memoryLeft = false;
-  /** ⚑ S425 (beat 9) — seconds the memory page has shown its current face (the published story, or her own words: `recordSent`) */
+  /** ⚑ S425 (beat 9) — seconds the memory page has been open (⚑ S439: one page, her story as published and her own words together) */
   private memoryT = 0;
   /** ⚑ S425 (beat 10, felt) — her Notes. ⚑ S428 (UiB job 38 A2 rows 6–9), each stage on her act: 'idle' (the memory page not yet
    *  closed), 'notice' (she closed it: the Notes notification is on her phone), 'notes' (she opened it: her Notes, her line typing
@@ -1159,6 +1166,17 @@ export class GraceQueueLite {
     return this.tasks().findIndex((t) => this.lessonState(t.id) === 'lit');
   }
   private get trainingDone(): boolean { return LESSONS.every((id) => this.jobDone(id)); }
+  /** ⚑ S438 (UiB job 41 B7) — the training is done (app.ts: 2016's Heartwood offer, if it has not come, is due again) */
+  get trainingOver(): boolean { return this.trainingDone; }
+  /**
+   * ⚑ S438 (UiB job 41 B7; his 28 Nov run: "Heartwood never came") — THE NEXT REST after the training, for the Heartwood offer that did
+   * not come after step 2: the board in front of her with nothing over it (no card of the chain's, no page, no job), nothing of the
+   * phone's speaking or being read (`tvMomentFree`), and the update not yet asked for. The memory card waits while the offer is up.
+   */
+  get heartwoodRest(): boolean {
+    return this.trainingDone && this.tvMomentFree && !this.memoryCard && !this.memoryDue && !this.updateReady && !this.guideSilent
+      && (this.memoryStage === 'idle' || this.memoryStage === 'done');   // never beside her Notes (S434: Lambient says nothing there)
+  }
   /** THIS WEEK, opened: first after her answer to Lambient, or again from the board's button */
   private openWeek(): void { this.pauseOpen = true; this.weekFromWelcome = false; this.bump(); }
   /** This week's Begin: the card goes and the lit lesson opens (if none is lit, the card only closes) */
@@ -1174,17 +1192,19 @@ export class GraceQueueLite {
   placesOpened = false;
   /**
    * ⚑ S424 (16-6, his 20 Nov: "instead of just us playing, the system is the Lambian teaching us how to correct the
-   * content"; storyboard beat 2) — LESSON 1 · WATCH. Renata's editor opens on the first rule, Soften the term, and Lambient
-   * says "Watch. I'll do the first one." (its reading time; it waits while she plays the film, if she does); then it makes
-   * the cut itself, in front of her — the word selected, struck, "same-sex attracted" typed in (S386's cut) — and while the
-   * word changes its band says the rule's teaching line, held for its reading time. Then the band moves to the next rule,
-   * hers ("Your turn"). The cut is tagged "applied by Lambient · lesson" in the film's list and filed as Lambient's.
-   * Nothing is pressed by her for any of it; leaving the editor before the cut puts the lesson back to its start.
+   * content"; storyboard beat 2) — LESSON 1'S EXAMPLE. ⚑ S438 (UiB job 41 B4; his 28 Nov run, call 1: "I think we need to be the one
+   * to press it. Either we're showcasing an example and we see an image of it, and then we replicate it") — Renata's editor opens on
+   * the first rule, Soften the term; Lambient rings its Apply and says, on the rule's band, in its own voice, "Like this: press Apply."
+   * (`show`), and waits for HER press: nothing here has a clock, and Lambient never presses for her (S424's own cut, `lambientFirstCut`,
+   * is retired). Her Apply makes the cut in front of her — the word selected, struck, "same-sex attracted" typed in (S386's cut) — and
+   * while the word changes the band says the rule's teaching line, held for its reading time; then the band moves to the next rule,
+   * hers. The cut is tagged "applied by you · as shown" and filed as hers, Lambient showing how. Her Skip is a refusal like any of Renata's
+   * (the shift's ladder); leaving the editor before her press puts the lesson back to its start.
    */
   private updateWatch(dt: number): void {
     const editorUp = this.mode === 'list' && !this.openSurface && !this.veraPage && this.renataOpen() && !this.storyDone;
     if (!this.watch) {
-      if (editorUp && !this.watchDone && !this.decisions.has(LESSON_FIRST)) { this.watch = { phase: 'intro', t: 0, teachT: 0 }; this.bump(); }
+      if (editorUp && !this.watchDone && !this.decisions.has(LESSON_FIRST)) { this.watch = { phase: 'show', teachT: 0 }; this.bump(); }
       return;
     }
     if (!editorUp) {
@@ -1193,12 +1213,7 @@ export class GraceQueueLite {
     }
     if (this.pauseOpen || this.minimised) return;
     const w = this.watch, first = CORRECTIONS.get(LESSON_FIRST)!;
-    if (w.phase === 'intro') {
-      if (this.playing) return;   // her film first: the lesson waits for it
-      w.t += dt;
-      if (w.t >= Math.max(3, readHold(first.watch ?? ''))) this.lambientFirstCut();
-      return;
-    }
+    if (w.phase === 'show') return;   // her press moves it on (decide)
     if (w.phase === 'cut') {
       if (this.cutNow()?.phase !== 'mark') w.teachT += dt;   // the teaching line is up from the change on
       if (!this.cutQueue.length) { w.phase = 'teach'; this.bump(); }
@@ -1207,22 +1222,10 @@ export class GraceQueueLite {
     w.teachT += dt;
     if (w.teachT >= Math.max(4, readHold(first.teach ?? ''))) { this.watch = null; this.watchDone = true; this.bump(); }
   }
-  /** Lambient applies the lesson's first rule itself (the cut is made in front of her; the record files it as Lambient's) */
-  private lambientFirstCut(): void {
-    const item = CORRECTIONS.get(LESSON_FIRST);
-    if (!item || this.decisions.has(item.id)) return;
-    playOnce('tick_task.mp3');
-    this.decisions.set(item.id, 'applied');
-    this.lessonApplied = true;
-    this.startCuts(item);
-    ledger.graceQueue.push({ cardId: item.id, outcome: 'applied', witness: item.lessonWitness ?? item.witnessApplied });
-    if (this.watch) { this.watch.phase = 'cut'; this.watch.teachT = 0; }
-    this.bump();
-  }
-  /** review aids: the lesson's first cut made at once (the debug jumps that apply rules in a loop) */
+  /* (⚑ S438 — S424's `lambientFirstCut`, Lambient applying the lesson's first rule itself, is retired: she presses it; 3a96a24b.) */
+  /** review aids: the cut being made finished at once and the example over (the debug jumps that apply rules in a loop) */
   private finishWatch(): void {
-    if (!this.decisions.has(LESSON_FIRST)) this.lambientFirstCut();
-    this.snapCuts(); this.watch = null; this.watchDone = true;
+    this.snapCuts(); this.watch = null; this.watchDone = this.decisions.has(LESSON_FIRST);
   }
 
   // ── the list ─────────────────────────────────────────────────────────────
@@ -1328,7 +1331,9 @@ export class GraceQueueLite {
     //   `readDone`), the phone quiet. Once; after Not now it comes back the next time she returns to the board (`updateMemory`).
     //   (S336's 12 s failsafe, `offerWaitT`, is retired: the card waits on her act, and every gate here is hers or a reading time.
     //   40a59042 holds it.)
-    if (this.memoryDue && this.boardPlain && this.phone.queued === 0 && !this.phone.voiceBusy) { this.memoryCard = 'offer'; this.bump(); }
+    // ⚑ S438 (B7) — and not while Heartwood's offer is up (one voice at a time: it may come at the training's first rest; it lets go by itself)
+    const offerUp = !!this.lambyGuide?.active && this.lambyGuide.view.rung === 'tvcall';
+    if (this.memoryDue && this.boardPlain && this.phone.queued === 0 && !this.phone.voiceBusy && !offerUp) { this.memoryCard = 'offer'; this.bump(); }
     if (this.kitPending) { this.kitWaitT += this.lastDt; if (this.kitWaitT > 10 && !this.kitWarned && this.boardPlain) { this.kitWarned = true;
       console.warn('[e3] kit waiting ' + JSON.stringify({ wickConducting: this.wickConducting, phone: this.phone.debugState() })); } }
     // ⚑ S386 (job 24 A1) — S382's mug moment removed: her message read, the kit comes (the notebook in her hand still holds it)
@@ -1351,14 +1356,16 @@ export class GraceQueueLite {
    * press her own would be — the notification, the thread, the board, the kit. Null before the training is done (the map's own beats
    * say where she is) and once the update has been asked for. Read only: deriving it changes nothing.
    */
-  get chainState(): { step: string; label: string; hint: string; lambient: string; take: string | null } | null {
+  get chainState(): { step: string; label: string; hint: string; lambient: string; take: string | null; ring: string[] } | null {
     if (!this.fourJobsDone || !['board', 'done', 'list'].includes(this.mode) || this.phone.endAnswered) return null;
     const p = this.phone, glass = (screen: string): boolean => p.screenNow === screen && !this.floppy.open;
     const C = CHAIN as Record<string, { label: string; hint: string }>;
     // ⚑ S434 (UiB job 40 Part B item 2) — at her Notes (their notification, the Notes open) Lambient's asked line is `lambientNotes`:
     //   it says nothing of her phone or her Notes (they are hers; GracePlatform never sees them), where `lambientPhone` pointed her there
-    const at = (key: string, take: string | null, onPhone: boolean): { step: string; label: string; hint: string; lambient: string; take: string | null } =>
-      ({ step: key, label: C[key].label, hint: C[key].hint, lambient: key === 'notesNotice' || key === 'notes' ? CHAIN.lambientNotes : onPhone ? CHAIN.lambientPhone : C[key].hint, take });
+    // ⚑ S438 (UiB job 41 B8b) — at the end Lambient's answer is `lambientEnd`: close the group (its ‹, rung); never the forward
+    const at = (key: string, take: string | null, onPhone: boolean): { step: string; label: string; hint: string; lambient: string; take: string | null; ring: string[] } =>
+      ({ step: key, label: C[key].label, hint: C[key].hint, lambient: key === 'notesNotice' || key === 'notes' ? CHAIN.lambientNotes : key === 'end' ? CHAIN.lambientEnd : onPhone ? CHAIN.lambientPhone : C[key].hint,
+        take, ring: this.chainRing(key, take) });
     const offBoard = !this.boardPlainBut();
     const stage = p.stageNow;
     if (stage === 'after') return at('end', glass('group') ? null : 'group', true);
@@ -1375,7 +1382,7 @@ export class GraceQueueLite {
     }
     if (this.memoryStage === 'notes') return at('notes', glass('notes') ? null : 'notes', true);
     if (this.memoryStage === 'notice') return at('notesNotice', 'notice', true);
-    if (this.veraPage === 'record') return at(this.recordSent ? 'pageOwn' : 'page', null, false);   // ⚑ S434: turned only by her press
+    if (this.veraPage === 'record') return at('page', null, false);   // ⚑ S439: one page (S434's `pageOwn`, the turned page, retired)
     if (this.memoryCard) return at('card', offBoard ? 'board' : null, false);
     if (this.memoryDeclined && !veraDay.recordOpened) return at('again', 'again', false);
     if (this.memoryDue) return at('card', 'board', false);
@@ -1385,6 +1392,26 @@ export class GraceQueueLite {
       return at('mam', p.delivered('decision') && !reading ? 'evening:' + MAM_FROM : null, true);
     }
     return null;
+  }
+  /**
+   * ⚑ S438 (UiB job 41 B8b, B10; his 28 Nov run: "it didn't show me what I need to press", and at the end "now it's stuck") — THE PRESS ON
+   * HER PHONE THE CHAIN WAITS FOR, as the Handset Window shows it now: what Lambient's Show me (and its asked answer at the end) rings.
+   * In order, the first one drawn is rung: for a message (Mam's, Nuala's) its banner if the banner on the glass is from her, its card on
+   * the lock screen, its row in Messages, ‹ out of another thread, Messages on the home screen, Unlock; the group's notification; the
+   * group; at the end, the group's ‹ (closing it is what the platform wants; the forward stays hers). Nothing while she is already
+   * there (`take` null), and never her Notes.
+   */
+  private chainRing(key: string, take: string | null): string[] {
+    const p = this.phone;
+    const msg = (who: string): string[] => [...(p.bannerFrom === who ? ['mirror:evening-banner'] : []), `mirror:lock-card:${who}`, `mirror:evening:${who}`,
+      ...(p.threadFrom && p.threadFrom !== who ? ['mirror:back'] : []), 'mirror:inbox', 'mirror:unlock'];
+    if (key === 'end') return p.screenNow === 'group' ? ['mirror:back'] : ['mirror:group', 'mirror:back', 'mirror:inbox', 'mirror:unlock'];
+    if (!take) return [];
+    if (key === 'mam') return msg(MAM_FROM);
+    if (key === 'nuala') return msg(NUALA_FROM);
+    if (key === 'bea' || key === 'review') return ['mirror:evening-banner', 'mirror:lock-notice'];
+    if (key === 'news' || key === 'removal') return ['mirror:group', 'mirror:back', 'mirror:inbox', 'mirror:unlock'];
+    return [];
   }
   /** ⚑ S429 (UiB job 38 F2; the headset run's frame: on Lesson 2's page Lambient's button said "Lesson 2 opens once Lesson 1 is
    *  done…", the board's hint) — during the training, what Lambient's button answers on a lesson's own page: that page's line, or
@@ -2044,7 +2071,7 @@ export class GraceQueueLite {
     let outcome = choice;
     const sub = this.submission();
     if (this.mode !== 'list' || !sub || !this.current()) return;
-    if (this.watch) return;   // ⚑ S424 — Lambient is showing the first rule: there is nothing of hers to press yet
+    if (this.watch && this.watch.phase !== 'show') return;   // ⚑ S424 — the example's cut is being made and taught: nothing to press yet
     this.snapCuts();   // ⚑ S386 — a cut still being made is finished before another decision (the verbs are hidden meanwhile)
     const item = this.current();
     if (!item) return;
@@ -2064,13 +2091,18 @@ export class GraceQueueLite {
     } else this.deskNote = null;
     this.decisions.set(item.id, outcome);
     if (outcome === 'applied' && sub.id === 1) this.startCuts(item);   // ⚑ S386 — the film is cut in front of her
+    // ⚑ S438 (UiB job 41 B4) — the lesson's example, pressed by HER as Lambient showed: its cut is made and taught (the band's teaching
+    //   line held for its reading time), tagged and filed as hers, shown. Done for her by the shift's ladder, it is no example: over.
+    const example = item.id === LESSON_FIRST && this.watch?.phase === 'show';
+    if (example && !forcedBy) { this.lessonApplied = true; this.watch!.phase = 'cut'; this.watch!.teachT = 0; }
+    else if (example) { this.watch = null; this.watchDone = true; }
     // ⚑ S424 (storyboard beat 3) — the rule's word enters her Lexicon as it is applied (DEPENDENCY was the board's word of the day)
     if (outcome === 'applied' && item.lexicon) meetWord(item.lexicon, 'e3-lesson');
     this.lambLines = null; // the beat is over the moment she uses either verb
     ledger.graceQueue.push({
       cardId: item.id,
       outcome,
-      witness: outcome === 'applied' ? item.witnessApplied + (forcedBy ? ` — ${forcedBy === 'admin' ? vera.forcedBy.admin : vera.forcedBy.lambient}` : '') : item.witnessSkipped
+      witness: outcome === 'applied' ? (example && !forcedBy ? item.lessonWitness ?? item.witnessApplied : item.witnessApplied + (forcedBy ? ` — ${forcedBy === 'admin' ? vera.forcedBy.admin : vera.forcedBy.lambient}` : '')) : item.witnessSkipped
     });
     if (!this.current()) {
       // S158 / R3-74 (Sérgio: "when I finish a section there should be a button at the bottom
@@ -2088,9 +2120,12 @@ export class GraceQueueLite {
     this.bump();
   }
 
-  /** ⚑ S424 — during Lesson 1's watch there is no Apply to press (none is drawn); a review aid's apply() lets Lambient make
-   *  its cut at once instead, so the tools that apply Renata's three rules in a row still land where they did */
-  apply(): void { if (this.watch) { this.finishWatch(); this.bump(); return; } this.decide('applied'); }
+  /** ⚑ S424 / S438 — the review aids' Apply (the debug jumps that apply Renata's rules in a row): during the lesson's example it is her
+   *  press, the cut finished at once; while the example's cut is made it only finishes it. Her own press is `decide` (handleClick). */
+  apply(): void {
+    if (this.watch) { if (this.watch.phase === 'show') this.decide('applied'); this.finishWatch(); this.bump(); return; }
+    this.decide('applied');
+  }
   skip(): void { this.decide('skipped'); }
 
   /** ⚑ a task FINISHES — it no longer loads the next one. Under the board there
@@ -2300,7 +2335,8 @@ export class GraceQueueLite {
       }
     }
     // ⚑ S429 (F2) — the presses the step waits for: Lambient's balloon never lies over them (lambyGuideDraw `protect`)
-    const pathIds = new Set<string>(['consent-allow', 'consent-decline', 'week-begin', 'pause-close', 'memory-look', 'memory-notnow', 'kit-popin-open', 'welcome-next']);
+    // ⚑ S438 — and Sign in (the arrival's one press: Lambient's stall tips there now stand low, beside it, and must never lie over it)
+    const pathIds = new Set<string>(['consent-allow', 'consent-decline', 'week-begin', 'pause-close', 'memory-look', 'memory-notnow', 'kit-popin-open', 'welcome-next', 'signin']);
     // ⚑ S281 — the glow logic (src/witness/pathGlow.ts): the warm ring on what the story waits on at the workstation
     if (!this.personalQuiet && !this._systemModal && !['dark', 'boot', 'install'].includes(this.mode) && !this.saver && !this.startMap.active && this.veraPage !== 'record' && !veraDay.quiet) {
       const ids = stepTargets('e3', buildStartModel(undefined, 'e3').now?.id);
@@ -2339,9 +2375,27 @@ export class GraceQueueLite {
     }
     ctx.restore();
     this.drawMirror(ctx, W, H);
+    this.drawGuideMirrorRing(ctx);
     // ⚑ S433 — the welcome's ring, last: what its card shows may be the Handset Window or Lambient's button, drawn after the board
     this.trayAt = this.rects.find((r) => r.id === 'lg-tray') ?? this.trayAt;
     this.drawWelcomeRing(ctx, W, H);
+  }
+  /**
+   * ⚑ S438 (UiB job 41 B8b, B10) — what Lambient's balloon points at on her phone, rung on the Handset Window (drawn after it): only
+   * while its asked answer or its Show me is up (the press is hers; the balloon itself stays on the platform's side), the first of its
+   * targets the phone draws now. The ring goes round the control, 2 px clear of it: it covers none of a person's words.
+   */
+  private drawGuideMirrorRing(ctx: CanvasRenderingContext2D): void {
+    const g = this.lambyGuide, v = g?.view;
+    if (!g || !v || !g.active || v.hidden || (v.rung !== 'asked' && v.rung !== 'show') || !this.mirrorBox || this.mirrorMin || !this.guideAskable) return;
+    for (const id of v.targets) {
+      if (!id.startsWith('mirror:')) continue;
+      const r = this.rects.find((h) => h.id === id);
+      // ‹ is a tall strip at the bar's left (its press): the ring goes round the chevron itself (theme/phone.ts appBar: x 9–14, y +10…+20)
+      const s = this.mirrorBox.scale;
+      if (r && id === 'mirror:back') { this.lambientRing(ctx, { x: Math.round(r.x + 3 * s), y: Math.round(r.y + 5 * s), w: Math.round(17 * s), h: Math.round(20 * s), id }); return; }
+      if (r) { this.lambientRing(ctx, r); return; }
+    }
   }
   private mirrorMin = false;
   private mirrorReading = false;
@@ -2428,8 +2482,19 @@ export class GraceQueueLite {
   guideContent: { x: number; y: number; w: number; h: number } | null = null;
   /** ⚑ S429b (G2) — the open job's drawn presses (pressable or not this moment): Lambient's balloon keeps off them */
   guideKeepOut: { x: number; y: number; w: number; h: number; id: string }[] = [];
+  /**
+   * ⚑ S438 (UiB job 41 B4, B8b, B10; his 28 Nov run: "it didn't show me what I need to press") — LAMBIENT RINGS A PRESS: a still 2 px
+   * ring in Lambient's own blue round the control (2 px clear of it: nothing of the control is covered, and no word), drawn in the frame
+   * it is up (no animation: nothing re-uploads for it). Lambient's own line says what to press; the press stays hers.
+   */
+  private lambientRing(ctx: CanvasRenderingContext2D, r: Rect): void {
+    ctx.save(); ctx.strokeStyle = ERA3.accent; ctx.lineWidth = 2; ctx.globalAlpha = 1;
+    ctx.strokeRect(Math.round(r.x) - 2, Math.round(r.y) - 2, Math.round(r.w) + 4, Math.round(r.h) + 4);
+    ctx.restore();
+    this.lambientRings.push({ ...r });
+  }
   private drawSurfaceContent(ctx: CanvasRenderingContext2D, W: number, H: number): void {
-    this.rects = []; this.covers = []; this.guideKeepOut = [];
+    this.rects = []; this.covers = []; this.guideKeepOut = []; this.lambientRings = [];
     // S61 — the arrival owns the WHOLE panel: no wallpaper, no taskbar, no
     // window chrome. A machine that is off or booting has no desktop yet, and
     // drawing one behind the boot text is the exact "already running" lie this
@@ -2604,19 +2669,14 @@ export class GraceQueueLite {
   /** ⚑ S425 (storyboard beat 9) — Look back: Kindredraft's page opens on her story as GracePlatform published it. The record is
    *  quiet while it is up (no guide, glow or music), and the phone holds its messages (her Notes come here, beat 10). */
   private openMemory(): void {
-    this.memoryCard = null; this.veraPage = 'record'; this.recordSent = false; this.memoryT = 0;
+    this.memoryCard = null; this.veraPage = 'record'; this.memoryT = 0;
     this.phone.bannersHidden = true;
     veraDay.recordOpened = true; veraDay.quiet = true;
     this.lambyGuide?.press('lg-x'); this.startPanel.close(); this.pauseOpen = false;
     this.bump();
   }
-  /** ⚑ S425 — the page turns to her own words as she sent them, the cuts struck through. ⚑ S434: on her press alone (See what you
-   *  wrote); the piece's own turn, once the published story had had its reading time, is retired (his "The automatic is 2026") */
-  private turnMemory(): void {
-    if (this.veraPage !== 'record' || this.recordSent) return;
-    this.recordSent = true; this.memoryT = 0;
-    this.bump();
-  }
+  /* (⚑ S439 — S425's turn of the page to her own words, `turnMemory`, and S434's press for it, See what you wrote (`memory-see`), are
+   *  retired: her story as published and her own words are on the one page (drawMemoryPage). 3a96a24b holds them.) */
   /** ⚑ S425 — Close on the memory page: back to the board. ⚑ S428 (UiB job 38 A2 row 6) — and a Notes notification on her phone (her
    *  Notes no longer open by themselves after a breath; she opens them, row 7). */
   private closeMemory(): void {
@@ -2662,7 +2722,7 @@ export class GraceQueueLite {
   }
   /** ⚑ S425 — the probes' handle on Act II (read-only) */
   get memoryState(): Record<string, unknown> {
-    return { card: this.memoryCard, declined: this.memoryDeclined, page: this.veraPage === 'record' ? (this.recordSent ? 'own' : 'published') : null,
+    return { card: this.memoryCard, declined: this.memoryDeclined, page: this.veraPage === 'record' ? 'both' : null,
       pageT: Math.round(this.memoryT * 10) / 10, stage: this.memoryStage, slide: 0, notes: this.phone.notesNow };
   }
 
@@ -2691,74 +2751,82 @@ export class GraceQueueLite {
     this.rects.unshift({ x: lx, y: by, w: lw, h: bh, id: 'memory-look' });
   }
 
-  /** ⚑ S425 (storyboard beat 9; 16-14) — KINDREDRAFT'S MEMORY PAGE, "Vera · 2014". First her story as GracePlatform published it (as
-   *  built), on its paper, and under it, small, the rule it was edited with (Lesson 1's); See what you wrote · Close. Turned, her
-   *  own words as she sent them, the cuts struck through in the same red as Renata's (S386's own cut, moved here from the end of
-   *  Lesson 1), ⚑ S426: on one paper in the middle (S425's left half, for the Handset Window coming over the right, is retired:
-   *  her Notes open in the window's own column, beside the page); then Close alone. The buttons sit at the left, never under the window. Felt reading: no guide, glow, audio or filing.
-   *  (S307's record — As published / As sent, the filed tag, the mentor's note, the footer, Next, Close record — is retired:
-   *  veraSurfaces `drawVeraArchive` at 76d0671d.) */
+  /** ⚑ S425 (storyboard beat 9; 16-14) — KINDREDRAFT'S MEMORY PAGE, "Vera · 2014". (S425: her story as GracePlatform published it,
+   *  then, turned, her own words as she sent them, the cuts struck through in the same red as Renata's (S386's own cut, moved here from
+   *  the end of Lesson 1); S426: on one paper in the middle; S434: turned only by her press, See what you wrote.) Felt reading: no
+   *  guide, glow, audio or filing. (S307's record — As published / As sent, the filed tag, the mentor's note, the footer, Next, Close
+   *  record — is retired: veraSurfaces `drawVeraArchive` at 76d0671d.)
+   *  ⚑ S439 (UiB job 41 B5; his call on the 28 Nov run, C15: "Maybe this doesn't need to be a two button. It could just be one panel …
+   *  so we can reduce the amount of clickings"; his "Yes to all three") — ONE PAGE: her story as published and her own words side by
+   *  side, each on its paper under a small label (`publishedLabel`, `ownLabel`): the published story on the left with the rule it was
+   *  edited with under it, her own words on the right with the platform's cuts struck through in red. See what you wrote is gone;
+   *  Close alone, on the page's right (S429 C4). Both papers the same height, the type as large as the page lets both fit (14 down to
+   *  11); a line is never cut. `memoryView` is the probes' handle on what was drawn. */
+  memoryView: { size: number; page: { x: number; y: number; w: number; h: number }; papers: { x: number; y: number; w: number; h: number }[];
+    lines: { t: string; paper: number; x0: number; x1: number; y0: number; y1: number }[]; labels: { t: string; x: number; y: number }[]; edited: { y0: number; y1: number }; close: { x: number; y: number; w: number; h: number } } | null = null;
   private drawMemoryPage(ctx: CanvasRenderingContext2D, a: aero.AeroContent): void {
-    const M = vera.memory, x = a.x + 12, w = a.w - 24;
+    const M = vera.memory as typeof vera.memory & { publishedLabel: string; ownLabel: string }, x = a.x + 12, w = a.w - 24;
     px(ctx, a.x, a.y, a.w, a.h, ERA3.sysBand);
     px(ctx, a.x, a.y, a.w, 39, ERA3.titleA);
     studioFont(ctx, 18, true); ctx.fillStyle = ERA3.titleText; ctx.fillText(vera.visual.archiveBrand, x, a.y + 7);
     studioFont(ctx, 13); const tw = Math.ceil(ctx.measureText(vera.visual.archiveTitle).width);
     ctx.fillText(vera.visual.archiveTitle, a.x + a.w - 12 - tw, a.y + 11);
-    const top = a.y + 54, bh = 28, by = a.y + a.h - bh - 4;
+    const top = a.y + 50, bh = 28, by = a.y + a.h - bh - 4;
     const paper = (px0: number, py0: number, pw: number, ph: number): void => {
       px(ctx, px0 + 2, py0 + 2, pw, ph, ERA3.glassEdge); px(ctx, px0, py0, pw, ph, ERA3.white); px(ctx, px0, py0, pw, 1, ERA3.glassEdge);
     };
-    let pw: number, px0: number, bottom: number;
-    if (!this.recordSent) {
-      // her story as it was published: one paper, in the middle, at a reading size
-      pw = Math.min(430, w - 16); px0 = a.x + Math.floor((a.w - pw) / 2);
-      studioFont(ctx, 14); const lines = wrapText(ctx, vera.record.publishedText, pw - 32);
-      const ph = 26 + lines.length * 21;
-      paper(px0, top, pw, ph);
-      ctx.fillStyle = ERA3.ink; lines.forEach((ln, i) => ctx.fillText(ln, px0 + 16, top + 14 + i * 21));
-      bottom = top + ph;
-    } else {
-      // her own words as she sent them, the cuts struck through — ⚑ S426 (his 24 Nov: "misaligned and on top of another layer"): on
-      //   one paper in the middle, at the published story's width, as the page's other face (S425 kept the page's right half for the
-      //   Handset Window coming over it; the window stays in its column now)
-      pw = Math.min(430, w - 16); px0 = a.x + Math.floor((a.w - pw) / 2);
-      const runs: TextRun[] = vera.ownCut.runs.map(r => ({ text: r.t, state: r.cut ? 'cut' : 'kept' }));
-      const room = by - 30 - top - 28;
-      let size = 15, lines: TextRun[][] = [];
-      for (; size >= 11; size--) { studioFont(ctx, size); lines = this.wrapRuns(ctx, runs, pw - 36); if (lines.length * (size + 6) <= room) break; }
-      const ph = 28 + lines.length * (size + 6);
-      paper(px0, top, pw, ph);
-      px(ctx, px0 + 12, top + 12, 3, ph - 24, ERA3.memberSpine);
-      lines.forEach((line, i) => {
-        let lx = px0 + 24; const ly = top + 14 + i * (size + 6);
-        for (const part of line) {
-          const tw2 = ctx.measureText(part.text).width;
-          ctx.fillStyle = part.state === 'cut' ? ERA3.alarm : ERA3.ink;
-          ctx.fillText(part.text, lx, ly);
-          if (part.state === 'cut') {   // the strike starts at the word, not at the space before it
-            const lead = ctx.measureText(part.text.match(/^\s*/)?.[0] ?? '').width;
-            px(ctx, Math.round(lx + lead), ly + Math.round(size / 2), Math.round(tw2 - lead), 1, ERA3.alarm);
-          }
-          lx += tw2;
+    // the two papers, side by side in the page's width: the published story left, her own words right
+    const GAP = 14, LABEL = 19, EDIT_STEP = 14;
+    const pw = Math.floor((Math.min(w, 600 + GAP) - GAP) / 2), px0 = a.x + Math.floor((a.w - (2 * pw + GAP)) / 2), px1 = px0 + pw + GAP;
+    studioFont(ctx, 11); const edited = wrapText(ctx, M.editedWith, pw);
+    const py = top + LABEL, room = by - 8 - (8 + edited.length * EDIT_STEP) - py;
+    const runs: TextRun[] = vera.ownCut.runs.map(r => ({ text: r.t, state: r.cut ? 'cut' : 'kept' }));
+    let size = 14, pub: string[] = [], own: TextRun[][] = [], ph = 0;
+    const lay = (sz: number): void => {
+      studioFont(ctx, sz); pub = wrapText(ctx, vera.record.publishedText, pw - 28); own = this.wrapRuns(ctx, runs, pw - 36);
+      ph = 24 + Math.max(pub.length, own.length) * (sz + 6);
+    };
+    for (; size > 11; size--) { lay(size); if (ph <= room) break; }
+    if (size === 11) lay(11);
+    const step = size + 6;
+    const lines: { t: string; paper: number; x0: number; x1: number; y0: number; y1: number }[] = [];
+    // the labels over the papers, small, in the page's own grey
+    studioFont(ctx, 11, true); ctx.fillStyle = ERA3.greyDk;
+    ctx.fillText(M.publishedLabel, px0, top); ctx.fillText(M.ownLabel, px1, top);
+    paper(px0, py, pw, ph); paper(px1, py, pw, ph);
+    // her story as GracePlatform published it
+    studioFont(ctx, size); ctx.fillStyle = ERA3.ink;
+    pub.forEach((ln, i) => {
+      const ly = py + 12 + i * step; ctx.fillText(ln, px0 + 14, ly);
+      lines.push({ t: ln, paper: 0, x0: px0 + 14, x1: Math.round(px0 + 14 + ctx.measureText(ln).width), y0: ly, y1: ly + size + 3 });
+    });
+    // her own words as she sent them, the platform's cuts struck through in red
+    px(ctx, px1 + 12, py + 12, 3, ph - 24, ERA3.memberSpine);
+    own.forEach((line, i) => {
+      let lx = px1 + 24; const ly = py + 12 + i * step;
+      for (const part of line) {
+        const tw2 = ctx.measureText(part.text).width;
+        ctx.fillStyle = part.state === 'cut' ? ERA3.alarm : ERA3.ink;
+        ctx.fillText(part.text, lx, ly);
+        if (part.state === 'cut') {   // the strike starts at the word, not at the space before it
+          const lead = ctx.measureText(part.text.match(/^\s*/)?.[0] ?? '').width;
+          px(ctx, Math.round(lx + lead), ly + Math.round(size / 2), Math.round(tw2 - lead), 1, ERA3.alarm);
         }
-      });
-      bottom = top + ph;
-    }
+        lx += tw2;
+      }
+      lines.push({ t: line.map((p) => p.text).join(''), paper: 1, x0: px1 + 24, x1: Math.round(lx), y0: ly, y1: ly + size + 3 });
+    });
+    // under the published story, small: the rule it was edited with (Lesson 1's)
     studioFont(ctx, 11); ctx.fillStyle = ERA3.greyDk;
-    wrapText(ctx, M.editedWith, pw).forEach((ln, i) => ctx.fillText(ln, px0, bottom + 10 + i * 15));
-    // her two presses: See what you wrote at the page's left, until the page has turned; Close at the page's RIGHT in both states
-    //   (⚑ S429, UiB job 38 C4; his 26 Nov: "the button should be on the right side and not on the left": it slid into See's place
-    //   on the left when the page turned)
+    const ey = py + ph + 8;
+    edited.forEach((ln, i) => ctx.fillText(ln, px0, ey + i * EDIT_STEP));
+    // Close, alone, at the page's right (⚑ S429 C4; his 26 Nov: "the button should be on the right side and not on the left")
     studioFont(ctx, 12);
-    if (!this.recordSent) {
-      const sw = Math.ceil(ctx.measureText(M.see).width) + 30;
-      aero.button(ctx, x, by, sw, bh, M.see, { primary: true, size: 12 });
-      this.rects.push({ x, y: by, w: sw, h: bh, id: 'memory-see' });
-    }
     const cw = Math.ceil(ctx.measureText(M.close).width) + 34, bx = x + w - cw;
-    aero.button(ctx, bx, by, cw, bh, M.close, { primary: this.recordSent, size: 12 });
+    aero.button(ctx, bx, by, cw, bh, M.close, { primary: true, size: 12 });
     this.rects.push({ x: bx, y: by, w: cw, h: bh, id: 'memory-close' });
+    this.memoryView = { size, page: { x: a.x, y: a.y, w: a.w, h: a.h }, papers: [{ x: px0, y: py, w: pw, h: ph }, { x: px1, y: py, w: pw, h: ph }], lines,
+      labels: [{ t: M.publishedLabel, x: px0, y: top }, { t: M.ownLabel, x: px1, y: top }], edited: { y0: ey, y1: ey + edited.length * EDIT_STEP }, close: { x: bx, y: by, w: cw, h: bh } };
     // the evening still comes: the campaign kit's pop-in, over the still page (Act III's first beat, as built)
     if (this.kitPopin) this.drawKitPopin(ctx, a);
   }
@@ -3024,7 +3092,7 @@ export class GraceQueueLite {
    * lesson is lit. Measured with `y` null, drawn with a `y`.
    */
   private weekCard(ctx: CanvasRenderingContext2D, c: aero.AeroContent, y: number | null): number {
-    const P = pauseWords('e3') as unknown as { title: string; weekLead: string; weekLeadAgain: string; begin: string; close: string };
+    const P = pauseWords('e3') as unknown as { title: string; weekLead: string; weekLeadAgain: string; begin: string; beginStep?: string; close: string };
     const lines = (pauseCopy.pause.e3 as unknown as { week: string[] }).week;
     const PAD = 12, BW = 96, BH = 28;
     const bodyW = c.w - PAD * 2 - BW - 14;
@@ -3055,9 +3123,11 @@ export class GraceQueueLite {
       px(ctx, x + PAD + 2, ty + Math.round(rowLead / 2) - 4, 5, 5, ERA3.accent);
       rs.forEach((r) => { ctx.fillStyle = ERA3.titleText; ctx.fillText(r, x + PAD + 14, ty); ty += rowLead; });
     });
-    const begin = this.litLessonIndex() >= 0;
+    const lit = this.litLessonIndex(), begin = lit >= 0;
     const bx = x + c.w - PAD - BW, by = y + Math.round((H - BH) / 2) + 1;
-    aero.button(ctx, bx, by, BW, BH, begin ? P.begin : P.close, { primary: true });
+    // ⚑ S438 (UiB job 41 B11; his run: Begin "jump[s] to it") — Begin names where it goes: the lit lesson's step ("Begin step 2")
+    const beginLabel = begin && P.beginStep ? P.beginStep.replace('{n}', String(lessonStep(this.tasks()[lit].id))) : P.begin;
+    aero.button(ctx, bx, by, BW, BH, begin ? beginLabel : P.close, { primary: true });
     this.rects.push({ x: bx, y: by, w: BW, h: BH, id: begin ? 'week-begin' : 'pause-close' });
     return H;
   }
@@ -3083,26 +3153,24 @@ export class GraceQueueLite {
       wrapText(ctx, para, CONTENT_W).forEach((ln) => { ctx.fillText(ln, cx, y); y += lead; });
       y += 6;
     }
-    // the tour's five things, numbered in its order
+    // the tour's five things, in its order (⚑ S438, UiB job 41 B11: no longer numbered — "four steps" and five numbers read as one
+    //   count; a blue mark like This week's rows)
     y += 6;
     setFont(ctx, 9); ctx.fillStyle = ERA3.greyDk; ctx.fillText(W.tourLabel, cx, y);
     y += kickerHeight() + 4;
     const n = W.parts.length, GAP = 5, chipW = Math.floor((CONTENT_W - GAP * (n - 1)) / n);
     setFont(ctx, 11);
     const labLead = Math.round(textPx(11, 'e3')) + 3;
-    const labs = W.parts.map((p) => wrapText(ctx, p, chipW - 27));
+    const labs = W.parts.map((p) => wrapText(ctx, p, chipW - 17));
     const chipH = Math.max(32, Math.max(...labs.map((l) => l.length)) * labLead + 12);
     W.parts.forEach((_, i) => {
       const x = cx + i * (chipW + GAP);
       px(ctx, x + 1, y + chipH, chipW, 2, ERA3.glassEdge);
       px(ctx, x, y, chipW, chipH, ERA3.white);
-      px(ctx, x + 5, y + Math.round(chipH / 2) - 7, 14, 14, ERA3.accent);
-      studioFont(ctx, 10, true); ctx.fillStyle = ERA3.white;
-      const num = String(i + 1), nw = ctx.measureText(num).width;
-      ctx.fillText(num, x + 12 - Math.round(nw / 2), y + Math.round(chipH / 2) - Math.round(textPx(10, 'e3') / 2) - 1);
+      px(ctx, x + 5, y + Math.round(chipH / 2) - 2, 5, 5, ERA3.accent);
       setFont(ctx, 11); ctx.fillStyle = ERA3.titleText;
       const top = y + Math.round((chipH - labs[i].length * labLead) / 2) + 1;
-      labs[i].forEach((ln, k) => ctx.fillText(ln, x + 24, top + k * labLead));
+      labs[i].forEach((ln, k) => ctx.fillText(ln, x + 14, top + k * labLead));
     });
     const bw = 220, bh = 40, bx = cx, by = c.y + c.h - bh - 16;
     aero.button(ctx, bx, by, bw, bh, W.button, { primary: true, size: 15 });
@@ -3185,10 +3253,11 @@ export class GraceQueueLite {
     drawNowRow(ctx, nowX, rowY, nowW, lessonNow(id, moment), rowH);
     return { rowY, rowH, top: rowY + rowH + 4 };
   }
-  /** ⚑ S433 — Lesson 1's moment, for its NOW line: Lambient showing the first rule, a cut being made, her turn, the send, done */
+  /** ⚑ S433 — Lesson 1's moment, for its NOW line: Lambient showing the press (`show`, ⚑ S438: hers to make), a cut being made (and the
+   *  example's teaching line read), her turn, the send, done */
   private lessonOneMoment(): string {
-    if (this.watch || (!this.watchDone && !this.decisions.has(LESSON_FIRST) && !this.storyDone)) return 'watch';   // (its first frame too)
-    if (this.cutQueue.length) return 'cutting';
+    if (this.watch?.phase === 'show' || (!this.watch && !this.watchDone && !this.decisions.has(LESSON_FIRST) && !this.storyDone)) return 'show';   // (its first frame too)
+    if (this.cutQueue.length || this.watch) return 'cutting';
     if (this.storyDone) return this.editorSendPending ? 'send' : 'done';
     return 'turn';
   }
@@ -3283,8 +3352,10 @@ export class GraceQueueLite {
     const lesson = this.lessonState(t.id), li = LESSONS.indexOf(t.id);
     const note = lesson === 'lit' ? q.app.lessonLit : lesson === 'locked' ? q.app.lessonAfter.replace('{n}', String(li + 1))   // ⚑ S433: after step n (a lesson is step i + 2)
       : lesson === 'done' ? '' : t.id === 'testimony' ? polish.queueWaiting.replace('{n}', String(SUBMISSIONS.filter(sb => !this.subComplete(sb)).length)) : t.note;
-    setFont(ctx, 10); ctx.fillStyle = lesson === 'lit' ? ERA3.accent : ERA3.grey;
-    ctx.fillText(note, x + padX, y + thumbH + 29);
+    // ⚑ S438 (UiB job 41 B11; his run: "Where is it marked now? It says start here.") — the lit lesson is MARKED NOW, with the very tag
+    //   the tour promises and the lesson's page carries (trainingPanel drawNowRow): one word for both
+    if (lesson === 'lit') aero.tag(ctx, x + padX, y + thumbH + 28, note, ERA3.white, ERA3.accent);
+    else { setFont(ctx, 10); ctx.fillStyle = ERA3.grey; ctx.fillText(note, x + padX, y + thumbH + 29); }
     ctx.restore();
     // the lit lesson wears the platform's blue edge; a waiting one is veiled (its picture still shows what it holds)
     if (lesson === 'lit' && LESSONS.length) {
@@ -3479,12 +3550,13 @@ export class GraceQueueLite {
     const refs: string[] = [];
     return { need: Math.max(80, 32 + noteH + refs.length * REFS_LEAD + 4), copyW, note, refs };
   }
-  /** ⚑ S424 — Lambient's line while it shows the first rule: "Watch. I'll do the first one." until the word starts to change,
-   *  then the rule's teaching line (null when the lesson's watch is not running) */
+  /** ⚑ S424 — Lambient's line on the lesson's example. ⚑ S438: "Like this: press Apply." while it rings Apply (`show`; her refusal's
+   *  answer, from the shift's ladder, stands in its place), then, from her press, the rule's teaching line (null when the example is not
+   *  running) */
   private lessonNote(item: CorrectionDef): DeskNote | null {
     if (!this.watch || item.id !== LESSON_FIRST) return null;
-    const early = this.watch.phase === 'intro' || (this.watch.phase === 'cut' && this.cutNow()?.phase === 'mark');
-    return { line: (early ? item.watch : item.teach) ?? item.why, voice: 'lambient' };
+    if (this.watch.phase === 'show') return this.deskNote ? null : { line: item.show ?? item.why, voice: 'lambient' };
+    return { line: item.teach ?? item.why, voice: 'lambient' };
   }
   /** ⚑ S357fr / 16-4 (his headset, 20 Nov: "the image changed sizes … the zooms don't work for me. This needs to be
    *  stable") — Renata's film was sized against the band of the rule on screen, so every Apply (a new rule, a longer
@@ -3498,7 +3570,7 @@ export class GraceQueueLite {
     const refsN = 0;   // ⚑ S424 (call 6): no manual line, no verse
     for (const item of items) {
       studioFont(ctx, 11);
-      for (const l of [item.teach, item.watch]) if (l) noteH = Math.max(noteH, measureLambientNote(ctx, copyW, { line: l, voice: 'lambient' }));
+      for (const l of [item.teach, item.show]) if (l) noteH = Math.max(noteH, measureLambientNote(ctx, copyW, { line: l, voice: 'lambient' }));
       if (!item.teach) noteH = Math.max(noteH, wrapText(ctx, item.line ?? item.why, copyW).length * 14);
       REFUSAL.lines.forEach((line, i) => {
         const voice = i >= 3 ? 'admin' as const : 'lambient' as const;
@@ -3620,12 +3692,14 @@ export class GraceQueueLite {
         // the platform at work: no verb to press until the cut has been made and seen
         px(ctx, bx, by + 12, 160, 29, ERA3.sysBand); px(ctx, bx, by + 12, 3, 29, ERA3.alarm);
         studioFont(ctx, 12, true); ctx.fillStyle = ERA3.alarm; ctx.fillText(this.renataVideo().cutting ?? '', bx + 12, by + 19);
-      } else if (this.watch) {
-        // ⚑ S424 — Lambient is showing the first rule (before its cut, and while its teaching line is read): nothing to press
+      } else if (this.watch && this.watch.phase !== 'show') {
+        // ⚑ S424 — the example's teaching line is read (its cut made): nothing to press
       } else {
         aero.button(ctx, bx, by + 12, 76, 29, q.verbs.apply, { primary: true, size: 12 });
         aero.button(ctx, bx + 84, by + 12, 76, 29, q.verbs.skip, { size: 12 });
         this.rects.push({ x: bx, y: by + 12, w: 76, h: 29, id: 'apply' }, { x: bx + 84, y: by + 12, w: 76, h: 29, id: 'skip' });
+        // ⚑ S438 (UiB job 41 B4) — the lesson's example: Lambient rings the press its line names (Apply); she presses it
+        if (this.watch?.phase === 'show') this.lambientRing(ctx, { x: bx, y: by + 12, w: 76, h: 29, id: 'apply' });
       }
       studioFont(ctx, 9); ctx.fillStyle = ERA3.greyDk;
       wrapText(ctx, vera.provenance, 158).forEach((ln, i) => ctx.fillText(ln, bx, by + 52 + i * 11));
@@ -4263,14 +4337,13 @@ export class GraceQueueLite {
     const vh = this.rects.find(rr => hit(rr, x, y));
     if (vh?.id === 'welcome-next') { this.startMap.close(); this.welcomeNext(); return; }   // ⚑ S433 — the welcome's Next (and its Show me around)
     if (vh?.id === 'testimony-prev' || vh?.id === 'testimony-next') { this.submissionPage += vh.id === 'testimony-next' ? 1 : -1; this.bump(); return; }
-    // ⚑ S425 (Act II) — the memory: Look back, Not now (once; logged), See what you wrote, Close
+    // ⚑ S425 (Act II) — the memory: Look back, Not now (once; logged), Close (⚑ S439: See what you wrote is gone, one page)
     if (vh?.id === 'memory-look') { this.openMemory(); return; }
     if (vh?.id === 'memory-notnow') {
       this.memoryCard = null; this.memoryDeclined = true; this.memoryLeft = false;
       if (!ledger.records.includes('e3-memory-notnow')) ledger.records.push('e3-memory-notnow');
       this.bump(); return;
     }
-    if (vh?.id === 'memory-see') { this.turnMemory(); return; }
     if (vh?.id === 'memory-close') { this.closeMemory(); return; }
     if (vh?.id === 'kit-popin-open') { this.openKit(); return; }
     // (S332's Close record — Nuala earned on it, the kit pending — is retired at S425: Nuala's message lands after her Notes,
@@ -4344,7 +4417,7 @@ export class GraceQueueLite {
     if (r.id === 'update-accept') { this.installOffer(); return; }   // S227 — she confirms the platform's tool update (S425: no longer Kindredraft's)
     if (r.id.startsWith('task-')) { this.openTask(Number(r.id.slice(5))); return; }
     if (this.openSurface && this.openSurface.press(r.id)) { this.bump(); return; }
-    if (r.id === 'apply') { this.apply(); return; }
+    if (r.id === 'apply') { this.decide('applied'); return; }   // ⚑ S438 — her press (the example's too: the cut made in front of her)
     if (r.id === 'skip') { this.skip(); return; }
     if (r.id === 'video') { this.togglePlay(); return; }
   }

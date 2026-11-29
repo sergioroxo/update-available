@@ -90,9 +90,10 @@ const nextPress = async () => {
     }
     if (s.job === 'places') return first('places-add', 'board-back');
     if (s.job === 'family') {
-      const f = await page.evaluate(() => { const f = window.__graceQueue().surfaces.get('family'); return { sel: f.sel, moved: !!f.lessonMoved, done: f.complete() }; });
+      const f = await page.evaluate(() => { const f = window.__graceQueue().surfaces.get('family'); return { sel: f.sel, moved: !!f.lessonMoved, done: f.complete(), ringed: f.ringed ?? null }; });
       if (f.done) return first('board-back');
-      if (!f.moved) return null;
+      // ⚑ S438 (UiB job 41 B4) — Lambient rings Maureen's reply and she presses it (before S438 Lambient sent it in its own time)
+      if (!f.moved) return f.ringed ? first(f.ringed) : null;
       if (f.sel !== 1) return first('family-sel-1');
       return first('family-reply-r_grief');
     }

@@ -66,7 +66,9 @@ interface XrBeside { side: 'left' | 'right'; eyeDeg: [number, number]; marginDeg
 /** ⚑ S435 — on a phone or a tablet, where the brought set stands beside its monitor and how the view meets it (data/room/teaching_tvs.json
  *  `touchBeside`): the side, its depth as a share of the monitor's, the gap between its inner ear and the monitor's glass, the view's
  *  side margin and its top row (degrees), its largest scale, and the conducted turn's pace (seconds a degree, its floor and ceiling) */
-interface TouchBeside { side: 'left' | 'right'; depth: number; gapDeg: number; marginDeg: number; bothMarginDeg: number; rowDeg: number; maxK: number; secondsPerDeg: number; minSeconds: number; maxSeconds: number }
+interface TouchBeside { side: 'left' | 'right'; depth: number; gapDeg: number; marginDeg: number; bothMarginDeg: number; rowDeg: number; maxK: number; secondsPerDeg: number; minSeconds: number; maxSeconds: number;
+  /** ⚑ S439 — 'taken': the set this many times the size that held it whole, its ears and tuft past the view's edges (the glass and the keys whole) */
+  passK?: number }
 const SPECS = (tvData as unknown as { tvs: Record<TapeId, TvSpec> }).tvs;
 const HELD = (tvData as unknown as { held: { xrDist: number; pictureDeg: number; flatFill: number; phoneFill: number; flatMaxW: number; liftBase: number; liftPerMetre: number; liftMax: number; clearance: number; glowRest: number; glowHeld: number; xrKey: number; besideGlassOfMonitor: number; besideTurnMaxDeg: number } }).held;
 const BAR = (tvData as unknown as { bar: { captionCap: number; marginCap: number; floorDeg: number; floorPxComputer: number; floorPxPhone: number; baseH: number; maxH: number; pad: number; gap: number; lineK: number } }).bar;
@@ -132,7 +134,9 @@ type BesidePlan = { root: pc.Vec3; rot: pc.Quat; k: number; band: string; dist: 
   turn: number; look: { yaw: number; pitch: number } | null;
   /** ⚑ S435 — a phone or a tablet: 'both' (this shape holds the set at the computer's size beside the whole monitor: `look` frames
    *  both) or 'taken' (it cannot: `look` is the view centred on the set, and the view is taken there); and the way to the monitor */
-  how?: 'both' | 'taken'; monitorLook?: { yaw: number; pitch: number } };
+  how?: 'both' | 'taken'; monitorLook?: { yaw: number; pitch: number };
+  /** ⚑ S439 — 'taken': the scale at which the whole set (ears and tuft) fitted the view, and whether the set now passes its edges */
+  kWhole?: number; past?: boolean };
 /** `ended` = at the tape's own end. ⚑ S396 — his 16 Nov "Play it all": there is no Part 1 stop any more (the `partOne` state
  *  is gone); the tape plays to its end unless the visitor pauses it, sets it down or the story moves on */
 export type TvState = 'off' | 'leader' | 'loading' | 'playing' | 'paused' | 'ended' | 'stopped' | 'error';
@@ -576,7 +580,7 @@ export class TeachingTv {
   /** ⚑ S424 — the monitor this set is brought beside (its spec's `beside`), resolved when it is needed; null: before the eye */
   besideMonitor: (() => pc.Entity | null) | null = null;
   /** ⚑ S424 — where it was last brought: which band of the view (for the probes and the stills) */
-  fitted: { band: string; k: number; turn?: number; glassOfMonitor?: number; headTurn?: number; how?: 'both' | 'taken' } | null = null;
+  fitted: { band: string; k: number; turn?: number; glassOfMonitor?: number; headTurn?: number; how?: 'both' | 'taken'; kWhole?: number; past?: boolean } | null = null;
   /**
    * ⚑ S424 (UiB job 35 Part D, Act I beat 5; 16-7, his 20 Nov: LambyVision "came to the eyes and played by itself, too close to
    * fit in view"; his 23 Nov call 7: "Yes, but not mandatory") — 2016'S SET, BROUGHT BESIDE THE MONITOR, WHOLE AND IN VIEW.
@@ -834,11 +838,17 @@ export class TeachingTv {
       const w = (x: number, y: number, z: number): pc.Vec3 => root.clone().add(rot.transformVector(new pc.Vec3(x * k, y * k, z * k)));
       const corners = [[B.min[0], B.min[1]], [B.max[0], B.min[1]], [B.max[0], B.max[1]], [B.min[0], B.max[1]]].map(([x, y]) => w(x, y, B.max[2]));
       const core = [[-BODY_HALF_W, B.min[1]], [BODY_HALF_W, B.min[1]], [BODY_HALF_W, B.max[1]], [-BODY_HALF_W, B.max[1]]].map(([x, y]) => w(x, y, B.max[2]));
+      // ⚑ S439 — what must stay whole when the set passes the view's edges: the glass (the slide or the picture, its source line under
+      //   the slide inside it) and the keys (⏻, ⏮, ▶, ❚❚, ⏭, ⏏), each key with its press's reach round it
+      const essentials = [
+        ...[[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => w(GLASS.cx + sx * GLASS.w / 2, GLASS.cy + sy * GLASS.h / 2, GLASS.z)),
+        ...KEY_POINTS.flatMap((kp) => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => w(kp.at[0] + sx * kp.r, kp.at[1] + sy * kp.r, kp.at[2])))
+      ];
       const pts = corners.map(azel);
       const gl = [azel(w(GLASS.cx - GLASS.w / 2, GLASS.cy, GLASS.z)), azel(w(GLASS.cx + GLASS.w / 2, GLASS.cy, GLASS.z))];
       // the inner ear: the two corners nearest the monitor
       const innerEar = corners.map((c, i) => ({ c, a: pts[i].az })).sort((a, b) => s < 0 ? b.a - a.a : a.a - b.a).slice(0, 2).map((o) => o.c);
-      return { root, rot, G, corners, core, innerEar, a0: Math.min(...pts.map((p) => p.az)), a1: Math.max(...pts.map((p) => p.az)), glassW: Math.abs(gl[1].az - gl[0].az) };
+      return { root, rot, G, corners, core, essentials, innerEar, a0: Math.min(...pts.map((p) => p.az)), a1: Math.max(...pts.map((p) => p.az)), glassW: Math.abs(gl[1].az - gl[0].az) };
     };
     /** at scale k, its inner side on `inner` (measured, not guessed) */
     const at = (k: number) => {
@@ -875,17 +885,32 @@ export class TeachingTv {
       for (const dp of [0, 1, -1, 2, -2, 3, -3]) for (const dy of [0, 1, -1, 2, -2]) if (holds(yaw + dy, pitch + dp, pts)) return { yaw: yaw + dy, pitch: pitch + dp };
       return null;
     };
-    const plan = (P: ReturnType<typeof at>, k: number, how: 'both' | 'taken', look: { yaw: number; pitch: number }): BesidePlan => ({
+    const plan = (P: ReturnType<typeof at>, k: number, how: 'both' | 'taken', look: { yaw: number; pitch: number }, kWhole?: number): BesidePlan => ({
       root: P.root.clone(), rot: P.rot.clone(), k, band: X.side, dist: P.G.distance(E), eye: E, ratio: P.glassW / Math.max(1e-6, mR - mL), turn: 0,
-      look: { yaw: wrap(look.yaw), pitch: look.pitch }, how, monitorLook: { yaw: wrap(yawM), pitch: pitchM } });
+      look: { yaw: wrap(look.yaw), pitch: look.pitch }, how, monitorLook: { yaw: wrap(yawM), pitch: pitchM },
+      ...(kWhole !== undefined ? { kWhole, past: k > kWhole * 1.001 } : {}) });
+    /**
+     * ⚑ S439 (UiB job 41 A3; his "Yes to all three", job 40's call 3: "Letting its ears go past the screen's edges would make the picture
+     * about 1.5 times bigger again. Yes or no?") — TAKEN TO IT, THE SET MAY PASS THE VIEW'S EDGES. The size that holds the whole set (ears
+     * and tuft) is found as S435 found it (`kWhole`); then the set is made `passK` times that, as long as the glass (the slide or the
+     * picture, with the source line under the slide) and the keys stay whole inside the same margins, the device-look row clear; if
+     * they would not, the largest that keeps them whole. The view is centred on the glass and the keys; the ears and the tuft may leave
+     * it. The same rule on every shape that is taken to the set (an upright phone, a tablet either way): the shapes that frame both are
+     * unchanged, and so are the computer and the headset.
+     */
+    const taken = (kWhole: number, vWhole: { yaw: number; pitch: number }): BesidePlan => {
+      const pass = X.passK ?? 1;
+      for (let k = Math.min(X.maxK, kWhole * pass); k > kWhole * 1.001; k *= 0.98) { const P = at(k), v = centre(P.essentials); if (v) return plan(P, k, 'taken', v, kWhole); }
+      return plan(at(kWhole), kWhole, 'taken', vWhole, kWhole);
+    };
     // 'both': the computer's size beside the whole monitor, in one view
     tx = Math.tan(halfH - X.bothMarginDeg * D2R);
     const Pc = at(kc), both = [...Pc.core, ...Pc.innerEar, ...monitorPts], vb = centre(both);
     if (vb) return plan(Pc, kc, 'both', vb);
     tx = Math.tan(halfH - X.marginDeg * D2R);
     // 'taken': as large as the view holds once centred on it, never smaller than the computer's (unless even that will not fit)
-    for (let k = Math.max(kc, X.maxK); k >= kc * 0.999; k *= 0.97) { const P = at(k), v = centre(P.corners); if (v) return plan(P, k, 'taken', v); }
-    for (let k = kc * 0.97; k >= 0.1; k *= 0.97) { const P = at(k), v = centre(P.corners); if (v) return plan(P, k, 'taken', v); }
+    for (let k = Math.max(kc, X.maxK); k >= kc * 0.999; k *= 0.97) { const P = at(k), v = centre(P.corners); if (v) return taken(k, v); }
+    for (let k = kc * 0.97; k >= 0.1; k *= 0.97) { const P = at(k), v = centre(P.corners); if (v) return taken(k, v); }
     return null;
   }
   /** ⚑ S435 — a touch view's conducted turn: its seconds for this many degrees (the comfort law's pace, `touchBeside`) */
@@ -953,7 +978,7 @@ export class TeachingTv {
     this.path(E.clone());
     this.heldScale = plan.k; this.heldDist = plan.dist;
     this.pose = 'lifting'; this.liftT = 0; this.setDown = false;
-    this.beside = true; this.fitted = { band: plan.band, k: Math.round(plan.k * 1000) / 1000, turn: plan.turn, glassOfMonitor: Math.round(plan.ratio * 1000) / 1000, ...(plan.headTurn !== undefined ? { headTurn: plan.headTurn } : {}), ...(plan.how ? { how: plan.how } : {}) };
+    this.beside = true; this.fitted = { band: plan.band, k: Math.round(plan.k * 1000) / 1000, turn: plan.turn, glassOfMonitor: Math.round(plan.ratio * 1000) / 1000, ...(plan.headTurn !== undefined ? { headTurn: plan.headTurn } : {}), ...(plan.how ? { how: plan.how } : {}), ...(plan.kWhole !== undefined ? { kWhole: Math.round(plan.kWhole * 1000) / 1000, past: !!plan.past } : {}) };
     this.set.glow(HELD.glowHeld);
     liftToHeldLayer(this.set.root, xr);
     return true;
@@ -1563,6 +1588,9 @@ export interface TvHost {
   guidePress(id: string): void;
   /** ⚑ S431 — the offer was left unanswered for `offerHold`: the guide closes its balloon and logs the let-go */
   letGo?(tape: TapeId): void;
+  /** ⚑ S438 (UiB job 41 B7) — the words of the call when the moment's own words do not fit when it comes (2016's offer made after the
+   *  training, not after step 2); undefined: the era's call (teaching_tv.json `lamby.call`) */
+  callLine?(tape: TapeId): string | undefined;
   /** ⚑ S425 — a computer's look, turned (over about a second; her drag stays free) to this yaw and pitch, and where it is now.
    *  ⚑ S435 — with `how` (a phone or a tablet): the VIEW's facing, reached by the browser's conducted turn over `how.seconds`,
    *  composed with the device's own look; `facing` is then the view's own facing (the device's look included) */
@@ -1591,6 +1619,8 @@ class TvMoment {
   /** ⚑ S424 — how the offer ended: 'brought' (Bring it), 'declined' (Not now or ×), 'let-go' (left unanswered), 'unsaid' (the
    *  era's cap: it never showed); null while it has not ended */
   answer: 'brought' | 'declined' | 'let-go' | 'unsaid' | null = null;
+  /** ⚑ S438 — the words the call or offer was made with (null until it is made) */
+  said: string | null = null;
   get running(): boolean { return this.stage !== 'idle' && this.stage !== 'done'; }
   get calling(): boolean { return this.stage === 'call'; }
   takeNow(): void { if (this.stage === 'call') this.go = true; }
@@ -1613,7 +1643,8 @@ class TvMoment {
         this.tv.showLeader();
         if (this.offer) this.tv.planBeside(this.host.eye(), this.host.xr(), this.host.camera());
         this.host.announce(tape);
-        const call = W.lamby.call[TAPE_ERA[tape]];
+        const call = this.host.callLine?.(tape) ?? W.lamby.call[TAPE_ERA[tape]];
+        this.said = call ?? null;   // ⚑ S438 — which words it came with (the probes and the walk read it)
         if (call) this.host.call(tape, call);
         this.stage = 'call'; this.t = 0; this.go = false; this.callSeen = false; this.callClosedAt = -1; this.started = performance.now();
       }
@@ -1948,7 +1979,7 @@ export class TeachingTvs {
   debug() {
     const p = this.card.entity.getPosition();
     return { era: this.era, name: SET_NAME, holding: this.holding, watching: this.watching, deckPixels: deckPixels(),
-      moments: Object.fromEntries(TAPE_IDS.map((t) => [t, { stage: this.moments[t].stage, seconds: this.moments[t].seconds, callSeconds: this.moments[t].callSeconds, answer: this.moments[t].answer }])),
+      moments: Object.fromEntries(TAPE_IDS.map((t) => [t, { stage: this.moments[t].stage, seconds: this.moments[t].seconds, callSeconds: this.moments[t].callSeconds, answer: this.moments[t].answer, said: this.moments[t].said }])),
       call: { shown: this.card.shown, text: this.card.text, hits: this.card.hits.map((h) => ({ ...h })), entity: this.card.entity.name, cw: this.card.CW, ch: this.card.CH, at: [p.x, p.y, p.z], glass: this.glassOffer },
       tvs: TAPE_IDS.map((t) => this.tvs[t].debug()) };
   }

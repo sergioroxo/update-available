@@ -175,6 +175,12 @@ const DOOR = flag('door', 'vr') === 'here' ? 'here' : 'vr';
 const HEARTWOOD = flag('heartwood', 'bring') === 'notnow' ? 'notnow' : 'bring';
 /** ⚑ S428 — when the walk began holding Lesson 2 back for Lamby's Heartwood offer (--heartwood bring) */
 const heartwoodHold = { since: null };
+/** ⚑ S438 — when the walk began letting the board rest after the training for the offer that had not come */
+const heartwoodLate = { since: null };
+/* ⚑ S438 (UiB job 41 B7) — the offer can come in two places now: after step 2 (the Mentor's message read, the board at rest: the bring
+ *  walk holds Lesson 2 back up to 45 s for it, as before) and, if it has not come by then, at the first rest after the training (a walk
+ *  that goes straight on: the Not now walk). Either way the walk answers it (bring: Bring it; notnow: Not now) and its notes say WHERE
+ *  it met it (`heartwood.where`). */
 /** ⚑ S426 (UiB job 35 Part D, Act III beat 14; his 23 Nov call 4: "Vera can press \"Forward the link\" herself. — yes") —
  *  `--forward yes|no` (default no): "↪ Forward the link", her one act in the group while the forwards run. `yes`: pressed once
  *  (on the Handset Window, as a visitor presses it); `no`: never — the walk proves the update comes either way (storyboard §6).
@@ -235,7 +241,8 @@ const PREFER = [
   // ⚑ S426 — and her forward in the group (only ever a candidate with --forward yes: guidedAllows)
   // ⚑ S433 (UiB job 40) — and GracePlatform's welcome after Sign in: Show me around / Next on each card (`welcome-next`), the one
   //   press each of its steps waits for (Lambient's question inside it is answered by the /allow/ tier below)
-  /^vera-send$|^memory-look$|^memory-see$|^vera-kit-approve$|^vera-take-down$|^mirror:forward-link$|^welcome-next$/i,
+  // ⚑ S439 (UiB job 41 B5) — See what you wrote (`memory-see`) is gone: the memory page is one page; Look back, then Close
+  /^vera-send$|^memory-look$|^vera-kit-approve$|^vera-take-down$|^mirror:forward-link$|^welcome-next$/i,
   /^vera-send-close$|^memory-close$|^vera-kit-close$/i,
   // ⚑ S245 — the opening film (96 s) is MANDATORY and has no Skip: Show me is the only way on, and the walker sits
   //   the whole film out (stallCap below; the scripted entrance waits for the step after it).
@@ -1058,6 +1065,13 @@ async function main() {
         heartwoodHold.since ??= Date.now();
         if (Date.now() - heartwoodHold.since < 45000) return false;
       }
+      // ⚑ S438 (UiB job 41 B7) — and if it has not come by the end of the training, it comes at the board's next rest: the walk lets the
+      //   board rest before opening the phone's next message, as a visitor who looks up does (at most 45 s), so both walks meet it
+      //   (bring: after step 2, as before; notnow: here, after the training)
+      if (chainPress && has('e3-job:family') && st.tv2016 === 'idle') {
+        heartwoodLate.since ??= Date.now();
+        if (Date.now() - heartwoodLate.since < 45000) return false;
+      }
       // ⚑ S426 — the kit: one choice (--kit), then Back to today
       if (id === 'vera-take-down' && KIT !== 'down') return false;
       if (id === 'vera-kit-approve' && KIT !== 'approve') return false;
@@ -1068,6 +1082,10 @@ async function main() {
       //   does not leave the lesson, play the film or pick a mother then (leaving Lesson 1 before Lambient's cut starts it over:
       //   the first walk of S424 pressed Back to Today and Lesson 1 again ~1,600 times)
       if (st.lessonWatch && /^board-back$|^video$|^family-sel-|^account-activity$|^start-menu$/.test(id)) return false;
+      // ⚑ S438 (UiB job 41 B4; his call: "I think we need to be the one to press it") — the lessons' examples: Lambient rings the press
+      //   (Lesson 1's Apply, the reply for Maureen) and the press is hers. The walk makes the one Lambient rings, as a visitor following it
+      //   does (never leaving the lesson, skipping, or another reply then; --refuse refuses it: Skip, Don't send a script)
+      if (st.lessonRing && !REFUSE && id !== st.lessonRing && /^apply$|^skip$|^family-reply-|^family-refuse$|^board-back$|^video$|^family-sel-|^account-activity$|^start-menu$/.test(id)) return false;
       // ⚑ S332 — the four jobs, in the board's order, each once (each finished job files `e3-job:<id>`)
       const JOBS = ['testimony', 'places', 'family', 'group'];
       const tm = /^task-(\d+)$/.exec(id);
@@ -1640,7 +1658,12 @@ async function main() {
       const offer = s.tvSet.card && s.targets.some((t) => t.surface === 'tvcall' && t.id === 'lg-later@call');
       const answer = offer && HEARTWOOD === 'notnow' ? 'lg-later@call' : 'lg-take@call';
       const yes = s.tvSet.card ? s.targets.find((t) => t.surface === 'tvcall' && t.id === answer) : null;
-      if (yes && offer && !heartwoodNoted) { heartwoodNoted = true; note('heartwood', { what: `Lambient's offer of Heartwood answered: ${HEARTWOOD === 'notnow' ? 'Not now' : 'Bring it'}`, era: s.era }); }
+      if (yes && offer && !heartwoodNoted) {
+        heartwoodNoted = true;
+        // ⚑ S438 — where it came: after step 2, or at the first rest after the training (it had not come)
+        const where = (s.ledList || []).includes('records:e3-job:family') ? 'after the training, at the board\'s rest (it had not come after step 2)' : 'after step 2 (the Mentor\'s message read, the board at rest)';
+        note('heartwood', { what: `Lambient's offer of Heartwood answered: ${HEARTWOOD === 'notnow' ? 'Not now' : 'Bring it'} — met ${where}`, where, words: s.tvSet.words ?? null, era: s.era });
+      }
       // ⚑ S424 — 2016's set arrives beside the monitor STOPPED on its label (▶ lit): the walker presses ▶ once (bring)
       const play = !s.tvSet.card && s.tvSet.held && !s.tvSet.playing && !s.tvSet.lifting && s.tvSet.state === 'leader' && HEARTWOOD === 'bring'
         ? s.targets.find((t) => t.surface === 'tvset' && t.id.startsWith('tv-play@')) : null;
