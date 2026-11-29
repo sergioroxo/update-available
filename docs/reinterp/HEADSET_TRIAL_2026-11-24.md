@@ -148,6 +148,16 @@ Not on the Mac's list (they follow the headset, not a phone):
 
 Job 41's own list, with your six questions: `HEADSET_CHECKLIST_JOB41_2026-11-28.md`.
 
+## Added by job 42 Part A (29 Nov): 2026's opening, L at the side
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-A5 2026: the opening on Next | the record's `a1:hello` to `a1:catchup`, and how long each card waited | good morning first; L asks to use your computer; you see L open, read and close each app; nothing moves until you press Next |
+| 42-A3 2026: Lamby, L's avatar | 2026 in the headset | a soft mint lamb, ears hanging, a tuft, no mouth; readable from the seat? its states? too cute? |
+| 42-A4 2026: the status item | any moment of Act I | Lamby and "L" at the right of the menu bar; L folds into it and comes back from it; no "Ask L for help" in the corner |
+
+Job 42 Part A's own list, with your four questions: `HEADSET_CHECKLIST_JOB42A_2026-11-29.md`.
+
 ## After
 
 1. I stop the recorder and make the report: `node tools/trial-report.mjs --out out/trial-2026-11-24 --voice "<your _clock.tsv>"`.
@@ -245,3 +255,21 @@ encourage patience" = `p_maureen` 22:11:04), so the report is built with `--voic
 - **Frame rate in VR:** median 82; 15 of 184 reads under 72; the lowest, 57–61, while the phone's game played
   (22:15:43–22:16:21), at only 54 draw calls (so the cost is the phone's redraw, not the draw count). Peak draws 74.
 - One console line, "Uncaught (in promise)", at 22:17:11, as he left VR.
+
+## Added by job 42 Part B (29 Nov): Second Thoughts, gentle, and its cursor's pause
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-B1 2026: Second Thoughts, gentle | the record's `a2:asked` and `a2:added` | its consent card in L's window (every switch on, one Add to L); the OS's own light look, a pale peach wash, its breath circle; the review as a card like the catch-up's, with the calm ring; no black, no yellow, no score, no stickers. Gentle enough? still menacing in what it does? |
+| 42-B2 2026: the cursor's pause | the record's `a2:junie` to `a2:takeover`; each step card's time on the glass | after each act its card waits, its soft cursor drifts to Next while Next fills, and it presses for you. Is the pause long enough to read the step in the headset? Too long? (each step waits its words at 2.5 a second + 3 s, never under 6 s, then 2.8 s of approach; only while it is in front of you) |
+| 42-B3 2026: Hold on | the record's `a2:hold` | Hold on beside Next stops its cursor for as long as you like; Carry on lets it go on; "Memory updated" files it. Easy to find with the trigger? |
+
+Job 42 Part B's own list, with your four questions: `HEADSET_CHECKLIST_JOB42B_2026-11-29.md`.
+
+## Added by job 42 Part G (29 Nov): 2026's desk
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-G1 2026: the desk | 2026 at the desk, from the seat's first look and a look down (any frame before Act I's first card) | the headset at the back left corner, beside the monitor, never in front of you or over the screen; a dark mouse at the keyboard's right; the desk lamp back at the back right corner, its bulb warm (it dims with the room while Second Thoughts works). Do all three read? Is the headset easy to point at, and to take with the grip, from where it stands? |
+
+Job 42 Part G's own list, with your two questions: `HEADSET_CHECKLIST_JOB42G_2026-11-29.md`.

@@ -594,6 +594,8 @@ export class E4Shell {
   }
   /** the monitor is a real screen in the room, so its presses are real presses */
   pressBrowser(x: number, y: number): boolean { return this.browser.handleClick(x, y); }
+  /** ⚑ S440 — the pointer over the monitor (the room's mouse ray): the browser shows its hover */
+  hoverBrowser(x: number, y: number): void { this.browser.hoverAt(x, y); }
 
   /** ⚑ ONE LINE AT A TIME, ON PRESS. Chips are the headset's grammar and the era
    *  spends three presses in total, so the laptop reads like every other notice

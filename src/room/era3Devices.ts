@@ -374,7 +374,18 @@ const PLACEMENT = {
      * ON ITS TOP (euler 0/270/0: facing up, its 0.15 m along the headset's width): the seat sees it 22°–25° down, ~18° right,
      * under the monitor's glass and inside the computer's frame. Its old face-on pose would sit 34° down, under the frame.
      */
-    pos: { x: 5.2, y: 0.9, z: 0.9 },
+    /**
+     * ⚑ S442 (UiB job 42 Part G; his headset, 28 Nov: "why is the headset now in front of me and why is there no lamp"; 29 Nov: "it
+     * removed the mouse and replaced it with the headset") — TO THE BACK LEFT CORNER OF THE DESK, BESIDE THE MONITOR, translated with
+     * its prop again: `e_headset` base (5.2, 0.76, 0.9) → (5.45, 0.76, 0.21), Δ (+0.25, 0, −0.69). The model turns 180° there (yaw
+     * 90 → 270: its visor body beside the monitor, its strap at the corner); its box, and the centre of its top where this light
+     * lies, are the same either way, so the light's size and euler stand. It still lies flat on its pad (S414: never lifted over the
+     * glass). From the seat it never covers the monitor's glass or L's window, in any look; it ends at z 0.355, short of the
+     * headset's ×1.2 monitor (xrGlass, which reaches z 0.362). Measured by tools/s442-desk-probe.mjs (BUILD_LOG S442). Everything
+     * that finds the headset reads this place: the press (`rayNear` below, `hitPlane`), job 41's grip (`visorRest`, app.ts `takes`),
+     * the frame's call, the walker's `(press) era4-visor`. Part C brings it to her face from here (`driveVisor`).
+     */
+    pos: { x: 5.45, y: 0.9, z: 0.21 },
     size: { w: 0.15, h: 0.075 },
     euler: { x: 0, y: 270, z: 0 }
   },
@@ -737,6 +748,9 @@ export interface Era3Devices {
    *  queue action) — never on a ticking clock, per Quest budget discipline. */
   tick(dt: number): void;
   hoverXr(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null): void;
+  /** ⚑ S440 (UiB job 42 Part A item 7) — the mouse over 2026's monitor: its controls show their hover (no hover in a headset:
+   *  there the ray's own outline is the hover) */
+  hoverMonitor(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null): void;
   /** era-gate the three screens (and fire the once-only arrival witness
    *  line the first time era reaches e3+). Call from driveMorph() and the
    *  ?era= review-jump path alongside the room's own era toggles.
@@ -1538,6 +1552,15 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     setHeadProvider(fn) { headFn = fn; },
     get visorRest() { return visor ? new pc.Vec3(visor.restPos.x, visor.restPos.y, visor.restPos.z) : null; },
     hoverXr(ray) { xrRay = ray; },
+    hoverMonitor(ray) {
+      const shell = e4Bridge()?.shell();
+      if (eraNow !== 'e4' || !shell || shell.stage !== 'closed') return;
+      const s = screens.find((sc) => sc.name === 'monitor');
+      if (!s || !s.entity.enabled) return;
+      const place = PLACEMENT.monitor;
+      const p = ray ? hitPlane(s.entity, place.size.w, place.size.h, s.logical.w, s.logical.h, ray) : null;
+      shell.hoverBrowser(p ? p.x : -100, p ? p.y : -100);
+    },
     tick(dt: number): void {
       // S76: the last update's own frames — see `drawWorkstation`
       // ⚑ S437 (UiB job 41 B3; his headset, 28 Nov: the notice and the terms at 49–61 fps, 44 draws) — only when its picture

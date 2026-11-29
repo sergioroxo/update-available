@@ -4172,7 +4172,7 @@
     ],
     [
      "Beats",
-     "18"
+     "19"
     ]
    ],
    "tabs": {
@@ -6177,33 +6177,45 @@
         "where": "Where: the monitor."
        },
        {
-        "label": "L reads your week",
+        "label": "Good morning",
         "opt": "",
-        "hint": "L has read your week and made you a card. Press an answer: either one goes on.",
+        "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on.",
         "where": "Where: the monitor."
        },
        {
-        "label": "Your messages",
+        "label": "Let L use your computer",
         "opt": "",
-        "hint": "L is reading your messages to you. Press ✦ on Dad's if you want to see what he wrote.",
+        "hint": "L asks to use your computer: Allow once, Always allow, or Not now. Any one goes on.",
         "where": "Where: the monitor."
        },
        {
-        "label": "Three doors",
+        "label": "The catch-up",
         "opt": "",
-        "hint": "L is opening your mail. Mum's email has a link to her course; it is yours to press, or not.",
+        "hint": "L shows its work, one card at a time. Press Next under each card; Back shows the one before.",
         "where": "Where: the monitor."
        },
        {
         "label": "Her search",
         "opt": "",
-        "hint": "L finishes last night's search for you. Press an answer to its offer.",
+        "hint": "L offers to finish last night's search. Press an answer.",
+        "where": "Where: the monitor."
+       },
+       {
+        "label": "L's present",
+        "opt": "",
+        "hint": "L made you a video for your birthday. Press Play: it runs for a minute.",
         "where": "Where: the monitor."
        },
        {
         "label": "Second Thoughts",
         "opt": "",
-        "hint": "Under the stories, the yellow card: ✚ Add to L, or Not now.",
+        "hint": "At the end of the video: Add Second Thoughts to L, or Not now.",
+        "where": "Where: the monitor."
+       },
+       {
+        "label": "Second Thoughts for L",
+        "opt": "",
+        "hint": "Second Thoughts asks to join L, every switch already on. Add to L goes on.",
         "where": "Where: the monitor."
        },
        {
@@ -6225,12 +6237,6 @@
         "where": "Where: the bed."
        },
        {
-        "label": "Made for her",
-        "opt": "",
-        "hint": "It made you a video. Press play: it runs for a minute.",
-        "where": "Where: the monitor."
-       },
-       {
         "label": "Her answer",
         "opt": "",
         "hint": "There is one answer under its words: hers. Press it.",
@@ -6245,7 +6251,7 @@
        {
         "label": "The headset",
         "opt": "",
-        "hint": "Put the headset on: press it, on the desk in front of you.",
+        "hint": "Put the headset on: press it, on the desk left of the screen.",
         "where": "Where: the headset on the desk."
        },
        {

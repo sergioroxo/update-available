@@ -4735,6 +4735,15 @@ export class DesktopOS {
         this.debugJump('e4Browser');
         this.e4?.browser.debugActs(4);
         break;
+      // ⚑ S440 (UiB job 42 Part A) — the catch-up's photos (and last night, and the digest's end), and L's present (the video)
+      case 'e4Act1Photos':
+        this.debugJump('e4Browser');
+        this.e4?.browser.debugActs(5);
+        break;
+      case 'e4Act1Video':
+        this.debugJump('e4Browser');
+        this.e4?.browser.debugActs(6);
+        break;
       // ⚑ S413 (UiB job 33 Part B) — Act II on the one screen, from each of its beats (Act I laid into the chat)
       case 'e4Act2':
         this.debugJump('e4Browser');

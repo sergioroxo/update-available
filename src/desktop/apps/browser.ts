@@ -1,5 +1,5 @@
 import { readHold } from '../readHold';
-import { drawLambyGuide, drawGuidePointer, type GuidePaint } from './lambyGuideDraw';
+import { drawLambyGuide, drawGuidePointer, guideButtons, guideBalloonShown, type GuidePaint } from './lambyGuideDraw';
 import type { LambyGuide } from '../../narrative/lambyGuide';
 /**
  * ⚑ ERA 4'S SCREENS — 2026 v3, "the pressure" (S321, 7 Nov 2026).
@@ -63,14 +63,15 @@ import closeMessage from '../../../data/strings/close_message.json';
 import tvWords from '../../../data/strings/teaching_tv.json';
 import { voiceHeld, voiceWanted } from '../../state/voiceHold';
 import { E4Acts, type TvNow } from './e4Acts';
-import { actOne, wireActOne, layIn as layInActOne, type ActOneFrom } from './e4ActOne';
+import { actOne, wireActOne, layIn as layInActOne, ACT_ONE_ALL, type ActOneFrom } from './e4ActOne';
 import { actTwo, wireActTwo, type ActTwoFrom } from './e4ActTwo';
 import { actThree, wireActThree, layInActTwo, stopActThreeSound, type ActThreeFrom, type ActThreeHooks } from './e4ActThree';
 import { actFour, wireActFour, layInActThree, type ActFourFrom, type ActFourHooks } from './e4ActFour';
 import { setStreamLight } from '../../room/streamLight';
 import type { Door } from './shepherd';
 import { OS as OS_WORDS } from './lScreen';
-import { MENU_H, DOCK_H, DOCK_FOOT, APPS26, edgeRR, fillRR, softShadow, alpha, type App26 } from './desk26';
+import { MENU_H, APPS26, edgeRR, fillRR, type App26 } from './desk26';
+import { breathMark } from './brands26';
 import { OS26 } from '../theme/era4';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
@@ -231,6 +232,8 @@ export class E4Browser {
   /** ⚑ S413 (beat 6) — app.ts: Open it brings the console off the bed to her (heldDevice's grammar); and whether it is held */
   onConsole: (() => boolean) | null = null;
   consoleHeld: (() => boolean) | null = null;
+  /** ⚑ S441 (UiB job 42 Part B item 4) — app.ts: is this point of the monitor (u, v: 0…1) in view now (Second Thoughts' clock) */
+  inView: ((u: number, v: number) => boolean) | null = null;
   /** ⚑ S414 (Act III) — the shell (space.ts): is the headset on her face; the session dies in it (dark, set back on the desk);
    *  and the acts are over (Junie's "i know. come in."): the stream begins */
   headsetWorn: (() => boolean) | null = null;
@@ -406,7 +409,8 @@ export class E4Browser {
     return this.startMap.active || !this.pressable || this.phase !== 'open' || !!this.idleOrb || this.mode === 'game'
       || this.messenger.felt || this.enquiryOpen || this.draftLive
       || (this.step === 'acts' && (this.acts.feltNow || this.acts.screen.originalShown))   // S412: a person's words on the glass
-      || (this.step === 'acts' && (this.acts.respite || this.acts.stream.on));   // S415: the stream (respite) and the dark after it
+      || (this.step === 'acts' && (this.acts.respite || this.acts.stream.on))   // S415: the stream (respite) and the dark after it
+      || (this.step === 'acts' && this.acts.stepWait);   // ⚑ S441: a step of Second Thoughts' waits on its own clock (it moves by itself)
   }
   // ⚑ S370 — and while the clip owns the page (its narrator is the voice; one voice at a time): its 58 s now outlast the
   //   guide's 50 s tip, which would otherwise pop over the end slate
@@ -506,9 +510,16 @@ export class E4Browser {
   scrollAt(x: number | null, y: number | null, dy: number): boolean {
     // ⚑ S412 — the AI's conversation scrolls back (26-14: let him scroll the chat)
     if (this.step === 'acts') {
-      if (x !== null && y !== null && !this.acts.screen.chatAt(x, y, this.actsH)) return false;
-      if (this.acts.screen.scrollChat(dy)) { this.lambyGuide?.activity(); this.version++; }
-      return this.acts.screen.chatScrolls;
+      // ⚑ S440 — her world's page scrolls (a long article, the search's results) under the point, or, with no point (the
+      //   headset's stick), whichever scrolls: the page first, then L's conversation
+      const scr = this.acts.screen;
+      if (x !== null && y !== null ? scr.pageAt(x, y) : scr.pageScrolls) {
+        if (scr.scrollPage(dy)) { this.lambyGuide?.activity(); this.version++; }
+        return scr.pageScrolls;
+      }
+      if (x !== null && y !== null && !scr.chatAt(x, y, this.actsH)) return false;
+      if (scr.scrollChat(dy)) { this.lambyGuide?.activity(); this.version++; }
+      return scr.chatScrolls;
     }
     const L = this.lay;
     if (!L || this.phase !== 'open' && !e4Has('terminated')) return false;
@@ -532,7 +543,7 @@ export class E4Browser {
   }
   /** is this monitor point on something that scrolls (a drag that starts here scrolls instead of turning) */
   scrollsAt(x: number, y: number): boolean {
-    if (this.step === 'acts') return this.acts.screen.chatAt(x, y, this.actsH) && this.acts.screen.chatScrolls;
+    if (this.step === 'acts') return (this.acts.screen.pageAt(x, y) && this.acts.screen.pageScrolls) || (this.acts.screen.chatAt(x, y, this.actsH) && this.acts.screen.chatScrolls);
     const L = this.lay;
     this.scrollGrab = !L ? null : inside(x, y, L.k) ? (this.messenger.canScroll ? 'kettle' : null) : this.mailScrollsAt(x, y) ? 'mail' : null;
     return this.scrollGrab !== null;
@@ -825,6 +836,11 @@ export class E4Browser {
     a.stream.reset(); a.respite = false; a.screen.cover = null; wireActFour(a);
     setStreamLight(null);
     a.bringTv = () => this.onHedge?.() ?? false;
+    // ⚑ S441 (UiB job 42 Part B item 4) — Second Thoughts' story clock counts only while its step is in view (the room answers)
+    a.viewHook = (u, v) => this.inView?.(u, v) ?? true;
+    // ⚑ S440 (UiB job 42 Part A item 2) — help she asks for comes from L's own window (its Help chip) and from its status item:
+    //   both are the guide's request (lambyGuide.press('lg-tray')); its answer is drawn in L's conversation
+    a.screen.onHelp = () => { this.nowLine = null; this.waitNow = false; this.lambyGuide?.activity(); this.lambyGuide?.press('lg-tray'); this.version++; };
     this.go('acts');
     this.actsHanded = false;
     const self = this;
@@ -842,7 +858,7 @@ export class E4Browser {
       let choice: 'add' | 'notnow' = 'add';
       if (four) {
         // ⚑ S415 (review only) — Act IV from one of its beats: Acts I–III laid in as beat 10 leaves them
-        layInActOne(a, 5); layInActTwo(a); layInActThree(a);
+        layInActOne(a, ACT_ONE_ALL); layInActTwo(a); layInActThree(a);
         self.actsDone = true;
         yield* actFour(a, hooks4, four);
         a.done = true;
@@ -850,10 +866,10 @@ export class E4Browser {
         self.onActsDone?.();
         return;
       }
-      if (three) { layInActOne(a, 5); layInActTwo(a); }
+      if (three) { layInActOne(a, ACT_ONE_ALL); layInActTwo(a); }
       else {
         if (!two) choice = yield* actOne(a, { tvBusy: () => { const t = self.tvNow?.(); return !!t && (t.watching || t.arriving); } }, from);
-        else layInActOne(a, 5);
+        else layInActOne(a, ACT_ONE_ALL);
         self.actsDone = true;
         yield* actTwo(a, { bringConsole: () => self.onConsole?.() ?? false, consoleHeld: () => self.consoleHeld?.() ?? false }, choice, two ?? 5);
       }
@@ -1503,6 +1519,15 @@ export class E4Browser {
     if (!pressable && this.startMap.active) this.startMap.close();
     const scr = this.acts.screen;
     scr.menuOpen = this.startMap.active;
+    // ⚑ S440 (UiB job 42 Part A item 2; his "I dont really like that lower right 'ask L for help' … quite blerg") — NO CORNER TRAY:
+    //   the guide's balloon is drawn in L's own conversation (lScreen `drawGuide`), with the same answers and the same ids, so its
+    //   laws hold as they were (just-in-time, ≤ 8 unasked in the era, never in felt or respite, dismissal works and is logged);
+    //   help she asks for is L's Help chip and its status item (`onHelp`)
+    const silentNow = this.guideSilent;
+    const gv = this.lambyGuide?.view;
+    scr.helpable = pressable && !!this.lambyGuide?.canRequest && !silentNow && !this.startMap.active && !this.acts.stream.on;
+    scr.guide = pressable && !silentNow && !this.startMap.active && !this.acts.stream.on && gv && guideBalloonShown(gv)
+      ? { text: gv.text ?? '', buttons: guideButtons(gv, this.hits, this.hits.map((h) => `press:${h.id}`)) } : null;
     this.hits = scr.draw(ctx, W, H, pressable).slice();
     const silent = this.guideSilent;
     if (pressable && !silent) {
@@ -1522,21 +1547,13 @@ export class E4Browser {
       const pr = scr.pageRect(W, H);
       this.drawMemoryCard(ctx, { b: { x: pr.x, w: pr.w, cx: pr.x, cy: pr.y, cw: pr.w, ch: pr.h, s: 1, lw: pr.w, lh: pr.h }, k: { x: 0, w: 0, cx: 0, cy: 0, cw: 0, ch: 0, s: 1, lw: 0, lh: 0 } }, pressable);
     }
-    // ⚑ S417 — THE GUIDE'S TRAY: "Ask L for help" and L's head, a frosted pill at the dock's level in the bottom-right corner
-    //   (the assistant button of the period's desktops). drawLambyGuide is handed a glass 5 px shorter so its head sits in it.
-    if (pressable && this.lambyGuide?.canRequest && !silent && !this.startMap.active) {
-      setFont(ctx, 11);
-      const ask = V.oneScreen.askL, aw = Math.ceil(ctx.measureText(ask).width);
-      const py = H - DOCK_FOOT - DOCK_H, px0 = W - 118 - aw, pw = W - 8 - px0;
-      softShadow(ctx, { x: px0, y: py, w: pw, h: DOCK_H }, 11, 0.7);
-      fillRR(ctx, px0, py, pw, DOCK_H, 11, alpha(OS26.dock, 0.62));
-      ctx.fillStyle = OS26.winInk; ctx.fillText(ask, W - 112 - aw, py + 8);
-      this.hits.push({ x: px0, y: py, w: pw - 70, h: DOCK_H, id: 'lg-tray' });
-      this.lambyGuidePaint = drawLambyGuide(ctx, 'e4', this.lambyGuide.view, this.hits, { w: W, h: H - 5 }, this.hits.map(h => `press:${h.id}`));
-    } else this.lambyGuidePaint = { rings: [], balloon: false };
+    // (S417's tray, "Ask L for help" with L's head in the lower-right corner, is retired: in git at 2beb00a4)
+    const gb = scr.guideBox;
+    this.lambyGuidePaint = { rings: [], balloon: !!scr.guide, box: gb ?? undefined };
     const view = this.lambyGuide?.view;
-    if (pressable && !silent && view && !view.hidden && (view.rung === 'show' || view.rung === 'file')) {
-      for (const r of this.hits.filter(h => view.targets.includes(h.id))) drawGuidePointer(ctx, r, { x: W - 24, y: H - 24 }, CHROME.accent, view.frame);
+    if (pressable && !silent && view && !view.hidden && (view.rung === 'show' || view.rung === 'file' || view.rung === 'start')) {
+      const from = gb ? { x: gb.x, y: Math.round(gb.y + gb.h / 2) } : { x: W - 24, y: H - 24 };
+      for (const r of this.hits.filter(h => view.targets.includes(h.id))) this.lambyGuidePaint.rings.push(drawGuidePointer(ctx, r, from, CHROME.accent, view.frame));
     }
     // ⚑ S417 — THE MENU (his "It is missing the Menu button btw"): the piece's Start menu, the same model as every era's
     //   (`buildStartModel(…, 'e4')`), in this OS's skin (StartMenuMap's e4 drawing), under the menu bar's Menu button. Open,
@@ -1559,11 +1576,12 @@ export class E4Browser {
     setFont(ctx, 11);
     const lw = Math.ceil(ctx.measureText(M.label ?? '').width), nw = Math.ceil(ctx.measureText(n).width) + 10;
     const w = 6 + 12 + 5 + lw + 6 + nw + 4, h = MENU_H - 6, x = right - w, y = 3;
-    // ⚑ S418 — Memory is Second Thoughts': on its yellow bar it is its own black and yellow
-    const st = this.acts.screen.desk.skin === 'secondThoughts' || this.acts.screen.desk.skin === 'shepherd';
+    // ⚑ S418 — Memory is Second Thoughts': on Shepherd Live™'s bar it is S418's black and yellow (Act III, Part C's)
+    // ⚑ S441 — on Second Thoughts' own (gentle) desktop it is the OS's light status item with its breath circle
+    const skin = this.acts.screen.desk.skin, st = skin === 'shepherd';
     const fill = st ? OS26.stInk : OS26.win, ink = st ? PLACE.sunHi : OS26.barInk, badge = st ? PLACE.sunHi : V3.primary, badgeInk = st ? OS26.stInk : V3.primaryInk;
     edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.stInk : OS26.barEdge, fill);
-    assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
+    if (skin === 'secondThoughts') breathMark(ctx, x + 11, y + h / 2, 12, this.acts.screen.slowStep); else assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
     ctx.fillStyle = ink; ctx.fillText(M.label ?? '', x + 22, y + 2);
     fillRR(ctx, x + 22 + lw + 5, y + 2, nw, h - 4, (h - 4) / 2, badge);
     ctx.fillStyle = badgeInk; ctx.fillText(n, x + 27 + lw + 5, y + 2);
@@ -3157,6 +3175,8 @@ export class E4Browser {
   // ── presses on the monitor ───────────────────────────────────────────────
   /** ⚑ S328 — a press on the MONITOR (its own coordinates): L's controls first (the balloon sits over both windows),
    *  then a title bar (enlarge), then Kettle's window, then the browser's page in its own coordinates. */
+  /** ⚑ S440 (UiB job 42 Part A item 7) — the pointer over the monitor (its own coordinates): what can be pressed shows a hover */
+  hoverAt(mx: number, my: number): void { if (this.step === 'acts' && this.phase === 'open' && this.acts.screen.hoverAt(mx, my)) this.version++; }
   handleClick(mx: number, my: number): boolean {
     const lg = this.hits.find(h => h.id.startsWith('lg-') && mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h);
     this.lambyGuide?.activity();

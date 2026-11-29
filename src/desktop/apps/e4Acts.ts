@@ -74,6 +74,21 @@ export class E4Acts {
   floor = false;
   /** the acts are over: the seam has been passed (Act I's last press) */
   done = false;
+  /** ⚑ S440 — her answer to L's "Let L use your computer?" was Always allow (Part B's "Second Thoughts will take care of approvals
+   *  for you" may read it) */
+  alwaysAllowed = false;
+  // ── ⚑ S441 (UiB job 42 Part B item 4) — Second Thoughts' story clock ──
+  /** the room's answer: is this point of the monitor (u, v: 0…1 across and down) in view — in the headset before the eye, on a
+   *  screen inside the camera's view — with nothing held before the eyes and the game menu shut (browser.ts → app.ts) */
+  viewHook: ((u: number, v: number) => boolean) | null = null;
+  /** a step of Second Thoughts' waits on its Next (its cursor's clock runs): the guide is silent (the act moves by itself) */
+  stepWait = false;
+  /** each step's measured pause (probes; memory only): its words, its pause, what was counted in view and out of it, how long it
+   *  was held, who pressed Next */
+  readonly stepLog: { id: string; words: number; reading: number; pause: number; counted: number; outOfView: number; held: number; by: 'cursor' | 'her'; wall: number }[] = [];
+  /** every press the AI's own cursor made (probes): the anchor it pressed and the beat */
+  readonly cursorLog: { id: string; beat: string }[] = [];
+  private lastAnchor = '';
   // ── the hooks the engine and the old browser give it ──
   /** bring the Lamby set off its shelf to the side of the screen (beat 3's link); false if it could not come */
   bringTv: (() => boolean) | null = null;
@@ -93,6 +108,7 @@ export class E4Acts {
   /** begin a script (Act I from its first beat, or a review jump into a later one) */
   start(script: Beat): void {
     this.gen = script; this.waitLeft = 0; this.waitFor = null; this.done = false;
+    this.stepWait = false;   // ⚑ S441 — a step left unfinished (a jump, the acts begun again) never keeps the guide silent
     this.step();
   }
   /** a page's own presses: return true when taken */
@@ -181,9 +197,21 @@ export class E4Acts {
     yield () => !!s.anchorOf(anchor);
     const r = s.anchorOf(anchor)!;
     s.moveCursor(r.x + Math.min(r.w * 0.5, 40), r.y + r.h * 0.5, seconds);
+    this.lastAnchor = anchor;
     yield () => s.cursorArrived;
   }
-  *click(): Beat { this.screen.clickCursor(); yield 0.35; }
+  *click(): Beat { this.screen.clickCursor(); this.cursorLog.push({ id: this.lastAnchor, beat: this.beat }); yield 0.35; }
+  /** ⚑ S441 — a point of the monitor is in view (no hook: yes) — and the Menu is not open over it */
+  viewAt(u: number, v: number): boolean {
+    if (this.screen.menuOpen) return false;
+    return this.viewHook ? this.viewHook(u, v) : true;
+  }
+  /** ⚑ S441 — the card at the foot of L's window is in view: the window open, the card drawn, its middle in view */
+  cardInView(): boolean {
+    const s = this.screen, b = s.cardBox, z = s.size;
+    if (s.lFolded || !b || z.w <= 0) return false;
+    return this.viewAt((b.x + b.w / 2) / z.w, (b.y + b.h / 2) / z.h);
+  }
   /** file a step on the 2026 record (memory only; the Close reads it) — once per id */
   file(id: string, outcome: 'read' | 'opened' | 'answered' | 'done' | 'residue', witness: string): void {
     if (ledger.e4Space.some((e) => e.id === id)) return;
