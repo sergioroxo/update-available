@@ -31,7 +31,8 @@ export type FaceEra = 'e1' | 'e2' | 'e3' | 'e4' | 'close';
 export const VENDORED = {
   bitmap: 'Fixedsys Excelsior',   // Era 1/2: the machine's own bitmap face, public domain (shipped S373)
   ui2016: 'Roboto',               // Era 3: the 2016 platform sans (Apache 2.0)
-  ui2026: 'Inter'                 // Era 4: the 2026 product sans (OFL)
+  ui2026: 'Inter',                // Era 4: the 2026 product sans (OFL)
+  news2026: 'Newsreader'          // ⚑ S440 — Era 4's news serif (OFL; Production Type), vendored so the Quest stops falling back
 } as const;
 
 const MONO_HEAVY = `"${VENDORED.bitmap}", "Lucida Console", Menlo, Consolas, "Courier New", monospace`;
@@ -65,7 +66,8 @@ export function fontsReady(timeoutMs = 6000): Promise<void> {
   const sample = 'AaBbQq 0123 — …';
   const wants = [`16px "${VENDORED.bitmap}"`, `bold 12px "${VENDORED.bitmap}"`,
     `400 12px "${VENDORED.ui2016}"`, `700 12px "${VENDORED.ui2016}"`,
-    `400 12px "${VENDORED.ui2026}"`, `600 12px "${VENDORED.ui2026}"`];
+    `400 12px "${VENDORED.ui2026}"`, `600 12px "${VENDORED.ui2026}"`,
+    `400 12px "${VENDORED.news2026}"`, `700 12px "${VENDORED.news2026}"`];
   const loads = Promise.all(wants.map((w) => fonts.load(w, sample).catch(() => []))).then(() => fonts.ready).then(() => undefined);
   return Promise.race([loads, new Promise<void>((r) => setTimeout(r, timeoutMs))]);
 }
@@ -123,5 +125,20 @@ export function sansFor(era: FaceEra): string { return era === 'e4' ? SANS_2026 
 /** ⚑ S321 — the system's own lines in 2026 (addresses, filings, timestamps, the clinic's reference): monospace, kept
  *  so the machine still sounds like a machine beside the bolder UI face. S374: 2026's floor in the headset. */
 export function monoFor(size: number): string { return `${textPx(size, 'e4')}px ${MONO_2016}`; }
-/** ⚑ S321 — a newspaper's masthead and headline (the simulated articles): the platform's serif. S374: 2026's floor. */
-export function newsFor(size: number, bold = true): string { return `${bold ? '700 ' : ''}${textPx(size, 'e4')}px Georgia, "Times New Roman", serif`; }
+/** ⚑ S321 — a newspaper's masthead and headline (the simulated articles): the platform's serif. S374: 2026's floor.
+ *  ⚑ S440 — the vendored news serif first (Newsreader, OFL): the Quest's browser no longer draws its own serif */
+const SERIF_2026 = `"${VENDORED.news2026}", Georgia, "Times New Roman", serif`;
+export function newsFor(size: number, bold = true): string { return `${bold ? '700' : '400'} ${textPx(size, 'e4')}px ${SERIF_2026}`; }
+
+/**
+ * ⚑ S440 (UiB job 42 Part A item 6; his 28 Nov: "doesn't read as a news article … no spacing of the text … doesn't read as a real
+ * layout"; RESEARCH_MOODBOARDS §0 causes 2–4) — 2026'S TYPE IN STEPS. The era's face at 600 for every size gave no level of text
+ * a way to stand out; the layouts S440 rebuilt (L's window, the search page, the articles) set their weights here instead: 400 to
+ * read, 600 for names and labels, the serif's 700 for headlines. And the step from one line to the next is taken from the size
+ * actually DRAWN (`lineStep`): in a headset the floor raises small type to 11 px, and a step fixed in the call (S374) left the
+ * raised lines crowding each other.
+ */
+export function sans26(size: number, weight: 400 | 600 = 400): string { return `${weight} ${textPx(size, 'e4')}px ${SANS_2026}`; }
+export function serif26(size: number, weight: 400 | 700 = 400): string { return `${weight} ${textPx(size, 'e4')}px ${SERIF_2026}`; }
+/** the step to the next line for text of `size` at `leading` (1.45–1.6 for reading text), from the size drawn */
+export function lineStep(size: number, leading = 1.5): number { return Math.round(textPx(size, 'e4') * leading); }

@@ -41,6 +41,29 @@ export function drawGuidePointer(ctx: CanvasRenderingContext2D, r: GuideHit, fro
   for (let n = 0; n < 4; n++) ui.px(ctx, tx - n, fy - dir * n, 2 * n + 1, 1, colour);
   return ring;
 }
+/** ⚑ S440 (UiB job 42 Part A item 2) — the balloon's answers, for whoever draws it (every era's balloon here; 2026's in L's own
+ *  conversation, lScreen.ts `drawGuide`): the same rungs, the same words, the same ids, so dismissal works and is logged the same */
+export function guideButtons(state: GuideView, hits: GuideHit[], remoteActions: string[] = []): [string, string][] {
+  const offerHere = state.rung === 'tvcall' && OFFER_ERAS.has(state.era);
+  const pointing = state.rung === 'show' || state.rung === 'start' || state.rung === 'file';
+  if (state.text === copy.ui.nothing || state.text === decisions.helper.map || state.rung === 'asked') return [['lg-ok', copy.ui.ok]];   // ⚑ S428: an asked line
+  if (offerHere) return [['lg-take', OFFER_WORDS.yes], ['lg-later', OFFER_WORDS.no]];   // ⚑ S431: the set's offer (teaching_tv.json lamby.offer)
+  if (state.rung === 'personalise') return [['lg-take', copy.form.yes], ['lg-later', copy.form.no]];
+  if (state.rung === 'form') return [['lg-take', copy.form.yes], ['lg-later', copy.form.no]];
+  if (state.rung === 'root') return [['lg-take', copy.root.yes], ['lg-later', copy.form.no]];
+  if (state.rung === 'choice') return [['lg-take', copy.choice.releaseYes], ['lg-alt', copy.choice.formYes], ['lg-later', copy.form.no]];   // ⚑ S362 / H33: two answers + No thanks
+  if (state.rung === 'harbor') return [['lg-take', copy.harbor.yes], ['lg-later', copy.form.no]];   // S345
+  if (state.rung === 'message') return [['lg-take', copy.message.yes], ['lg-later', copy.form.no]];   // S408 / 03-13
+  if (state.rung === 'remind') return [...(state.act ? [['lg-take', copy.remind.yes] as [string, string]] : []), ['lg-ok', copy.ui.ok]];   // S408 / 03-19
+  if (pointing) return [...(state.act && (!state.act.startsWith('press:') || hits.some(h => h.id === state.act?.slice(6)) || remoteActions.includes(state.act)) ? [['lg-take', copy.ui.take] as [string, string]] : []), ['lg-ok', copy.ui.ok]];
+  return [...(state.targets.length || state.beat !== 'cut' ? [['lg-show', copy.ui.show] as [string, string]] : []), ['lg-later', copy.ui.later]];
+}
+/** ⚑ S440 — the balloon is drawn (a line to say, not hidden, and not the set's own call, which its card says) */
+export function guideBalloonShown(state: GuideView): boolean {
+  if (state.hidden || !state.text) return false;
+  const offerHere = state.rung === 'tvcall' && OFFER_ERAS.has(state.era);
+  return !(state.rung === 'tv' || (state.rung === 'tvcall' && !offerHere));
+}
 /** S271 (his 31 Oct: "plenty of multiple lambies that need to be fixed") — in a headset Lamby steps OUT of the
  *  screen into the room (VR-05); while he is out there, the balloon on the glass is drawn without him */
 export const guideBody = { inRoom: false };
@@ -207,18 +230,7 @@ export function drawLambyGuide(ctx: CanvasRenderingContext2D, skin: GuideEra, st
   said.forEach((line, i) => ctx.fillText(line, textX, y + 14 + i * 15));
   ui.setFont(ctx, 11); ctx.fillText(copy.ui.close, x + w - 16, y + 5);
   hits.push({ id: 'lg-x', x: x + w - 23, y: y + 2, w: 21, h: 20 });
-  let buttons: [string, string][];
-  if (state.text === copy.ui.nothing || state.text === decisions.helper.map || state.rung === 'asked') buttons = [['lg-ok', copy.ui.ok]];   // ⚑ S428: an asked line
-  else if (offerHere) buttons = [['lg-take', OFFER_WORDS.yes], ['lg-later', OFFER_WORDS.no]];   // ⚑ S431: the set's offer (teaching_tv.json lamby.offer)
-  else if (state.rung === 'personalise') buttons = [['lg-take', copy.form.yes], ['lg-later', copy.form.no]];
-  else if (state.rung === 'form') buttons = [['lg-take', copy.form.yes], ['lg-later', copy.form.no]];
-  else if (state.rung === 'root') buttons = [['lg-take', copy.root.yes], ['lg-later', copy.form.no]];
-  else if (state.rung === 'choice') buttons = [['lg-take', copy.choice.releaseYes], ['lg-alt', copy.choice.formYes], ['lg-later', copy.form.no]];   // ⚑ S362 / H33: two answers + No thanks
-  else if (state.rung === 'harbor') buttons = [['lg-take', copy.harbor.yes], ['lg-later', copy.form.no]];   // S345
-  else if (state.rung === 'message') buttons = [['lg-take', copy.message.yes], ['lg-later', copy.form.no]];   // S408 / 03-13
-  else if (state.rung === 'remind') buttons = [...(state.act ? [['lg-take', copy.remind.yes] as [string, string]] : []), ['lg-ok', copy.ui.ok]];   // S408 / 03-19
-  else if (pointing) buttons = [...(state.act && (!state.act.startsWith('press:') || hits.some(h => h.id === state.act?.slice(6)) || remoteActions.includes(state.act)) ? [['lg-take', copy.ui.take] as [string, string]] : []), ['lg-ok', copy.ui.ok]];
-  else buttons = [...(state.targets.length || state.beat !== 'cut' ? [['lg-show', copy.ui.show] as [string, string]] : []), ['lg-later', copy.ui.later]];
+  const buttons = guideButtons(state, hits, remoteActions);
   let bx = x + 12;
   buttons.forEach(([id, label], i) => {
     ui.setFont(ctx, 10); const bw = Math.ceil(ctx.measureText(label).width) + 18, by = y + h - 29;

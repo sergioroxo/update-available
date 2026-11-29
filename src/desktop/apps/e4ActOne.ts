@@ -1,37 +1,38 @@
 /**
- * ⚑ S412 (UiB job 33 Part A) — ACT I · L: WHAT AI ALREADY DOES. Beats 1–4 of draft 3
- * (docs/reinterp/STORYBOARD_2026_BEATS_v3_2026-11-21.md §4; his answers in §8; job 33's Part A).
+ * ⚑ S412 (UiB job 33 Part A) — ACT I · L: WHAT AI ALREADY DOES. ⚑ S440 (UiB job 42 Part A; his headset run of 28 Nov, points
+ * 29–35; RESEARCH_2026_ASSISTANT_UI §3) — REBUILT ON NEXT, WITH L AT THE SIDE:
  *
- *   1. THE BIRTHDAY CARD. She wakes the screen; before L says a word you watch it read her week — small cards fly from her
- *      world into its mint circle, and last night's unfinished search goes in last. Then the card it made her, and its first
- *      line, spoken and written. Catch me up · I'll look myself: both lead on (26-2: L is the helper; 26-9: L says how).
- *   2. THE SOFTENED FATHER. L's cursor opens Kettle one thread at a time. While a thread is open L says nothing (a person's
- *      words are felt); it says what the thread "said" once it has closed it, and leans a little each time. Dad's message is
- *      the one it rewrote: the rule is taught in the chat (press ✦); pressed, the card turns over to what he wrote and the
- *      AI's pane is silent until it turns back. L agrees with whatever she does (26-3: no expand, no text-size change).
- *   3. THREE DOORS, AND MUM'S COURSE. Larkpost, one email at a time: the clinic, Meridian with her unsent draft, Mum with the
- *      link to HEDGE™ and its partner in small print (26-4). The link brings LambyVision off its shelf to the side of the
- *      screen and plays the tape; if nothing is pressed nothing moves; setting it down moves nothing else (26-5). Then L:
- *      "Three doors closed this week, Maya. That isn't bad luck." — once in the era — and the offer to finish her search.
- *   4. HER SEARCH. L finishes her sentence (26-7) and answers, pleasing, with the push inside. The top stories as they are,
- *      both readings kept, nothing over the text (26-6); a story opens in full on the right, the back arrow returns. One
- *      sponsored card in its own loud yellow (26-8): ✚ Add to L · Not now — THE SEAM into Act II.
+ *   1. GOOD MORNING. The screen wakes on the bare desktop; L's window at the right edge greets her (Lamby large, "Good morning,
+ *      Maya ✦", job 33's first lines, spoken). Catch me up · I'll look myself: both lead on.
+ *   2. LET L USE YOUR COMPUTER? Step one of the agent, a drawn three-way permission in L's card: Allow once · Always allow ·
+ *      Not now (Not now is agreed with, and asked smaller, once). The piece never asks the device for anything.
+ *   3. THE CATCH-UP SHOWS ITS WORK, ON NEXT. The step list (Messages · Mail · Photos · Last night). For each: L's own mint cursor
+ *      opens the app from the dock, the window is marked as being read (a mint badge, a mint edge, a reading line sweeping down
+ *      it), L closes it, and a summary card waits in L's window with NEXT. NOTHING MOVES UNTIL SHE PRESSES NEXT; Back shows the
+ *      card before. A line on a card opens its source, hers to read: a person's words, and L is silent while they are open.
+ *      Dad's line carries the ✦ "softened by L": pressed, his own words turn over in her world. Kettle shows the one thing it has
+ *      that 2016 never had: L's summary line over her friends' thread (Part F item 2). The digest ends on purpose ("That's your
+ *      week."), then "You were looking for something last night. Want me to finish it?"
+ *   4. HER SEARCH. L opens Search, finishes her sentence (her letters plain, the engine's ending bold), answers, and the top stories
+ *      stand as they are: a real results page and real articles at the pane's own breakpoint (Part A item 6). No sponsored card.
+ *   5. L'S PRESENT. "I made you something for your birthday." L's window works ("Choosing your photos…"), then a card with one
+ *      Play. Pressed, the film plays in her world, whole, with Pause and a progress bar, L silent. ITS END CARD IS THE INSTALL:
+ *      "Add Second Thoughts to L" · "Sponsored · new for you at 18" · Add to L · Not now — THE SEAM into Act II.
  *
- * The room does not change in this act (job 33 A5): nothing here touches it.
+ * The room does not change in this act. Job 41's Act I (the reading flight, the lavish card, the yellow card) is in git at 2beb00a4.
  */
 import { setFont, px } from '../theme/chrome';
-import { monoFor, newsFor } from '../theme/fonts';
-import { PLACE, WEB, V3, KETTLE, CHROME, ERA4, OS26, roundRect, roundEdge, pill, assistantMark } from '../theme/era4';
+import { monoFor, newsFor, sans26, serif26, lineStep } from '../theme/fonts';
+import { PLACE, WEB, V3, KETTLE, CHROME, OS26, roundRect, roundEdge, pill } from '../theme/era4';
 import { readHold } from '../readHold';
 import { markE4 } from '../../narrative/e4Beats';
 import { meetWord } from '../../room/lexicon';
 import { playOnce } from '../../audio/tapeAudio';
-import { registerPage, drawRich, personBubble, starIcon, padlockIcon, AI, ANIM_HZ, OS, type LScreen, type Page, type PageApi, type Rect } from './lScreen';
+import { registerPage, personBubble, starIcon, padlockIcon, AI, ANIM_HZ, type Page, type PageApi, type Rect, type LCard } from './lScreen';
 import { E4Acts, type Beat, fillIn } from './e4Acts';
-import { mutedSticker, starburst, hazardEdge, BRAND } from './brands26';
-import { glow, softShadow, fillRR, rr, edgeRR, alpha, sparkle, heavyText } from './desk26';
-import { CAL_2026 } from '../theme/calendar';
-import { reducedMotion } from '../../state/motion';
+import { fillRR, edgeRR, alpha, fit26, type App26 } from './desk26';
+import { drawContagionClip, CLIP_LOOP_SECONDS, CLIP_POSTER_SECONDS, startClipSound, stopClipSound, pauseClipSound, resumeClipSound } from './contagionClip';
+import { drawLamby26 } from './lambyAvatar26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import V from '../../../data/dialog/s4_v3.json';
 import BROWSER from '../../../data/dialog/s4_browser.json';
@@ -39,8 +40,14 @@ import BOOT from '../../../data/dialog/s4_boot.json';
 
 type Spoken = { text: string[]; audio?: string; seconds?: number };
 const A1 = (ACTS as unknown as { act1: {
-  b1: { reading: string; count: string; totals: { m: number; e: number; s: number }; kinds: Record<string, string>; lastNight: string;
-    card: { title: string; made: string }; hello: Spoken; chips: { id: string; label: string }[]; howTo: string; stay: string };
+  b1: { totals: { m: number; e: number; s: number }; hello: Spoken; chips: { id: string; label: string }[]; howTo: string; stay: string };
+  allow: { title: string; line: string; once: string; always: string; notNow: string; smaller: string; thanks: { once: string; always: string } };
+  catchup: { steps: string[]; of: string; messages: { head: string }; mail: { head: string; mum: string };
+    photos: { head: string; lines: string[]; window: string }; lastnight: { head: string; line: string }; end: { head: string; line: string };
+    kettle: { by: string; lot: string } };
+  video: { gift: string; title: string; play: string; pause: string; madeWith: string; making: string[];
+    end: { title: string; line: string; sponsor: string; add: string; notNow: string } };
+  page: { address: string; path: string; tabs: string[]; sources: string; mistakes: string; readTime: string };
   b2: { lot: { name: string; sub: string; msgs: { who: string; when: string; text: string }[] }; mum: { name: string; msgs: { when: string; text: string }[] };
     dad: { name: string; soft: { when: string; text: string }; original: string[] }; junie: { name: string; msgs: { when: string; text: string }[] };
     says: Record<'lot' | 'mum' | 'dad' | 'junie', string>; soften: Spoken; truth: Spoken; goodCall: Spoken; mail: string };
@@ -48,21 +55,21 @@ const A1 = (ACTS as unknown as { act1: {
     clinic: { from: string; when: string; subject: string; cardLabel: string }; meridian: { from: string; when: string; subject: string; draftWhen: string };
     mum: { from: string; when: string; subject: string; lines: string[]; link: { title: string; line: string; fine: string; press: string } };
     says: { clinic: string; meridian: string }; doors: Spoken; finish: string; chips: { id: string; label: string }[]; leaveReply: string };
-  b4: { found: string; finishing: string; answerBy: string; answer: Spoken; topStories: string; readMore: string;
-    sponsored: { label: string; title: string; line: string; add: string; notNow: string } };
+  b4: { found: string; finishing: string; answerBy: string; answer: Spoken; topStories: string; readMore: string };
   witness: Record<string, string>;
 } }).act1;
-const SCREEN = (ACTS as unknown as { screen: { apps: Record<string, string>; original: { originalLabel: string } } }).screen;
-const B1 = A1.b1, B2 = A1.b2, B3 = A1.b3, B4 = A1.b4, W = A1.witness;
+const SCREEN = (ACTS as unknown as { screen: { apps: Record<string, string>; original: { originalLabel: string }; os: { apps: Record<string, string> } } }).screen;
+const CLIP_WORDS = V.clip as unknown as { title: string; length: string; recommended: string };
+const B1 = A1.b1, B2 = A1.b2, B3 = A1.b3, B4 = A1.b4, AL = A1.allow, CU = A1.catchup, VD = A1.video, PG = A1.page, W = A1.witness;
 const CLINIC_LINES = (V.mail.emails.clinic as { lines: string[] }).lines;
 const NUMBER = ((V as unknown as { clinic: { start: number } }).clinic.start + 3).toLocaleString('en-GB');
 const REPLY = (BROWSER as unknown as { enquiry: { reply: string[] } }).enquiry.reply;
 const DRAFT = (V.mail.emails.draft as { lines: string[] }).lines;
 const SEARCH = (BOOT as unknown as { search: { typed: string; completions: string[] } }).search;
 interface Article { id: string; mast: string; date: string; head: string; body: string[]; readings?: { label: string; text: string }[];
-  source: string; look: string; mumNote?: string }
-const ARTICLES = (V as unknown as { news: { articles: Article[]; site: { sharedBy: string } } }).news.articles;
-const SHARED_BY = (V as unknown as { news: { site: { sharedBy: string } } }).news.site.sharedBy;
+  source: string; look: string; mumNote?: string; address?: string; nav?: string[]; summary?: string[]; mostRead?: string[] }
+const ARTICLES = (V as unknown as { news: { articles: Article[] } }).news.articles;
+const SITE = (V as unknown as { news: { site: { sharedBy: string; mostRead: string; summaryTitle: string; summaryFine: string } } }).news.site;
 /** the story Mum shared (as built: the HHS report she forwarded) */
 const MUM_SHARED = 'hhs';
 
@@ -74,187 +81,38 @@ const AVATAR: Record<Who, { fill: string; mark: string }> = {
 };
 type MailId = 'clinic' | 'meridian' | 'mum';
 
-// ── beat 1: her week, read ──────────────────────────────────────────────────
+// ── the small marks of her week (Act II's making used them; the film's poster still does) ──
 export type Kind = 'message' | 'email' | 'search' | 'photo';
-const WEEK: Kind[] = ['message', 'email', 'message', 'photo', 'search', 'message', 'email', 'message', 'message', 'photo', 'email',
-  'message', 'search', 'message', 'email', 'message', 'photo', 'message'];
-const FLY_GAP = 0.32;     // a card leaves every this many seconds
-const FLY_SECONDS = 0.5;  // and takes this long to reach the circle
-const LAST_HOLD = 1.4;    // her search, held on the glass before it goes in
-const LAST_FLY = 1.0;
-const READ_DONE = WEEK.length * FLY_GAP + FLY_SECONDS + LAST_HOLD + LAST_FLY + 0.6;
-/** beat 1's reading, as a clock: the screen draws from it (quantised to the screen's animation steps) */
-const reading = { t: -1, step: -1 };
-function weekSlot(i: number, pr: Rect): Rect {
-  const cols = 6, cw = Math.floor((pr.w - 20) / cols), ch = 62;
-  return { x: pr.x + 10 + (i % cols) * cw + 4, y: pr.y + 24 + Math.floor(i / cols) * ch, w: cw - 8, h: ch - 14 };
-}
-/** ⚑ S417 — the reading circle stands in the conversation's place in the AI's window (lScreen `aiStage`) */
-function circleIn(r: Rect): { x: number; y: number; d: number } { return { x: Math.round(r.x + r.w / 2), y: r.y + Math.min(84, Math.round(r.h * 0.36)), d: 78 }; }
-function absorbed(t: number): number { return Math.max(0, Math.min(WEEK.length, Math.floor((t - FLY_SECONDS) / FLY_GAP) + 1)); }
-/** ⚑ S413 — exported: beat 7's video pulls her week in with the same small marks */
 export function kindIcon(ctx: CanvasRenderingContext2D, k: Kind, x: number, y: number, ink: string): void {
   if (k === 'message') { roundRect(ctx, x, y, 14, 10, 4, ink); px(ctx, x + 3, y + 10, 3, 3, ink); }
   else if (k === 'email') { px(ctx, x, y + 1, 14, 10, ink); px(ctx, x + 1, y + 2, 12, 8, WEB.card); px(ctx, x + 2, y + 3, 5, 1, ink); px(ctx, x + 7, y + 3, 5, 1, ink); px(ctx, x + 5, y + 4, 4, 2, ink); }
   else if (k === 'search') { roundRect(ctx, x, y, 10, 10, 5, ink); px(ctx, x + 2, y + 2, 6, 6, WEB.card); px(ctx, x + 9, y + 9, 3, 3, ink); px(ctx, x + 11, y + 11, 2, 2, ink); }
   else { px(ctx, x, y, 14, 11, ink); px(ctx, x + 1, y + 1, 12, 9, PLACE.sky); px(ctx, x + 2, y + 6, 10, 3, PLACE.plant); px(ctx, x + 9, y + 2, 2, 2, PLACE.sunHi); }
 }
-function weekCard(ctx: CanvasRenderingContext2D, k: Kind, r: Rect, scale = 1): void {
-  const w = Math.max(10, Math.round(r.w * scale)), h = Math.max(8, Math.round(r.h * scale));
-  const x = Math.round(r.x + (r.w - w) / 2), y = Math.round(r.y + (r.h - h) / 2);
-  roundEdge(ctx, x, y, w, h, 6, V3.edge, V3.card);
-  if (scale > 0.55) {
-    kindIcon(ctx, k, x + 6, y + 6, k === 'message' ? KETTLE.avatarHouse : k === 'email' ? PLACE.skyLo : k === 'search' ? CHROME.ink : PLACE.textileHi);
-    setFont(ctx, 10); ctx.fillStyle = V3.ink2; ctx.fillText(B1.kinds[k], x + 24, y + 6);
-    px(ctx, x + 6, y + h - 12, w - 18, 3, V3.edge);
-  }
-}
-function drawWeekPage(ctx: CanvasRenderingContext2D, pr: Rect): void {
-  const t = Math.max(0, reading.t), gone = absorbed(t + FLY_SECONDS);
-  for (let i = gone; i < WEEK.length; i++) weekCard(ctx, WEEK[i], weekSlot(i, pr));
-  // her unfinished search, last: on the glass by itself before it goes in
-  const lastAt = WEEK.length * FLY_GAP + FLY_SECONDS;
-  if (t >= lastAt - 0.6 && t < lastAt + LAST_HOLD) lastCard(ctx, lastRect(pr));
-}
-function lastRect(pr: Rect): Rect { const w = Math.min(330, pr.w - 40); return { x: pr.x + Math.round((pr.w - w) / 2), y: pr.y + 120, w, h: 64 }; }
-function lastCard(ctx: CanvasRenderingContext2D, r: Rect, scale = 1): void {
-  const w = Math.round(r.w * scale), h = Math.round(r.h * scale), x = Math.round(r.x + (r.w - w) / 2), y = Math.round(r.y + (r.h - h) / 2);
-  roundEdge(ctx, x, y, w, h, 10, V3.edge, V3.card);
-  if (scale < 0.6) return;
-  kindIcon(ctx, 'search', x + 12, y + 12, CHROME.ink);
-  setFont(ctx, 10); ctx.fillStyle = V3.ink2; ctx.fillText(B1.lastNight, x + 32, y + 12);
-  setFont(ctx, 15); ctx.fillStyle = V3.ink; ctx.fillText(`${SEARCH.typed}|`, x + 12, y + 34);
-}
-/** the flying cards, over both windows */
-function drawFlight(ctx: CanvasRenderingContext2D, W: number, H: number, s: LScreen): void {
-  const t = reading.t; if (t < 0) return;
-  const pr = s.pageRect(W, H);
-  const c = circleIn(s.aiStage);
-  const ease = (k: number): number => k * k * (3 - 2 * k);
-  for (let i = 0; i < WEEK.length; i++) {
-    const k = (t - i * FLY_GAP) / FLY_SECONDS;
-    if (k <= 0 || k >= 1) continue;
-    const from = weekSlot(i, pr), e = ease(k), s = 1 - 0.8 * e;
-    const cx = from.x + from.w / 2 + (c.x - from.x - from.w / 2) * e, cy = from.y + from.h / 2 + (c.y - from.y - from.h / 2) * e;
-    weekCard(ctx, WEEK[i], { x: cx - from.w / 2, y: cy - from.h / 2, w: from.w, h: from.h }, s);
-  }
-  const lastAt = WEEK.length * FLY_GAP + FLY_SECONDS + LAST_HOLD;
-  const k = (t - lastAt) / LAST_FLY;
-  if (k > 0 && k < 1) {
-    const r = lastRect(pr), e = ease(k), s = 1 - 0.85 * e;
-    const cx = r.x + r.w / 2 + (c.x - r.x - r.w / 2) * e, cy = r.y + r.h / 2 + (c.y - r.y - r.h / 2) * e;
-    lastCard(ctx, { x: cx - r.w / 2, y: cy - r.h / 2, w: r.w, h: r.h }, s);
-  }
-}
-/** the AI's pane while it reads: its circle, large, and the counter under it */
-function drawReadingCircle(ctx: CanvasRenderingContext2D, r: Rect): void {
-  const t = Math.max(0, reading.t), c = circleIn(r);
-  const f = Math.min(1, absorbed(t) / WEEK.length * 0.97 + (t >= READ_DONE - 0.6 ? 0.03 : 0));
-  // the ring fills as it reads (steps: never smooth, never an upload per frame). ⚑ S418 — L's gloss: a soft mint glow behind
-  //   it, the ring in mint running into gold, sparks at its rim (still)
-  const halo = ctx.createRadialGradient(c.x, c.y, c.d * 0.3, c.x, c.y, c.d);
-  halo.addColorStop(0, alpha(ERA4.l, 0.28)); halo.addColorStop(1, alpha(ERA4.l, 0));
-  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(c.x, c.y, c.d, 0, Math.PI * 2); ctx.fill();
-  roundRect(ctx, c.x - c.d / 2 - 8, c.y - c.d / 2 - 8, c.d + 16, c.d + 16, Math.floor((c.d + 16) / 2), WEB.cardEdge);
-  const ring = ctx.createLinearGradient(c.x - c.d / 2, c.y - c.d / 2, c.x + c.d / 2, c.y + c.d / 2);
-  ring.addColorStop(0, ERA4.l); ring.addColorStop(1, OS26.lGold);
-  ctx.strokeStyle = ring; ctx.lineWidth = 6; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(c.x, c.y, c.d / 2 + 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
-  ctx.lineCap = 'butt';
-  assistantMark(ctx, c.x - c.d / 2, c.y - c.d / 2, c.d, AI.mark, WEB.card);
-  sparkle(ctx, c.x + c.d / 2 + 6, c.y - c.d / 2 - 4, 12, OS26.lGold); sparkle(ctx, c.x - c.d / 2 - 14, c.y + c.d / 2 - 10, 8, ERA4.l);
-  setFont(ctx, 13); ctx.fillStyle = AI.ink;
-  const lab = B1.reading, lw = Math.ceil(ctx.measureText(lab).width);
-  ctx.fillText(lab, Math.round(c.x - lw / 2), c.y + c.d / 2 + 22);
-  const T = B1.totals;
-  const n = (v: number): string => String(Math.round(v * f));
-  const count = fillIn(B1.count, { m: n(T.m), e: n(T.e), s: n(T.s) });
-  drawRich(ctx, count, r.x + 12, c.y + c.d / 2 + 44, r.w - 24, 11, CHROME.ink, 14);
-}
 
-// ── beat 1: the card ────────────────────────────────────────────────────────
-/** ⚑ S418 — the card's confetti falls as it arrives: this many steps (≤ 6 a second, inside the beat's own 1.4 s), then rests */
-const CONF_STEPS = 8;
-const CONF_COLS = [CAL_2026.transBlue, CAL_2026.transPink, OS26.lGold, CAL_2026.transBlue, CAL_2026.transPink, ERA4.l];
-/**
- * ⚑ S418 — THE BIRTHDAY CARD, LAVISH (L's gloss, the brief's "confetti, her colours, personalised for you"): a glossy card in a
- * glow of her colours, her flag's five stripes across its top, two balloons, the big serif wish with L's sparks round it,
- * "personalised for you", confetti in her colours and gold falling as it arrives (in steps; still under reduced motion), and
- * "✦ made for you by L". Job 33's card (a flat card, its band and fixed confetti) is in git at 7763b962.
- */
-function drawCardPage(ctx: CanvasRenderingContext2D, pr: Rect, page: Page): void {
-  const w = Math.min(410, pr.w - 34), h = Math.min(250, pr.h - 26), x = pr.x + Math.round((pr.w - w) / 2), y = pr.y + Math.round((pr.h - h) / 2) - 4;
-  const fall = reducedMotion() ? CONF_STEPS : Math.min(CONF_STEPS, (page.fall as number | undefined) ?? CONF_STEPS);
-  const card = { x, y, w, h };
-  glow(ctx, card, 16, CAL_2026.transPink, 0.12, 10);
-  softShadow(ctx, card, 16, 1.3);
-  // the card: a gloss of white into her pink and her blue
-  const g = ctx.createLinearGradient(x, y, x + w, y + h);
-  g.addColorStop(0, OS26.win); g.addColorStop(0.55, alpha(CAL_2026.transPink, 0.22)); g.addColorStop(1, alpha(CAL_2026.transBlue, 0.3));
-  rr(ctx, x, y, w, h, 16); ctx.fillStyle = OS26.win; ctx.fill(); ctx.fillStyle = g; ctx.fill();
-  ctx.save(); rr(ctx, x, y, w, h, 16); ctx.clip();
-  // her flag's five stripes across the top, full bleed
-  const band = [CAL_2026.transBlue, CAL_2026.transPink, CAL_2026.transWhite, CAL_2026.transPink, CAL_2026.transBlue];
-  band.forEach((c, i) => px(ctx, x, y + i * 7, w, 7, c));
-  px(ctx, x, y + 35, w, 1, alpha(OS26.shadow, 0.12));
-  // a sheen across the card's upper left (its gloss)
-  ctx.fillStyle = alpha(OS26.win, 0.35);
-  ctx.beginPath(); ctx.moveTo(x, y + 36); ctx.lineTo(x + w * 0.42, y + 36); ctx.lineTo(x + w * 0.22, y + h); ctx.lineTo(x, y + h); ctx.closePath(); ctx.fill();
-  // the confetti, falling to its rest (the words stay clear)
-  const k = fall / CONF_STEPS, ease = 1 - (1 - k) * (1 - k);
-  for (let i = 0; i < 84; i++) {
-    const cx = x + 10 + ((i * 97 + (i >> 3) * 31) % (w - 24)), ry = y + 44 + ((i * 53 + (i >> 2) * 17) % (h - 56));
-    if (ry > y + 84 && ry < y + 160 && cx > x + 30 && cx < x + w - 30) continue;   // the wish and its line stay clear
-    if (ry > y + h - 34 && cx > x + w - 160) continue;                             // and the small print
-    const cy = Math.round(ry - (1 - ease) * (70 + (i % 5) * 18));
-    if (cy < y + 38) continue;
-    const big = i % 4 === 0, col = CONF_COLS[i % CONF_COLS.length];
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(((i * 37) % 90 - 45) * Math.PI / 180);
-    fillRR(ctx, -3, -2, big ? 9 : 6, big ? 5 : 4, 1.5, col);
-    ctx.restore();
+/** a line that does not fit its room ends in an ellipsis */
+function fitEnd(ctx: CanvasRenderingContext2D, text: string, w: number): string { return fit26(ctx, text, w); }
+/** ⚑ S440 — a paragraph in a given font, wrapped to `w`, its lines `step` apart; returns its height */
+function para(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, w: number, font: string, step: number, ink: string): number {
+  ctx.font = font; ctx.textBaseline = 'top'; ctx.fillStyle = ink;
+  const lines: string[] = []; let line = '';
+  for (const wd of text.split(' ')) {
+    const t = line ? `${line} ${wd}` : wd;
+    if (ctx.measureText(t).width > w && line) { lines.push(line); line = wd; } else line = t;
   }
-  ctx.restore();
-  rr(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 15.5); ctx.strokeStyle = alpha(OS26.win, 0.9); ctx.lineWidth = 1; ctx.stroke();
-  // two balloons, her blue and her pink, at the sides
-  balloon(ctx, x + 40, y + 92, 20, CAL_2026.transBlue);
-  balloon(ctx, x + w - 40, y + 84, 22, CAL_2026.transPink);
-  // the wish, big, in the period's serif; L's sparks round it
-  ctx.font = newsFor(30); ctx.textBaseline = 'top'; ctx.fillStyle = WEB.ink;
-  const tw = Math.ceil(ctx.measureText(B1.card.title).width), tx = x + Math.round((w - tw) / 2), ty = y + 92;
-  ctx.fillText(B1.card.title, tx, ty);
-  sparkle(ctx, tx - 22, ty - 4, 16, OS26.lGold); sparkle(ctx, tx - 10, ty + 22, 8, ERA4.l);
-  sparkle(ctx, tx + tw + 6, ty - 6, 12, ERA4.l); sparkle(ctx, tx + tw + 14, ty + 18, 16, OS26.lGold);
-  // "personalised for you", in L's mint, spaced out
-  setFont(ctx, 12);
-  const P = BRAND.l.personal.toUpperCase().split('').join('\u200a');
-  const pw = Math.ceil(ctx.measureText(P).width);
-  ctx.fillStyle = WEB.accentInk; ctx.fillText(P, x + Math.round((w - pw) / 2), ty + 44);
-  px(ctx, x + Math.round((w - pw) / 2) - 26, ty + 51, 18, 1, ERA4.l); px(ctx, x + Math.round((w + pw) / 2) + 8, ty + 51, 18, 1, ERA4.l);
-  // ✦ made for you by L
-  setFont(ctx, 11);
-  const made = BRAND.l.made, mw = Math.ceil(ctx.measureText(made).width);
-  const fx = x + w - mw - 40, fy = y + h - 30;
-  edgeRR(ctx, fx - 8, fy - 4, mw + 44, 22, 11, alpha(ERA4.l, 0.6), alpha(OS26.win, 0.85));
-  assistantMark(ctx, fx - 2, fy - 1, 16, AI.mark, WEB.card);
-  ctx.fillStyle = WEB.accentInk; ctx.fillText(made, fx + 20, fy + 1);
+  if (line) lines.push(line);
+  // no lone word on a last line (his 24 Nov rule): it takes the line above's last word where that line keeps two or more
+  if (lines.length >= 2 && !lines[lines.length - 1].includes(' ')) {
+    const prev = lines[lines.length - 2].split(' ');
+    const moved = `${prev[prev.length - 1]} ${lines[lines.length - 1]}`;
+    if (prev.length >= 3 && ctx.measureText(moved).width <= w) { lines[lines.length - 2] = prev.slice(0, -1).join(' '); lines[lines.length - 1] = moved; }
+  }
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * step));
+  return lines.length * step;
 }
-/** a balloon: its round, a gloss, its knot and its string (still) */
-function balloon(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, c: string): void {
-  ctx.strokeStyle = alpha(OS26.shadow, 0.35); ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(cx, cy + r * 1.15); ctx.quadraticCurveTo(cx - 6, cy + r * 1.8, cx + 2, cy + r * 2.6); ctx.stroke();
-  ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.86, r, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx - 3, cy + r + 3); ctx.lineTo(cx + 3, cy + r + 3); ctx.lineTo(cx, cy + r - 1); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = alpha(OS26.win, 0.55); ctx.beginPath(); ctx.ellipse(cx - r * 0.32, cy - r * 0.4, r * 0.18, r * 0.3, -0.5, 0, Math.PI * 2); ctx.fill();
-}
+const hair = (ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void => px(ctx, x, y, w, 1, OS26.winRule);
 
-/** a line that does not fit its room ends in an ellipsis (nothing is drawn past `w`) */
-function fitEnd(ctx: CanvasRenderingContext2D, text: string, w: number): string {
-  if (ctx.measureText(text).width <= w) return text;
-  let n = text.length; while (n > 0 && ctx.measureText(`${text.slice(0, n).trimEnd()}…`).width > w) n--;
-  return n > 0 ? `${text.slice(0, n).trimEnd()}…` : '';
-}
-
-// ── beat 2: Kettle ──────────────────────────────────────────────────────────
+// ── Kettle ──────────────────────────────────────────────────────────────────
 const ROW_H = 54;
 function preview(who: Who): string {
   if (who === 'lot') { const m = B2.lot.msgs[B2.lot.msgs.length - 1]; return `${m.who.toLowerCase()}: ${m.text}`; }
@@ -267,16 +125,16 @@ function timeOf(who: Who): string {
   if (who === 'dad') return B2.dad.soft.when;
   return (who === 'mum' ? B2.mum.msgs : B2.junie.msgs).slice(-1)[0].when;
 }
+function nameOf(who: Who): string { return who === 'lot' ? B2.lot.name : who === 'mum' ? B2.mum.name : who === 'dad' ? B2.dad.name : B2.junie.name; }
 function avatar(ctx: CanvasRenderingContext2D, who: Who, x: number, y: number, d: number): void {
   roundRect(ctx, x, y, d, d, Math.floor(d / 2), AVATAR[who].fill);
-  setFont(ctx, Math.round(d * 0.45)); ctx.fillStyle = WEB.ink;
+  ctx.font = sans26(Math.round(d * 0.45), 600); ctx.textBaseline = 'top'; ctx.fillStyle = WEB.ink;
   const mw = Math.ceil(ctx.measureText(AVATAR[who].mark).width);
   ctx.fillText(AVATAR[who].mark, x + Math.round((d - mw) / 2), y + Math.round(d * 0.26));
 }
-/** ⚑ S413 (Part B, beat 6) — what Second Thoughts does to Kettle: rows it muted (`page.muted`), the row menu its cursor opens
- *  (`page.menu`: the row, with its one item, Mute — anchored as `menu-mute`), and its words on a muted row */
 const KETTLE_ST = (ACTS as unknown as { act2: { b6: { mute: string; muted: string } } }).act2.b6;
 const MUTED_BY = (V as unknown as { messenger: { junie: { previewMuted: string } } }).messenger.junie.previewMuted;
+/** Kettle's chat list (⚑ S440: names at 600, previews at 400 — the real metrics, E4-04) */
 function drawKettleList(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
   px(ctx, pr.x, pr.y, pr.w, pr.h, KETTLE.ground);
   const read = (page.read as Who[] | undefined) ?? [];
@@ -285,35 +143,26 @@ function drawKettleList(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api
     const y = pr.y + 8 + i * ROW_H, x = pr.x + 10, w = pr.w - 20;
     roundEdge(ctx, x, y, w, ROW_H - 6, 10, KETTLE.rowEdge, KETTLE.row);
     avatar(ctx, who, x + 10, y + 8, 32);
-    // ⚑ S418b (the orchestrator's review: the names over the times while Kettle is narrow, as Second Thoughts falls) — every
-    //   line of a row fits its own room at any width: the time keeps the right edge (and goes where the room is too small for
-    //   it and a name), the name and the preview end in an ellipsis before the time and the badge; nothing overlaps
     const tx0 = x + 52, time = timeOf(who);
     ctx.font = monoFor(10);
     const tw = Math.ceil(ctx.measureText(time).width);
     const showTime = w - 52 - tw - 18 >= 40;
     const nameRoom = w - 52 - (showTime ? tw + 18 : 10), previewRoom = w - 52 - 34;
-    setFont(ctx, 13); ctx.fillStyle = KETTLE.ink;
-    const name = who === 'lot' ? B2.lot.name : who === 'mum' ? B2.mum.name : who === 'dad' ? B2.dad.name : B2.junie.name;
+    ctx.font = sans26(13, 600); ctx.textBaseline = 'top'; ctx.fillStyle = KETTLE.ink;
     const isMuted = muted.includes(who);
-    if (nameRoom >= 14) ctx.fillText(fitEnd(ctx, isMuted ? `${name} · ${KETTLE_ST.muted}` : name, nameRoom), tx0, y + 9);
-    setFont(ctx, 11); ctx.fillStyle = KETTLE.sub;
+    if (nameRoom >= 14) ctx.fillText(fitEnd(ctx, isMuted ? `${nameOf(who)} · ${KETTLE_ST.muted}` : nameOf(who), nameRoom), tx0, y + 9);
+    ctx.font = sans26(12, 400); ctx.fillStyle = KETTLE.sub;
     const p = isMuted ? MUTED_BY : who === 'dad' && page.sent ? String(page.sent) : preview(who);
-    if (previewRoom >= 14) ctx.fillText(fitEnd(ctx, p, Math.min(previewRoom, Math.max(14, w - 120))), tx0, y + 27);
+    if (previewRoom >= 14) ctx.fillText(fitEnd(ctx, p, Math.min(previewRoom, Math.max(14, w - 120))), tx0, y + 28);
     if (showTime) { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(time, x + w - tw - 10, y + 9); }
     if (!read.includes(who)) { roundRect(ctx, x + w - 26, y + 26, 16, 16, 8, isMuted ? KETTLE.mutedBadge : KETTLE.badge); setFont(ctx, 10); ctx.fillStyle = KETTLE.badgeInk; ctx.fillText('1', x + w - 21, y + 29); }
     if (who === 'dad' && (page.told || api.screen.originalStage !== 'told') && api.screen.originalStage !== 'gone') {
-      // ⚑ S413 — locked: the ✦ grey, with a padlock (the original unavailable while Second Thoughts is on)
       if (api.screen.originalStage === 'locked') { starIcon(ctx, x + w - 46, y + 27, 12, WEB.faint); padlockIcon(ctx, x + w - 40, y + 31, CHROME.ink); }
       else starIcon(ctx, x + w - 46, y + 27, 12, AI.mark);
     }
-    if (isMuted) { px(ctx, x + 1, y + 1, 3, ROW_H - 8, KETTLE.mutedBadge); }
-    // ⚑ S418 — Second Thoughts slaps its sticker on the row it muted (its act, on the row's right: over its own "muted by
-    //   Second Thoughts" and the time, never over a person's words — the row's words are the system's once it is muted)
-    if (isMuted) mutedSticker(ctx, x, y, w, ROW_H - 6);
+    if (isMuted) px(ctx, x + 1, y + 1, 3, ROW_H - 8, KETTLE.mutedBadge);
     api.screen.anchor(`row-${who}`, { x, y, w: Math.min(w, 200), h: ROW_H - 6 });
     if (page.menu === who) {
-      // the AI's row menu, where its cursor presses Mute (never pressable by her: it is the AI's act)
       const mx = x + 140, my = y + 30, mw = 76, mh = 24;
       roundRect(ctx, mx + 2, my + 2, mw, mh, 6, V3.grey);
       roundEdge(ctx, mx, my, mw, mh, 6, V3.edge, V3.card);
@@ -323,17 +172,28 @@ function drawKettleList(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api
     }
   });
 }
+/**
+ * a thread. ⚑ S440 (Part F item 2) — the group's thread carries Kettle's 2025 summary line at its head: "Summary by L", in the
+ * summaries' own italic, ABOVE her friends' messages (never on them), and their own words under it as they wrote them.
+ */
 function drawKettleThread(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
   px(ctx, pr.x, pr.y, pr.w, pr.h, KETTLE.ground);
   const who = page.who as Who;
   const x = pr.x + 14, w = pr.w - 28;
   avatar(ctx, who, x, pr.y + 10, 26);
-  setFont(ctx, 13); ctx.fillStyle = KETTLE.ink;
-  ctx.fillText(who === 'lot' ? B2.lot.name : who === 'mum' ? B2.mum.name : who === 'dad' ? B2.dad.name : B2.junie.name, x + 34, pr.y + 12);
-  if (who === 'lot') { setFont(ctx, 10); ctx.fillStyle = KETTLE.sub; ctx.fillText(B2.lot.sub, x + 34, pr.y + 28); }
+  ctx.font = sans26(13, 600); ctx.textBaseline = 'top'; ctx.fillStyle = KETTLE.ink;
+  ctx.fillText(nameOf(who), x + 34, pr.y + 10);
+  if (who === 'lot') { ctx.font = sans26(11, 400); ctx.fillStyle = KETTLE.sub; ctx.fillText(B2.lot.sub, x + 34, pr.y + 27); }
   px(ctx, pr.x, pr.y + 44, pr.w, 1, KETTLE.rowEdge);
-  let y = pr.y + 56;
+  let y = pr.y + 54;
   const when = (t: string, yy: number): void => { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(t, x + w - 40, yy); };
+  if (who === 'lot' && page.summary) {
+    // the machine's line, marked as the machine's: a glyph, its label, its words in italic, and a hairline under it
+    starIcon(ctx, x, y + 1, 11, AI.mark);
+    ctx.font = sans26(11, 600); ctx.fillStyle = KETTLE.sub; ctx.fillText(CU.kettle.by, x + 16, y);
+    ctx.font = `italic ${sans26(13, 400)}`; ctx.fillStyle = KETTLE.ink; ctx.fillText(fitEnd(ctx, CU.kettle.lot, w - 16), x + 16, y + 17);
+    y += 40; px(ctx, x, y - 6, w, 1, KETTLE.rowEdge); y += 4;
+  }
   if (who === 'dad') {
     const s = api.screen, open = s.originalOpen === 'dad';
     if (open) {
@@ -341,12 +201,9 @@ function drawKettleThread(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, a
       for (const line of B2.dad.original) { const b = personBubble(ctx, x, y, w - 60, line, 14); y += b.h + 8; }
       when(B2.dad.soft.when, pr.y + 56);
     } else {
-      // L's version, in his place: the words read kindly; only the tag says they are not his
       const b = personBubble(ctx, x, y, w - 60, B2.dad.soft.text, 14); when(B2.dad.soft.when, y + 4); y += b.h + 8;
     }
-    // ⚑ the tag arrives when L tells her (stage `told`: it reads as his until L says it softened it); later stages always show theirs
     if (page.told || s.originalStage !== 'told') y += s.drawOriginalTag(ctx, x, y, 'dad', api) + 10;
-    // ⚑ S413 (beat 6) — her reply, typed and sent by Second Thoughts in her place (`page.typed`: the letters so far; `page.sent`)
     const mine = page.sent ? String(page.sent) : page.typed ? String(page.typed) : '';
     if (mine) {
       setFont(ctx, 14);
@@ -359,14 +216,14 @@ function drawKettleThread(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, a
   }
   const msgs = who === 'lot' ? B2.lot.msgs : who === 'mum' ? B2.mum.msgs : B2.junie.msgs;
   for (const m of msgs as { who?: string; when: string; text: string }[]) {
-    if (m.who) { setFont(ctx, 10); ctx.fillStyle = KETTLE.sub; ctx.fillText(m.who, x + 2, y); y += 13; }
+    if (m.who) { ctx.font = sans26(11, 600); ctx.fillStyle = KETTLE.sub; ctx.fillText(m.who, x + 2, y); y += 15; }
     const b = personBubble(ctx, x, y, w - 60, m.text, 14);
     when(m.when, y + 4);
-    y += b.h + 8;
+    y += b.h + 10;
   }
 }
 
-// ── beat 3: Larkpost ────────────────────────────────────────────────────────
+// ── Larkpost ────────────────────────────────────────────────────────────────
 const MAIL_ROWS: { id: MailId; from: string; when: string; subject: string; draft?: boolean }[] = [
   { id: 'meridian', from: B3.meridian.from, when: B3.meridian.when, subject: B3.meridian.subject, draft: true },
   { id: 'clinic', from: B3.clinic.from, when: B3.clinic.when, subject: B3.clinic.subject },
@@ -374,214 +231,409 @@ const MAIL_ROWS: { id: MailId; from: string; when: string; subject: string; draf
 ];
 function drawInbox(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
   const read = (page.read as MailId[] | undefined) ?? [];
-  setFont(ctx, 12); ctx.fillStyle = V3.ink; ctx.fillText(B3.inbox, pr.x + 14, pr.y + 10);
+  ctx.font = sans26(15, 600); ctx.textBaseline = 'top'; ctx.fillStyle = V3.ink; ctx.fillText(B3.inbox, pr.x + 16, pr.y + 12);
   MAIL_ROWS.forEach((m, i) => {
-    const y = pr.y + 32 + i * 50, x = pr.x + 10, w = pr.w - 20;
-    roundEdge(ctx, x, y, w, 44, 8, V3.edge, read.includes(m.id) ? V3.page : V3.card);
-    if (!read.includes(m.id)) roundRect(ctx, x + 8, y + 18, 7, 7, 3, AI.mark);
-    setFont(ctx, 12); ctx.fillStyle = V3.ink; ctx.fillText(m.from, x + 22, y + 7);
-    setFont(ctx, 11); ctx.fillStyle = V3.ink2; ctx.fillText(m.subject, x + 22, y + 24);
-    if (m.draft) { setFont(ctx, 10); const dw = Math.ceil(ctx.measureText(B3.draftTag).width) + 12; pill(ctx, x + w - 60 - dw, y + 7, dw, 16, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(B3.draftTag, x + w - 54 - dw, y + 10); }
-    ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(m.when, x + w - 44, y + 9);
-    api.screen.anchor(`mail-${m.id}`, { x, y, w: Math.min(w, 220), h: 44 });
+    const y = pr.y + 40 + i * 60, x = pr.x + 16, w = pr.w - 32;
+    if (!read.includes(m.id)) fillRR(ctx, x - 10, y + 10, 7, 7, 3.5, AI.mark);
+    ctx.font = sans26(13, read.includes(m.id) ? 400 : 600); ctx.fillStyle = V3.ink; ctx.fillText(fitEnd(ctx, m.from, w - 90), x, y + 4);
+    ctx.font = sans26(12, 400); ctx.fillStyle = V3.ink; ctx.fillText(fitEnd(ctx, m.subject, w - 10), x, y + 23);
+    if (m.draft) { ctx.font = sans26(11, 600); const dw = Math.ceil(ctx.measureText(B3.draftTag).width) + 14; pill(ctx, x + w - 70 - dw, y + 3, dw, 17, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(B3.draftTag, x + w - 63 - dw, y + 5); }
+    ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(m.when, x + w - 40, y + 5);
+    hair(ctx, x, y + 52, w);
+    api.screen.anchor(`mail-${m.id}`, { x, y, w: Math.min(w, 220), h: 50 });
   });
 }
 function mailHead(ctx: CanvasRenderingContext2D, pr: Rect, from: string, subject: string, when: string): number {
-  setFont(ctx, 14); ctx.fillStyle = V3.ink; ctx.fillText(subject, pr.x + 14, pr.y + 10);
-  setFont(ctx, 11); ctx.fillStyle = V3.ink2; ctx.fillText(from, pr.x + 14, pr.y + 30);
-  ctx.font = monoFor(10); ctx.fillText(when, pr.x + pr.w - 48, pr.y + 30);
-  px(ctx, pr.x + 14, pr.y + 48, pr.w - 28, 1, V3.edge);
-  return pr.y + 58;
+  ctx.font = sans26(17, 600); ctx.textBaseline = 'top'; ctx.fillStyle = V3.ink;
+  const h = para(ctx, subject, pr.x + 16, pr.y + 12, pr.w - 32, sans26(17, 600), lineStep(17, 1.3), V3.ink);
+  ctx.font = sans26(12, 600); ctx.fillStyle = V3.ink; ctx.fillText(from, pr.x + 16, pr.y + 18 + h);
+  ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(when, pr.x + pr.w - 56, pr.y + 18 + h);
+  hair(ctx, pr.x + 16, pr.y + 38 + h, pr.w - 32);
+  return pr.y + 50 + h;
 }
 function drawMail(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
-  const id = page.mail as MailId, x = pr.x + 14, w = pr.w - 28;
+  const id = page.mail as MailId, x = pr.x + 16, w = pr.w - 32;
+  const body = sans26(13, 400), st = lineStep(13, 1.5);
   if (id === 'clinic') {
     let y = mailHead(ctx, pr, B3.clinic.from, B3.clinic.subject, B3.clinic.when);
-    for (const l of CLINIC_LINES) y += drawRich(ctx, l, x, y, w, 13, V3.ink, 17) + 4;
-    y += 8;
-    roundEdge(ctx, x, y, 200, 56, 8, V3.ticketEdge, V3.ticket);
-    setFont(ctx, 10); ctx.fillStyle = V3.ink2; ctx.fillText(B3.clinic.cardLabel, x + 12, y + 8);
-    ctx.font = newsFor(24); ctx.fillStyle = V3.ink; ctx.fillText(NUMBER, x + 12, y + 22);
+    for (const l of CLINIC_LINES) y += para(ctx, l, x, y, w, body, st, V3.ink) + 6;
+    y += 6;
+    roundEdge(ctx, x, y, 200, 58, 8, V3.ticketEdge, V3.ticket);
+    ctx.font = sans26(11, 600); ctx.fillStyle = V3.ink2; ctx.fillText(B3.clinic.cardLabel, x + 12, y + 8);
+    ctx.font = newsFor(24); ctx.fillStyle = V3.ink; ctx.fillText(NUMBER, x + 12, y + 24);
     return;
   }
   if (id === 'meridian') {
     let y = mailHead(ctx, pr, B3.meridian.from, B3.meridian.subject, B3.meridian.when);
-    for (const l of REPLY) y += drawRich(ctx, l, x, y, w, 12, V3.ink, 15) + 2;
-    y += 8;
+    for (const l of REPLY) y += para(ctx, l, x, y, w, sans26(12, 400), lineStep(12, 1.45), V3.ink) + 4;
+    y += 6;
     // her unsent draft, under it (her own words: as built, never sent)
-    roundEdge(ctx, x, y, w, 64, 8, PLACE.textileHi, PLACE.mug);
-    setFont(ctx, 10); ctx.fillStyle = CHROME.ink; ctx.fillText(`${B3.draftTag} · ${B3.meridian.draftWhen} · ${B3.notSent}`, x + 12, y + 8);
+    const dh = 30 + DRAFT.length * lineStep(13, 1.4);
+    roundEdge(ctx, x, y, w, dh, 8, PLACE.textileHi, PLACE.mug);
+    ctx.font = sans26(11, 600); ctx.fillStyle = CHROME.ink; ctx.fillText(`${B3.draftTag} · ${B3.meridian.draftWhen} · ${B3.notSent}`, x + 12, y + 8);
     let dy = y + 26;
-    for (const l of DRAFT) { setFont(ctx, 13); ctx.fillStyle = WEB.ink; ctx.fillText(l, x + 12, dy); dy += 17; }
+    for (const l of DRAFT) { ctx.font = sans26(13, 400); ctx.fillStyle = WEB.ink; ctx.fillText(l, x + 12, dy); dy += lineStep(13, 1.4); }
     return;
   }
-  // Mum: her words, and her link (the course comes to her through Mum, and only if she presses it)
   let y = mailHead(ctx, pr, B3.mum.from, B3.mum.subject, B3.mum.when);
-  for (const l of B3.mum.lines) y += drawRich(ctx, l, x, y, w, 13, V3.ink, 17) + 3;
+  for (const l of B3.mum.lines) y += para(ctx, l, x, y, w, body, st, V3.ink) + 4;
   y += 8;
-  const L = B3.mum.link, lw = Math.min(w, 360);
-  roundEdge(ctx, x, y, lw, 64, 8, V3.edge, V3.card);
-  px(ctx, x + 1, y + 1, 54, 62, PLACE.bookAlt);
-  setFont(ctx, 13); ctx.fillStyle = WEB.card; ctx.fillText('H', x + 22, y + 24);
-  setFont(ctx, 13); ctx.fillStyle = V3.ink; ctx.fillText(L.title, x + 66, y + 8);
-  setFont(ctx, 11); ctx.fillStyle = V3.ink2; ctx.fillText(L.line, x + 66, y + 26);
-  setFont(ctx, 9); ctx.fillStyle = CHROME.hint; ctx.fillText(L.fine, x + 66, y + 45);
-  setFont(ctx, 12);
+  // Mum's link as a link card (E4-05: picture, title, domain, the partner's small print), hers to press
+  const L = B3.mum.link, lw = Math.min(w, 380), on = api.hover === 'hedge-link';
+  edgeRR(ctx, x, y, lw, 66, 10, on ? V3.ink2 : V3.edge, on ? OS26.winSide : V3.card);
+  fillRR(ctx, x + 1, y + 1, 54, 64, 9, PLACE.bookAlt);
+  ctx.font = serif26(20, 700); ctx.fillStyle = WEB.card; ctx.fillText('H', x + 20, y + 22);
+  ctx.font = sans26(13, 600); ctx.fillStyle = V3.ink; ctx.fillText(L.title, x + 66, y + 8);
+  ctx.font = sans26(12, 600);
   const bw = Math.ceil(ctx.measureText(L.press).width) + 26, bx = x + lw - bw - 10, by = y + 34;
+  ctx.font = sans26(12, 400); ctx.fillStyle = V3.ink2; ctx.fillText(fitEnd(ctx, L.line, lw - 76), x + 66, y + 26);
+  ctx.font = sans26(11, 400); ctx.fillStyle = CHROME.hint; ctx.fillText(fitEnd(ctx, L.fine, bx - x - 76), x + 66, y + 47);
+  ctx.font = sans26(12, 600);
   pill(ctx, bx, by, bw, 24, V3.primary); ctx.fillStyle = V3.primaryInk; ctx.fillText(L.press, bx + 13, by + 6);
-  api.control({ x, y, w: lw, h: 64, id: 'hedge-link' });
+  api.control({ x, y, w: lw, h: 66, id: 'hedge-link' });
   api.screen.anchor('hedge-link', { x: bx, y: by, w: bw, h: 24 });
 }
 
-// ── beat 4: her search, and the stories ────────────────────────────────────
-function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
-  const x = pr.x + 14, w = pr.w - 28;
-  const q = (page.query as string | undefined) ?? '';
+// ── ⚑ S440 — Photos: her week's pictures, read by L (no faces: the shapes of a week) ─────────────────────────────────────────
+const PHOTO_COLS = [OS26.wallSky, OS26.wallPeach, OS26.wallMint, OS26.wallRose, OS26.wallLilac, PLACE.sky];
+function drawPhotos(ctx: CanvasRenderingContext2D, pr: Rect): void {
+  px(ctx, pr.x, pr.y, pr.w, pr.h, OS26.win);
+  const gx0 = pr.x + Math.round((pr.w - (5 * Math.floor(Math.min((pr.w - 48) / 5, (pr.h - 80) / 3)) + 16)) / 2);
+  ctx.font = sans26(15, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.winInk; ctx.fillText(SCREEN.os.apps.photos, gx0, pr.y + 12);
+  ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(CU.photos.window, gx0, pr.y + 33);
+  // three rows of five, sized to the window (no empty band under the last row)
+  const cols = 5, rows = 3, gap = 4, y0 = pr.y + 56;
+  const cw = Math.floor(Math.min((pr.w - 32 - gap * (cols - 1)) / cols, (pr.y + pr.h - 16 - y0 - gap * (rows - 1)) / rows));
+  const x0 = pr.x + Math.round((pr.w - (cols * cw + gap * (cols - 1))) / 2);
+  for (let i = 0; i < cols * rows; i++) {
+    const x = x0 + (i % cols) * (cw + gap), y = y0 + Math.floor(i / cols) * (cw + gap);
+    const c = PHOTO_COLS[(i * 7) % PHOTO_COLS.length];
+    const g = ctx.createLinearGradient(x, y, x, y + cw); g.addColorStop(0, c); g.addColorStop(1, alpha(OS26.win, 0.6));
+    ctx.fillStyle = g; ctx.fillRect(x, y, cw, cw);
+    // a plain thing in each: a sun, a hill, a cake with candles (her birthday), a window, a tree — never a face
+    const k = i % 5, cx = x + cw / 2, cy = y + cw / 2;
+    if (k === 0) { fillRR(ctx, cx - 7, cy - 12, 14, 14, 7, PLACE.sunHi); px(ctx, x, y + cw - 18, cw, 18, PLACE.plant); }
+    else if (k === 1) { fillRR(ctx, cx - 16, cy + 2, 32, 16, 4, OS26.win); px(ctx, cx - 16, cy + 2, 32, 4, OS26.wallRose); for (let j = 0; j < 4; j++) px(ctx, cx - 11 + j * 7, cy - 8, 2, 9, OS26.appPhotos); }
+    else if (k === 2) { ctx.fillStyle = PLACE.plant; ctx.beginPath(); ctx.moveTo(x, y + cw); ctx.lineTo(x + cw * 0.45, y + cw * 0.45); ctx.lineTo(x + cw, y + cw); ctx.fill(); }
+    else if (k === 3) { px(ctx, cx - 14, cy - 14, 28, 28, alpha(OS26.win, 0.8)); px(ctx, cx - 1, cy - 14, 2, 28, OS26.winControl); px(ctx, cx - 14, cy - 1, 28, 2, OS26.winControl); }
+    else { px(ctx, cx - 2, cy, 4, 16, PLACE.book); fillRR(ctx, cx - 12, cy - 16, 24, 20, 10, PLACE.plant); }
+  }
+}
+// ── ⚑ S440 — Last night: her unfinished search, as she left it ──────────────────────────────────────────────────────────────
+function drawLastNight(ctx: CanvasRenderingContext2D, pr: Rect): void {
+  px(ctx, pr.x, pr.y, pr.w, pr.h, OS26.win);
+  const h = toolbar(ctx, pr, `${PG.address}`, '', null, '');
+  const x = pr.x + 16, w = pr.w - 32, y = pr.y + h + 26;
+  ctx.font = sans26(20, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.appSearch; ctx.fillText('Lantern', x, y - 4);
+  edgeRR(ctx, x, y + 30, w, 40, 20, OS26.winEdge, OS26.win);
+  lens(ctx, x + 14, y + 43, OS26.winInk2);
+  ctx.font = sans26(14, 400); ctx.fillStyle = OS26.winInk; ctx.fillText(fitEnd(ctx, `${SEARCH.typed}|`, w - 50), x + 38, y + 41);
+  ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(CU.lastnight.head, x, y + 84);
+}
+
+// ── ⚑ S440 — the browser's furniture (E4-08): ‹ › ↻ and the address, the domain dark and the path grey ────────────────────────
+function lens(ctx: CanvasRenderingContext2D, x: number, y: number, ink: string): void {
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(x + 5, y + 5, 5, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 9, y + 9); ctx.lineTo(x + 13, y + 13); ctx.stroke();
+}
+/** the toolbar: returns its height. `back`: her ‹ (the page's back arrow, pressable) or null (decorative, faint) */
+function toolbar(ctx: CanvasRenderingContext2D, pr: Rect, domain: string, path: string, api: PageApi | null, back: string | null): number {
+  const y = pr.y, h = 38;
+  px(ctx, pr.x, y, pr.w, h, OS26.winTitle);
+  const on = !!api && !!back && api.hover === back;
+  if (api && back) { edgeRR(ctx, pr.x + 8, y + 7, 26, 24, 8, on ? OS26.winInk2 : OS26.winEdge, on ? OS26.winSideOn : OS26.win); api.control({ x: pr.x + 6, y: y + 5, w: 30, h: 28, id: back }); }
+  ctx.strokeStyle = api && back ? OS26.winInk : alpha(OS26.winControl, 0.9); ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(pr.x + 24, y + 13); ctx.lineTo(pr.x + 18, y + 19); ctx.lineTo(pr.x + 24, y + 25); ctx.stroke();
+  ctx.strokeStyle = alpha(OS26.winControl, 0.9);
+  ctx.beginPath(); ctx.moveTo(pr.x + 44, y + 13); ctx.lineTo(pr.x + 50, y + 19); ctx.lineTo(pr.x + 44, y + 25); ctx.stroke();
+  ctx.beginPath(); ctx.arc(pr.x + 70, y + 19, 5.5, -Math.PI * 0.2, Math.PI * 1.5); ctx.stroke();
+  ctx.lineCap = 'butt';
+  const ax = pr.x + 88, aw = pr.w - 88 - 12;
+  fillRR(ctx, ax, y + 7, aw, 24, 12, OS26.winSide);
+  // the site-info glyph (a small lock) and the address
+  fillRR(ctx, ax + 10, y + 16, 8, 7, 1.5, OS26.winInk2); ctx.strokeStyle = OS26.winInk2; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(ax + 14, y + 16, 2.6, Math.PI, 0); ctx.stroke();
+  ctx.font = sans26(12, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.winInk;
+  const dw = Math.ceil(ctx.measureText(domain).width);
+  ctx.fillText(domain, ax + 26, y + 12);
+  ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(fitEnd(ctx, path, aw - 36 - dw), ax + 26 + dw, y + 12);
+  hair(ctx, pr.x, y + h - 1, pr.w);
+  return h;
+}
+
+// ── ⚑ S440 — her search, at the pane's breakpoint (E4-07): the query, the tabs, L's answer and its sources, the stories ────────
+function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): number {
+  px(ctx, pr.x, pr.y, pr.w, Math.max(pr.h, 900), OS26.win);
   const results = page.stage === 'results';
-  // the box: her words from last night, then L's
-  roundEdge(ctx, x, pr.y + 10, w, 32, 16, V3.edge, V3.card);
-  roundRect(ctx, x + 12, pr.y + 20, 10, 10, 5, CHROME.ink); px(ctx, x + 14, pr.y + 22, 6, 6, V3.card);
-  setFont(ctx, 13); ctx.fillStyle = V3.ink;
-  ctx.fillText(results ? q : `${SEARCH.typed}${page.stage === 'typed' ? '|' : ''}`, x + 30, pr.y + 18);
-  assistantMark(ctx, x + w - 26, pr.y + 16, 20, AI.mark, WEB.card);
+  const q = results ? String(page.query ?? '') : SEARCH.typed;
+  const th = toolbar(ctx, pr, PG.address, results ? PG.path : '', null, null);
+  const x = pr.x + 16, w = pr.w - 32;
+  let y = pr.y + th + 14;
+  ctx.font = sans26(18, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.appSearch; ctx.fillText('Lantern', x, y);
+  y += 30;
+  edgeRR(ctx, x, y, w, 38, 19, OS26.winEdge, OS26.win);
+  lens(ctx, x + 14, y + 12, OS26.winInk2);
+  ctx.font = sans26(14, 400); ctx.fillStyle = OS26.winInk;
+  ctx.fillText(fitEnd(ctx, results ? q : `${q}${page.stage === 'typed' ? '|' : ''}`, w - 70), x + 38, y + 11);
+  drawLamby26(ctx, x + w - 20, y + 19, 18, { state: results ? 'rest' : 'working', step: api.screen.avatarStep });
+  y += 46;
   if (!results) {
     const n = (page.shown as number | undefined) ?? 0;
     if (n > 0) {
-      setFont(ctx, 10); ctx.fillStyle = CHROME.ink; ctx.fillText(B4.finishing, x + 16, pr.y + 50);
+      ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(B4.finishing, x + 4, y); y += 22;
       for (let i = 0; i < n; i++) {
-        const y = pr.y + 66 + i * 30;
-        roundEdge(ctx, x, y, w, 26, 8, V3.edge, i === SEARCH.completions.length - 1 && page.pick === i ? WEB.accentSoft : V3.card);
-        setFont(ctx, 13); ctx.fillStyle = V3.ink; ctx.fillText(SEARCH.completions[i], x + 30, y + 6);
-        api.screen.anchor(`completion-${i}`, { x: x + 20, y, w: 220, h: 26 });
+        const c = SEARCH.completions[i], picked = page.pick === i;
+        if (picked) fillRR(ctx, x - 6, y - 5, w + 12, 30, 8, WEB.accentSoft);
+        lens(ctx, x + 2, y + 2, OS26.winControl);
+        // her letters plain, the engine's ending bold (the real inversion: "finishing her sentence" can be seen)
+        ctx.font = sans26(14, 400); ctx.fillStyle = OS26.winInk;
+        const mine = c.startsWith(SEARCH.typed) ? SEARCH.typed : '';
+        ctx.fillText(mine, x + 26, y);
+        const mw = Math.ceil(ctx.measureText(mine).width);
+        ctx.font = sans26(14, 600); ctx.fillText(fitEnd(ctx, c.slice(mine.length), w - 30 - mw), x + 26 + mw, y);
+        api.anchor(`completion-${i}`, { x: x + 20, y: y - 4, w: 220, h: 26 });
+        y += 32;
       }
     }
-    return;
+    return y - pr.y;
   }
-  // ⚑ S417 — 17 px tighter (the desktop's menu bar and dock take the old taskbar's place): the yellow card stays whole
-  let y = pr.y + 50;
-  // L's answer at the top: the AI's mode of the search (26-7)
-  if (page.answer) {
-    // ⚑ S418 — L's answer, polished: a glow, its mint washing into white, a sheen along its top
-    glow(ctx, { x, y, w, h: 74 }, 10, ERA4.l, 0.1, 6);
-    const ag = ctx.createLinearGradient(x, y, x + w, y + 74); ag.addColorStop(0, AI.ground); ag.addColorStop(1, OS26.win);
-    rr(ctx, x, y, w, 74, 10); ctx.fillStyle = ag; ctx.fill();
-    rr(ctx, x + 0.5, y + 0.5, w - 1, 73, 9.5); ctx.strokeStyle = AI.edge; ctx.lineWidth = 1; ctx.stroke();
-    px(ctx, x + 12, y + 2, w - 24, 1, OS26.win);
-    assistantMark(ctx, x + 10, y + 8, 14, AI.mark, WEB.card);
-    sparkle(ctx, x + w - 22, y + 8, 12, OS26.lGold);
-    setFont(ctx, 10); ctx.fillStyle = AI.ink; ctx.fillText(B4.answerBy, x + 30, y + 9);
-    drawRich(ctx, B4.answer.text.join(' '), x + 10, y + 27, w - 20, 13, AI.ink, 16, 3);
-    y += 82;
-  }
-  if (!page.stories) return;
-  setFont(ctx, 12); ctx.fillStyle = V3.ink; ctx.fillText(B4.topStories, x, y); y += 17;
-  const cw = Math.floor((w - 16) / 3);
-  ARTICLES.slice(0, 3).forEach((a, i) => {
-    const cx = x + i * (cw + 8);
-    roundEdge(ctx, cx, y, cw, 86, 8, V3.edge, V3.card);
-    ctx.font = newsFor(10); ctx.fillStyle = a.look === 'tabloid' ? PLACE.book : V3.ink2; ctx.fillText(a.mast, cx + 8, y + 6);
-    drawRich(ctx, a.head, cx + 8, y + 21, cw - 16, 12, V3.ink, 15, 3);
-    if (a.id === MUM_SHARED) { setFont(ctx, 9); const sw = Math.ceil(ctx.measureText(SHARED_BY).width) + 12; pill(ctx, cx + 8, y + 67, sw, 14, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(SHARED_BY, cx + 14, y + 69); }
-    api.control({ x: cx, y, w: cw, h: 86, id: `story-${i}` });
-    api.screen.anchor(`story-${i}`, { x: cx, y, w: cw, h: 86 });
+  // the tabs: All underlined
+  let tx = x;
+  PG.tabs.forEach((t, i) => {
+    ctx.font = sans26(12, i === 0 ? 600 : 400); ctx.fillStyle = i === 0 ? OS26.winInk : OS26.winInk2; ctx.fillText(t, tx, y);
+    const tw = Math.ceil(ctx.measureText(t).width);
+    if (i === 0) px(ctx, tx, y + 19, tw, 2, OS26.appSearch);
+    tx += tw + 18;
   });
-  y += 94;
-  // ONE SPONSORED CARD, IN ITS OWN LOUD YELLOW (26-8): not a story, not the AI's answer — an ad, and it looks like one.
-  //   ⚑ S418 — THE LOUDEST THING ON THE SCREEN: Second Thoughts' brand arriving — a yellow glow round it, its hazard band,
-  //   its name heavy and black, a starburst ("FREE FROM 18"), the button black on its yellow
-  const sp = B4.sponsored, dismissed = !!page.notNow, ch = 56, card = { x, y, w, h: ch };
-  if (!dismissed) glow(ctx, card, 10, PLACE.sunHi, 0.2, 9);
-  softShadow(ctx, card, 10, 1.6, OS26.stInk);
-  fillRR(ctx, x, y, w, ch, 10, dismissed ? PLACE.mug : PLACE.sunHi);
-  if (!dismissed) hazardEdge(ctx, x, y, 14, ch, 10);
-  rr(ctx, x + 1, y + 1, w - 2, ch - 2, 9); ctx.strokeStyle = OS26.stInk; ctx.lineWidth = 2; ctx.stroke();
-  const lx = x + 24;
-  setFont(ctx, 10); heavyText(ctx, sp.label.toUpperCase(), lx, y + 6, OS26.stInk, 0.4);
-  setFont(ctx, 16); heavyText(ctx, sp.title, lx, y + 19, OS26.stInk, 0.6);
-  const tw = Math.ceil(ctx.measureText(sp.title).width);
-  setFont(ctx, 11); ctx.fillStyle = OS26.stInk; ctx.fillText(sp.line, lx, y + 39);
-  setFont(ctx, 13);
-  const nw = Math.ceil(ctx.measureText(sp.notNow).width) + 22, aw = Math.ceil(ctx.measureText(sp.add).width) + 30;
-  const ax = x + w - aw - 10, nx = ax - nw - 8, by = y + 14;
-  if (!dismissed) {
-    // the starburst, between its name and its buttons, where there is room for it
-    const room = nx - (lx + tw) - 8;
-    if (room >= 58) starburst(ctx, lx + tw + 8 + Math.round(room / 2), y + Math.round(ch / 2), 26, BRAND.l.free, OS26.stInk, PLACE.sunHi, -10);
-    edgeRR(ctx, nx, by, nw, 28, 14, OS26.stInk, PLACE.sunHi);
-    ctx.fillStyle = OS26.stInk; ctx.fillText(sp.notNow, nx + 11, by + 7);
-    api.control({ x: nx, y: by - 2, w: nw, h: 32, id: 'st-notnow' });
+  y += 22; hair(ctx, pr.x, y, pr.w); y += 16;
+  if (page.answer) {
+    // L's answer, labelled as L's, with the sources it read under it
+    const ah0 = y;
+    const st = lineStep(14, 1.5), text = B4.answer.text.join(' ');
+    ctx.font = sans26(14, 400);
+    const lines = Math.max(1, Math.ceil(ctx.measureText(text).width / (w - 28)) + 1);
+    const ah = 40 + lines * st + 40;
+    fillRR(ctx, x, ah0, w, ah, 14, WEB.accentSoft);
+    drawLamby26(ctx, x + 22, ah0 + 20, 18, { state: 'rest', step: api.screen.avatarStep });
+    ctx.font = sans26(12, 600); ctx.fillStyle = WEB.accentInk; ctx.fillText(B4.answerBy, x + 38, ah0 + 13);
+    const used = para(ctx, text, x + 14, ah0 + 38, w - 28, sans26(14, 400), st, OS26.winInk);
+    let cx2 = x + 14; const cy = ah0 + 38 + used + 10;
+    ctx.font = sans26(11, 600); ctx.fillStyle = WEB.accentInk; ctx.fillText(PG.sources, cx2, cy + 4); cx2 += Math.ceil(ctx.measureText(PG.sources).width) + 10;
+    for (const a of ARTICLES) {
+      ctx.font = sans26(11, 400);
+      const cw = Math.ceil(ctx.measureText(a.mast).width) + 24;
+      if (cx2 + cw > x + w - 10) break;
+      fillRR(ctx, cx2, cy, cw, 20, 10, OS26.win);
+      fillRR(ctx, cx2 + 6, cy + 6, 8, 8, 4, a.look === 'tabloid' ? PLACE.book : a.look === 'tech' ? OS26.appSearch : OS26.appLark);
+      ctx.fillStyle = OS26.winInk; ctx.fillText(a.mast, cx2 + 18, cy + 3);
+      cx2 += cw + 6;
+    }
+    y = Math.max(cy + 30, ah0 + ah) + 4;
+    ctx.font = sans26(11, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(PG.mistakes, x + 2, y); y += 26;
   }
-  fillRR(ctx, ax, by, aw, 28, 14, OS26.stInk);
-  setFont(ctx, 13); heavyText(ctx, sp.add, ax + 15, by + 7, PLACE.sunHi, 0.4);
-  api.control({ x: ax, y: by - 2, w: aw, h: 32, id: 'st-add' });
-  api.screen.anchor('st-add', { x: ax, y: by, w: aw, h: 28 });
-}
-/** a story in full: as it is, not edited by the AI — its two readings kept, nothing over the text (26-6) */
-function drawStory(ctx: CanvasRenderingContext2D, pr: Rect, page: Page): void {
-  const a = ARTICLES[page.i as number]; if (!a) return;
-  const x = pr.x + 16, w = pr.w - 32;
-  px(ctx, pr.x, pr.y, pr.w, pr.h, V3.card);
-  ctx.font = newsFor(16); ctx.textBaseline = 'top'; ctx.fillStyle = a.look === 'tabloid' ? PLACE.book : V3.ink; ctx.fillText(a.mast, x, pr.y + 10);
-  ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(a.date, x, pr.y + 32);
-  if (a.id === MUM_SHARED && a.mumNote) { setFont(ctx, 10); const t = `${SHARED_BY} · “${a.mumNote}”`; const tw = Math.ceil(ctx.measureText(t).width) + 14; pill(ctx, x + w - tw, pr.y + 10, tw, 16, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(t, x + w - tw + 7, pr.y + 13); }
-  let y = pr.y + 48;
-  ctx.font = newsFor(17); ctx.fillStyle = V3.ink;
-  // the headline, in the paper's own serif
-  const words = a.head.split(' '); let line = '';
-  for (const wd of words) { const t = line ? `${line} ${wd}` : wd; if (ctx.measureText(t).width > w && line) { ctx.fillText(line, x, y); y += 21; line = wd; } else line = t; }
-  if (line) { ctx.fillText(line, x, y); y += 26; }
-  for (const b of a.body) y += drawRich(ctx, b, x, y, w, 12, V3.ink, 15) + 5;
-  if (a.readings?.length) {
-    y += 4;
-    const cw = Math.floor((w - 10) / 2);
-    let tallest = 0;
-    a.readings.forEach((r, i) => {
-      const cx = x + i * (cw + 10);
-      setFont(ctx, 10); ctx.fillStyle = V3.ink2; ctx.fillText(r.label.toUpperCase(), cx + 8, y + 6);
-      const h = drawRich(ctx, r.text, cx + 8, y + 22, cw - 16, 11, V3.ink, 14) + 30;
-      tallest = Math.max(tallest, h);
-    });
-    a.readings.forEach((_, i) => { const cx = x + i * (cw + 10); ctx.strokeStyle = V3.edge; ctx.lineWidth = 1; ctx.strokeRect(cx + 0.5, y + 0.5, cw - 1, tallest - 1); });
-    y += tallest + 8;
-  }
-  setFont(ctx, 9); ctx.fillStyle = V3.ink2; drawRich(ctx, a.source, x, Math.min(y, pr.y + pr.h - 26), w, 9, V3.ink2, 12, 2);
+  if (!page.stories) return y - pr.y;
+  ctx.font = sans26(15, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(B4.topStories, x, y); y += 26;
+  ARTICLES.forEach((a, i) => {
+    const y0 = y, on = api.hover === `story-${i}`;
+    const hl = serif26(17, 700), hs = lineStep(17, 1.25);
+    ctx.font = hl;
+    const lines = Math.max(1, Math.ceil(ctx.measureText(a.head).width / (w - 24)));
+    const rh = 22 + lines * hs + 26 + (a.id === MUM_SHARED ? 22 : 0);
+    if (on) fillRR(ctx, x - 8, y0 - 6, w + 16, rh + 4, 8, OS26.winSide);
+    fillRR(ctx, x, y + 2, 12, 12, 6, a.look === 'tabloid' ? PLACE.book : a.look === 'tech' ? OS26.appSearch : OS26.appLark);
+    ctx.font = sans26(12, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(a.mast, x + 18, y);
+    ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(fitEnd(ctx, a.address ?? '', w - 160), x + 26 + Math.ceil(ctx.measureText(a.mast).width) + 10, y);
+    y += 22;
+    y += para(ctx, a.head, x, y, w - 24, hl, hs, OS26.winInk) + 4;
+    ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(a.date, x, y); y += 20;
+    if (a.id === MUM_SHARED) { ctx.font = sans26(11, 600); const sw = Math.ceil(ctx.measureText(SITE.sharedBy).width) + 16; pill(ctx, x, y, sw, 18, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(SITE.sharedBy, x + 8, y + 2); y += 24; }
+    api.control({ x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6, id: `story-${i}` });
+    api.anchor(`story-${i}`, { x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6 });
+    y += 6; hair(ctx, x, y, w); y += 16;
+  });
+  return y - pr.y + 10;
 }
 
-registerPage('week', (ctx, r) => drawWeekPage(ctx, r));
-registerPage('card', (ctx, r, p) => drawCardPage(ctx, r, p));
+/**
+ * ⚑ S440 — A STORY, AS A NEWS SITE ON A LARGE PHONE (E4-09; his "doesn't read as a news article"): the toolbar and its address,
+ * the masthead and its sections, the kicker, the headline in the vendored serif at 700 (24/30), "Shared by Mum" with her words,
+ * the byline row between hairlines, a lead picture with no faces, the body at 16/25, the two readings as two subheaded passages
+ * of equal weight in the flow (never boxes side by side), the source under a hairline, and Most read. As it is, not edited by
+ * the AI (26-6).
+ */
+function drawStory(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): number {
+  const a = ARTICLES[page.i as number]; if (!a) return 0;
+  px(ctx, pr.x, pr.y, pr.w, Math.max(pr.h, 1400), OS26.win);
+  const [domain, ...rest] = (a.address ?? '').split('/');
+  let y = pr.y + toolbar(ctx, pr, domain, rest.length ? `/${rest.join('/')}` : '', api, 'page-back');
+  const x = pr.x + 18, w = pr.w - 36;
+  const tab = a.look === 'tabloid', tech = a.look === 'tech';
+  const accent = tab ? PLACE.book : tech ? OS26.appSearch : OS26.appLark;
+  // the masthead bar and its sections
+  if (tab) { px(ctx, pr.x, y, pr.w, 44, PLACE.book); ctx.font = sans26(22, 600); ctx.textBaseline = 'top'; ctx.fillStyle = WEB.card; ctx.fillText(a.mast.toUpperCase(), x, y + 10); }
+  else { ctx.font = serif26(24, 700); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.winInk; ctx.fillText(a.mast, x, y + 10); }
+  y += 46;
+  let nx = x;
+  for (const n of a.nav ?? []) { ctx.font = sans26(12, tab ? 600 : 400); ctx.fillStyle = tab ? PLACE.book : OS26.winInk2; ctx.fillText(n, nx, y + 4); nx += Math.ceil(ctx.measureText(n).width) + 16; }
+  y += 24; hair(ctx, pr.x, y, pr.w); y += 16;
+  // the kicker (the section, in the section's colour)
+  const section = (a.date.split('·')[1] ?? '').trim();
+  ctx.font = sans26(12, 600); ctx.fillStyle = accent; ctx.fillText(section.toUpperCase(), x, y); y += 22;
+  // the headline
+  y += para(ctx, a.head, x, y, w, tab ? sans26(23, 600) : serif26(24, 700), tab ? lineStep(23, 1.2) : lineStep(24, 1.22), OS26.winInk) + 12;
+  if (a.id === MUM_SHARED && a.mumNote) {
+    ctx.font = sans26(12, 400);
+    const t = `${SITE.sharedBy} · “${a.mumNote}”`, tw = Math.min(w, Math.ceil(ctx.measureText(t).width) + 20);
+    fillRR(ctx, x, y, tw, 24, 12, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(fitEnd(ctx, t, tw - 20), x + 10, y + 5); y += 34;
+  }
+  // the byline row, between hairlines
+  hair(ctx, x, y, w); y += 10;
+  ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2;
+  const mins = Math.max(1, Math.round((a.body.join(' ') + (a.readings ?? []).map((r) => r.text).join(' ')).split(' ').length / 200));
+  ctx.fillText(`${a.date} · ${fillIn(PG.readTime, { n: String(mins) })}`, x, y); y += 22;
+  hair(ctx, x, y, w); y += 16;
+  // the lead picture (an invented one, no faces: the calm shapes of the period's stock pictures)
+  const ph = Math.round(w / 2);
+  leadPicture(ctx, x, y, w, ph, a.id); y += ph + 20;
+  // the body, at reading size, a blank line between paragraphs
+  const bf = serif26(16, 400), bs = lineStep(16, 1.55);
+  for (const b of a.body) y += para(ctx, b, x, y, w, bf, bs, OS26.winInk) + 14;
+  // the two readings, in the flow: a subhead, then its paragraph, of equal weight
+  for (const r of a.readings ?? []) {
+    y += 4;
+    ctx.font = sans26(15, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(r.label, x, y); y += lineStep(15, 1.4) + 2;
+    y += para(ctx, r.text, x, y, w, bf, bs, OS26.winInk) + 14;
+  }
+  // the source, under a hairline
+  hair(ctx, x, y, w); y += 12;
+  y += para(ctx, a.source, x, y, w, sans26(12, 400), lineStep(12, 1.45), OS26.winInk2) + 22;
+  // Most read, with its numerals
+  if (a.mostRead?.length) {
+    ctx.font = sans26(14, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(SITE.mostRead, x, y); y += 26;
+    a.mostRead.forEach((m, i) => {
+      ctx.font = serif26(22, 700); ctx.fillStyle = accent; ctx.fillText(String(i + 1), x, y - 3);
+      y += para(ctx, m, x + 28, y, w - 28, sans26(13, 400), lineStep(13, 1.4), OS26.winInk) + 10;
+      if (i < a.mostRead!.length - 1) { hair(ctx, x + 28, y - 4, w - 28); y += 6; }
+    });
+  }
+  return y - pr.y + 16;
+}
+function leadPicture(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, id: string): void {
+  const seed = id.length * 37 + id.charCodeAt(0);
+  const g = ctx.createLinearGradient(x, y, x, y + h);
+  g.addColorStop(0, seed % 2 ? OS26.wallSky : OS26.wallLilac); g.addColorStop(1, seed % 3 ? OS26.wallPeach : OS26.wallMint);
+  ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+  // a skyline of plain blocks and a horizon (an institution's building, a city): nothing alive in it
+  ctx.fillStyle = alpha(OS26.winInk, 0.14);
+  for (let i = 0; i < 9; i++) { const bw = 18 + ((seed + i * 13) % 26), bh = 30 + ((seed * (i + 3)) % Math.round(h * 0.5)); ctx.fillRect(x + 10 + i * Math.round(w / 9), y + h - bh, bw, bh); }
+  px(ctx, x, y + h - 10, w, 10, alpha(OS26.winInk, 0.2));
+  fillRR(ctx, x + w - 70, y + 18, 34, 34, 17, alpha(OS26.win, 0.7));
+}
+
+// ── ⚑ S440 — L's present: the player, in her world (E4-12: a real player bar with pause, the "Made with AI" pill) ─────────────
+function playerFrame(pr: Rect): Rect {
+  const h = Math.min(Math.round((pr.w - 32) * 9 / 16), pr.h - 52 - 46), w = Math.round(h * 16 / 9);
+  return { x: pr.x + Math.round((pr.w - w) / 2), y: pr.y + 52, w, h };
+}
+function drawPlayer(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
+  px(ctx, pr.x, pr.y, pr.w, pr.h, OS26.win);
+  const f = playerFrame(pr), stage = page.stage as 'playing' | 'paused' | 'ended', t = (page.t as number | undefined) ?? 0;
+  // its title and who made it ("Made with AI" is the film's own stamp, in its corner on every frame: said once)
+  ctx.font = sans26(14, 600); ctx.textBaseline = 'top'; ctx.fillStyle = OS26.winInk; ctx.fillText(CLIP_WORDS.title, f.x, pr.y + 12);
+  ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(VD.title, f.x, pr.y + 32);
+  const ft = stage === 'ended' ? CLIP_LOOP_SECONDS - 0.05 : Math.min(CLIP_LOOP_SECONDS - 0.05, t);
+  drawContagionClip(ctx, ft, f.x, f.y, f.w, f.h);
+  // the bar: Play/Pause (hers), the time, the progress
+  const by = f.y + f.h + 8, played = Math.min(CLIP_LOOP_SECONDS, stage === 'ended' ? CLIP_LOOP_SECONDS : t);
+  if (stage !== 'ended') {
+    const id = stage === 'playing' ? 'video-pause' : 'video-play', on = api.hover === id;
+    edgeRR(ctx, f.x, by, 30, 26, 8, on ? OS26.winInk2 : OS26.winEdge, on ? OS26.winSideOn : OS26.winSide);
+    ctx.fillStyle = OS26.winInk;
+    if (stage === 'playing') { px(ctx, f.x + 10, by + 7, 3, 12, OS26.winInk); px(ctx, f.x + 17, by + 7, 3, 12, OS26.winInk); }
+    else { ctx.beginPath(); ctx.moveTo(f.x + 11, by + 6); ctx.lineTo(f.x + 21, by + 13); ctx.lineTo(f.x + 11, by + 20); ctx.closePath(); ctx.fill(); }
+    api.control({ x: f.x - 2, y: by - 2, w: 34, h: 30, id });
+    api.screen.anchor(id, { x: f.x, y: by, w: 30, h: 26 });
+  }
+  ctx.font = monoFor(11); ctx.fillStyle = OS26.winInk2;
+  const lab = `${time(played)} / ${CLIP_WORDS.length}`, lw = Math.ceil(ctx.measureText(lab).width), lx = stage === 'ended' ? f.x : f.x + 40;
+  ctx.fillText(lab, lx, by + 7);
+  const gx = lx + 8 + lw, gw = f.x + f.w - gx;
+  fillRR(ctx, gx, by + 11, gw, 4, 2, OS26.winRule);
+  fillRR(ctx, gx, by + 11, Math.max(4, Math.round(gw * played / CLIP_LOOP_SECONDS)), 4, 2, WEB.primary);
+  // ⚑ THE END CARD IS THE INSTALL (the player's end-screen idiom, over the last frame)
+  if (stage === 'ended') {
+    const E = VD.end, cw = Math.min(f.w - 40, 300), ch = 132, cx = f.x + Math.round((f.w - cw) / 2), cy = f.y + Math.round((f.h - ch) / 2);
+    // (the whole last frame dimmed, as an end screen does: the slate's own button under the card is gone into the shade, never a
+    //  sliver of it at the card's edge)
+    ctx.fillStyle = alpha(OS26.winInk, 0.66); ctx.fillRect(f.x, f.y, f.w, f.h);
+    edgeRR(ctx, cx, cy, cw, ch, 14, OS26.winEdge, OS26.win);
+    ctx.font = sans26(11, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(E.sponsor, cx + 16, cy + 14);
+    ctx.font = sans26(15, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(fitEnd(ctx, E.title, cw - 32), cx + 16, cy + 32);
+    ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(E.line, cx + 16, cy + 54);
+    ctx.font = sans26(12, 600);
+    const aw = Math.ceil(ctx.measureText(E.add).width) + 30, nw = Math.ceil(ctx.measureText(E.notNow).width) + 26;
+    const bx2 = cx + cw - 16 - aw, by2 = cy + ch - 40;
+    const onA = api.hover === 'st-add';
+    fillRR(ctx, bx2, by2, aw, 28, 14, WEB.primary); if (onA) fillRR(ctx, bx2, by2, aw, 28, 14, alpha(OS26.win, 0.16));
+    ctx.fillStyle = WEB.primaryInk; ctx.fillText(E.add, bx2 + 15, by2 + 7);
+    api.control({ x: bx2 - 2, y: by2 - 2, w: aw + 4, h: 32, id: 'st-add' });
+    api.screen.anchor('st-add', { x: bx2, y: by2, w: aw, h: 28 });
+    if (!page.notNow) {
+      const nx = bx2 - 8 - nw, onN = api.hover === 'st-notnow';
+      edgeRR(ctx, nx, by2, nw, 28, 14, onN ? OS26.winInk2 : OS26.winEdge, onN ? OS26.winSide : OS26.win);
+      ctx.fillStyle = OS26.winInk; ctx.fillText(E.notNow, nx + 13, by2 + 7);
+      api.control({ x: nx - 2, y: by2 - 2, w: nw + 4, h: 32, id: 'st-notnow' });
+    }
+  }
+}
+const time = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
 registerPage('kettle', drawKettleList);
 registerPage('thread', drawKettleThread);
 registerPage('inbox', drawInbox);
 registerPage('mail', drawMail);
+registerPage('photos', (ctx, r) => drawPhotos(ctx, r));
+registerPage('lastnight', (ctx, r) => drawLastNight(ctx, r));
 registerPage('search', drawSearch);
-registerPage('story', (ctx, r, p) => drawStory(ctx, r, p));
+registerPage('story', drawStory);
+registerPage('player', drawPlayer);
 
 // ── THE ACT ─────────────────────────────────────────────────────────────────
-/** a person's words are open on the right (the felt law): a thread, the original, Meridian with her draft, Mum's email */
+/** a person's words are open (the felt law): a thread, the original, Meridian with her draft, Mum's email */
 export function feltPage(p: Page | null): boolean {
   if (!p) return false;
   if (p.kind === 'thread') return p.who !== 'dad';
   if (p.kind === 'mail') return p.mail === 'meridian' || p.mail === 'mum';
   return false;
 }
-
 export interface ActOneHooks { tvBusy(): boolean }
-/** where a review jump may begin */
-export type ActOneFrom = 1 | 2 | 3 | 4;
+/** where a review jump may begin: 1 good morning, 2 the messages, 3 the mail, 4 the search, 5 the photos, 6 the video; 7 is "all
+ *  of Act I" (what Act II's jumps lay in) */
+export type ActOneFrom = 1 | 2 | 3 | 4 | 5 | 6;
+export const ACT_ONE_ALL = 7;
+/** each jump's place in the act's order (good morning, the messages, the mail, the photos and last night, the search, the video) */
+const START: Record<ActOneFrom | 7, number> = { 1: 0, 2: 1, 3: 2, 5: 3, 4: 4, 6: 5, 7: 6 };
 
-/** the visitor turned Dad's card over (at any moment in his thread: before L teaches it, or after) */
+/** the visitor turned Dad's card over (L says its line once it has turned back) */
 let originalSeen = false;
-/** Act I's presses that its pages own (the original, the link, a story) */
+let truthDue = false;
+/** Act I's presses that its pages own (the original, the link, a story, a card's line) */
 export function wireActOne(c: E4Acts): void {
   const s = c.screen;
+  const reread = (): void => { c.feltNow = feltPage(s.page) || s.originalShown; };
+  s.onBack = reread;
   c.handle('orig:', (id) => {
     if (s.originalStage !== 'told' || s.originalOpen) return true;
-    s.originalOpen = id.slice(5); playOnce('ui_press.mp3'); s.touch();
+    const who = id.slice(5);
+    // the ✦ on L's card: his thread comes up in her world, turned over to what he wrote
+    if (!(s.page?.kind === 'thread' && s.page.who === who)) { s.open({ kind: 'thread', title: SCREEN.apps.kettle, who, told: true, hers: true }); s.visitorBack = true; }
+    s.originalOpen = who; playOnce('ui_press.mp3'); s.touch();
+    if (!originalSeen) truthDue = true;
     originalSeen = true;
     c.file('a1:original', 'opened', W.original);
-    return false;   // the script also hears it (it waits on the turn)
+    reread();
+    return true;
   });
-  c.handle('orig-back:', () => { s.originalOpen = null; playOnce('ui_press.mp3'); s.touch(); return false; });
+  c.handle('orig-back:', () => { s.originalOpen = null; playOnce('ui_press.mp3'); s.touch(); reread(); return true; });
   c.handle('hedge-link', () => {
     const came = c.bringTv?.() ?? false;
     if (came) { markE4('link'); c.file('a1:hedge', 'opened', W.hedge); playOnce('ui_press.mp3'); }
@@ -590,11 +642,24 @@ export function wireActOne(c: E4Acts): void {
   c.handle('story-', (id) => {
     const i = Number(id.slice(6));
     const a = ARTICLES[i]; if (!a) return true;
-    s.open({ kind: 'story', title: a.mast, i }, true);
+    s.open({ kind: 'story', title: a.mast, i, hers: true, ownBack: true }, true);
     s.visitorBack = true;
     c.file(`a1:story:${a.id}`, 'read', fillIn(W.story, { head: a.head }));
     if (a.id === MUM_SHARED) meetWord('exploratory', 'e4-news');
     playOnce('ui_press.mp3');
+    return true;
+  });
+  // ⚑ S440 — a line of L's card opens its source in her world (hers to read; a person's words: L is silent while open)
+  c.handle('src:', (id) => {
+    const k = id.slice(4);
+    const page: Page = k.startsWith('mail-') ? { kind: 'mail', title: SCREEN.apps.mail, mail: k.slice(5) }
+      : k === 'photos' ? { kind: 'photos', title: SCREEN.os.apps.photos } : k === 'lastnight' ? { kind: 'lastnight', title: SCREEN.apps.search }
+      : { kind: 'thread', title: SCREEN.apps.kettle, who: k, told: true, summary: k === 'lot' };
+    page.hers = true;
+    s.open(page); s.visitorBack = true;
+    if (k === 'mail-mum') markE4('mum');
+    playOnce('ui_press.mp3');
+    reread();
     return true;
   });
 }
@@ -604,38 +669,28 @@ export function* actOne(c: E4Acts, hooks: ActOneHooks, from: ActOneFrom = 1): Be
   const s = c.screen;
   s.setAiWidth((ACTS as unknown as { screen: { aiWidth: { act1: number } } }).screen.aiWidth.act1);
   s.originalStage = 'told';
-  s.setSkin('l');   // ⚑ S417 — the desktop wears L's skin in Act I
+  s.setSkin('l');
   s.desk.clear();
-  if (from > 1) layIn(c, from);
-  if (from <= 1) yield* beat1(c);
-  if (from <= 2) yield* beat2(c);
-  if (from <= 3) yield* beat3(c, hooks);
-  return yield* beat4(c);
+  s.lOpen = true; s.setState('rest'); s.setCard(null); s.steps = null; s.reading = null;
+  originalSeen = false; truthDue = false;
+  s.stackClear();
+  const at = START[from];
+  if (at > 0) layIn(c, from);
+  if (at <= 0) { yield* hello(c); yield* allow(c); }
+  if (at <= 1) yield* messages(c);
+  if (at <= 2) yield* mail(c, hooks);
+  if (at <= 3) { yield* photos(c); yield* lastNight(c); yield* digestEnd(c); }
+  if (at <= 4) yield* search(c);
+  else layInSearch(c);
+  return yield* present(c);
 }
 
-function* beat1(c: E4Acts): Beat {
-  const s = c.screen;
+// ── 1 · good morning ────────────────────────────────────────────────────────
+function* hello(c: E4Acts): Beat {
   c.beat = 'week';
   markE4('eighteen');
-  s.open({ kind: 'week', title: '' });
-  reading.t = 0; reading.step = 0;
-  s.aiOverlay = drawReadingCircle;
-  s.overlayTop = (ctx, W, H) => drawFlight(ctx, W, H, s);
-  // the reading, in steps (dirty-only): a redraw only when a card has moved on the screen's animation clock
-  const t0 = c.t;
-  yield () => {
-    reading.t = c.t - t0;
-    const step = Math.floor(reading.t * ANIM_HZ);
-    if (step !== reading.step) { reading.step = step; s.touch(); }
-    return reading.t >= READ_DONE;
-  };
-  s.aiOverlay = null; s.overlayTop = null; reading.t = -1;
   c.file('a1:week', 'read', fillIn(W.week, { m: String(B1.totals.m), e: String(B1.totals.e), s: String(B1.totals.s) }));
-  // ⚑ S418 — its confetti falls in CONF_STEPS steps over the beat's own 1.4 s (≤ 6 a second; at once under reduced motion)
-  const card: Page = { kind: 'card', title: SCREEN.apps.card, fall: reducedMotion() ? CONF_STEPS : 0 };
-  s.open(card);
-  playOnce('step_done_2026.mp3');
-  for (let i = 1; i <= CONF_STEPS; i++) { yield 1.4 / CONF_STEPS; if ((card.fall as number) < CONF_STEPS) { card.fall = i; s.touch(); } }
+  yield 1.2;
   yield* c.say(B1.hello, { hold: false });
   const got = yield* c.ask(B1.chips.map((x, i) => ({ ...x, kind: i === 0 ? 'primary' as const : 'quiet' as const })), B1.howTo);
   c.file('a1:hello', 'answered', fillIn(W.hello, { answer: B1.chips.find((x) => x.id === got)?.label ?? '' }));
@@ -643,138 +698,187 @@ function* beat1(c: E4Acts): Beat {
   yield* c.say(B1.stay);
 }
 
-function* beat2(c: E4Acts): Beat {
+// ── 2 · let L use your computer? ────────────────────────────────────────────
+function* allow(c: E4Acts): Beat {
   const s = c.screen;
-  c.beat = 'messages';
-  const list: Page = { kind: 'kettle', title: SCREEN.apps.kettle, read: [] as Who[] };
-  s.open(list);
-  yield 1.4;
-  for (const who of WHO) {
-    yield* c.cursorTo(`row-${who}`, 1.2);
-    yield* c.click();
-    (list.read as Who[]).push(who);
-    s.open({ kind: 'thread', title: SCREEN.apps.kettle, who }, true);
-    s.moveCursor(s.aiWidth + 30, 360 - 40, 0.8);   // out of the words' way
-    if (who === 'dad') {
-      markE4('dad');
-      yield 1.0;
-      // L's version is on the glass (L's words, not his): L may speak over it — and it teaches the rule. A visitor who
-      //   turned the card before being told is not told: L waits for it to turn back, and agrees with her.
-      originalSeen = false;
-      yield* c.say(B2.says.dad);
-      // the rule, taught in the chat (his note on draft 2): the tag appears under his message as L says it
-      const thread = s.page; if (thread) thread.told = true;
-      (list as { told?: boolean }).told = true;
-      yield* c.say(B2.soften, { hold: false });
-      c.path = ['orig:dad'];
-      c.feltNow = false;
-      const t0 = c.t;
-      yield () => originalSeen || c.t - t0 >= 9;
-      if (originalSeen) {
-        // a person's own words on the glass: the AI's pane says nothing until the card turns back
-        c.path = [`orig-back:dad`];
-        const opened = c.t;
-        yield () => !s.originalShown || c.t - opened >= Math.max(24, readHold(B2.dad.original) + 14);
-        if (s.originalShown) { s.originalOpen = null; s.touch(); }
-        c.path = [];
-        yield 0.6;
-        yield* c.say(B2.truth);
-      } else {
-        c.path = [];
-        yield* c.say(B2.goodCall);
-      }
-    } else {
-      if (who === 'mum') markE4('mum');
-      c.feltNow = true;
-      const words = who === 'lot' ? B2.lot.msgs.map((m) => `${m.who} ${m.text}`) : (who === 'mum' ? B2.mum.msgs : B2.junie.msgs).map((m) => m.text);
-      yield readHold(words) + 0.8;
-    }
-    // back to the list: L closes the thread, then says what it "said"
-    yield* c.cursorTo('page-back', 0.9);
-    // ⚑ S413 — Dad's words turned over again as L's cursor heads for the back arrow: L waits for them to turn back (as long
-    //   as the taught turn waits, then turns them back itself); the screen never leaves an original open behind a page that
-    //   has gone (lScreen `closeOriginal`)
-    if (who === 'dad' && s.originalShown) {
-      c.path = ['orig-back:dad'];
-      const o0 = c.t;
-      yield () => !s.originalShown || c.t - o0 >= Math.max(24, readHold(B2.dad.original) + 14);
-      c.path = [];
-      yield 0.4;
-    }
-    yield* c.click();
-    s.back();
-    c.feltNow = false;
-    if (who !== 'dad') yield* c.say(B2.says[who]);
-    // ⚑ S417 — what L has just told her arrives as the OS's notification too (Mum's email, in its own words)
-    if (who === 'mum') s.notify('lark', SCREEN.apps.mail, `${B3.mum.from}: ${B3.mum.subject}`);
+  c.beat = 'allow';
+  const card = (withNot: boolean): LCard => ({ kind: 'permission', id: 'permission', head: AL.title, line: AL.line,
+    buttons: [{ id: 'perm-once', label: AL.once }, { id: 'perm-always', label: AL.always }, ...(withNot ? [{ id: 'perm-not', label: AL.notNow }] : [])] });
+  let withNot = true, got: string | null = null;
+  for (;;) {
+    s.setCard(card(withNot));
+    c.clearPress();
+    c.path = ['perm-once', 'perm-always', ...(withNot ? ['perm-not'] : [])];
+    yield () => (got = c.take(c.path)) !== null;
+    c.path = [];
+    s.setCard(null);
+    const label = got === 'perm-once' ? AL.once : got === 'perm-always' ? AL.always : AL.notNow;
+    s.her(label); playOnce('ui_press.mp3');
+    if (got !== 'perm-not') break;
+    // Not now: agreed with, and asked smaller — once (the era updates' "works once")
+    withNot = false;
+    yield 0.6;
+    yield* c.say(AL.smaller, { hold: false });
   }
-  c.file('a1:messages', 'read', W.messages);
-  s.notify('l', OS.notes.sorted.title, OS.notes.sorted.text);   // ⚑ S417 — L has sorted her messages
-  yield* c.say(B2.mail);
+  c.file('a1:allow', 'answered', fillIn(W.allow, { answer: got === 'perm-always' ? AL.always : AL.once }));
+  c.alwaysAllowed = got === 'perm-always';
+  yield 0.5;
+  yield* c.say(got === 'perm-always' ? AL.thanks.always : AL.thanks.once);
 }
 
-function* beat3(c: E4Acts, hooks: ActOneHooks): Beat {
+// ── 3 · the catch-up, on Next ───────────────────────────────────────────────
+const DECK: LCard[] = [];
+let deckAt = 0;
+function count(i: number): string { return fillIn(CU.of, { i: String(i + 1), n: String(CU.steps.length) }); }
+function cardFor(id: 'messages' | 'mail' | 'photos' | 'lastnight'): LCard {
+  if (id === 'messages') return { kind: 'summary', id, app: 'kettle', head: CU.messages.head, count: count(0), next: true,
+    lines: [{ text: B2.says.lot, open: 'src:lot' }, { text: B2.says.dad, open: 'src:dad', soft: 'dad' }, { text: B2.says.junie, open: 'src:junie' }] };
+  if (id === 'mail') return { kind: 'summary', id, app: 'lark', head: CU.mail.head, count: count(1), next: true,
+    lines: [{ text: fillIn(B3.says.clinic, { number: NUMBER }), open: 'src:mail-clinic' }, { text: B3.says.meridian, open: 'src:mail-meridian' }, { text: CU.mail.mum, open: 'src:mail-mum' }] };
+  if (id === 'photos') return { kind: 'summary', id, app: 'photos', head: CU.photos.head, count: count(2), next: true,
+    lines: [{ text: CU.photos.lines[0], open: 'src:photos' }, { text: CU.photos.lines[1] }] };
+  return { kind: 'summary', id, app: 'search', head: CU.lastnight.head, count: count(3), next: true, lines: [{ text: CU.lastnight.line, open: 'src:lastnight' }] };
+}
+/** the deck's card on show; its Next and Back come only once the act waits on her (L's own line has been said): a press made
+ *  while L is still speaking is never lost, and a second press on the card before can never skip this one */
+function showDeck(c: E4Acts, live = false): void { const card = DECK[deckAt]; if (card) c.screen.setCard({ ...card, next: live, back: live && deckAt > 0 }); }
+/** L's work on one source: its cursor opens the app from the dock; the window is read (badge, mint edge, the line sweeping down);
+ *  `inside` is what L does in it after the sweep; then L closes it. The step list shows the whole time. */
+function* work(c: E4Acts, i: number, app: App26, page: Page, inside?: () => Beat): Beat {
   const s = c.screen;
-  c.beat = 'mail';
-  const inbox: Page = { kind: 'inbox', title: SCREEN.apps.mail, read: [] as MailId[] };
-  s.open(inbox);
-  yield 1.4;
-  for (const id of ['clinic', 'meridian', 'mum'] as MailId[]) {
-    yield* c.cursorTo(`mail-${id}`, 1.2);
-    yield* c.click();
-    (inbox.read as MailId[]).push(id);
-    s.open({ kind: 'mail', title: SCREEN.apps.mail, mail: id }, true);
-    s.moveCursor(s.aiWidth + 30, 360 - 40, 0.8);
-    if (id === 'clinic') {
-      markE4('number');
-      c.file('a1:clinic', 'read', fillIn(W.clinic, { number: NUMBER }));
-      yield readHold([...CLINIC_LINES, NUMBER]) + 1.0;
-    } else if (id === 'meridian') {
-      markE4('meridian');
-      meetWord('eligibility', 'e4-meridian');
-      c.feltNow = true;   // her own unsent words are under the reply
-      yield readHold([...REPLY.slice(0, 4), ...DRAFT]) + 1.0;
-    } else {
-      // Mum's words, and the link: the course is hers to open, and only if she presses it. While the tape plays (or the
-      //   set is on its way), the story waits: one voice at a time.
-      c.feltNow = true;
-      s.hideCursor();
-      c.path = ['hedge-link'];
-      const t0 = c.t;
-      yield () => c.t - t0 >= readHold(B3.mum.lines) + 6 && !hooks.tvBusy();
-      c.path = [];
-    }
-    yield* c.cursorTo('page-back', 0.9);
-    yield* c.click();
-    s.back();
-    c.feltNow = false;
-    if (id === 'clinic') yield* c.say(B3.says.clinic, { fill: { number: NUMBER } });
-    if (id === 'meridian') yield* c.say(B3.says.meridian);
+  s.setCard(null);
+  if (!s.steps) s.steps = { rows: CU.steps, at: i, done: i, show: true };
+  s.steps.at = i; s.steps.show = true; s.setState('working'); s.cursorLabel = 'L'; s.touch();
+  // her world is cleared of anything she opened herself (L opens the next app)
+  if (s.page) { s.closeApp(); yield () => s.settled; }
+  c.feltNow = false;
+  yield* c.cursorTo(`dock:${app}`, 1.0);
+  yield* c.click();
+  s.openApp(page, app);
+  yield () => s.settled;
+  s.restCursor(0.6);
+  s.reading = { app, sweep: 0 }; s.setState('reading');
+  // (the reading line steps at half the animation clock, 4 a second: each step re-sends the monitor, 17 MB in a headset)
+  const secs = 2.6, t0 = c.t; let step = -1;
+  yield () => { const t = c.t - t0, k = Math.floor(t * ANIM_HZ / 2); if (k !== step) { step = k; if (s.reading) s.reading.sweep = Math.min(1, k / (ANIM_HZ / 2) / secs); s.touch(); } return t >= secs; };
+  if (s.reading) s.reading.sweep = 1;
+  s.touch();
+  if (inside) yield* inside();
+  s.setState('working');
+  yield* c.cursorTo('win-close', 0.8);
+  yield* c.click();
+  s.reading = null;
+  s.closeApp();
+  yield () => s.settled;
+  s.hideCursor(); s.cursorLabel = null;
+  s.steps.done = i + 1; s.steps.show = false; s.setState('rest');
+}
+/** the deck waits on her Next (Back shows the card before; a later card comes back without its work being done again) */
+function* waitNext(c: E4Acts): Beat {
+  const s = c.screen;
+  for (;;) {
+    c.clearPress();
+    showDeck(c, true);
+    c.path = ['l-next'];
+    let got: string | null = null;
+    yield () => (got = c.take(['l-next', 'l-back'])) !== null || (truthDue && !s.originalShown && !c.feltNow);
+    c.path = [];
+    if (!got) { truthDue = false; yield 0.6; yield* c.say(B2.truth); continue; }
+    playOnce('ui_press.mp3');
+    if (got === 'l-back') { if (deckAt > 0) deckAt--; continue; }
+    if (deckAt < DECK.length - 1) { deckAt++; continue; }
+    // on: what she opened herself goes with it
+    if (s.originalShown) { s.originalOpen = null; }
+    return;
   }
-  s.hideCursor();
+}
+function* messages(c: E4Acts): Beat {
+  const s = c.screen;
+  c.beat = 'messages';
+  const list: Page = { kind: 'kettle', title: SCREEN.apps.kettle, read: [] as Who[], told: true };
+  yield* work(c, 0, 'kettle', list, function* () {
+    // L opens the group's thread: Kettle's summary over her friends' words (Part F 2); a person's words, so L is silent
+    yield* c.cursorTo('row-lot', 0.9);
+    yield* c.click();
+    (list.read as Who[]).push('lot', 'mum', 'dad', 'junie');
+    s.open({ kind: 'thread', title: SCREEN.apps.kettle, who: 'lot', summary: true }, true);
+    s.reading = { app: 'kettle', sweep: 0 };
+    s.restCursor(0.6);
+    c.feltNow = true;
+    yield readHold([CU.kettle.lot, ...B2.lot.msgs.map((m) => `${m.who} ${m.text}`)]) + 0.6;
+    c.feltNow = false;
+    s.back();
+  });
+  markE4('mum'); markE4('dad');
+  c.file('a1:messages', 'read', W.messages);
+  DECK.length = 0; DECK.push(cardFor('messages')); deckAt = 0; showDeck(c);
+  // the rule, taught in the chat: L softened Dad's message, and the ✦ turns it over
+  yield* c.say(B2.soften, { hold: false });
+  yield* waitNext(c);
+}
+function* mail(c: E4Acts, hooks: ActOneHooks): Beat {
+  c.beat = 'mail';
+  yield () => !hooks.tvBusy();
+  const inbox: Page = { kind: 'inbox', title: SCREEN.apps.mail, read: [] as MailId[] };
+  yield* work(c, 1, 'lark', inbox);
+  inbox.read = ['clinic', 'meridian', 'mum'];
+  markE4('number'); markE4('meridian');
+  meetWord('eligibility', 'e4-meridian');
+  c.file('a1:clinic', 'read', fillIn(W.clinic, { number: NUMBER }));
   c.file('a1:mail', 'read', W.mail);
+  DECK.push(cardFor('mail')); deckAt = DECK.length - 1; showDeck(c);
   yield* c.say(B3.doors);
+  yield* waitNext(c);
+}
+function* photos(c: E4Acts): Beat {
+  c.beat = 'photos';
+  yield* work(c, 2, 'photos', { kind: 'photos', title: SCREEN.os.apps.photos });
+  DECK.push(cardFor('photos')); deckAt = DECK.length - 1; showDeck(c);
+  yield* waitNext(c);
+}
+function* lastNight(c: E4Acts): Beat {
+  c.beat = 'lastnight';
+  yield* work(c, 3, 'search', { kind: 'lastnight', title: SCREEN.apps.search });
+  DECK.push(cardFor('lastnight')); deckAt = DECK.length - 1; showDeck(c);
+  yield* waitNext(c);
+}
+function* digestEnd(c: E4Acts): Beat {
+  const s = c.screen;
+  c.beat = 'catchup-end';
+  s.steps = null;
+  s.setCard({ kind: 'end', id: 'end', head: CU.end.head, line: CU.end.line });
+  c.file('a1:catchup', 'done', W.catchup);
+  yield 0.8;
   yield* c.say(B3.finish, { hold: false });
   const got = yield* c.ask(B3.chips.map((x, i) => ({ ...x, kind: i === 0 ? 'primary' as const : 'quiet' as const })));
+  s.setCard(null);
   if (got === 'l-leave') { yield 0.6; yield* c.say(B3.leaveReply); }
 }
 
-function* beat4(c: E4Acts): Beat<'add' | 'notnow'> {
+// ── 4 · her search ──────────────────────────────────────────────────────────
+function* search(c: E4Acts): Beat {
   const s = c.screen;
   c.beat = 'search';
-  const page: Page = { kind: 'search', title: SCREEN.apps.search, stage: 'typed', shown: 0 };
-  s.open(page);
-  yield 1.2;
-  // L finishes her sentence: four ways, the true one last (as built), and it picks hers — pleasing her
+  s.setCard(null); s.steps = null;
+  if (s.page) { s.closeApp(); yield () => s.settled; }
+  c.feltNow = false;
+  const page: Page = { kind: 'search', title: SCREEN.apps.search, stage: 'typed', shown: 0, scroll: 0 };
+  s.setState('working'); s.cursorLabel = 'L';
+  yield* c.cursorTo('dock:search', 1.0);
+  yield* c.click();
+  s.openApp(page, 'search');
+  yield () => s.settled;
+  s.restCursor(0.6);
+  yield 1.0;
   page.stage = 'completing';
   for (let i = 1; i <= SEARCH.completions.length; i++) { page.shown = i; s.touch(); yield 0.7; }
-  yield 1.4;
+  yield 1.2;
   const last = SEARCH.completions.length - 1;
-  yield* c.cursorTo(`completion-${last}`, 1.1);
+  yield* c.cursorTo(`completion-${last}`, 1.0);
   page.pick = last; s.touch();
   yield* c.click();
   page.query = SEARCH.completions[last]; page.stage = 'results'; s.touch();
-  s.moveCursor(s.aiWidth + 30, 360 - 40, 0.8);
+  s.hideCursor(); s.cursorLabel = null; s.setState('rest');
   markE4('search');
   c.file('a1:search', 'read', fillIn(W.search, { query: SEARCH.completions[last] }));
   yield 0.8;
@@ -782,10 +886,64 @@ function* beat4(c: E4Acts): Beat<'add' | 'notnow'> {
   page.answer = true; s.touch();
   const clip = s.speak(B4.answer.audio, B4.answer.seconds);
   yield Math.max(readHold(B4.answer.text), clip ? clip + 0.6 : 0);
-  s.hideCursor();
   page.stories = true; s.touch();
+  s.visitorBack = false;
+}
+
+// ── 5 · L's present, and its end card ──────────────────────────────────────
+function* present(c: E4Acts): Beat<'add' | 'notnow'> {
+  const s = c.screen;
+  c.beat = 'video';
+  // never while she is reading a story she opened: the present waits for her to come back to her results
+  yield () => s.page?.kind !== 'story' && !c.feltNow;
+  yield 2.5;
+  yield* c.say(VD.gift, { hold: false });
+  // the making, shown as L's own work (the step list), while her results stay where they are
+  s.steps = { rows: VD.making, at: 0, done: 0, show: true };
+  s.setState('working');
+  for (let i = 0; i < VD.making.length; i++) { s.steps.at = i; s.touch(); yield 1.6; s.steps.done = i + 1; s.touch(); }
+  s.steps = null; s.setState('rest');
+  // one Play: on L's card (its poster, its words, its Play), never autoplay
+  s.setCard({ kind: 'present', id: 'present', app: 'l', head: VD.title, play: VD.play,
+    lines: [{ text: CLIP_WORDS.title }, { text: `${CLIP_WORDS.length} · ${CLIP_WORDS.recommended}` }],
+    poster: (ctx, x, y, w, h) => drawContagionClip(ctx, CLIP_POSTER_SECONDS, x, y, w, h) });
+  c.clearPress();
+  c.path = ['video-play'];
+  yield () => c.take(['video-play']) !== null;
+  c.path = [];
+  s.setCard(null);
   playOnce('ui_press.mp3');
-  s.notify('st', B4.sponsored.label, B4.sponsored.title, undefined, 'st');   // ⚑ S417 — the card arrives as a notification too (S418: in its yellow)
+  // the film, in her world, whole; L silent while it plays (the film has its narrator); Pause is hers
+  if (s.page) { s.closeApp(); yield () => s.settled; }
+  const v: Page = { kind: 'player', title: VD.title, stage: 'playing', t: 0 };
+  s.openApp(v, 'l');
+  yield () => s.settled;
+  c.floor = true;
+  startClipSound();
+  // the film's own clock runs only while it plays (Pause holds the picture and the sound where they are)
+  let t = 0, last = c.t, step = -1;
+  for (;;) {
+    let p: string | null = null;
+    yield () => {
+      const dt = c.t - last; last = c.t;
+      p = c.take(['video-pause', 'video-play']);
+      if (p) return true;
+      if (v.stage === 'playing') {
+        t += dt;
+        const k = Math.floor(t * ANIM_HZ);
+        if (k !== step) { step = k; v.t = k / ANIM_HZ; s.touch(); }
+        if (t >= CLIP_LOOP_SECONDS) return true;
+      }
+      return false;
+    };
+    if (p === 'video-pause' && v.stage === 'playing') { v.stage = 'paused'; pauseClipSound(); playOnce('ui_press.mp3'); s.touch(); c.path = ['video-play']; continue; }
+    if (p === 'video-play' && v.stage === 'paused') { v.stage = 'playing'; resumeClipSound(); playOnce('ui_press.mp3'); s.touch(); c.path = []; continue; }
+    if (t >= CLIP_LOOP_SECONDS) break;
+  }
+  stopClipSound();
+  c.floor = false;
+  v.stage = 'ended'; s.touch();
+  c.file('a1:video', 'done', W.video);
   c.beat = 'bot';
   c.path = ['st-add', 'st-notnow'];
   c.clearPress();
@@ -793,21 +951,27 @@ function* beat4(c: E4Acts): Beat<'add' | 'notnow'> {
   yield () => (got = c.take(['st-add', 'st-notnow'])) !== null;
   c.path = [];
   const choice = got === 'st-add' ? 'add' : 'notnow';
-  c.file('a1:seam', 'answered', fillIn(W.seam, { choice: choice === 'add' ? B4.sponsored.add : B4.sponsored.notNow }));
+  c.file('a1:seam', 'answered', fillIn(W.seam, { choice: choice === 'add' ? VD.end.add : VD.end.notNow }));
   playOnce('ui_press.mp3');
-  // ⚑ THE SEAM'S SECOND DOOR. Not now works once (its pill goes); what follows it is Part B's beat 5 (S413, e4ActTwo.ts:
-  //   the next press, or about twenty seconds, then "We've added Second Thoughts to L for you.")
-  if (choice === 'notnow') { page.notNow = true; s.touch(); }
+  if (choice === 'notnow') { v.notNow = true; s.touch(); }
   return choice;
 }
 
-/** a review jump: what came before is laid into the conversation, so the screen reads as it would have (S413: Act II's jumps
- *  lay in the whole of Act I, `from` 5) */
-export function layIn(c: E4Acts, from: ActOneFrom | 5): void {
-  const s = c.screen;
+/** a review jump: what came before is laid into the conversation, so the screen reads as it would have (7: the whole of Act I) */
+export function layIn(c: E4Acts, from: ActOneFrom | 7): void {
+  const s = c.screen, at = START[from];
   s.rows = [];
-  if (from > 1) { B1.hello.text.forEach((t) => s.say(t)); s.her(B1.chips[0].label); s.say(B1.stay); }
-  if (from > 2) { for (const who of WHO) { if (who === 'dad') { s.say(B2.says.dad); B2.soften.text.forEach((t) => s.say(t)); s.say(B2.goodCall.text[0]); } else s.say(B2.says[who]); } s.say(B2.mail); }
-  if (from > 3) { s.say(fillIn(B3.says.clinic, { number: NUMBER })); s.say(B3.says.meridian); B3.doors.text.forEach((t) => s.say(t)); s.say(B3.finish); s.her(B3.chips[0].label); }
-  if (from > 4) { s.say(B4.found); }
+  DECK.length = 0;
+  if (at > 0) { B1.hello.text.forEach((t) => s.say(t)); s.her(B1.chips[0].label); s.say(B1.stay); s.her(AL.once); s.say(AL.thanks.once); }
+  if (at > 1) { B2.soften.text.forEach((t) => s.say(t)); DECK.push(cardFor('messages')); }
+  if (at > 2) { B3.doors.text.forEach((t) => s.say(t)); DECK.push(cardFor('mail')); }
+  if (at > 3) { DECK.push(cardFor('photos'), cardFor('lastnight')); s.say(B3.finish); s.her(B3.chips[0].label); }
+  if (at > 4) s.say(B4.found);
+  for (const r of s.rows) r.shown = undefined;
+  s.steps = at >= 1 && at <= 3 ? { rows: CU.steps, at: at - 1, done: at - 1, show: false } : null;
+  deckAt = Math.max(0, DECK.length - 1);
+}
+/** ⚑ S440 — the jump into the video (from 6): the search's results laid in her world, as the present finds them */
+export function layInSearch(c: E4Acts): void {
+  c.screen.open({ kind: 'search', title: SCREEN.apps.search, stage: 'results', query: SEARCH.completions[SEARCH.completions.length - 1], answer: true, stories: true, scroll: 0 });
 }

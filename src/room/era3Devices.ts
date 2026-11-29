@@ -737,6 +737,9 @@ export interface Era3Devices {
    *  queue action) — never on a ticking clock, per Quest budget discipline. */
   tick(dt: number): void;
   hoverXr(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null): void;
+  /** ⚑ S440 (UiB job 42 Part A item 7) — the mouse over 2026's monitor: its controls show their hover (no hover in a headset:
+   *  there the ray's own outline is the hover) */
+  hoverMonitor(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null): void;
   /** era-gate the three screens (and fire the once-only arrival witness
    *  line the first time era reaches e3+). Call from driveMorph() and the
    *  ?era= review-jump path alongside the room's own era toggles.
@@ -1538,6 +1541,15 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     setHeadProvider(fn) { headFn = fn; },
     get visorRest() { return visor ? new pc.Vec3(visor.restPos.x, visor.restPos.y, visor.restPos.z) : null; },
     hoverXr(ray) { xrRay = ray; },
+    hoverMonitor(ray) {
+      const shell = e4Bridge()?.shell();
+      if (eraNow !== 'e4' || !shell || shell.stage !== 'closed') return;
+      const s = screens.find((sc) => sc.name === 'monitor');
+      if (!s || !s.entity.enabled) return;
+      const place = PLACEMENT.monitor;
+      const p = ray ? hitPlane(s.entity, place.size.w, place.size.h, s.logical.w, s.logical.h, ray) : null;
+      shell.hoverBrowser(p ? p.x : -100, p ? p.y : -100);
+    },
     tick(dt: number): void {
       // S76: the last update's own frames — see `drawWorkstation`
       // ⚑ S437 (UiB job 41 B3; his headset, 28 Nov: the notice and the terms at 49–61 fps, 44 draws) — only when its picture

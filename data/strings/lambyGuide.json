@@ -379,9 +379,27 @@
           "l-leave"
         ]
       },
+      "allow": {
+        "tip": "I'm asking to use your computer. Allow once, Always allow, or Not now: any one goes on.",
+        "here": "The three answers are on my card.",
+        "again": "Any one of the three goes on.",
+        "target": [
+          "perm-once",
+          "perm-always",
+          "perm-not"
+        ]
+      },
+      "catchup": {
+        "tip": "Press Next under my card when you're ready. Back shows the one before.",
+        "here": "Next is at the foot of my card.",
+        "again": "Press Next when you're ready.",
+        "target": [
+          "l-next"
+        ]
+      },
       "bot": {
-        "tip": "Under the stories there's a yellow card: Add to L, or Not now. Either one goes on.",
-        "here": "The yellow card is under the stories.",
+        "tip": "At the end of the video: Add to L, or Not now. Either one goes on.",
+        "here": "The two answers are on the video's last card.",
         "again": "Either one goes on.",
         "target": [
           "st-add",
@@ -398,8 +416,8 @@
         ]
       },
       "video": {
-        "tip": "There's a video for you. Shall I play it?",
-        "here": "Play is in the middle of the picture.",
+        "tip": "I made you a video. Shall I play it?",
+        "here": "Play is on my card.",
         "again": "Shall I play it for you?",
         "target": [
           "video-play"
@@ -429,6 +447,27 @@
         "again": "Shall I put the headset on for you?",
         "target": [],
         "act": "move:headset"
+      },
+      "_docS440": "⚑ S440 (UiB job 42 Part A) — 2026's opening on Next, with L at the side and its balloon drawn in L's own conversation (no corner tray): `allow` (L's three-way ask; it points, never presses an answer), `catchup` (Next under L's card: it points, it never presses Next for her — nothing moves until she does), `video` (L's present: Play on L's card, the one step whose `act` the guide may take for her, as S413 had it), `bot` (the video's end card: Add to L · Not now, pointed at, never pressed). The cap is the era's eight (timing.capPerEra; the code enforces it). The rows as they stood are kept in `_retiredS440`.",
+      "_retiredS440": {
+        "bot": {
+          "tip": "Under the stories there's a yellow card: Add to L, or Not now. Either one goes on.",
+          "here": "The yellow card is under the stories.",
+          "again": "Either one goes on.",
+          "target": [
+            "st-add",
+            "st-notnow"
+          ]
+        },
+        "video": {
+          "tip": "There's a video for you. Shall I play it?",
+          "here": "Play is in the middle of the picture.",
+          "again": "Shall I play it for you?",
+          "target": [
+            "video-play"
+          ],
+          "act": "press:video-play"
+        }
       },
       "_docRetiredS412": "⚑ S412 (UiB job 33 Part A) — Act I rebuilt (draft 3, beats 1–4): the steps of the as-built Act I give way to L's (the week's answer, the offer to finish her search, the yellow card). The guide points; it never presses an answer for her (no `act`). The messages and the mail are L's own conducting (quiet or pressless): no step. Part D rewrites this era's face with L as the helper. Kept as they were:",
       "_retiredS412": {

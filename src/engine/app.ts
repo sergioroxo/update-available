@@ -4674,6 +4674,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     hoverPointer = { x: e.clientX, y: e.clientY };   // S152: the sentence line reads it each frame
     if (restoreEntrance?.blocking) { const ray = screenRay(e); if (ray) restoreEntrance.hover(ray); return; }
     const p = toDesktop(e);
+    era3Devices?.hoverMonitor(screenRay(e));   // ⚑ S440 — 2026's monitor shows what can be pressed under the mouse
     if (p) os.handleMove(p.x, p.y);
     else hoveredTapeId = testTapeHover(e); // S89: a genuine mouse hover over the shelf, no press
   });

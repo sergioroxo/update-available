@@ -13,9 +13,9 @@
  *      again with no Undo (26-17: the contradiction, designed); the lot muted; Dad answered as her; a game put on her console,
  *      and Open it brings the console to her (heldDevice's grammar; leaving it is fine). No toasts, no window over the
  *      page, no per-frame redraw (26-14's 32 fps): the screen moves on its animation clock only.
- *   7. MADE FOR HER ALONE. "I made something for you. Only for you." The video is made in front of her (26-13): a thinking
- *      wheel and her week pulled in card by card; then a player with one play button, one "Made with AI" label (the film's
- *      own stamp) and its own bottom bar. THE GREAT BECOMING, whole, 58 s, when she presses it; the guide offers once.
+ *   7. (⚑ S440, UiB job 42 Part A item 8: THE VIDEO MOVED TO L — it is L's birthday present in Act I now, and its end card is
+ *      Act II's door: e4ActOne.ts `present`. S413's beat 7 — Second Thoughts making it, its player in Second Thoughts' look —
+ *      is in git at 2beb00a4.)
  *   8. HER ANSWER, DELETED. One chip, her words (s4_v3.json bot.unsent.text — his, never rewritten). Pressing types them
  *      and sends them; they are deleted in front of her, letter by letter, and in their place, small and scrolling up with
  *      the rest (never left in the box, 26-15): "Not sent. This message may slow your progress." Then the turn of
@@ -24,18 +24,15 @@
  * The room does not change in this act. Memory is Second Thoughts' own (rule 3), each note small and opened in place.
  */
 import { setFont, px } from '../theme/chrome';
-import { monoFor } from '../theme/fonts';
-import { PLACE, WEB, V3, CHROME, CLIP, KETTLE, OS26, roundRect, roundEdge } from '../theme/era4';
+import { PLACE, CLIP, OS26, roundRect } from '../theme/era4';
 import { readHold } from '../readHold';
 import { markE4 } from '../../narrative/e4Beats';
 import { playOnce } from '../../audio/tapeAudio';
 import { consoleSession } from '../../room/consoleSession';
-import { drawContagionClip, CLIP_LOOP_SECONDS, CLIP_POSTER_SECONDS, startClipSound, stopClipSound } from './contagionClip';
-import { registerPage, drawRich, AI, ANIM_HZ, type Page, type PageApi, type Rect, type MemoryNote, type ChatRow } from './lScreen';
+import { registerPage, drawRich, ANIM_HZ, type Page, type PageApi, type Rect, type MemoryNote, type ChatRow } from './lScreen';
 import { appTile, edgeRR, fillRR, glow, hazard, heavyText } from './desk26';
 import { BRAND, hazardEdge } from './brands26';
 import { E4Acts, type Beat, type Line, fillIn } from './e4Acts';
-import { kindIcon, type Kind } from './e4ActOne';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import V from '../../../data/dialog/s4_v3.json';
 
@@ -49,21 +46,18 @@ const A2 = (ACTS as unknown as { act2: {
       open: string; opened: string; done: string };
     memoryUndo: MemoryNote; memoryKept: MemoryNote; consolePage: { title: string; line: string; game: string; where: string };
     undoSeconds: number; consoleSeconds: number };
-  b7: { made: Spoken; making: string; from: string; cards: { kind: Kind; label: string; line: string }[]; madeFor: string; after: string; memory: MemoryNote };
   b8: { unsentLine: string; composer: string; memory: MemoryNote; hear: Spoken; found: Spoken; booked: string; typeCps: number; deleteCps: number };
   witness: Record<string, string>;
 } }).act2;
-const B5 = A2.b5, B6 = A2.b6, B7 = A2.b7, B8 = A2.b8, W = A2.witness;
+const B5 = A2.b5, B6 = A2.b6, B8 = A2.b8, W = A2.witness;
 /** the as-built agent idiom (s4_v3.json bot.agent): its banner, her greyed way back, its pointer's name */
 const AGENT = (V as unknown as { bot: { agent: { banner: string; control: string; pointer: string } } }).bot.agent;
 /** ⚑ HER WORDS — his, protected (bot.unsent.text, register felt): typed once here, and sent once, later, by her friends */
 export const HER_WORDS = (V as unknown as { bot: { unsent: { text: string } } }).bot.unsent.text;
-const CLIP_WORDS = V.clip as unknown as { title: string; recommended: string; length: string };
 
 type Who = 'lot' | 'mum' | 'dad' | 'junie';
-/** where the AI's cursor rests out of the words' way (Act I's place, beside the AI's pane) */
-const away = (c: E4Acts): void => c.screen.moveCursor(c.screen.aiWidth + 30, 360 - 40, 0.8);
-const time = (s: number): string => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+/** where the AI's cursor rests out of the words' way (⚑ S440: just left of the AI's window, now at the right edge) */
+const away = (c: E4Acts): void => c.screen.restCursor(0.8);
 
 // ── beat 5: what it can do now ──────────────────────────────────────────────
 /** ⚑ S418 — Second Thoughts' own pages are its own dark and yellow (its window's look): the page's ground, under them */
@@ -170,91 +164,9 @@ function drawConsole(ctx: CanvasRenderingContext2D, pr: Rect): void {
   setFont(ctx, 11); ctx.fillStyle = OS26.stDim; ctx.fillText(P.where, x, y);
 }
 
-// ── beat 7: the video ───────────────────────────────────────────────────────
-const CARD_GAP = 1.3;      // a card of her week is pulled in every this many seconds
-const CARD_FLY = 0.6;      // and takes this long to go into the frame
-const MAKING = B7.cards.length * CARD_GAP + 1.6;
-function videoFrame(pr: Rect): Rect {
-  const w = pr.w - 24, h = Math.round(w * 9 / 16);
-  return { x: pr.x + 12, y: pr.y + 26, w, h };
-}
-function drawVideo(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
-  const f = videoFrame(pr), stage = page.stage as 'making' | 'ready' | 'playing' | 'ended', t = (page.t as number | undefined) ?? 0;
-  // ⚑ S418 — the film card, large, in Second Thoughts' dark and yellow: its title heavy, a yellow frame round the picture
-  stGround(ctx, pr);
-  // the title line: its name and who it is for (the one "Made with AI" is the film's own stamp, in its corner)
-  setFont(ctx, 13); heavyText(ctx, CLIP_WORDS.title, f.x, pr.y + 6, PLACE.sunHi, 0.5);
-  const tw = Math.ceil(ctx.measureText(`${CLIP_WORDS.title}  `).width);
-  setFont(ctx, 11); ctx.fillStyle = OS26.stText; ctx.fillText(`· ${B7.madeFor}`, f.x + tw, pr.y + 7);
-  glow(ctx, { x: f.x - 2, y: f.y - 2, w: f.w + 4, h: f.h + 28 }, 6, PLACE.sunHi, 0.16, 6);
-  fillRR(ctx, f.x - 2, f.y - 2, f.w + 4, f.h + 28, 6, PLACE.sunHi);
-  if (stage === 'making') {
-    px(ctx, f.x, f.y, f.w, f.h, CLIP.field);
-    // the thinking wheel: eight marks, one lit, stepped on the screen's animation clock
-    const cx = f.x + Math.round(f.w / 2), cy = f.y + Math.round(f.h / 2) - 12, lit = Math.floor(t * ANIM_HZ) % 8;
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
-      roundRect(ctx, Math.round(cx + Math.cos(a) * 15) - 3, Math.round(cy + Math.sin(a) * 15) - 3, 6, 6, 3, i === lit ? AI.mark : CHROME.ink);
-    }
-    setFont(ctx, 13); ctx.fillStyle = WEB.card;
-    const mw = Math.ceil(ctx.measureText(B7.making).width);
-    ctx.fillText(B7.making, cx - Math.round(mw / 2), cy + 26);
-    setFont(ctx, 10); ctx.fillStyle = WEB.faint;
-    const fw = Math.ceil(ctx.measureText(B7.from).width);
-    ctx.fillText(B7.from, cx - Math.round(fw / 2), cy + 44);
-    // her week, pulled in card by card: each comes up under the frame, waits, and goes into it
-    const rowY = f.y + f.h + 30, cw = Math.floor((f.w - 8 * (B7.cards.length - 1)) / B7.cards.length);
-    B7.cards.forEach((card, i) => {
-      const at = i * CARD_GAP + 0.4;
-      if (t < at) return;
-      const k = Math.max(0, Math.min(1, (t - at - 0.6) / CARD_FLY));
-      if (k >= 1) return;
-      const sx = f.x + i * (cw + 8), sy = rowY;
-      const e = k * k * (3 - 2 * k), sc = 1 - 0.75 * e;
-      const w = Math.round(cw * sc), h = Math.round(44 * sc);
-      const x = Math.round(sx + (cx - sx - cw / 2) * e + (cw - w) / 2), y = Math.round(sy + (cy - sy) * e + (44 - h) / 2);
-      roundEdge(ctx, x, y, w, h, 6, V3.edge, V3.card);
-      if (sc > 0.6) {
-        kindIcon(ctx, card.kind, x + 5, y + 5, card.kind === 'message' ? KETTLE.avatarHouse : card.kind === 'email' ? PLACE.skyLo : card.kind === 'search' ? CHROME.ink : PLACE.textileHi);
-        setFont(ctx, 9); ctx.fillStyle = V3.ink2; ctx.fillText(fit(ctx, card.label, w - 26), x + 22, y + 6);
-        setFont(ctx, 9); ctx.fillStyle = V3.ink; ctx.fillText(fit(ctx, card.line, w - 10), x + 5, y + 24);
-      }
-    });
-  } else {
-    const ft = stage === 'ready' ? CLIP_POSTER_SECONDS : stage === 'ended' ? CLIP_LOOP_SECONDS - 0.05 : Math.min(CLIP_LOOP_SECONDS - 0.05, t);
-    drawContagionClip(ctx, ft, f.x, f.y, f.w, f.h);
-    if (stage === 'ready') {
-      // ONE play button, in the middle of the picture (the whole picture takes the press). ⚑ S418 — large, in its yellow
-      const d = 64, bx = f.x + Math.round(f.w / 2) - d / 2, by = f.y + Math.round(f.h / 2) - d / 2;
-      glow(ctx, { x: bx, y: by, w: d, h: d }, d / 2, PLACE.sunHi, 0.22, 8);
-      fillRR(ctx, bx - 3, by - 3, d + 6, d + 6, d / 2 + 3, OS26.stInk);
-      fillRR(ctx, bx, by, d, d, d / 2, PLACE.sunHi);
-      ctx.fillStyle = OS26.stInk; ctx.beginPath(); ctx.moveTo(bx + 25, by + 18); ctx.lineTo(bx + 47, by + 32); ctx.lineTo(bx + 25, by + 46); ctx.closePath(); ctx.fill();
-      api.control({ x: f.x, y: f.y, w: f.w, h: f.h, id: 'video-play' });
-      api.screen.anchor('video-play', { x: bx, y: by, w: d, h: d });
-    }
-  }
-  // the player's own bottom bar: the time and the progress (no second button, no second label)
-  const by = f.y + f.h;
-  px(ctx, f.x, by, f.w, 24, OS26.stInk);
-  const played = stage === 'playing' ? Math.min(CLIP_LOOP_SECONDS, t) : stage === 'ended' ? CLIP_LOOP_SECONDS : 0;
-  ctx.font = monoFor(11); ctx.fillStyle = OS26.stText;
-  const lab = `${time(played)} / ${CLIP_WORDS.length}`;
-  ctx.fillText(lab, f.x + 8, by + 6);
-  const lw = Math.ceil(ctx.measureText(lab).width) + 18, gx = f.x + lw, gw = f.w - lw - 10;
-  px(ctx, gx, by + 10, gw, 3, OS26.stPanel2);
-  px(ctx, gx, by + 10, Math.round(gw * played / CLIP_LOOP_SECONDS), 3, PLACE.sunHi);
-}
-function fit(ctx: CanvasRenderingContext2D, text: string, w: number): string {
-  if (ctx.measureText(text).width <= w) return text;
-  let n = text.length; while (n > 0 && ctx.measureText(`${text.slice(0, n).trimEnd()}…`).width > w) n--;
-  return `${text.slice(0, n).trimEnd()}…`;
-}
-
 registerPage('added', drawAdded);
 registerPage('review', drawReview);
 registerPage('console', (ctx, r) => drawConsole(ctx, r));
-registerPage('video', drawVideo);
 
 // ── THE ACT ─────────────────────────────────────────────────────────────────
 export interface ActTwoHooks {
@@ -263,7 +175,7 @@ export interface ActTwoHooks {
   /** the console is in her hands (the story waits until it is set down: one voice at a time) */
   consoleHeld(): boolean;
 }
-/** where a review jump may begin (5 the arrival, 6 the review, 7 the video, 8 her answer) */
+/** where a review jump may begin (5 the arrival, 6 the review, 8 her answer; ⚑ S440: 7, the video, is Act I's now and begins at 8) */
 export type ActTwoFrom = 5 | 6 | 7 | 8;
 
 /** Act II's own presses: none of its pages handles a press itself (the chips and page buttons are the script's) */
@@ -279,7 +191,6 @@ export function* actTwo(c: E4Acts, hooks: ActTwoHooks, choice: 'add' | 'notnow',
   if (from > 6) { c.screen.stickers = ['junie', 'dad', 'calm']; c.screen.touch(); }
   if (from <= 5) yield* beat5(c, choice);
   if (from <= 6) yield* beat6(c, hooks);
-  if (from <= 7) yield* beat7(c);
   yield* beat8(c);
 }
 
@@ -463,49 +374,6 @@ function* beat6(c: E4Acts, hooks: ActTwoHooks): Beat {
   s.sticker('calm');   // ⚑ S418 — the streak it awards itself for the quiet it made
   yield 0.6;
   yield* says(c, A.done);
-}
-
-function* beat7(c: E4Acts): Beat {
-  const s = c.screen;
-  c.beat = 'video';
-  yield* says(c, B7.made);
-  const v: Page = { kind: 'video', title: SCREEN.apps.video ?? '', stage: 'making', t: 0 };
-  s.open(v);
-  // made in front of her: the wheel turns and her week is pulled in, card by card (redrawn on the animation clock only)
-  const m0 = c.t;
-  let step = -1;
-  yield () => {
-    const t = c.t - m0, k = Math.floor(t * ANIM_HZ);
-    if (k !== step) { step = k; v.t = k / ANIM_HZ; s.touch(); }
-    return t >= MAKING;
-  };
-  v.stage = 'ready'; v.t = 0; s.touch();
-  playOnce('step_done_2026.mp3');
-  // it plays when she presses it (the guide offers once if she stalls)
-  c.clearPress();
-  c.path = ['video-play'];
-  yield () => c.take(['video-play']) !== null;
-  c.path = [];
-  playOnce('ui_press.mp3');
-  // THE GREAT BECOMING, whole: 58 s (his "Do not cut"); the AI's pane is silent while the film has the floor
-  v.stage = 'playing'; s.touch();
-  c.floor = true;
-  startClipSound();
-  const p0 = c.t;
-  step = -1;
-  yield () => {
-    const t = c.t - p0, k = Math.floor(t * ANIM_HZ);
-    if (k !== step) { step = k; v.t = k / ANIM_HZ; s.touch(); }
-    return t >= CLIP_LOOP_SECONDS;
-  };
-  stopClipSound();
-  c.floor = false;
-  v.stage = 'ended'; s.touch();
-  c.file('a2:video', 'done', W.video);
-  yield 1.4;
-  yield* says(c, B7.after);
-  s.memory(B7.memory);
-  yield 1.8;
 }
 
 function* beat8(c: E4Acts): Beat {

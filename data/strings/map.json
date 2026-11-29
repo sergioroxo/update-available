@@ -501,38 +501,44 @@
     },
     {
      "id": "week",
-     "label": "L reads your week",
+     "label": "Good morning",
      "done": "e4:a1:hello",
-     "hint": "L has read your week and made you a card. Press an answer: either one goes on.",
+     "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on.",
      "where": "the monitor"
     },
     {
-     "id": "messages",
-     "label": "Your messages",
-     "done": "e4:a1:messages",
-     "quiet": true,
-     "hint": "L is reading your messages to you. Press ✦ on Dad's if you want to see what he wrote.",
+     "id": "allow",
+     "label": "Let L use your computer",
+     "done": "e4:a1:allow",
+     "hint": "L asks to use your computer: Allow once, Always allow, or Not now. Any one goes on.",
      "where": "the monitor"
     },
     {
-     "id": "mail",
-     "label": "Three doors",
-     "done": "e4:a1:mail",
-     "hint": "L is opening your mail. Mum's email has a link to her course; it is yours to press, or not.",
+     "id": "catchup",
+     "label": "The catch-up",
+     "done": "e4:a1:catchup",
+     "hint": "L shows its work, one card at a time. Press Next under each card; Back shows the one before.",
      "where": "the monitor"
     },
     {
      "id": "search",
      "label": "Her search",
      "done": "beat:search",
-     "hint": "L finishes last night's search for you. Press an answer to its offer.",
+     "hint": "L offers to finish last night's search. Press an answer.",
+     "where": "the monitor"
+    },
+    {
+     "id": "video",
+     "label": "L's present",
+     "done": "e4:a1:video",
+     "hint": "L made you a video for your birthday. Press Play: it runs for a minute.",
      "where": "the monitor"
     },
     {
      "id": "bot",
      "label": "Second Thoughts",
      "done": "beat:bot",
-     "hint": "Under the stories, the yellow card: ✚ Add to L, or Not now.",
+     "hint": "At the end of the video: Add Second Thoughts to L, or Not now.",
      "where": "the monitor"
     },
     {
@@ -557,13 +563,6 @@
      "optional": true,
      "hint": "The console on the bed is lit. Open it, or leave it.",
      "where": "the bed"
-    },
-    {
-     "id": "video",
-     "label": "Made for her",
-     "done": "e4:a2:video",
-     "hint": "It made you a video. Press play: it runs for a minute.",
-     "where": "the monitor"
     },
     {
      "id": "answer",
@@ -618,6 +617,14 @@
      "hint": "The system comes back for the stream. Nothing to press.",
      "where": "the monitor"
     }
+   ],
+   "_docS440": "⚑ S440 (UiB job 42 Part A) — 2026's opening on Next: good morning (`week`), L asks to use her computer (`allow`), the catch-up card by card (`catchup`, done when the digest ends), her search, L's present (`video`, moved from Act II: it is L's birthday film now) and its end card (`bot`, the install). The rows they replaced are below as `_retiredS440beats`.",
+   "_retiredS440beats": [
+    { "id": "week", "label": "L reads your week", "done": "e4:a1:hello", "hint": "L has read your week and made you a card. Press an answer: either one goes on.", "where": "the monitor" },
+    { "id": "messages", "label": "Your messages", "done": "e4:a1:messages", "quiet": true, "hint": "L is reading your messages to you. Press ✦ on Dad's if you want to see what he wrote.", "where": "the monitor" },
+    { "id": "mail", "label": "Three doors", "done": "e4:a1:mail", "hint": "L is opening your mail. Mum's email has a link to her course; it is yours to press, or not.", "where": "the monitor" },
+    { "id": "bot", "label": "Second Thoughts", "done": "beat:bot", "hint": "Under the stories, the yellow card: ✚ Add to L, or Not now.", "where": "the monitor" },
+    { "id": "video", "label": "Made for her", "done": "e4:a2:video", "hint": "It made you a video. Press play: it runs for a minute.", "where": "the monitor" }
    ],
    "_docS321": "⚑ S321 — 2026 v3 (DESIGN_2026_V3_PRESSURE_2026-11-07.md, four acts): eighteen, the new you, Mum, Dad, Mum's link, the number, Meridian, left, the search, Second Thoughts, the map, Junie, the original, the headset, the session, the stream, the update failing. `beat:<id>` reads the contract (src/narrative/e4Beats.ts); `e4:<id>` reads a 2026 filing. Felt beats are quiet (no helper, no Lamby, no ring). `tryon` is the screens' (mirror.ts, quiet: nothing to press); the room builder adds `room` (after left, done: beat:room) when it exists. v2's rows (_docS293) are retired.",
    "_docRetiredS414": "⚑ S414 (UiB job 33 Part C) — 2026's Act III is rebuilt (draft 3, beats 9–10): the headset is one of two doors now (`door`; `headset` is done when the session begins in either), Shepherd Live™'s session is quiet (nothing to press, `shepherd`), and her friends break in (`friends`, quiet: they ask her themselves; the Yes is hers). The as-built rows the session replaced (the try-on, Junie's link) are kept below as they were.",

@@ -27,6 +27,7 @@ import { setFont, px } from '../theme/chrome';
 import { sansFor } from '../theme/fonts';
 import { OS26, ERA4, WEB, PLACE } from '../theme/era4';
 import { reducedMotion } from '../../state/motion';
+import { drawLamby26, type Lamby26State } from './lambyAvatar26';
 import slice from '../../../data/strings/slice.json';
 import ACTS from '../../../data/dialog/s4_acts.json';
 /** the Menu button's word (every era's: slice.json desktop.startMenu.paperMenu) and a notification's time (s4_acts.json) */
@@ -61,20 +62,25 @@ export const DOCK_ICON = 20;
 export const DOCK_FOOT = 3;
 /** the windows' bottom edge */
 export function winBottom(H: number): number { return H - DOCK_H - DOCK_FOOT - 2; }
-/** the AI's window (L, Second Thoughts, Shepherd): from the screen's left edge to `aiW`. While it is narrow enough to stand
- *  clear of the dock (Act I's 214, L's 240 after the friends) it runs down to the screen's foot, beside the dock; as it widens
- *  past the dock's edge its foot rises to the windows' line, a step at a time with the widening */
+/** the AI's window (L, Second Thoughts, Shepherd). ⚑ S440 (UiB job 42 Part A item 1; his 28 Nov "put your assistant here on the
+ *  side", and "yes" to the right) — DOCKED AT THE RIGHT EDGE, full height under the menu bar, `aiW` wide, like the period's side
+ *  panels; her world on the left. While it stands clear of the dock (Act I's 252, L's 240 after the friends) it runs down to the
+ *  screen's foot beside the dock; as it widens past the dock's right edge its foot rises to the windows' line, a step at a time
+ *  with the widening; at the whole width (Shepherd's session) it is the whole glass above the dock. Job 41's left-hand window is in
+ *  git at 2beb00a4. */
 export function aiWindow(aiW: number, W: number, H: number): Rect26 {
-  const right = aiW >= W - 40 ? W - WIN_EDGE : aiW - WIN_SEAM;
-  const clear = dockRect(W, H, APPS26.length).x - 6;
-  const k = Math.max(0, Math.min(1, (right - (clear - 10)) / 30));
+  if (aiW >= W - 40) return { x: WIN_EDGE, y: WIN_Y, w: W - 2 * WIN_EDGE, h: winBottom(H) - WIN_Y };
+  const left = W - aiW + WIN_SEAM;
+  const d = dockRect(W, H, APPS26.length), clear = d.x + d.w + 6;
+  const k = Math.max(0, Math.min(1, (clear + 10 - left) / 30));
   const bottom = Math.round(H - WIN_EDGE - k * (H - WIN_EDGE - winBottom(H)));
-  return { x: WIN_EDGE, y: WIN_Y, w: Math.max(0, right - WIN_EDGE), h: bottom - WIN_Y };
+  return { x: left, y: WIN_Y, w: Math.max(0, W - WIN_EDGE - left), h: bottom - WIN_Y };
 }
-/** her world's window, on the right of the AI's (none when the AI's window has the whole screen) */
+/** her world's window, on the LEFT of the AI's (none when the AI's window has the whole screen; the whole width when L's window
+ *  is folded away: `aiW` 0) */
 export function worldWindow(aiW: number, W: number, H: number): Rect26 {
-  const x = aiW + WIN_SEAM;
-  return { x, y: WIN_Y, w: aiW >= W - 40 ? 0 : Math.max(0, W - WIN_EDGE - x), h: winBottom(H) - WIN_Y };
+  const right = aiW <= 0 ? W - WIN_EDGE : W - aiW - WIN_SEAM;
+  return { x: WIN_EDGE, y: WIN_Y, w: aiW >= W - 40 ? 0 : Math.max(0, right - WIN_EDGE), h: winBottom(H) - WIN_Y };
 }
 /** a window's content, under its title bar */
 export function contentOf(r: Rect26): Rect26 { return { x: r.x + 1, y: r.y + TITLE_H, w: Math.max(0, r.w - 2), h: Math.max(0, r.h - TITLE_H - 1) }; }
@@ -215,6 +221,9 @@ export function look26(skin: Skin26): Look26 { return LOOKS[skin]; }
 /** a notification (⚑ S418: `tone` 'st' — the sponsored card's arrival, in Second Thoughts' own yellow) */
 export interface Note26 { app: Tile26; title: string; text: string; seconds: number; tone?: 'st' }
 export interface MenuBar26 { app: string; menus: string[]; status: string; date: string; menuOpen: boolean; memory?: { label: string; n: string } | null;
+  /** ⚑ S440 (UiB job 42 Part A item 4) — THE ONE L OUTSIDE ITS WINDOW: the status item (Lamby's 2026 skin and one state word);
+   *  pressed (`l-status`) it opens L's window, or, open, asks L for help. `dot`: L wants her press while its window is folded */
+  lItem?: { word: string; state: Lamby26State; step: number; dot: boolean } | null;
   /** ⚑ S418 — the brand's mark before the app's name: L's ✦, or Shepherd Live™'s red LIVE dot */
   appMark?: 'spark' | 'live' | null;
   /** ⚑ S418 — the brand's claim after the app's name (Second Thoughts': "is using your computer") */
@@ -224,11 +233,16 @@ export interface MenuBar26 { app: string; menus: string[]; status: string; date:
   /** ⚑ S418 — her way back while the AI uses her computer: greyed, never pressable (job 33's banner control, moved here) */
   control?: string | null }
 export interface DockApp { app: Tile26; label: string; open: boolean; reachable: boolean }
-export interface Window26 { title: string; ai?: boolean; active?: boolean }
+export interface Window26 { title: string; ai?: boolean; active?: boolean;
+  /** ⚑ S440 — the window's title row draws no controls of its own (L's side window: its mark, its name, its own close) */
+  bare?: boolean }
 
 export class Desk26 {
   /** ⚑ which skin is on: the one place that says it (the acts set it; every seam reads it) */
   skin: Skin26 = 'l';
+  /** ⚑ S440 (Part A item 7) — the control under the pointer: what can be pressed shows it (a fill a shade deeper); nothing
+   *  decorative has an edge, a fill or a hover */
+  hover = '';
   /** the dock's one-line reason, over the icon that was pressed, for a few seconds */
   tip: { app: Tile26; text: string; t: number } | null = null;
   /** notifications: the one showing, and those waiting (one at a time) */
@@ -343,6 +357,7 @@ export function drawMenuBar(ctx: CanvasRenderingContext2D, bar: MenuBar26, api: 
     // the Menu button: dark, rounded, the mark and its word (pressed in: inverted)
     if (bar.menuOpen) edgeRR(ctx, button.x, button.y, button.w, button.h, 8, L.menuButton, L.bar);
     else fillRR(ctx, button.x, button.y, button.w, button.h, 8, L.menuButton);
+    if (!bar.menuOpen && desk.hover === 'start-menu') fillRR(ctx, button.x, button.y, button.w, button.h, 8, alpha(L.menuButtonInk, 0.16));
     const ink = bar.menuOpen ? L.menuButton : L.menuButtonInk;
     osMark(ctx, button.x + 7, button.y + 3, 10, ink);
     setFont(ctx, 11); ctx.fillStyle = ink; ctx.fillText(mlabel, button.x + 21, button.y + 2);
@@ -384,7 +399,20 @@ export function drawMenuBar(ctx: CanvasRenderingContext2D, bar: MenuBar26, api: 
       ctx.fillStyle = alpha(L.barInk, 0.45); ctx.fillText(bar.control, cx + 9, 5);
       rx = cx - 8;
     }
-    // L's boast, a status item of its own: its ✦ and its words
+    // ⚑ S440 — L's status item: Lamby (2026's skin) and one state word, in a soft pill (pressable: an edge, a fill, a hover)
+    if (bar.lItem) {
+      setFont(ctx, 11);
+      const word = bar.lItem.word, ww = Math.ceil(ctx.measureText(word).width);
+      const iw = 8 + 15 + 5 + ww + 9, ix = rx - iw, ih = MENU_H - 6;
+      const on = desk.hover === 'l-status';
+      edgeRR(ctx, ix, 3, iw, ih, ih / 2, alpha(OS26.lGlow, 0.7), on ? WEB.accentSoft : alpha(OS26.win, 0.9));
+      drawLamby26(ctx, ix + 8 + 7, 3 + ih / 2, 13, { state: bar.lItem.state, step: bar.lItem.step });
+      ctx.fillStyle = OS26.winInk; ctx.fillText(word, ix + 8 + 15 + 5, 5);
+      if (bar.lItem.dot) fillRR(ctx, ix + 16, 2, 6, 6, 3, WEB.primary);
+      api.push({ x: ix - 2, y: 0, w: iw + 4, h: MENU_H, id: 'l-status' });
+      rx = ix - 8;
+    }
+    // L's boast, a status item of its own: its ✦ and its words (⚑ S440: no longer passed — research §3.2 cut it)
     if (bar.boast) {
       setFont(ctx, 11);
       const bw = Math.ceil(ctx.measureText(bar.boast).width) + 30, bx = rx - bw;
@@ -433,7 +461,7 @@ export function torn(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
 // ── THE DOCK ────────────────────────────────────────────────────────────────
 /** an app's tile: its colour and its glyph (invented, plain shapes) */
 export function appTile(ctx: CanvasRenderingContext2D, app: Tile26, x: number, y: number, d: number, dim: boolean | number = false): void {
-  const fill = app === 'l' ? ERA4.lDim : app === 'kettle' ? OS26.appKettle : app === 'lark' ? OS26.appLark
+  const fill = app === 'l' ? OS26.dockEdge : app === 'kettle' ? OS26.appKettle : app === 'lark' ? OS26.appLark
     : app === 'search' ? OS26.appSearch : app === 'photos' ? OS26.appPhotos : app === 'st' ? PLACE.sunHi : app === 'shepherd' ? OS26.shNavy : OS26.appSettings;
   ctx.save();
   if (dim) ctx.globalAlpha = typeof dim === 'number' ? dim : 0.38;
@@ -454,10 +482,9 @@ export function appTile(ctx: CanvasRenderingContext2D, app: Tile26, x: number, y
     ctx.beginPath(); ctx.ellipse(cx, cy - 1 * k, 6.5 * k, 2.6 * k, 0, 0, Math.PI * 2); ctx.stroke();
     fillRR(ctx, cx - 2.5 * k, cy + 4 * k, 5 * k, 5 * k, 2.5 * k, OS26.shLive);
   } else if (app === 'l') {
-    // L's sparkle (the assistant's four points)
-    const r = 6.5 * k, q = r * 0.24;
-    ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.quadraticCurveTo(cx + q, cy - q, cx + r, cy); ctx.quadraticCurveTo(cx + q, cy + q, cx, cy + r);
-    ctx.quadraticCurveTo(cx - q, cy + q, cx - r, cy); ctx.quadraticCurveTo(cx - q, cy - q, cx, cy - r); ctx.closePath(); ctx.fill();
+    // ⚑ S440 — L's tile carries Lamby, 2026's skin (L's mark is Lamby again), on the tile's white
+    fillRR(ctx, x, y, d, d, Math.round(d * 0.26), OS26.win);
+    drawLamby26(ctx, cx, cy + 0.5 * k, d * 0.62, { state: 'rest' });
   } else if (app === 'kettle') {
     // a speech bubble
     fillRR(ctx, x + 4 * k, y + 5 * k, 12 * k, 8.5 * k, 3.5 * k, ink);
@@ -498,6 +525,7 @@ export function drawDock(ctx: CanvasRenderingContext2D, apps: DockApp[], api: Se
     rr(ctx, r.x + 0.5, r.y + 0.5, r.w - 1, r.h - 1, 10.5); ctx.strokeStyle = alpha(L.dockEdge, 0.9); ctx.lineWidth = 1; ctx.stroke();
     apps.forEach((a, i) => {
       const x = r.x + 8 + i * (DOCK_ICON + 8), y = r.y + 3;
+      if (desk.hover === `dock:${a.app}`) fillRR(ctx, x - 3, y - 2, DOCK_ICON + 6, DOCK_ICON + 4, 7, alpha(L.dockEdge, 0.9));
       appTile(ctx, a.app, x, y, DOCK_ICON, !a.reachable && !a.open ? L.dim : false);
       if (a.open) fillRR(ctx, x + DOCK_ICON / 2 - 1.5, r.y + r.h - 4, 3, 3, 1.5, L.dockDot);
     });
@@ -525,11 +553,12 @@ export function drawDock(ctx: CanvasRenderingContext2D, apps: DockApp[], api: Se
 }
 
 // ── WINDOWS ─────────────────────────────────────────────────────────────────
-/** this OS's own two controls (a fold and a close), grey glyphs in soft squares: never the traffic-light dots */
+/** this OS's own two controls (a fold and a close): never the traffic-light dots. ⚑ S440 (Part A item 7: "everything pressable
+ *  has an edge or a fill and a hover state; nothing decorative does") — a window's controls she cannot press are its glyphs
+ *  only, faint; no square behind them */
 function windowControls(ctx: CanvasRenderingContext2D, x: number, y: number, ink: string = OS26.winControl): number {
   for (let i = 0; i < 2; i++) {
     const bx = x + i * 15;
-    fillRR(ctx, bx, y, 12, 12, 3.5, alpha(ink, 0.18));
     ctx.strokeStyle = ink; ctx.lineWidth = 1.3; ctx.beginPath();
     if (i === 0) { ctx.moveTo(bx + 3.5, y + 6); ctx.lineTo(bx + 8.5, y + 6); }
     else { ctx.moveTo(bx + 3.8, y + 3.8); ctx.lineTo(bx + 8.2, y + 8.2); ctx.moveTo(bx + 8.2, y + 3.8); ctx.lineTo(bx + 3.8, y + 8.2); }
@@ -560,7 +589,8 @@ export function drawWindow(ctx: CanvasRenderingContext2D, r: Rect26, w: Window26
   px(ctx, r.x, r.y + TITLE_H - 1, r.w, 1, L.winRule);
   ctx.restore();
   if (L.winEdgeW > 1) { rr(ctx, r.x + 0.75, r.y + 0.75, r.w - 1.5, r.h - 1.5, WIN_RADIUS - 0.75); ctx.strokeStyle = L.winEdge; ctx.lineWidth = L.winEdgeW; ctx.stroke(); }
-  const cw = windowControls(ctx, r.x + 9, r.y + 6, L.winControl);
+  if (w.bare) return r.x + 10;
+  const cw = windowControls(ctx, r.x + 9, r.y + 6, alpha(L.winControl, 0.75));
   let x = r.x + 9 + cw + 4;
   if (w.title) { setFont(ctx, 12); ctx.fillStyle = L.winInk; ctx.fillText(fit26(ctx, w.title, r.w - (x - r.x) - 10), x, r.y + 5); x += Math.ceil(ctx.measureText(w.title).width) + 10; }
   return x;

@@ -1035,6 +1035,11 @@ async function main() {
     // ⚑ S417 (UiB job 34 Part A) — 2026's desktop: the dock's six apps are a reader's presses (an open app is already in front;
     //   another says why it cannot open, in one line), never the way on. The Menu is opened once, by its own step (menuCheck).
     if (st?.era === 'e4' && /^dock:/.test(id)) return false;
+    // ⚑ S440 (UiB job 42 Part A) — 2026's opening on Next, with L at the side: Next is the way on, and so is any answer of L's
+    //   permission but Not now (it works once, then asks smaller: an optional door); Back (it shows the card before), L's own
+    //   close and its status item (they fold and open L's window), Help (the guide's answer, asked for), a card's lines that open
+    //   their source, and the video's Pause are a reader's presses, proved by tools/s440-probe.mjs (`--run opening`)
+    if (st?.era === 'e4' && /^l-back$|^l-fold$|^l-status$|^l-help$|^src:|^video-pause$|^perm-not$/.test(id)) return false;
     if (has('channel-joined') && /^web-/.test(id) && id !== 'web-close') return false;
     if (id === 'cancel' && t.surface === 'kit' && !has('went-online')) return false;
     if (/^dm-(?:up|down)$/.test(id) && (seen?.get(id) || 0) >= 1) return false;

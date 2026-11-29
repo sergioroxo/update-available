@@ -1178,6 +1178,11 @@ export function startClipSound(): void {
   }, 40);
 }
 
+/** ⚑ S440 (UiB job 42 Part A item 8) — the player's Pause, in L's present: the music and a narrator line already started hold where
+ *  they are (the music is the narrator's clock, so nothing fires while it is held); Play goes on from there */
+export function pauseClipSound(): void { music?.pause(); for (const a of narrators) a.pause(); }
+export function resumeClipSound(): void { if (music) void music.play().catch(() => undefined); for (const a of narrators) if (!a.ended) void a.play().catch(() => undefined); }
+
 export function stopClipSound(): void {
   if (soundTimer !== null) { window.clearInterval(soundTimer); soundTimer = null; }
   stopClip(music); music = null;

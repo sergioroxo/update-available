@@ -74,6 +74,9 @@ export class E4Acts {
   floor = false;
   /** the acts are over: the seam has been passed (Act I's last press) */
   done = false;
+  /** ⚑ S440 — her answer to L's "Let L use your computer?" was Always allow (Part B's "Second Thoughts will take care of approvals
+   *  for you" may read it) */
+  alwaysAllowed = false;
   // ── the hooks the engine and the old browser give it ──
   /** bring the Lamby set off its shelf to the side of the screen (beat 3's link); false if it could not come */
   bringTv: (() => boolean) | null = null;
