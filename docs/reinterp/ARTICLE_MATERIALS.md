@@ -279,7 +279,7 @@ documents before the article says anything about them. The earlier versions are 
 
 | where | what |
 |---|---|
-| `research/moodboards-2026-11-28/` (MANIFEST.md; per era; `rainbow-and-symbols-1996-2005/`) | **the period web references saved as pictures** (29 Nov, his "hope you are saving the images and the gifs for later"): screenshots of the archived pages without the archive's toolbar, and the period GIFs; reference only, not for publication without a rights check |
+| `research/moodboards-2026-11-28/` (143 MB; MANIFEST.md, 1,165 files; per era; `rainbow-and-symbols-1996-2005/`) | **the period web references saved as pictures** (252 of 259 archived pages photographed, first screen and full page; 678 period images) (29 Nov, his "hope you are saving the images and the gifs for later"): screenshots of the archived pages without the archive's toolbar, and the period GIFs; reference only, not for publication without a rights check |
 | `~/Documents/YUHF-research-archive/main-uncommitted-2026-11-29/` (17 MB; README inside) | **the original build's June–July 2026 work that was never committed** (found by the lineage pass, 29 Nov): 146 files from `~/update-available` (2003's and 2016's first versions, the June docs), with the uncommitted edits as patches; the original folder untouched |
 | `~/Documents/Shame Database/` (1,164 files) | his source library; *The Hate Review* is at `Relevant/Part 12/c/` |
 | `~/Documents/YUHF-conversations-archive/<date>/` (2026-11-09, 2026-11-10) | every project conversation (personal, UiB, Codex), for the method section; private |

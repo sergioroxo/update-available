@@ -2244,3 +2244,21 @@ one).*
     `commercial.ts`. They are the only record of how 2003
     began (XP, Restorify, Lamby, the MSN-style messenger, NetVision). Copy them into `~/Documents/YUHF-research-archive/` beside the
     13 June backup, as the 15 Nov archive did for the worktrees. Asking him first, as with any copy of his folders.
+
+---
+
+## 8. Corrections from the image capture (29 Nov)
+
+All archived references in this file and its 2016/2026 twin were photographed on 28–29 Nov (252 of 259 pages; 678 period
+images; `research/moodboards-2026-11-28/MANIFEST.md`, reference only, not for publication without a rights check). Comparing
+each page's own title with the label given here found three addresses that served **another site** on that date. Do not use
+them as references:
+- **97-02 · `icq.com`, 8 Apr 1997** is "Instrumentation et Contrôle Québec", not ICQ (ICQ's own site was then elsewhere).
+- **03-01 · `quickverse.com`, 24 Jan 2002** is "Parsons Church - Home", not the QuickVerse software.
+- **03-12 · `outlookexpress.com`, 26 Mar 2002** is "BuyWebpages.com", not Outlook Express.
+
+Also: 03-09's `tbn.org` (Jan 2003) is only a Flash-detect splash; 03-11's Windows Update (Apr 2003) is a near-empty page;
+97-01's Microsoft Agent page was served from a 13 Apr 2001 capture. Many 1997–98 pages have empty picture frames because the
+archive never kept their images. When a date was not captured, the archive served the nearest one: the manifest gives the
+date actually served. Not captured: zonelabs.com 2003 (refused), a login wall (2001 webmail), and blank pages (listed in the
+manifest).
