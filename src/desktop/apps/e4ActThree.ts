@@ -418,6 +418,7 @@ function* photographs(c: E4Acts, run: SessionRun): Beat {
     if (P.replyEach) yield* shepherdLine(c, P.replyEach);
     if (k < photos.length - 1) {
       // its cursor turns to the next one (navigation, never an answer)
+      if (sh.view) { sh.view = { ...sh.view, next: true }; sh.touch(); }   // ⚑ S443b — its › shows now, as its cursor goes to it
       yield () => sh.hasAnchor('photo-next');
       sh.cursorTo('shepherd', 'photo-next', 0.9, { x: 0.3, y: 0.8 });
       yield () => sh.arrived('shepherd');

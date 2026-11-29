@@ -1031,7 +1031,7 @@
      "finding": "history: unprocessed"
     },
     "9i": {
-     "ask": "Have you wondered if you're just gay? A boy who likes boys. Nothing would have to change.",
+     "ask": "Have you wondered if you're just gay? A\u00a0boy who likes boys. Nothing would have to change.",
      "chips": [
       {
        "label": "No."

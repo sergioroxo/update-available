@@ -156,7 +156,7 @@ export class ShepherdSession {
   /** her answer as she pressed it (its chip filled for a breath before the card goes) */
   pressed = -1;
   /** one of her own pictures, opened big beside its question (the photographs, before the edit) */
-  view: { file: string; variant: number; last: boolean } | null = null;
+  view: { file: string; variant: number; last: boolean; next?: boolean } | null = null;
   /** THE RING ONLY FROM THE PHOTOGRAPHS (his "at the photo", "only later"): the show's own surface — the ticker, the ring, the
    *  applause — comes on with the edit of her photo; until then the session looks kind */
   show = false;
@@ -679,7 +679,9 @@ export class ShepherdSession {
     } else photograph(ctx, x, y, pw, ph, false, v.variant);
     ctx.font = sans26(11, 400); ctx.fillStyle = OS26.shText; ctx.textBaseline = 'top';
     ctx.fillText(fitIn(ctx, v.file, pw), x, y + ph + 10);
-    if (!v.last) {
+    // ⚑ S443b (coordinator; the lost-press lesson: a drawn button must act) — the › is Shepherd's, drawn only once she has answered,
+    //   as its cursor goes to it; while her question waits it would be a button that does nothing when she presses it
+    if (!v.last && v.next) {
       const d = 22, bx = x + pw + 6 - Math.round(d / 2) - 2, by = y + Math.round(ph / 2) - Math.round(d / 2);
       roundRect(ctx, bx, by, d, d, Math.round(d / 2), OS26.win);
       ctx.strokeStyle = OS26.winInk; ctx.lineWidth = 2;
