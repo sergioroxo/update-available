@@ -6263,13 +6263,13 @@
        {
         "label": "Her friends",
         "opt": "",
-        "hint": "Junie and Rae are here. When they ask, press Yes.",
+        "hint": "Junie writes, with a link to your session: open it to let your friends in. When their request reaches you, Yes is yours.",
         "where": "Where: the glass."
        },
        {
         "label": "transjesus.str",
         "opt": "",
-        "hint": "Your friends' stream, on your monitor. Dance or stay, as you like.",
+        "hint": "Junie's card says Rae is live. Join as maya when you want to; then dance, or stay.",
         "where": "Where: the monitor."
        },
        {

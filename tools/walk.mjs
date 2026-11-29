@@ -1031,6 +1031,12 @@ async function main() {
     //   Join here and on the headset's glass in Join in VR, published like the Yes) are each the way on — every answer, her refusals
     //   too, is filed and moves it on (tools/s443-probe.mjs --run chips proves every one). None is refused here; Shepherd's cursor
     //   turning her photographs (`photo-next`) is the session's own, never a press of hers.
+    // ⚑ S444 (UiB job 42 Part D) — Junie and Rae: what she presses changes. The way on is now three presses of hers, each the one
+    //   control published at its moment: Junie's link (`a3-link`, on the monitor in Join here and on the glass in Join in VR, like the
+    //   answers), the Yes of the request that reaches her glass from Junie's laptop (`a3-yes`: on the first request the walk takes the
+    //   shortcut a quick visitor takes; the fight's turns are proved by tools/s444-probe.mjs --run presses), and Join as maya on the
+    //   live card in Junie's thread (`a4-join`, on the monitor). Nothing presses them for her any more (the friends' cursors, and
+    //   Junie's on the stream's link, are retired), so the walk must, and does: none of the three is refused here.
     // ⚑ S413 (UiB job 33 Part B) — Act II's optional doors and reader's choices, proved by tools/s413-act2-probe.mjs: Undo
     //   (it works once), the console's Open it (it comes to the eye), a Memory note opened in place, the conversation's
     //   Newest pill, Memory on the taskbar. The walk follows Second Thoughts: Review each or Do it for me, the video's play,

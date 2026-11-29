@@ -288,3 +288,16 @@ Job 42 Part G's own list, with your two questions: `HEADSET_CHECKLIST_JOB42G_202
 
 Job 42 Part C's own list, with your six questions: `HEADSET_CHECKLIST_JOB42C_2026-11-29.md`.
 
+
+## Added by job 42 Part D (29 Nov): Junie and Rae
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-D1 2026: the session freezes; Junie writes | the record's `a3:booked`, then the act's beat `friends` | the session's picture dims and stops (its ring, its ticker, its applause); then Junie's message through the mute, quoting the note sent as you ("I think I've been confused…"): "'confused'? that's not your word. that's theirs." Does she arrive as a person, not a pop-up? |
+| 42-D2 2026: Junie's link | the record's `a3:link` ("host link from Junie — opened by her") | under it, "open this. it gets us into that session, nothing else." and the session's own link card, `shepherd.live/s/maya?host=junie`: her name typed into the address as host. Do you read the trick (your "hacker link")? Opening it is your press; wait about 20 s and Junie says "only you can open it. we'll wait." |
+| 42-D3 2026: the system's alert, then their tiles, then their screens | the record's `a3:signin` | "New sign-in · Junie's laptop · Was this you?", "Securing your account…", "Couldn't verify this device."; Junie's tile alone, then her own laptop's terminal in it with her camera small in the corner, her words in the session's caption band ("junie · we're in. it's frozen."); then Rae the same way, with her phone. Their screens are too small to read in the headset (0.5° against the 0.8° floor): does the caption band carry what they do? |
+| 42-D4 2026: the fight, in turns | — | Junie asks from her laptop and a request reaches your glass ("Remove Second Thoughts? · requested from Junie's laptop · Yes"); the system's soft cursor takes it and drags it off ("Securing your account…", "Stay with me, Maya."); Rae pauses it from her phone and its cursor goes grey and still; Junie asks again. Is the only hand on your glass the system's? Is the order clear? |
+| 42-D5 2026: the Yes is yours | the record's `a3:removed` ("by her") | "maya. press yes." beside it; wait about 20 s and Junie: "it has to be you. we can't press it." Nothing presses it for you (the game menu still opens). A quick press on the first request also works: then the system never drags it. |
+| 42-D6 2026: they sign out | the record's `a3:signout` | after the session breaks, their two tiles stay on the dark glass; then "Junie's laptop signed out.", "Rae's phone signed out." (about 4 s), and they go. Does it read as them giving your computer back? (your "dont really know what this adds") |
+| 42-D7 2026: the live card | the record's `commons` ("joined"), at your press | under Junie's "i know." (it quotes your words), "we're on. come whenever." and a card: the lot's faces, a LIVE ring on Rae's, "rae is live · transjesus.str · 41 here", one button, "Join as maya". Wait about 20 s: "no rush. we'll keep you a spot." Pressed, the stream grows out of the card. In the headset: is the card in front of you without turning? Readable? |
+| 42-D8 2026: the candles | — | in the stream's birthday lines, two viewers light a candle for you ("lit a candle for you", "me too. from the bus") and Rae's cake shows each new flame. Birthday, not money? |

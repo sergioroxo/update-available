@@ -193,16 +193,11 @@ const PLAIN_AI: AiLook = { ...L_AI };
 /** ⚑ S441 (UiB job 42 Part B item 1) — SECOND THOUGHTS' WINDOW IS L'S WINDOW: the OS's light look (its pale wash is on its title
  *  band, its cards and its marks); no alarm red (her unsent line is in the window's grey) */
 const ST_AI: AiLook = { ...L_AI, alarm: OS26.winInk2 };
-/** S418's dark-and-yellow window, kept for Shepherd Live™'s skin only (Act III is Part C's; Second Thoughts no longer wears it) */
-const SH_AI: AiLook = {
-  ground: OS26.stPanel, ink: OS26.stText, ink2: OS26.stDim, title: OS26.stInk, title2: OS26.stPanel2, titleMark: OS26.stInk, titleMarkInk: PLACE.sunHi,
-  mark: PLACE.sunHi, markInk: OS26.stInk,
-  primary: PLACE.sunHi, primaryInk: OS26.stInk, primaryHi: null, quiet: OS26.stPanel2, quietInk: OS26.stText, quietEdge: PLACE.sunHi,
-  dots: PLACE.sunHi, memInk: PLACE.sunHi, memBox: OS26.stPanel2, memEdge: PLACE.sunHi, memKey: OS26.stDim, memVal: OS26.stText, alarm: OS26.stAlarm,
-  booked: PLACE.sunHi, bookedInk: OS26.stInk, voice: OS26.stPanel2, voiceOn: OS26.stPanel2, voiceInk: PLACE.sunHi, voiceEdge: PLACE.sunHi, lock: OS26.stDim,
-  chip: PLACE.sunHi, chipInk: OS26.stInk, chipEdge: PLACE.sunHi, spark: false, send: PLACE.sunHi, sendInk: OS26.stInk
-};
-const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: SH_AI };
+/** ⚑ S444 (UiB job 42 Part D) — SH_AI, S418's dark-and-yellow window kept for Shepherd Live™'s skin, is RETIRED: under that skin
+ *  the session always covers L's window (`full`: the session on the monitor, or its still card while it is on the headset's glass),
+ *  so it was never drawn (its words: git f7c69104). Should the window ever show under Shepherd's skin, it is L's own light one, as
+ *  Part B made Second Thoughts' — one piece, no garish yellow. */
+const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: L_AI };
 /** ⚑ S441 — the fill of Next steps this many times a second (each step re-sends the monitor: half the animation clock) */
 export const FILL_HZ = 4;
 /** the padlock's ink on the locked ✦ (dark on a pale window, dim on Second Thoughts' dark one) */
@@ -516,6 +511,8 @@ export class LScreen {
   /** the step Lamby's own drawing is on (its breath, its fleece) */
   get avatarStep(): number { const st = this.shownState, per = st === 'rest' ? BREATH : st === 'away' ? 0.5 : 0.25; return Math.floor(this.stepClock / per); }
   notify(app: Tile26, title: string, text: string, seconds = OS.notes.seconds, tone?: 'st'): void { this.desk.notify({ app, title, text, seconds, tone }); }
+  /** ⚑ S444 — no notice of the system's is up or waiting (the friends' stream opens: nothing of the system's comes over it) */
+  clearNotices(): void { this.desk.clear(); this.version++; }
   setSkin(skin: Desk26['skin']): void { this.desk.setSkin(skin); if (skin === 'shepherd') this.lOpen = true; this.version++; }
   fallToPlain(): void { this.agentOn = false; this.desk.fall(['secondThoughts', 'peel', 'plain'], 0.4); this.version++; }
 
@@ -1286,7 +1283,7 @@ export class LScreen {
 
 /** ⚑ S417 — which of her apps a page belongs to (the dock's dot; the app she may bring forward) */
 export function appOf(kind: string): App26 | null {
-  if (kind === 'kettle' || kind === 'thread' || kind === 'junie' || kind === 'junieLink') return 'kettle';
+  if (kind === 'kettle' || kind === 'thread' || kind === 'junie' || kind === 'junieLink' || kind === 'junieInvite') return 'kettle';
   if (kind === 'inbox' || kind === 'mail') return 'lark';
   if (kind === 'search' || kind === 'story' || kind === 'lastnight') return 'search';
   if (kind === 'photos') return 'photos';

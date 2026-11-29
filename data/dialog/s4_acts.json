@@ -1241,27 +1241,68 @@
   }
   },
   "b10": {
-   "_doc": "Beat 10 · the friends break in. Junie's tell is his choice A, word for word; her lines and Rae's are people's words (felt: nobody else speaks while they are on the glass), lowercase as they write. The sign-ins and 'Securing your account…' are the system's. The Yes is hers: the one press that changes anything. A wait on her has a way out: with no press in `yesSeconds` the two cursors press it with her. Shepherd is cut mid-word (`wait`: rendered whole, stopped at `cutAt` seconds, its caption cut where the voice is). L comes back narrower, stuttering. Her words (s4_v3.json bot.unsent, his) are not repeated here: the act reads them (e4ActTwo.ts HER_WORDS).",
+   "_doc": "Beat 10 · the friends break in. Junie's tell is his choice A, word for word; her lines and Rae's are people's words (felt: nobody else speaks while they are on the glass), lowercase as they write. Shepherd is cut mid-word (`wait`: rendered whole, stopped at `cutAt` seconds, its caption cut where the voice is). L comes back narrower, stuttering. Her words (s4_v3.json bot.unsent, his) are not repeated here: the act reads them (e4ActTwo.ts HER_WORDS).",
+   "_docS444": "⚑ S444 (UiB job 42 Part D; his headset run of 28 Nov, point 37: \"Junie shouldn't control my screen to go to the TransJesus because that would be repeating the manipulation\"; his answers of 28 Nov: option 1, \"a link from Junie to open as hacker link … the internet culture angle … it allows for the connection to take over the session\", \"They wait and say why\", signing out \"sure\"; RESEARCH_2026_PRESENCE_ARRIVAL §3) — THEIR SCREENS, HER BUTTONS, ONE VOICE AT A TIME. The session freezes and dims (`freezeSeconds`); Junie's tell comes through the mute, replying to the lot's note; then HER LINK (`link`): the session's own link with her name in it as its host, the internet's oldest trick (the address edited by hand). Opening it is Maya's press, and what it takes over is the session, never her computer. The system answers alone, in its flat security voice (`alert`: a new sign-in, its own default, and it fails). Junie as a person: her tile lit alone (`tileSeconds`), then HER OWN SCREEN shared in it (`screens.junie`: a terminal on her laptop); then Rae the same way (`screens.rae`: her phone). Their work is carried by one caption at a time under their tiles (`captions`), the line the headset reads (`junie: removing it from here`). THE FIGHT, IN TURNS: Junie asks from her laptop and a REQUEST reaches Maya's glass (`request`); the system's soft cursor drags it away (`securing`, its `stay`); Rae pauses it from her phone (`paused`: its cursor stops, greyed); Junie asks again. On Maya's glass the only foreign hand is the system's cursor, and it never presses a decision of hers. THE YES IS HERS: nothing presses it for her. If she does not press, they wait and say why (`yesWait`, at `waitSeconds`), and so at the link (`link.wait`). After what breaks, THEY GIVE IT BACK (`signedOut`, `signOutSeconds` each): the one moment in 2026 when anyone gives control back, said in the system's own flat voice. Junie's answer is \"i know.\" now; \"come in.\" moved to the invitation (act4.b11 `invite`). Claude's wording (his edit wins).",
    "junie": {
     "register": "felt",
     "who": "Junie",
     "muted": "muted",
     "text": "'confused'? that's not your word. that's theirs."
    },
-   "signins": [
-    "New sign-in: Junie's laptop.",
-    "New sign-in: Rae's phone."
-   ],
    "names": {
     "junie": "Junie",
     "rae": "Rae"
    },
-   "settings": {
-    "title": "Settings",
-    "row": "Second Thoughts",
-    "sub": "added to L · free from 18",
-    "remove": "Remove"
+   "freezeSeconds": 1.5,
+   "link": {
+    "register": "felt",
+    "who": "Junie",
+    "line": "open this. it gets us into that session, nothing else.",
+    "title": "Shepherd Live™ · your session",
+    "url": "shepherd.live/s/maya?host=junie",
+    "glyph": ">_",
+    "wait": "only you can open it. we'll wait."
    },
+   "devices": {
+    "junie": "Junie's laptop",
+    "rae": "Rae's phone"
+   },
+   "alert": {
+    "title": "New sign-in · {device}",
+    "sub": "Was this you?",
+    "failed": "Couldn't verify this device."
+   },
+   "tileSeconds": 2.5,
+   "screens": {
+    "_doc": "What each friend's own screen shows inside her tile (a picture of it, the size a shared screen is in a call): Junie's terminal on her laptop, a line or two at each of her moves (each line at most 30 characters: none reaches the corner where her camera sits); Rae's phone, Maya's account as Rae sees it signed in. Invented, plausible, no real product.",
+    "junie": {
+     "title": "junie@laptop: ~",
+     "join": ["$ shepherd join maya --host", "joined. session frozen."],
+     "remove": ["$ shepherd rm second-thoughts", "needs maya's ok. asking her…"],
+     "blocked": ["taken back by second-thoughts"],
+     "again": ["$ shepherd rm second-thoughts", "asking her again…"],
+     "removed": ["removed. by maya."]
+    },
+    "rae": {
+     "title": "Maya's account",
+     "signedIn": "signed in on Rae's phone",
+     "row": "Second Thoughts",
+     "sub": "added to L",
+     "pause": "Pause",
+     "paused": "Paused"
+    }
+   },
+   "captions": {
+    "junieIn": "we're in. it's frozen.",
+    "raeIn": "here. on my phone",
+    "removing": "removing it from here",
+    "holding": "holding it. go again"
+   },
+   "request": {
+    "from": "requested from {device}"
+   },
+   "ask": "Remove Second Thoughts?",
+   "yes": "Yes",
    "securing": "Securing your account…",
    "stay": {
     "text": [
@@ -1271,14 +1312,21 @@
     "speed": 0.88,
     "seconds": 1.93
    },
+   "paused": {
+    "title": "Second Thoughts paused",
+    "sub": "from Rae's phone"
+   },
    "pressYes": {
     "register": "felt",
     "who": "Junie",
     "text": "maya. press yes."
    },
-   "ask": "Remove Second Thoughts?",
-   "yes": "Yes",
-   "yesSeconds": 40,
+   "waitSeconds": 20,
+   "yesWait": {
+    "register": "felt",
+    "who": "Junie",
+    "text": "it has to be you. we can't press it."
+   },
    "wait": {
     "say": "Maya, wait. Everything we've worked for today will be lost.",
     "text": [
@@ -1289,6 +1337,8 @@
     "cutAt": 1.85,
     "seconds": 4.13
    },
+   "signedOut": "{device} signed out.",
+   "signOutSeconds": 2.2,
    "unavailable": {
     "text": [
      "Some features of L are unavailable."
@@ -1304,7 +1354,22 @@
    "answer": {
     "register": "felt",
     "who": "Junie",
-    "text": "i know. come in."
+    "text": "i know."
+   },
+   "_retiredS444": {
+    "_doc": "⚑ S444 — beat 10 as S414–S443 had it, word for word: two sign-ins in the system's voice first, then two named cursors on her glass opening Settings and pressing Remove, and with no press in `yesSeconds` both cursors pressed the Yes with her (the manipulation's grammar: his point 37). Junie's answer ended \"come in.\", and her own cursor opened the stream's link (act4.b11 `_retiredS444`).",
+    "signins": [
+     "New sign-in: Junie's laptop.",
+     "New sign-in: Rae's phone."
+    ],
+    "settings": {
+     "title": "Settings",
+     "row": "Second Thoughts",
+     "sub": "added to L · free from 18",
+     "remove": "Remove"
+    },
+    "yesSeconds": 40,
+    "answer": "i know. come in."
    }
   },
   "witness": {
@@ -1318,9 +1383,12 @@
    "sent": "messages: sent as her — to the lot, to Mum",
    "booked": "referral: residential programme (partner) — booked as her",
    "signin": "account: new sign-ins — Junie's laptop, Rae's phone",
+   "_docS444": "⚑ S444 — `link`: the session opened to Junie from the link she sent (her press, Maya's own act: ETHICS law 10); `signout`: her friends signed out (the research's `signin` gaining its end). `withHer` is retired: nothing presses the Yes for her now.",
+   "link": "session: host link from Junie — opened by her",
+   "signout": "account: Junie's laptop, Rae's phone — signed out",
    "removed": "assistant: Second Thoughts removed — {how}",
    "byHer": "by her",
-   "withHer": "by her friends, with her",
+   "_retiredS444": { "withHer": "by her friends, with her" },
    "restored": "message: 1 unsent — restored; sent to Junie",
    "answer": "session: '{said}' — filed as {finding}",
    "_docS443": "⚑ S443 — `answer`: each of her answers in the session, filed once per question as the machine read it (ETHICS law 10: every line from her own act; her refusals too). `summary`: the readback, shared. `closed`: the session's end.",
@@ -1333,10 +1401,32 @@
   "b11": {
    "_doc": "Beat 11 · the stream (respite). The link preview carries the poster's own words (s4_v3.json fundraiser.poster). (⚑ S439: no fund; see `_docS439`.) Rae has the candles: Act I's lot ended on Rae's \"who has the candles\"; here she holds them to her camera when Maya joins. The chat runs on its own lines (s4_ball.json stream.before → \"maya joined\" → welcome → `birthday` → ask), then her one press, dance or stay; with no press in `askSeconds` the chat carries on as if she stayed (nothing waits on her). Lines arrive `lineSeconds` apart; `afterSeconds` after her answer the system comes back (beat 12).",
    "register": "respite",
-   "link": {
-    "url": "transjesus.str/live",
-    "title": "TransJesus birthday · LIVE",
-    "sub": "for trans youth · come as you are"
+   "_docS444": "⚑ S444 (UiB job 42 Part D items 4, 6, 7; his point 37, \"Junie shouldn't control my screen to go to the TransJesus\", and his \"yes\" to the live card with Join as maya; RESEARCH_2026_PRESENCE_ARRIVAL §3.4–§3.6) — THE STREAM REACHES HER AS A LIVE CARD, AND THE PRESS IS HERS. Under Junie's \"i know.\", her `invite` (\"come in.\" moved here, unhurried), and under it a card in Kettle's own style, presence first: the lot's small round faces with a LIVE ring on Rae's, one line (`card.line`), and one button, `card.join`, her name already on it (no second press, nothing to fill in, the camera off). No countdown; one soft tone (the message's own). Nothing presses it for her: at `waitSeconds` Rae's line comes in the card (`raeWait`), and the card stays; if she never presses, after `joinCapSeconds` beat 12 comes as built, drawn over the card instead of over the stream. Pressed, the stream grows out of the card she pressed. THE GIFTS (item 7): job 41 took out the fund and the two gifts for \"her name change\" (`_retiredS439`); they come back as her birthday's own: two viewers light a candle for her (`candle`), free, and Rae's cake shows them, one flame each. No money changes hands on her night. `_retiredS444` holds the link Junie's own cursor opened for her. Claude's wording (his edit wins).",
+   "invite": {
+    "register": "felt",
+    "who": "Junie",
+    "text": "we're on. come whenever."
+   },
+   "card": {
+    "line": "{who} is live · {mark} · {n} here",
+    "live": "LIVE",
+    "join": "Join as maya",
+    "faces": ["rae", "junie", "ola", "priya", "sam"],
+    "more": "+{n}"
+   },
+   "raeWait": {
+    "register": "felt",
+    "who": "rae",
+    "text": "no rush. we'll keep you a spot."
+   },
+   "waitSeconds": 20,
+   "joinCapSeconds": 180,
+   "_retiredS444": {
+    "link": {
+     "url": "transjesus.str/live",
+     "title": "TransJesus birthday · LIVE",
+     "sub": "for trans youth · come as you are"
+    }
    },
    "_docS439": "⚑ S439 (UiB job 41 B19; his ruling on the 28 Nov run, point 38: \"This is not for Maya's name change, don't do this because she's already Maya, that would be conversion therapy … the system failing to understand\") — THE FUND IS GONE, and its bar, and the two gifts that filled it (`_retiredS439`, word for word). She is already Maya: nothing in her own night asks for money to become who she is. The stream stays her birthday stream for trans youth (s4_v3.json fundraiser.title, on its bar), with her friends, the candles, the birthday lines and the chat; respite, never a trap. The picture now begins under the stream's bar (streamCover.ts `PICTURE`).",
    "_retiredS439": {
@@ -1368,6 +1458,16 @@
     {
      "who": "okra",
      "text": "make a wish"
+    },
+    {
+     "who": "mira",
+     "text": "lit a candle for you",
+     "candle": true
+    },
+    {
+     "who": "sib",
+     "text": "me too. from the bus",
+     "candle": true
     }
    ],
    "askSeconds": 25,

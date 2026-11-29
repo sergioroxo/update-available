@@ -11,7 +11,6 @@ import { monoFor } from '../theme/fonts';
 import { ERA4, PLACE, WEB, V3, KETTLE, roundRect, roundEdge, pill, assistantMark, streamScene, streamShot, glitchBands, type StreamShot } from '../theme/era4';
 import { CAL_2026 } from '../theme/calendar';
 import { wrapRich, drawLine, type Rect, type Hit } from './lScreen';
-import { drawCursor } from './shepherd';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import BALL from '../../../data/dialog/s4_ball.json';
 import V3DATA from '../../../data/dialog/s4_v3.json';
@@ -37,6 +36,9 @@ export const STREAM_HZ = 6;
 const BAR = 24, CHAT_W = 222;
 /** ⚑ the picture's rect on the monitor's 710 × 384 (the room puts its plane exactly here: era3Devices `streamPic`) */
 export const PICTURE = { x: 4, y: BAR + 2, w: 710 - CHAT_W - 8, h: 384 - (BAR + 2) - 4 } as const;
+/** ⚑ S444 (UiB job 42 Part D item 7) — Rae's cake: its candles, and how many are lit when "maya joined" comes (hers, Rae's own);
+ *  each viewer who lights one for her adds a flame (s4_acts.json act4.b11.birthday `candle`): free, no money on her night */
+export const CANDLES = 5, CANDLES_AT_JOIN = 3;
 /** the light's colour for each of the stream's shots (theme hexes only): it changes with the cut, never flashes */
 export const SHOT_LIGHT: Record<StreamShot, string> = { wide: PLACE.textileHi, walker: PLACE.sun, crowd: CAL_2026.transPink, lights: PLACE.rugHi };
 
@@ -59,8 +61,8 @@ export class StreamCover {
   /** the night's lines not yet said when the system comes back (they go on under its band) */
   rest: ChatLine[] = [];
   count = ST.count;
-  /** Rae's candles are lit (from "maya joined") */
-  candles = false;
+  /** how many of Rae's candles are lit (⚑ S444: from "maya joined", and one more for each viewer who lights one for her) */
+  candles = 0;
   /** her two presses are up */
   asking = false;
   choice: string | null = null;
@@ -80,16 +82,14 @@ export class StreamCover {
   /** L's words so far (as the voice reaches each phrase) */
   lWords: string | null = null;
   title: string | null = null;
-  /** Junie's cursor on her link (0 … 1 of the monitor), before the stream opens */
-  junieCursor: { x: number; y: number; pressing: boolean } | null = null;
   hits: Hit[] = [];
 
   /** back to before the stream (a review jump, the acts begun again) */
   reset(): void {
     this.on = false; this.grow = 0; this.growFrom = null; this.t = 0; this.frame = -1; this.chat = []; this.rest = []; this.count = ST.count;
-    this.candles = false; this.asking = false; this.choice = null; this.landingUntil = -1;
+    this.candles = 0; this.asking = false; this.choice = null; this.landingUntil = -1;
     this.band = null; this.terminated = false; this.frozenAt = -1; this.glitch = 0; this.dark = false;
-    this.junie = null; this.lWords = null; this.title = null; this.junieCursor = null; this.hits = []; this.version++;
+    this.junie = null; this.lWords = null; this.title = null; this.hits = []; this.version++;
   }
   get frozen(): boolean { return this.frozenAt >= 0; }
   get shot(): StreamShot { return this.frozen ? this.frozenShot : streamShot(this.t + 30); }
@@ -227,7 +227,7 @@ export class StreamCover {
         for (let c = 0; c < 5; c++) {
           const sx = kx + 5 + c * 8;
           px(ctx, sx, ky - 7, 2, 7, c % 2 ? CAL_2026.transBlue : CAL_2026.transWhite);
-          if (this.candles) {
+          if (c < this.candles) {
             const tall = (Math.floor(t * 2) + c) % 2 === 0;
             px(ctx, sx, ky - (tall ? 11 : 10), 2, tall ? 4 : 3, CAL_2026.bulb);
           }
@@ -317,7 +317,8 @@ export class StreamCover {
     }
   }
 
-  /** while it grows out of Junie's link (over her thread), and her cursor on the link before it does */
+  /** while it grows out of the card she pressed (over her thread). (⚑ S444: Junie's cursor on her link, drawn here until S443, is
+   *  retired: her friends never press on Maya's screen) */
   drawOver(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     if (this.grow > 0 && this.growFrom) {
       const e = this.grow * this.grow * (3 - 2 * this.grow), f = this.growFrom;
@@ -327,9 +328,18 @@ export class StreamCover {
       this.drawStream(ctx, W, H, () => undefined, true);
       ctx.restore();
     }
-    const c = this.junieCursor;
-    if (c) drawCursor(ctx, Math.round(c.x * W), Math.round(c.y * H), PLACE.sunHi, c.pressing, B11.friends.junie, W);
   }
+  /** ⚑ S444 — the system's own update failing over her screen as it is (she never joined: her thread and the card under it), in
+   *  the same stepped bands as over the stream */
+  drawGlitchOver(ctx: CanvasRenderingContext2D, W: number, H: number): void {
+    if (this.glitch <= 0) return;
+    glitchBands(ctx, W, H, this.glitch);
+    const was = ctx.globalAlpha;
+    ctx.globalAlpha = this.glitch * this.glitch;
+    px(ctx, 0, 0, W, H, ERA4.field);
+    ctx.globalAlpha = was;
+  }
+
   /** the stream begins to grow out of the link's rect (monitor coordinates) */
   growOut(from: Rect): void { this.growFrom = from; this.grow = 0.0001; this.version++; }
 }

@@ -609,7 +609,7 @@
      "label": "Her friends",
      "done": "e4:a3:restored",
      "quiet": true,
-     "hint": "Junie and Rae are here. When they ask, press Yes.",
+     "_docS444": "⚑ S444 (UiB job 42 Part D) — the friends come in through Junie's link (hers to open), and work from their own screens; the request that reaches her glass is hers to answer. Was: \"Junie and Rae are here. When they ask, press Yes.\"", "hint": "Junie writes, with a link to your session: open it to let your friends in. When their request reaches you, Yes is yours.",
      "where": "the glass"
     },
     {
@@ -617,7 +617,7 @@
      "label": "transjesus.str",
      "done": "streamAnswered",
      "quiet": true,
-     "hint": "Your friends' stream, on your monitor. Dance or stay, as you like.",
+     "_docS444": "⚑ S444 (UiB job 42 Part D) — the stream reaches her as a live card in Junie's thread, with one button: Join as maya (hers; nothing presses it for her). Was: \"Your friends' stream, on your monitor. Dance or stay, as you like.\"", "hint": "Junie's card says Rae is live. Join as maya when you want to; then dance, or stay.",
      "where": "the monitor"
     },
     {
