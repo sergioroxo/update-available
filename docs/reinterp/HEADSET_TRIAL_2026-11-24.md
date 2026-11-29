@@ -148,6 +148,16 @@ Not on the Mac's list (they follow the headset, not a phone):
 
 Job 41's own list, with your six questions: `HEADSET_CHECKLIST_JOB41_2026-11-28.md`.
 
+## Added by job 42 Part A (29 Nov): 2026's opening, L at the side
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-A5 2026: the opening on Next | the record's `a1:hello` to `a1:catchup`, and how long each card waited | good morning first; L asks to use your computer; you see L open, read and close each app; nothing moves until you press Next |
+| 42-A3 2026: Lamby, L's avatar | 2026 in the headset | a soft mint lamb, ears hanging, a tuft, no mouth; readable from the seat? its states? too cute? |
+| 42-A4 2026: the status item | any moment of Act I | Lamby and "L" at the right of the menu bar; L folds into it and comes back from it; no "Ask L for help" in the corner |
+
+Job 42 Part A's own list, with your four questions: `HEADSET_CHECKLIST_JOB42A_2026-11-29.md`.
+
 ## After
 
 1. I stop the recorder and make the report: `node tools/trial-report.mjs --out out/trial-2026-11-24 --voice "<your _clock.tsv>"`.
