@@ -328,3 +328,5 @@ Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11
 | 43-A5 the Lexicon's star | — | aim at "The Lexicon — Multimedia Edition" in the cloud and press: the Lexicon opens. Aim between the labels: the ray names nothing. |
 
 On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read; during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
+
+Job 43 Part A's own list, with your questions (and your job 42 D and E answers, built as S447): `HEADSET_CHECKLIST_JOB43A_2026-11-30.md`.
