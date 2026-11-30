@@ -51,9 +51,9 @@
  * move") — IT NEVER LEAVES THE DESK. The monitor stands where it stood in 1997 (REST) from the landing to the dark, and the four
  * lines are drawn on it there, in every look; nothing lifts it. What moves is the visitor's view: on the computer and the phone
  * the camera turns from the crossing's facing to the desk and leans in along its line of sight until the lines read (`lineReadPose`,
- * below; app.ts starts the line's clock only once it has landed); in the headset the crossing already ends facing the desk (app.ts
- * `advanceClose`, the 'turn' stage) with the eye over the middle of the chair, so the glass is 0.53 m before the eye and nothing
- * turns. The lift (`liftSeconds`, `xrDist`, `flatFill`, `flatMaxW`, `glassMinPx`, `clearance`) is in 3e1c5b31.
+ * below; app.ts starts the line's clock only once it has landed); in the headset the crossing faces where it goes and ONE cut on
+ * landing faces the desk (S446b; app.ts `advanceClose`), with the eye over the middle of the chair, so the glass is 0.53 m before
+ * the eye. The lift (`liftSeconds`, `xrDist`, `flatFill`, `flatMaxW`, `glassMinPx`, `clearance`) is in 3e1c5b31.
  */
 import * as pc from 'playcanvas';
 import { buildCloseCrt, type GlassRect } from './closeCrt';

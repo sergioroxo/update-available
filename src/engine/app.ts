@@ -2822,7 +2822,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   Maya's desk up over the partition to Daniel's seat) flies too, on its own arc, the facing held (yawTurn 0)
     // ⚑ S415 — and the turn to the room from 2026's acts: in a headset it is one snap of the facing under the world's follow
     //   (the turn's own leg, ~0 s), so the room is never re-formed under a captured view (that capture drew 90 calls at once)
-    const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || (closeStage === 'turn' && !!xr?.active);   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
+    const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || ((closeStage === 'turn' || closeStage === 'line') && !!xr?.active);   // S446b: and the headset's landing cut   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
     const fly = (!!relocLeg || closeIn) && (!!xr?.active || reducedMotion());
     if (fly) { if (!closeIn) via = undefined; }   // era legs fly straight; the Close's way in keeps its arc
     else if (xr?.active) { dur = 0.001; via = undefined; }
@@ -6028,7 +6028,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   //   type 30 px on a computer (scaled down with the window, never under 20 px on a phone). Same voice, same words.
   Object.assign(closeMsgEl.style, {
     position: 'fixed', left: '50%', top: '42%', transform: 'translate(-50%, -50%)', zIndex: '12',
-    background: FRAME.glass, color: FRAME.bright, border: `1px solid ${FRAME.edge}`,
+    // ⚑ S446b — on an opaque ground (FRAME.card, the glass's own colour): the cloud's labels hang where the gaze is during the
+    //   cards now, and through the 0.78 glass they read behind the card's own words (after-f 02_first_card, computer and phone)
+    background: FRAME.card, color: FRAME.bright, border: `1px solid ${FRAME.edge}`,
     font: 'clamp(20px, 2.4vw, 30px)/1.5 monospace', padding: '0.9em 1.15em', borderRadius: '4px',
     width: 'min(880px, 88vw)', boxSizing: 'border-box', textAlign: 'left',
     opacity: '0', pointerEvents: 'none', transition: 'opacity 0.6s'
@@ -6128,8 +6130,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** ⚑ S446 (UiB job 43 Part A, his run of 28 Nov, point 41: "the network mesh should be on top of me") — on a screen the gaze
    *  comes down with the stars to the CLOUD OVERHEAD now (its labels 28–73° up: cluster.json pointCloud `labels`), 24 → 40 */
   const CLOSE_STARS_READ_PITCH = 40;
-  /** ⚑ S446 — Room 1's own facing (the desk ahead): the headset's crossing faces it from Maya's seat on, and every screen
-   *  turns to it on landing */
+  /** ⚑ S446 — Room 1's own facing (the desk ahead): on landing a headset cuts to it (S446b) and every screen turns to it */
   const CLOSE_SEAT_YAW = 0;
   /** ⚑ S446 — the screens' turn to the CRT on the desk takes at least this long (s); 90° under the 9.1 °/s law is ~15.3 s */
   const CLOSE_LINE_TURN_MIN = 2;
@@ -6212,15 +6213,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   screen a slow turn in place; in a headset startCamMove makes it one cut to the same facing (no conducted turn)
         closeStage = 'turn'; closeHoldT = 0;
         const ahead = Math.atan2(dx, dz) * 180 / Math.PI;   // the bearing from her seat toward Daniel's
-        // ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 28: "we're jumping into the middle of the chair, like to the arm
-        //   of the chair … the screen should have stayed there on the table") — IN A HEADSET THE ONE SNAP FACES DANIEL'S DESK. The snap
-        //   went to the crossing's own bearing (west), so the crossing landed with his body turned 90° on Daniel's chair (the desk
-        //   faces north): the seat's lean went sideways (the eye 18 cm toward the chair's arm, 14 cm behind its middle, measured) and
-        //   the desk stood at his side, so the CRT had to be brought to him. Now the snap (90°, was 180°) is to Room 1's own facing,
-        //   the crossing glides west with the desk ahead, and it lands with nothing to turn: the eye over the middle of the chair,
-        //   the CRT on the desk before it. On a screen the camera still faces where it goes and turns to the desk on landing (`line`).
-        const face = xr?.active ? CLOSE_SEAT_YAW : ahead;
-        const dyaw = ((face - camYaw + 540) % 360) - 180;
+        // (⚑ S446b — in every look the crossing faces where it goes; a headset turns to Daniel's desk in one cut on landing, `line`.
+        //   S446's sideways glide with the desk ahead, c4af56b7, is kept in git for his choice: ONE VERSION in the build)
+        const dyaw = ((ahead - camYaw + 540) % 360) - 180;
         startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : reducedMotion() ? CLOSE_TURN_REDUCED : CLOSE_TURN_SECONDS, true, undefined, dyaw === -180 ? 180 : dyaw);
         return;
       }
@@ -6244,11 +6239,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   round. The eyes keep their bearing for the whole crossing (yawTurn 0) and the flight is only the rise
         //   over the partition and the glide west. The one quarter-turn that remains, to face Daniel's machine,
         //   is split across the eyes rising to the stars and the gaze coming down (`lookUp`, `open`), never a spin.
-        // ⚑ S446 — in a headset the crossing lands facing Daniel's desk: from the acts the snap has faced it already (no turn);
-        //   from any other way in the facing comes round across the flight, as an era change's flight does in a headset (S348)
-        const seatTurn = xr?.active ? ((CLOSE_SEAT_YAW - camYaw + 540) % 360) - 180 : 0;
-        startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + seatTurn },
-          CLOSE_SWEEP_SECONDS, true, { x: (camPos.x + EYE.x) / 2, y: 2.15, z: EYE.z }, seatTurn);
+        startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw },
+          CLOSE_SWEEP_SECONDS, true, { x: (camPos.x + EYE.x) / 2, y: 2.15, z: EYE.z }, 0);
         return;
       }
       // already in Daniel's room (the review route): begin with the eyes rising
@@ -6264,9 +6256,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         danielLine.begin(!!cluster && foldedPos('crtBody', { e1: 0, e2: 1, e3: 2, e4: 3 }[cluster.era]) !== null);   // folded props scale, never disable
         // ⚑ S446 — the CRT stays on the desk; on a screen the CAMERA goes to it: it turns from the crossing's facing to the desk and
         //   leans in along its line of sight until the lines read (danielLine.ts `lineReadPose`), at the comfort law's pace (≤ 9.1 °/s
-        //   at the smoothstep's 1.5× crest); the lines begin once it has landed (the `line` stage's tick waits on `camMove`). In a
-        //   headset the crossing already faces the desk (the snap at Maya's seat): nothing turns.
-        if (!xr?.active) {
+        //   at the smoothstep's 1.5× crest); the lines begin once it has landed (the `line` stage's tick waits on `camMove`).
+        // ⚑ S446b — in a headset ONE CUT on landing faces Daniel's desk: the same blink as the snap at Maya's seat (the world
+        //   follows the seat in one frame: no fade, no conducted turn, no re-formed room; `closeIn` below), so his body is square
+        //   on the chair and the seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing)
+        if (xr?.active) {
+          const land = ((CLOSE_SEAT_YAW - camYaw + 540) % 360) - 180;
+          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, 0.001, true, undefined, land);
+        } else {
           const to = lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
           const turn = Math.abs(((to.yaw - camYaw + 540) % 360) - 180), tilt = Math.abs(to.pitch - camPitch);
           startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);

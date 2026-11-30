@@ -232,7 +232,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   const drawCard = (c: { text: string; by?: string; foot?: string }): void => {
     const g = cardCtx;
     g.clearRect(0, 0, CARD_CW, CARD_CH);
-    g.fillStyle = FRAME.glass; g.fillRect(0, 0, CARD_CW, CARD_CH);
+    g.fillStyle = FRAME.card; g.fillRect(0, 0, CARD_CW, CARD_CH);   // S446b: opaque (no star or label shows through a card)
     g.strokeStyle = FRAME_EDGE; g.lineWidth = 3; g.strokeRect(1.5, 1.5, CARD_CW - 3, CARD_CH - 3);
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const wrap = (text: string, font: string, maxW: number): string[] => {
