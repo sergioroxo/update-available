@@ -1282,6 +1282,58 @@ how this all started as the transjesus and than branched out". Sources: `RESEARC
 - The 13 January date is his; the share link carries 26 January. The 7 June concept is ChatGPT's picture, not a build.
 - The sister games are sister work: they share the programme, not the piece's code.
 
+## 7y. The network at the end: the Close's stars as the project's knowledge graph (his ask, 30 Nov 2026)
+
+*His words, 30 Nov:* he went looking for "an image of the Close with like a cloud, or like a Knowledg network graph with all
+the sources, it is an old image of the consetallion of the end", to "reproduce it for the on top of the close moment". Shown
+the abstract's figure 3, he said: "this is exactly the image that I meant and I wanted to replicat here". On cost: "it doesnt
+have to be profoundly dynamic as it possabliy will draw on a lot of resources for the ending, but maybe that is a way we can
+"fake it" and have soemthing that helps understand all the elements that constitute this, and the narrative impact of this
+research that we've done to build the project". Shown two drawings, he chose: "Yes, do the real lines". Then: "add to the
+research that aspect of the neterk in the end".
+
+**The idea, in states** (pictures in `research/article-images-2026-11-30/close-network/`; the table is ARTICLE_MATERIALS §5f):
+- **2 Jul**, the master plan (F6, `docs/REINTERP_MASTER_PLAN_ARCHIVE_ROUNDS_1-11_2026-07-02.md`): the ending is "a
+  constellation of networks and data — symbolically drawn from the data/connections used to make this immersive experience
+  itself".
+- **22 Jul**, his idea that the ending's stars *are* the project's knowledge graph, so the record of how the piece was made
+  and the artwork's last image could be one object. That day a schema and criteria were written and nothing was migrated
+  (BUILD_LOG 22 Jul; `data/strings/_close_network.schema.json`). The same review named the gap: the constellation's shape
+  was procedural (seeded positions, links between near neighbours), so the ending claimed a provenance network while
+  showing decoration (`FABLE_BRIEF_TRACKING_R29_2026-07-22.md` item 4; `tools/close-graph-report.mjs`).
+- **30 Jul**, fig3 for the abstract (`ABSTRACT_EVIDENCE_2026-07-30.md`: "the ending, and the knowledge-graph argument"): a
+  dense ball of nodes and lines with labels inside. Its labels are mirrored, a bug fixed later (S64).
+- **17 Aug**, S92, the two tiers (`REINTERP_THE_CLOSE_TREATMENT_2026-08-17.md` §3; the header of `src/room/pointCloud.ts`):
+  the sources and the apparatus are cool, labelled and linked; the people are warm, unlabelled and never linked. "The system
+  documents people; the piece refuses to." The session's own closing note again named "the knowledge graph's real topology"
+  as what remained (`01_SESSION_LOG.md`, S92).
+- **20 Oct**, the constellation seen from inside (`out/stills-close/e4-06-constellation.png`): a few labels, long lines.
+- **28 Nov**, his headset run (point 41; TODO T110): "the network over your head with the sources at the top".
+- **30 Nov**, job 43 Part A (live 30 Nov): the cloud overhead, with the sources in rings by year, but almost no web. He went
+  back to fig3 the same day.
+- **30 Nov**, the decision: S449 builds fig3's dense ball over the seat, with the S92 rule kept. Its lines are **real
+  relations, baked once at build time** from the sources checked on the four era websites' Sources tabs (127 by the builder's
+  count): each source to its year, to the label or panel that uses it, and across years where the same organisation recurs,
+  with the project's own documents linked to all four years. An `npm test` check is to refuse any node or line that is not a
+  cited source. **Building, not yet walked** when this was written; the result belongs here when it is.
+
+**For the article.**
+1. *Faking the cost, not the meaning.* His "fake it" was about resources at the ending. The answer kept the economy he asked
+   for (a fixed image, no live computation, the same cost as the decorative version) and dropped the falseness: the only
+   thing that changes between the two versions is whether a line is true. The ending's claim ("this is what the piece was
+   built from") becomes checkable by the same build tests that already hold the Dossier's status tags (§7w).
+2. *An asymmetry as ethics.* The network shows the apparatus end to end and refuses to trace a single person (S92). What the
+   viewer can follow is the system and its sources, never the people it targeted.
+3. *A four-month gap, named and carried.* The real topology was named as missing on 22 Jul, again on 17 Aug, and built only
+   on 30 Nov, when he returned to the July picture. The co-author's part was to keep naming the gap and to offer the true
+   version at the decision point. The choice was his.
+4. *The research becomes the last image.* The ending turns the project's own bibliography into the thing the viewer sits
+   under. That is the "narrative impact of this research" he asked to make visible.
+
+**Must not overclaim.** Fig3 (30 Jul) and every constellation before S449 show **procedural** lines: they illustrate the
+knowledge-graph idea; they are not a map of the sources. Say so wherever fig3 appears. The S449 graph's counts and its check
+should be cited only after it is walked and live.
+
 ## 8. What the article must not overclaim
 
 - **Headset and phone timing are not verified by instruments.** Every VR check here is an emulated headset in a desktop
