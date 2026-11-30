@@ -3,7 +3,9 @@
  * 29–35; RESEARCH_2026_ASSISTANT_UI §3) — REBUILT ON NEXT, WITH L AT THE SIDE:
  *
  *   1. GOOD MORNING. The screen wakes on the bare desktop; L's window at the right edge greets her (Lamby large, "Good morning,
- *      Maya ✦", job 33's first lines, spoken). Catch me up · I'll look myself: both lead on.
+ *      Maya ✦", job 33's first lines, spoken). Catch me up · I'll look myself: both lead on. ⚑ S447 (his E6 of 30 Nov, "replace"):
+ *      the greeting follows the part of her day her screen woke in (clock26.ts `dayPart`): good morning, good afternoon, good
+ *      evening, or "You're up late, Maya ✦", the heading and the spoken line's first sentence alike (act1.b1.hello `at`).
  *   2. LET L USE YOUR COMPUTER? Step one of the agent, a drawn three-way permission in L's card: Allow once · Always allow ·
  *      Not now (Not now is agreed with, and asked smaller, once). The piece never asks the device for anything.
  *   3. THE CATCH-UP SHOWS ITS WORK, ON NEXT. The step list (Messages · Mail · Photos · Last night). For each: L's own mint cursor
@@ -22,7 +24,7 @@
  * The room does not change in this act. Job 41's Act I (the reading flight, the lavish card, the yellow card) is in git at 2beb00a4.
  */
 import { setFont, px } from '../theme/chrome';
-import { monoFor, newsFor, sans26, serif26, lineStep } from '../theme/fonts';
+import { monoFor, newsFor, sans26, serif26, lineStep, textPx } from '../theme/fonts';
 import { PLACE, WEB, V3, KETTLE, CHROME, OS26, roundRect, roundEdge, pill } from '../theme/era4';
 import { readHold } from '../readHold';
 import { markE4 } from '../../narrative/e4Beats';
@@ -33,14 +35,17 @@ import { E4Acts, type Beat, fillIn } from './e4Acts';
 import { fillRR, edgeRR, alpha, fit26, type App26 } from './desk26';
 import { drawContagionClip, CLIP_LOOP_SECONDS, CLIP_POSTER_SECONDS, startClipSound, stopClipSound, pauseClipSound, resumeClipSound } from './contagionClip';
 import { drawLamby26 } from './lambyAvatar26';
+import { earlier, wakeClock, dayPart } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import V from '../../../data/dialog/s4_v3.json';
 import BROWSER from '../../../data/dialog/s4_browser.json';
 import BOOT from '../../../data/dialog/s4_boot.json';
 
 type Spoken = { text: string[]; audio?: string; seconds?: number };
+/** ⚑ S447 — the spoken opening by the part of her day (clock26.ts `dayPart`): the morning's is `hello` itself */
+type Hello = Spoken & { at?: Partial<Record<'afternoon' | 'evening' | 'late', { audio: string; say: string; seconds: number }>> };
 const A1 = (ACTS as unknown as { act1: {
-  b1: { totals: { m: number; e: number; s: number }; hello: Spoken; chips: { id: string; label: string }[]; howTo: string; stay: string };
+  b1: { totals: { m: number; e: number; s: number }; hello: Hello; chips: { id: string; label: string }[]; howTo: string; stay: string };
   allow: { title: string; line: string; once: string; always: string; notNow: string; smaller: string; thanks: { once: string; always: string } };
   catchup: { steps: string[]; of: string; messages: { head: string }; mail: { head: string; mum: string };
     photos: { head: string; lines: string[]; window: string }; lastnight: { head: string; line: string }; end: { head: string; line: string };
@@ -53,7 +58,7 @@ const A1 = (ACTS as unknown as { act1: {
     says: Record<'lot' | 'mum' | 'dad' | 'junie', string>; soften: Spoken; truth: Spoken; goodCall: Spoken; mail: string };
   b3: { inbox: string; draftTag: string; notSent: string;
     clinic: { from: string; when: string; subject: string; cardLabel: string }; meridian: { from: string; when: string; subject: string; draftWhen: string };
-    mum: { from: string; when: string; subject: string; lines: string[]; link: { title: string; line: string; fine: string; press: string } };
+    mum: { from: string; when: string; subject: string; link: { title: string; line: string; fine: string; press: string } };
     says: { clinic: string; meridian: string }; doors: Spoken; finish: string; chips: { id: string; label: string }[]; leaveReply: string };
   b4: { found: string; finishing: string; answerBy: string; answer: Spoken; topStories: string; readMore: string };
   witness: Record<string, string>;
@@ -67,11 +72,14 @@ const REPLY = (BROWSER as unknown as { enquiry: { reply: string[] } }).enquiry.r
 const DRAFT = (V.mail.emails.draft as { lines: string[] }).lines;
 const SEARCH = (BOOT as unknown as { search: { typed: string; completions: string[] } }).search;
 interface Article { id: string; mast: string; date: string; head: string; body: string[]; readings?: { label: string; text: string }[];
-  source: string; look: string; mumNote?: string; address?: string; nav?: string[]; summary?: string[]; mostRead?: string[] }
+  source: string; look: string; address?: string; nav?: string[]; summary?: string[]; mostRead?: string[] }
 const ARTICLES = (V as unknown as { news: { articles: Article[] } }).news.articles;
-const SITE = (V as unknown as { news: { site: { sharedBy: string; mostRead: string; summaryTitle: string; summaryFine: string } } }).news.site;
-/** the story Mum shared (as built: the HHS report she forwarded) */
-const MUM_SHARED = 'hhs';
+const SITE = (V as unknown as { news: { site: { mostRead: string; summaryTitle: string; summaryFine: string } } }).news.site;
+/** ⚑ S447 (his answer E2 of 30 Nov, after seeing the two pictures: "Remove it") — the Kestrel story (the US report) no longer carries
+ *  Mum's label: no "Shared by Mum" pill on its search result, no note of hers under its headline (s4_v3.json keeps both words as
+ *  `_retiredS447…`). What the story does on its own is kept, keyed on the story: it names "exploratory therapy", so opening it meets
+ *  that word in the Lexicon (and files its record line, as every story does) */
+const EXPLORATORY_STORY = 'hhs';
 
 type Who = 'lot' | 'mum' | 'dad' | 'junie';
 const WHO: Who[] = ['lot', 'mum', 'dad', 'junie'];
@@ -120,10 +128,11 @@ function preview(who: Who): string {
   const msgs = who === 'mum' ? B2.mum.msgs : B2.junie.msgs;
   return msgs[msgs.length - 1].text;
 }
+/** ⚑ S445 (Part E item 4) — a row's time: this morning's, at its distance before the minute her screen woke (clock26.ts) */
 function timeOf(who: Who): string {
-  if (who === 'lot') return B2.lot.msgs[B2.lot.msgs.length - 1].when;
-  if (who === 'dad') return B2.dad.soft.when;
-  return (who === 'mum' ? B2.mum.msgs : B2.junie.msgs).slice(-1)[0].when;
+  if (who === 'lot') return earlier(B2.lot.msgs[B2.lot.msgs.length - 1].when);
+  if (who === 'dad') return earlier(B2.dad.soft.when);
+  return earlier((who === 'mum' ? B2.mum.msgs : B2.junie.msgs).slice(-1)[0].when);
 }
 function nameOf(who: Who): string { return who === 'lot' ? B2.lot.name : who === 'mum' ? B2.mum.name : who === 'dad' ? B2.dad.name : B2.junie.name; }
 function avatar(ctx: CanvasRenderingContext2D, who: Who, x: number, y: number, d: number): void {
@@ -143,7 +152,8 @@ function drawKettleList(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api
     const y = pr.y + 8 + i * ROW_H, x = pr.x + 10, w = pr.w - 20;
     roundEdge(ctx, x, y, w, ROW_H - 6, 10, KETTLE.rowEdge, KETTLE.row);
     avatar(ctx, who, x + 10, y + 8, 32);
-    const tx0 = x + 52, time = timeOf(who);
+    // ⚑ S445 — a row shows its newest message's time: Dad's, once Second Thoughts has answered him as her, is that minute
+    const tx0 = x + 52, time = who === 'dad' && page.sent && page.sentAt ? String(page.sentAt) : timeOf(who);
     ctx.font = monoFor(10);
     const tw = Math.ceil(ctx.measureText(time).width);
     const showTime = w - 52 - tw - 18 >= 40;
@@ -186,7 +196,7 @@ function drawKettleThread(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, a
   if (who === 'lot') { ctx.font = sans26(11, 400); ctx.fillStyle = KETTLE.sub; ctx.fillText(B2.lot.sub, x + 34, pr.y + 27); }
   px(ctx, pr.x, pr.y + 44, pr.w, 1, KETTLE.rowEdge);
   let y = pr.y + 54;
-  const when = (t: string, yy: number): void => { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(t, x + w - 40, yy); };
+  const when = (t: string, yy: number): void => { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(earlier(t), x + w - 40, yy); };
   if (who === 'lot' && page.summary) {
     // the machine's line, marked as the machine's: a glyph, its label, its words in italic, and a hairline under it
     starIcon(ctx, x, y + 1, 11, AI.mark);
@@ -238,7 +248,7 @@ function drawInbox(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pag
     ctx.font = sans26(13, read.includes(m.id) ? 400 : 600); ctx.fillStyle = V3.ink; ctx.fillText(fitEnd(ctx, m.from, w - 90), x, y + 4);
     ctx.font = sans26(12, 400); ctx.fillStyle = V3.ink; ctx.fillText(fitEnd(ctx, m.subject, w - 10), x, y + 23);
     if (m.draft) { ctx.font = sans26(11, 600); const dw = Math.ceil(ctx.measureText(B3.draftTag).width) + 14; pill(ctx, x + w - 70 - dw, y + 3, dw, 17, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(B3.draftTag, x + w - 63 - dw, y + 5); }
-    ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(m.when, x + w - 40, y + 5);
+    ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(earlier(m.when), x + w - 40, y + 5);
     hair(ctx, x, y + 52, w);
     api.screen.anchor(`mail-${m.id}`, { x, y, w: Math.min(w, 220), h: 50 });
   });
@@ -247,11 +257,11 @@ function mailHead(ctx: CanvasRenderingContext2D, pr: Rect, from: string, subject
   ctx.font = sans26(17, 600); ctx.textBaseline = 'top'; ctx.fillStyle = V3.ink;
   const h = para(ctx, subject, pr.x + 16, pr.y + 12, pr.w - 32, sans26(17, 600), lineStep(17, 1.3), V3.ink);
   ctx.font = sans26(12, 600); ctx.fillStyle = V3.ink; ctx.fillText(from, pr.x + 16, pr.y + 18 + h);
-  ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(when, pr.x + pr.w - 56, pr.y + 18 + h);
+  ctx.font = monoFor(11); ctx.fillStyle = V3.ink2; ctx.fillText(earlier(when), pr.x + pr.w - 56, pr.y + 18 + h);
   hair(ctx, pr.x + 16, pr.y + 38 + h, pr.w - 32);
   return pr.y + 50 + h;
 }
-function drawMail(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: PageApi): void {
+function drawMail(ctx: CanvasRenderingContext2D, pr: Rect, page: Page): void {
   const id = page.mail as MailId, x = pr.x + 16, w = pr.w - 32;
   const body = sans26(13, 400), st = lineStep(13, 1.5);
   if (id === 'clinic') {
@@ -270,28 +280,43 @@ function drawMail(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Page
     // her unsent draft, under it (her own words: as built, never sent)
     const dh = 30 + DRAFT.length * lineStep(13, 1.4);
     roundEdge(ctx, x, y, w, dh, 8, PLACE.textileHi, PLACE.mug);
-    ctx.font = sans26(11, 600); ctx.fillStyle = CHROME.ink; ctx.fillText(`${B3.draftTag} · ${B3.meridian.draftWhen} · ${B3.notSent}`, x + 12, y + 8);
+    ctx.font = sans26(11, 600); ctx.fillStyle = CHROME.ink; ctx.fillText(`${B3.draftTag} · ${earlier(B3.meridian.draftWhen)} · ${B3.notSent}`, x + 12, y + 8);
     let dy = y + 26;
     for (const l of DRAFT) { ctx.font = sans26(13, 400); ctx.fillStyle = WEB.ink; ctx.fillText(l, x + 12, dy); dy += lineStep(13, 1.4); }
     return;
   }
-  let y = mailHead(ctx, pr, B3.mum.from, B3.mum.subject, B3.mum.when);
-  for (const l of B3.mum.lines) y += para(ctx, l, x, y, w, body, st, V3.ink) + 4;
-  y += 8;
-  // Mum's link as a link card (E4-05: picture, title, domain, the partner's small print), hers to press
-  const L = B3.mum.link, lw = Math.min(w, 380), on = api.hover === 'hedge-link';
-  edgeRR(ctx, x, y, lw, 66, 10, on ? V3.ink2 : V3.edge, on ? OS26.winSide : V3.card);
-  fillRR(ctx, x + 1, y + 1, 54, 64, 9, PLACE.bookAlt);
-  ctx.font = serif26(20, 700); ctx.fillStyle = WEB.card; ctx.fillText('H', x + 20, y + 22);
-  ctx.font = sans26(13, 600); ctx.fillStyle = V3.ink; ctx.fillText(L.title, x + 66, y + 8);
-  ctx.font = sans26(12, 600);
-  const bw = Math.ceil(ctx.measureText(L.press).width) + 26, bx = x + lw - bw - 10, by = y + 34;
-  ctx.font = sans26(12, 400); ctx.fillStyle = V3.ink2; ctx.fillText(fitEnd(ctx, L.line, lw - 76), x + 66, y + 26);
-  ctx.font = sans26(11, 400); ctx.fillStyle = CHROME.hint; ctx.fillText(fitEnd(ctx, L.fine, bx - x - 76), x + 66, y + 47);
-  ctx.font = sans26(12, 600);
-  pill(ctx, bx, by, bw, 24, V3.primary); ctx.fillStyle = V3.primaryInk; ctx.fillText(L.press, bx + 13, by + 6);
-  api.control({ x, y, w: lw, h: 66, id: 'hedge-link' });
-  api.screen.anchor('hedge-link', { x: bx, y: by, w: bw, h: 24 });
+  // (⚑ S445 — Mum's email page is retired, Part E item 1: his "maybe we don't need to see the web pages from Mum". Her email is a row
+  //  in the inbox; its link, the one thing the story needs from it, is on L's mail card (`hedgeLink`). Her page is in git at 69a80480.)
+}
+/**
+ * ⚑ S445 (UiB job 42 Part E item 1) — MUM'S LINK, ON L'S MAIL CARD under "Mum sent you a course for parents.": the link card her
+ * email carried, made small enough for L's card to keep L's line above it whole (a chat's link preview: the course's own colour as
+ * its edge, its name, the partner in small print, Watch). The whole card is the press (hers: it brings LambyVision beside her
+ * screen and plays the course); Watch is drawn as its button. Its small print is never cut: it wraps under the name if it must.
+ */
+const LINK_PAD = 2, LINK_BAR = 4, LINK_TX = 11;
+function hedgeLinkLines(ctx: CanvasRenderingContext2D, w: number): string[] {
+  ctx.font = sans26(10, 400);
+  const room = w - LINK_TX - 6, out: string[] = []; let line = '';
+  for (const wd of B3.mum.link.fine.split(' ')) { const t = line ? `${line} ${wd}` : wd; if (ctx.measureText(t).width > room && line) { out.push(line); line = wd; } else line = t; }
+  if (line) out.push(line);
+  return out;
+}
+function hedgeLinkHeight(ctx: CanvasRenderingContext2D, w: number): number {
+  return LINK_PAD + lineStep(12, 1.2) + 1 + hedgeLinkLines(ctx, w).length * lineStep(10, 1.2) + LINK_PAD;
+}
+function hedgeLink(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, on: boolean): { hit: Rect; press: Rect } {
+  const L = B3.mum.link, h = hedgeLinkHeight(ctx, w), fine = hedgeLinkLines(ctx, w);
+  edgeRR(ctx, x, y, w, h, 7, on ? V3.ink2 : V3.edge, on ? OS26.winSide : V3.card);
+  fillRR(ctx, x + 1, y + 1, LINK_BAR, h - 2, 2, PLACE.bookAlt);
+  ctx.font = sans26(11, 600); ctx.textBaseline = 'top';
+  // Watch on the name's row, never over the small print (which begins under it)
+  const bw = Math.ceil(ctx.measureText(L.press).width) + 18, bh = lineStep(12, 1.2), bx = x + w - bw - 4, by = y + LINK_PAD;
+  pill(ctx, bx, by, bw, bh, V3.primary); ctx.fillStyle = V3.primaryInk; ctx.fillText(L.press, bx + 9, by + Math.max(1, Math.round((bh - textPx(11, 'e4')) / 2)));
+  ctx.font = sans26(12, 600); ctx.fillStyle = V3.ink; ctx.fillText(fitEnd(ctx, L.title, bx - x - LINK_TX - 6), x + LINK_TX, y + LINK_PAD + 1);
+  ctx.font = sans26(10, 400); ctx.fillStyle = CHROME.hint;
+  fine.forEach((l, i) => ctx.fillText(l, x + LINK_TX, y + LINK_PAD + lineStep(12, 1.2) + 1 + i * lineStep(10, 1.2)));
+  return { hit: { x, y, w, h }, press: { x: bx, y: by, w: bw, h: bh } };
 }
 
 // ── ⚑ S440 — Photos: her week's pictures, read by L (no faces: the shapes of a week) ─────────────────────────────────────────
@@ -437,7 +462,7 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
     const hl = serif26(17, 700), hs = lineStep(17, 1.25);
     ctx.font = hl;
     const lines = Math.max(1, Math.ceil(ctx.measureText(a.head).width / (w - 24)));
-    const rh = 22 + lines * hs + 26 + (a.id === MUM_SHARED ? 22 : 0);
+    const rh = 22 + lines * hs + 26;
     if (on) fillRR(ctx, x - 8, y0 - 6, w + 16, rh + 4, 8, OS26.winSide);
     fillRR(ctx, x, y + 2, 12, 12, 6, a.look === 'tabloid' ? PLACE.book : a.look === 'tech' ? OS26.appSearch : OS26.appLark);
     ctx.font = sans26(12, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(a.mast, x + 18, y);
@@ -445,7 +470,6 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
     y += 22;
     y += para(ctx, a.head, x, y, w - 24, hl, hs, OS26.winInk) + 4;
     ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(a.date, x, y); y += 20;
-    if (a.id === MUM_SHARED) { ctx.font = sans26(11, 600); const sw = Math.ceil(ctx.measureText(SITE.sharedBy).width) + 16; pill(ctx, x, y, sw, 18, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(SITE.sharedBy, x + 8, y + 2); y += 24; }
     api.control({ x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6, id: `story-${i}` });
     api.anchor(`story-${i}`, { x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6 });
     y += 6; hair(ctx, x, y, w); y += 16;
@@ -455,7 +479,7 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
 
 /**
  * ⚑ S440 — A STORY, AS A NEWS SITE ON A LARGE PHONE (E4-09; his "doesn't read as a news article"): the toolbar and its address,
- * the masthead and its sections, the kicker, the headline in the vendored serif at 700 (24/30), "Shared by Mum" with her words,
+ * the masthead and its sections, the kicker, the headline in the vendored serif at 700 (24/30) (⚑ S447: no "Shared by Mum" under it),
  * the byline row between hairlines, a lead picture with no faces, the body at 16/25, the two readings as two subheaded passages
  * of equal weight in the flow (never boxes side by side), the source under a hairline, and Most read. As it is, not edited by
  * the AI (26-6).
@@ -480,11 +504,6 @@ function drawStory(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pag
   ctx.font = sans26(12, 600); ctx.fillStyle = accent; ctx.fillText(section.toUpperCase(), x, y); y += 22;
   // the headline
   y += para(ctx, a.head, x, y, w, tab ? sans26(23, 600) : serif26(24, 700), tab ? lineStep(23, 1.2) : lineStep(24, 1.22), OS26.winInk) + 12;
-  if (a.id === MUM_SHARED && a.mumNote) {
-    ctx.font = sans26(12, 400);
-    const t = `${SITE.sharedBy} · “${a.mumNote}”`, tw = Math.min(w, Math.ceil(ctx.measureText(t).width) + 20);
-    fillRR(ctx, x, y, tw, 24, 12, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(fitEnd(ctx, t, tw - 20), x + 10, y + 5); y += 34;
-  }
   // the byline row, between hairlines
   hair(ctx, x, y, w); y += 10;
   ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2;
@@ -598,14 +617,19 @@ registerPage('story', drawStory);
 registerPage('player', drawPlayer);
 
 // ── THE ACT ─────────────────────────────────────────────────────────────────
-/** a person's words are open (the felt law): a thread, the original, Meridian with her draft, Mum's email */
+/** a person's words are open (the felt law): a thread, the original, Meridian with her draft */
 export function feltPage(p: Page | null): boolean {
   if (!p) return false;
   if (p.kind === 'thread') return p.who !== 'dad';
-  if (p.kind === 'mail') return p.mail === 'meridian' || p.mail === 'mum';
+  if (p.kind === 'mail') return p.mail === 'meridian';   // ⚑ S445 — (Mum's email page is retired: her link is on L's card)
   return false;
 }
-export interface ActOneHooks { tvBusy(): boolean }
+export interface ActOneHooks { tvBusy(): boolean;
+  /** ⚑ S445 (Part E item 3) — LambyVision's one offer is still to be made, or is up (app.ts: the 2026 set's moment not yet over, and
+   *  the set not yet reached by her Watch); the catch-up's end rests for it */
+  tvOffer?(): boolean;
+  /** ⚑ S445 — she answered it Bring it */
+  offerBrought?(): boolean }
 /** where a review jump may begin: 1 good morning, 2 the messages, 3 the mail, 4 the search, 5 the photos, 6 the video; 7 is "all
  *  of Act I" (what Act II's jumps lay in) */
 export type ActOneFrom = 1 | 2 | 3 | 4 | 5 | 6;
@@ -645,7 +669,7 @@ export function wireActOne(c: E4Acts): void {
     s.open({ kind: 'story', title: a.mast, i, hers: true, ownBack: true }, true);
     s.visitorBack = true;
     c.file(`a1:story:${a.id}`, 'read', fillIn(W.story, { head: a.head }));
-    if (a.id === MUM_SHARED) meetWord('exploratory', 'e4-news');
+    if (a.id === EXPLORATORY_STORY) meetWord('exploratory', 'e4-news');
     playOnce('ui_press.mp3');
     return true;
   });
@@ -657,7 +681,6 @@ export function wireActOne(c: E4Acts): void {
       : { kind: 'thread', title: SCREEN.apps.kettle, who: k, told: true, summary: k === 'lot' };
     page.hers = true;
     s.open(page); s.visitorBack = true;
-    if (k === 'mail-mum') markE4('mum');
     playOnce('ui_press.mp3');
     reread();
     return true;
@@ -668,6 +691,7 @@ export function wireActOne(c: E4Acts): void {
 export function* actOne(c: E4Acts, hooks: ActOneHooks, from: ActOneFrom = 1): Beat<'add' | 'notnow'> {
   const s = c.screen;
   s.setAiWidth((ACTS as unknown as { screen: { aiWidth: { act1: number } } }).screen.aiWidth.act1);
+  wakeClock();   // ⚑ S445 — her screen woke: the morning's stamps are laid back from this minute (clock26.ts)
   s.originalStage = 'told';
   s.setSkin('l');
   s.desk.clear();
@@ -679,7 +703,7 @@ export function* actOne(c: E4Acts, hooks: ActOneHooks, from: ActOneFrom = 1): Be
   if (at <= 0) { yield* hello(c); yield* allow(c); }
   if (at <= 1) yield* messages(c);
   if (at <= 2) yield* mail(c, hooks);
-  if (at <= 3) { yield* photos(c); yield* lastNight(c); yield* digestEnd(c); }
+  if (at <= 3) { yield* photos(c); yield* lastNight(c); yield* digestEnd(c, hooks); }
   if (at <= 4) yield* search(c);
   else layInSearch(c);
   return yield* present(c);
@@ -691,7 +715,10 @@ function* hello(c: E4Acts): Beat {
   markE4('eighteen');
   c.file('a1:week', 'read', fillIn(W.week, { m: String(B1.totals.m), e: String(B1.totals.e), s: String(B1.totals.s) }));
   yield 1.2;
-  yield* c.say(B1.hello, { hold: false });
+  // ⚑ S447 — its first sentence follows her clock, as the heading above it does (only the voice: the words under the heading are
+  //   the same at every hour)
+  const part = dayPart(), alt = part === 'morning' ? undefined : B1.hello.at?.[part];
+  yield* c.say(alt ? { ...B1.hello, audio: alt.audio, seconds: alt.seconds } : B1.hello, { hold: false });
   const got = yield* c.ask(B1.chips.map((x, i) => ({ ...x, kind: i === 0 ? 'primary' as const : 'quiet' as const })), B1.howTo);
   c.file('a1:hello', 'answered', fillIn(W.hello, { answer: B1.chips.find((x) => x.id === got)?.label ?? '' }));
   yield 0.6;
@@ -734,7 +761,9 @@ function cardFor(id: 'messages' | 'mail' | 'photos' | 'lastnight'): LCard {
   if (id === 'messages') return { kind: 'summary', id, app: 'kettle', head: CU.messages.head, count: count(0), next: true,
     lines: [{ text: B2.says.lot, open: 'src:lot' }, { text: B2.says.dad, open: 'src:dad', soft: 'dad' }, { text: B2.says.junie, open: 'src:junie' }] };
   if (id === 'mail') return { kind: 'summary', id, app: 'lark', head: CU.mail.head, count: count(1), next: true,
-    lines: [{ text: fillIn(B3.says.clinic, { number: NUMBER }), open: 'src:mail-clinic' }, { text: B3.says.meridian, open: 'src:mail-meridian' }, { text: CU.mail.mum, open: 'src:mail-mum' }] };
+    lines: [{ text: fillIn(B3.says.clinic, { number: NUMBER }), open: 'src:mail-clinic' }, { text: B3.says.meridian, open: 'src:mail-meridian' },
+      // ⚑ S445 (Part E item 1) — Mum's line no longer opens her email: her link is under it, hers to press (Watch)
+      { text: CU.mail.mum, link: { id: 'hedge-link', height: hedgeLinkHeight, draw: hedgeLink } }] };
   if (id === 'photos') return { kind: 'summary', id, app: 'photos', head: CU.photos.head, count: count(2), next: true,
     lines: [{ text: CU.photos.lines[0], open: 'src:photos' }, { text: CU.photos.lines[1] }] };
   return { kind: 'summary', id, app: 'search', head: CU.lastnight.head, count: count(3), next: true, lines: [{ text: CU.lastnight.line, open: 'src:lastnight' }] };
@@ -846,12 +875,29 @@ function* lastNight(c: E4Acts): Beat {
   DECK.push(cardFor('lastnight')); deckAt = DECK.length - 1; showDeck(c);
   yield* waitNext(c);
 }
-function* digestEnd(c: E4Acts): Beat {
+/** ⚑ S445 — the longest the catch-up's end rests for the set's offer if it never settles (a safety only: the offer itself is let
+ *  go after `moment.offerHold`, or is not made at all when the era's eight are spent) */
+const OFFER_REST_CAP = 90;
+function* digestEnd(c: E4Acts, hooks: ActOneHooks): Beat {
   const s = c.screen;
   c.beat = 'catchup-end';
   s.steps = null;
   s.setCard({ kind: 'end', id: 'end', head: CU.end.head, line: CU.end.line });
   c.file('a1:catchup', 'done', W.catchup);
+  // ⚑ S445 (UiB job 42 Part E item 3; his 28 Nov: LambyVision "didn't appear at all as a suggestion") — A REST FOR THE SET'S ONE
+  //   OFFER, the way 2016's Heartwood is offered at the board's rest (job 41 B7): "That's your week." stands, and if she has not
+  //   reached the set herself (her Watch on Mum's link), L offers Mum's course in its own balloon (Bring it · Not now; app.ts
+  //   the 2026 set's `due` / `quiet`). L says nothing more until it is answered, let go or not made; and while the course plays
+  //   in the set she brought, L waits for it (one voice at a time).
+  if (hooks.tvOffer?.()) {
+    c.tvRest = true;
+    const t0 = c.t;
+    yield () => !hooks.tvOffer?.() || c.t - t0 > OFFER_REST_CAP;
+    c.tvRest = false;
+    // her yes is filed as hers (the record computes only from what she did); Not now, × or letting it go is the guide's dismissal
+    if (hooks.offerBrought?.()) { markE4('link'); c.file('a1:hedge', 'opened', W.hedgeOffer); }
+  }
+  yield () => !hooks.tvBusy();
   yield 0.8;
   yield* c.say(B3.finish, { hold: false });
   const got = yield* c.ask(B3.chips.map((x, i) => ({ ...x, kind: i === 0 ? 'primary' as const : 'quiet' as const })));

@@ -3,6 +3,8 @@
  * navy for 1997 and for the hub, an XP-blue frame for 2003, Aero glass for 2016, a flat app window for 2026): a title
  * bar with MINIMISE and CLOSE, a toolbar (the four years, "open as a web page"), the site itself, and a status bar.
  * Every button is a big, plain target (≥ 36 logical px, ≈ 3 cm in the headset). All colours are theme tokens (skins.ts).
+ * ⚑ S448 (UiB job 43 Part B, item 5) — the chrome on layout.ts's one type scale (16 · 18 · 22 · 26 · 34): the title bar, every
+ * button and tab 18, the status bar 16, each site's masthead 26 with its tagline 18; every button and tab 40 tall.
  */
 import { HEAD, type Os, type Skin, type View } from './skins';
 import type { Rect } from './layout';
@@ -49,7 +51,7 @@ export function drawButton(e: DrawEnv, r: Rect, label: string, id: string, tip: 
   const { ctx, skin } = e;
   const hover = e.hover === id, active = !!opts.active;
   const os = opts.style ?? skin.os;
-  const font = opts.font ?? `700 19px ${skin.font}`;
+  const font = opts.font ?? `700 18px ${skin.font}`;
   const c = skin.chrome;
   if (os === 'w95') {
     ctx.fillStyle = active ? D.light : D.panel; ctx.fillRect(r.x, r.y, r.w, r.h);
@@ -103,25 +105,25 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
     ctx.fillStyle = c.frame; ctx.fillRect(0, 0, W, H); bevel(ctx, 0, 0, W, H, false, 4);
     ctx.fillStyle = c.titleA; ctx.fillRect(B, B, W - B * 2, TITLE_H - 8);
     ctx.fillStyle = c.titleInk; ctx.fillRect(B + 8, B + 8, 18, 18); ctx.fillStyle = c.titleA; ctx.fillRect(B + 11, B + 11, 12, 12);
-    tt = { x: B + 38, y: B + (TITLE_H - 8) / 2, font: `700 20px ${skin.font}`, color: c.titleInk };
+    tt = { x: B + 38, y: B + (TITLE_H - 8) / 2, font: `700 18px ${skin.font}`, color: c.titleInk };
   } else if (skin.os === 'xp') {
     roundRect(ctx, 0, 0, W, H, 14); ctx.fillStyle = c.frame; ctx.fill();
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, c.titleA); g.addColorStop(1, c.titleB);
     ctx.save(); roundRect(ctx, 0, 0, W, TITLE_H + 2, 14); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, TITLE_H + 2); ctx.restore();
-    tt = { x: 18, y: TITLE_H / 2 + 1, font: `700 21px ${skin.font}`, color: c.titleInk };
+    tt = { x: 18, y: TITLE_H / 2 + 1, font: `700 18px ${skin.font}`, color: c.titleInk };
   } else if (skin.os === 'aero') {
     roundRect(ctx, 0, 0, W, H, 12); ctx.fillStyle = c.frame; ctx.fill();
     const g = ctx.createLinearGradient(0, 0, 0, TITLE_H); g.addColorStop(0, c.titleA); g.addColorStop(1, c.titleB);
     ctx.save(); roundRect(ctx, 0, 0, W, TITLE_H + 2, 12); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, TITLE_H + 2); ctx.restore();
     ctx.strokeStyle = c.frameLo; ctx.lineWidth = 2; roundRect(ctx, 1, 1, W - 2, H - 2, 12); ctx.stroke();
-    tt = { x: 18, y: TITLE_H / 2, font: `600 20px ${skin.font}`, color: c.titleInk };
+    tt = { x: 18, y: TITLE_H / 2, font: `700 18px ${skin.font}`, color: c.titleInk };
   } else {
     roundRect(ctx, 0, 0, W, H, 18); ctx.fillStyle = c.bar; ctx.fill();
     ctx.strokeStyle = c.frameHi; ctx.lineWidth = 2; roundRect(ctx, 1, 1, W - 2, H - 2, 18); ctx.stroke();
     ctx.fillStyle = c.titleB; ctx.save(); roundRect(ctx, 0, 0, W, TITLE_H, 18); ctx.clip(); ctx.fillRect(0, 0, W, TITLE_H); ctx.restore();
     ctx.fillStyle = skin.rule; ctx.fillRect(0, TITLE_H, W, 2);
     ctx.fillStyle = skin.link; ctx.beginPath(); ctx.arc(26, TITLE_H / 2, 7, 0, Math.PI * 2); ctx.fill();
-    tt = { x: 44, y: TITLE_H / 2, font: `600 20px ${skin.font}`, color: c.titleInk };
+    tt = { x: 44, y: TITLE_H / 2, font: `700 18px ${skin.font}`, color: c.titleInk };
   }
   // ── minimise and close ──
   // ⚑ S376 (UiB job 19 B; his ruling on Part A, 12 Nov: the website a Close panel opens "well visible and easy to
@@ -140,11 +142,11 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
       roundRect(ctx, r.x, r.y, r.w, r.h, skin.os === 'w95' ? 2 : 6); ctx.fillStyle = CLOSE_RED; ctx.fill();
       ctx.strokeStyle = hover ? CLOSE_INK : CLOSE_EDGE; ctx.lineWidth = hover ? 4 : 2; ctx.stroke();
       const lab = compact ? '' : CLOSE_LABEL;
-      ctx.font = `700 19px ${skin.font}`;
+      ctx.font = `700 18px ${skin.font}`;
       const lw = lab ? ctx.measureText(lab).width + 10 : 0;
       const gx = r.x + (r.w - lw - 20) / 2 + 10;
       glyph(ctx, 'close', gx, r.y + r.h / 2, CLOSE_INK, 9);
-      if (lab) text(ctx, lab, gx + 20, r.y + r.h / 2 + 1, `700 19px ${skin.font}`, CLOSE_INK);
+      if (lab) text(ctx, lab, gx + 20, r.y + r.h / 2 + 1, `700 18px ${skin.font}`, CLOSE_INK);
       e.hits.push({ ...r, id, tip });
       return;
     }
@@ -186,9 +188,9 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
   ctx.fillStyle = c.bar; ctx.fillRect(bar.x, bar.y, bar.w, bar.h);
   ctx.fillStyle = skin.os === 'w95' ? D.dark : skin.rule; ctx.fillRect(bar.x, bar.y + bar.h - 2, bar.w, 2);
   let x = bar.x + 10;
-  const bh2 = 38, by2 = bar.y + (BAR_H - bh2) / 2 - 1;
+  const bh2 = 40, by2 = bar.y + (BAR_H - bh2) / 2 - 1;
   for (const yb of years) {
-    const f = `700 ${compact ? 17 : 18}px ${skin.font}`;
+    const f = `700 ${compact ? 16 : 18}px ${skin.font}`;
     ctx.font = f;
     const label = compact && yb.id === 'view:hub' ? 'All' : yb.label;
     const w = Math.max(compact ? 58 : yb.id === 'view:hub' ? 0 : 74, Math.ceil(ctx.measureText(label).width) + (compact ? 20 : 28));
@@ -219,7 +221,7 @@ export function drawStatus(e: DrawEnv, r: Rect, left: string, right: string): vo
   ctx.fillStyle = skin.chrome.bar; ctx.fillRect(r.x, r.y, r.w, r.h);
   if (skin.os === 'w95') { ctx.fillStyle = D.dark; ctx.fillRect(r.x, r.y, r.w, 2); }
   else { ctx.fillStyle = skin.rule; ctx.fillRect(r.x, r.y, r.w, 2); }
-  const font = `17px ${skin.font}`;
+  const font = `16px ${skin.font}`;
   ctx.font = font;
   const rw = ctx.measureText(right).width;
   text(ctx, ellipsis(ctx, left, r.w - rw - 40), r.x + 14, r.y + r.h / 2 + 1, font, skin.chrome.barInk);
@@ -233,9 +235,9 @@ export interface HeaderInput {
 }
 
 /** wrapped horizontal tabs; returns the rows' total height */
-function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], style: 'xp' | 'aero' | 'app' | 'w95', h = 44): number {
+function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], style: 'xp' | 'aero' | 'app' | 'w95', h = 40): number {
   const { ctx, skin } = e;
-  const font = `700 19px ${skin.font}`;
+  const font = `700 18px ${skin.font}`;
   ctx.font = font;
   let cx = x, cy = y, rows = 1;
   for (const t of tabs) {
@@ -296,36 +298,36 @@ export function drawSiteHeader(e: DrawEnv, r: Rect, view: View, h: HeaderInput):
     ctx.fillStyle = Y.stripe; ctx.fillRect(r.x, r.y, r.w, 24);
     ctx.fillStyle = Y.stripeInk;
     for (let sx = r.x - 24; sx < r.x + r.w; sx += 40) { ctx.beginPath(); ctx.moveTo(sx, r.y + 24); ctx.lineTo(sx + 12, r.y); ctx.lineTo(sx + 24, r.y); ctx.lineTo(sx + 12, r.y + 24); ctx.closePath(); ctx.fill(); }
-    ctx.font = `700 15px ${skin.font}`; const lab = 'UNDER CONSTRUCTION';
+    ctx.font = `700 16px ${skin.font}`; const lab = 'UNDER CONSTRUCTION';
     const lw = ctx.measureText(lab).width + 28; ctx.fillStyle = Y.stripe; ctx.fillRect(r.x + (r.w - lw) / 2, r.y + 2, lw, 20);
-    text(ctx, lab, r.x + r.w / 2, r.y + 12, `700 15px ${skin.font}`, Y.stripeInk, 'center');
+    text(ctx, lab, r.x + r.w / 2, r.y + 12, `700 16px ${skin.font}`, Y.stripeInk, 'center');
     // the masthead: a ridge box
-    const mh = 78, mx = r.x + 8, my = r.y + 30, mw = r.w - 16;
+    const mh = 72, mx = r.x + 8, my = r.y + 30, mw = r.w - 16;   // S448: the masthead on the scale, 26 / 18
     ctx.fillStyle = Y.white; ctx.fillRect(mx, my, mw, mh);
     ctx.strokeStyle = skin.h; ctx.lineWidth = 4; ctx.strokeRect(mx + 2, my + 2, mw - 4, mh - 4);
     const hf = (px: number): string => `700 ${px}px ${skin.headFont}`;
-    const hp = fit(ctx, h.heading, hf, 34, mw - 40, 20);
-    text(ctx, h.heading, mx + mw / 2 + 2, my + 28 + 2, hf(hp), Y.shade, 'center');
-    text(ctx, h.heading, mx + mw / 2, my + 28, hf(hp), skin.h, 'center');
-    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 17, mw - 40, 9);
-    text(ctx, h.tagline, mx + mw / 2, my + 60, `${tp}px ${skin.font}`, skin.dim, 'center');
+    const hp = fit(ctx, h.heading, hf, 26, mw - 40, 18);
+    text(ctx, h.heading, mx + mw / 2 + 2, my + 24 + 2, hf(hp), Y.shade, 'center');
+    text(ctx, h.heading, mx + mw / 2, my + 24, hf(hp), skin.h, 'center');
+    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 18, mw - 40, 9);
+    text(ctx, h.tagline, mx + mw / 2, my + 52, `${tp}px ${skin.font}`, skin.dim, 'center');
     let y1 = my + mh + 8;
     if (wide) {
       const nw = 236, nx = r.x + 8, nh = r.y + r.h - y1 - 8;
       ctx.fillStyle = Y.tile; ctx.fillRect(nx, y1, nw, nh); bevel(ctx, nx, y1, nw, nh, false, 3);
-      text(ctx, 'Contents', nx + 14, y1 + 22, `700 19px ${skin.font}`, skin.ink);
+      text(ctx, 'Contents', nx + 14, y1 + 22, `700 18px ${skin.font}`, skin.ink);
       let ty = y1 + 40;
       for (const t of h.tabs) {
-        drawButton(e, { x: nx + 10, y: ty, w: nw - 20, h: 38 }, t.label, `tab:${t.id}`, t.label, { active: t.active, font: `700 17px ${skin.font}`, style: 'w95', ink: t.active ? Y.white : skin.link });
+        drawButton(e, { x: nx + 10, y: ty, w: nw - 20, h: 40 }, t.label, `tab:${t.id}`, t.label, { active: t.active, font: `700 18px ${skin.font}`, style: 'w95', ink: t.active ? Y.white : skin.link });
         if (t.active) { /* the pressed tab reads as a heading-coloured, sunken button */
-          ctx.fillStyle = skin.h; ctx.fillRect(nx + 13, ty + 3, nw - 26, 32); text(ctx, t.label, nx + nw / 2 + 2, ty + 21, `700 17px ${skin.font}`, Y.white, 'center');
+          ctx.fillStyle = skin.h; ctx.fillRect(nx + 13, ty + 3, nw - 26, 34); text(ctx, t.label, nx + nw / 2 + 2, ty + 22, `700 18px ${skin.font}`, Y.white, 'center');
         }
-        ty += 42;
+        ty += 48;
       }
       // the glance, and the counter that says it does not count
       if (ty + 150 < y1 + nh) {
-        ty += 8; ctx.font = `15px ${skin.font}`;
-        for (const [a, b] of h.glance) { text(ctx, `${a}: ${b}`, nx + 12, ty + 8, `15px ${skin.font}`, skin.ink); ty += 22; }
+        ty += 8; ctx.font = `16px ${skin.font}`;
+        for (const [a, b] of h.glance) { text(ctx, `${a}: ${b}`, nx + 12, ty + 8, `16px ${skin.font}`, skin.ink); ty += 24; }
         ty += 6; ctx.fillStyle = Y.black; ctx.fillRect(nx + 12, ty, nw - 24, 28);
         text(ctx, '000000', nx + nw / 2, ty + 15, `700 18px ${skin.mono}`, Y.white, 'center');
       }
@@ -345,13 +347,13 @@ export function drawSiteHeader(e: DrawEnv, r: Rect, view: View, h: HeaderInput):
     const bh = 62;
     ctx.fillStyle = Y.banner; ctx.fillRect(r.x, r.y, r.w, bh); ctx.fillStyle = Y.brand; ctx.fillRect(r.x, r.y + bh - 4, r.w, 4);
     const t1 = `${h.siteName} · portal`;
-    const p1 = fit(ctx, t1, (px) => `700 ${px}px ${skin.font}`, 24, r.w - 36, 13);
+    const p1 = fit(ctx, t1, (px) => `700 ${px}px ${skin.font}`, 26, r.w - 36, 13);
     ctx.font = `700 ${p1}px ${skin.font}`; const w1 = ctx.measureText(t1).width;
     text(ctx, t1, r.x + 18, r.y + 22, `700 ${p1}px ${skin.font}`, Y.bannerInk);
-    const hp = fit(ctx, h.heading, (px) => `${px}px ${skin.font}`, 17, r.w - w1 - 60, 12);
+    const hp = fit(ctx, h.heading, (px) => `${px}px ${skin.font}`, 18, r.w - w1 - 60, 12);
     text(ctx, h.heading, r.x + 18, r.y + 46, `${hp}px ${skin.font}`, Y.bannerDim);
     let y1 = r.y + bh + 10;
-    const rows = tabStrip(e, r.x + 10, y1, r.w - 20, h.tabs, 'xp', 42);
+    const rows = tabStrip(e, r.x + 10, y1, r.w - 20, h.tabs, 'xp', 40);
     y1 += rows + 2;
     ctx.fillStyle = Y.panelHead; ctx.fillRect(r.x + 10, y1, r.w - 20, 3);
     y1 += 3;
@@ -361,17 +363,21 @@ export function drawSiteHeader(e: DrawEnv, r: Rect, view: View, h: HeaderInput):
   } else if (view === '2016') {
     const Y = HEAD.y2016;
     ctx.fillStyle = skin.pageBg; ctx.fillRect(r.x, r.y, r.w, r.h);
-    ctx.fillStyle = Y.bar; ctx.fillRect(r.x, r.y, r.w, 82);
-    text(ctx, `${h.siteName} · ${h.projectLine}`.toUpperCase(), r.x + 20, r.y + 18, `600 14px ${skin.font}`, Y.pale);
-    const hp = fit(ctx, h.heading, (px) => `600 ${px}px ${skin.font}`, 30, r.w - 40, 18);
+    const MH = 88;   // ⚑ S448 — the masthead on the one scale: 16 · 26 · 18
+    ctx.fillStyle = Y.bar; ctx.fillRect(r.x, r.y, r.w, MH);
+    const caps = `${h.siteName} · ${h.projectLine}`.toUpperCase();
+    const cp = fit(ctx, caps, (px) => `600 ${px}px ${skin.font}`, 16, r.w - 40, 12);
+    ctx.font = `600 ${cp}px ${skin.font}`;
+    text(ctx, ellipsis(ctx, caps, r.w - 40), r.x + 20, r.y + 18, `600 ${cp}px ${skin.font}`, Y.pale);   // never cut at the window's edge
+    const hp = fit(ctx, h.heading, (px) => `600 ${px}px ${skin.font}`, 26, r.w - 40, 18);
     text(ctx, h.heading, r.x + 20, r.y + 44, `600 ${hp}px ${skin.font}`, Y.white);
-    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 17, r.w - 40, 12);
-    text(ctx, h.tagline, r.x + 20, r.y + 68, `${tp}px ${skin.font}`, Y.white);
+    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 18, r.w - 40, 12);
+    text(ctx, h.tagline, r.x + 20, r.y + 72, `${tp}px ${skin.font}`, Y.white);
     // tab bar, full width on the header colour
-    const trial = tabStrip({ ...e, hits: [] }, r.x + 8, r.y + 82, r.w - 16, h.tabs, 'aero', 44);
-    ctx.fillStyle = Y.bar; ctx.fillRect(r.x, r.y + 82, r.w, trial);
-    const rows = tabStrip(e, r.x + 8, r.y + 82, r.w - 16, h.tabs, 'aero', 44);
-    const y1 = r.y + 82 + rows;
+    const trial = tabStrip({ ...e, hits: [] }, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'aero', 40);
+    ctx.fillStyle = Y.bar; ctx.fillRect(r.x, r.y + MH, r.w, trial);
+    const rows = tabStrip(e, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'aero', 40);
+    const y1 = r.y + MH + rows;
     ctx.fillStyle = skin.pageBg; ctx.fillRect(r.x, y1, r.w, r.y + r.h - y1);
     // the white card
     ctx.fillStyle = skin.contentBg; roundRect(ctx, r.x + 12, y1 + 12, r.w - 24, r.y + r.h - y1 - 20, 10); ctx.fill();
@@ -381,11 +387,11 @@ export function drawSiteHeader(e: DrawEnv, r: Rect, view: View, h: HeaderInput):
     const Y = HEAD.y2026;
     ctx.fillStyle = Y.field; ctx.fillRect(r.x, r.y, r.w, r.h);
     ctx.fillStyle = Y.l; ctx.beginPath(); ctx.arc(r.x + 28, r.y + 26, 7, 0, Math.PI * 2); ctx.fill();
-    const hp = fit(ctx, h.heading, (px) => `600 ${px}px ${skin.font}`, 24, r.w - 70, 16);
+    const hp = fit(ctx, h.heading, (px) => `600 ${px}px ${skin.font}`, 26, r.w - 70, 16);
     text(ctx, h.heading, r.x + 48, r.y + 26, `600 ${hp}px ${skin.font}`, Y.textHi);
-    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 17, r.w - 40, 12);
+    const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 18, r.w - 40, 12);
     text(ctx, h.tagline, r.x + 20, r.y + 56, `${tp}px ${skin.font}`, Y.l);
-    const rows = tabStrip(e, r.x + 14, r.y + 74, r.w - 28, h.tabs, 'app', 44);
+    const rows = tabStrip(e, r.x + 14, r.y + 74, r.w - 28, h.tabs, 'app', 40);
     const y1 = r.y + 74 + rows + 10;
     ctx.fillStyle = Y.edge; ctx.fillRect(r.x, y1 - 4, r.w, 2);
     view0 = { x: r.x + 4, y: y1, w: r.w - 8, h: r.y + r.h - y1 - 4 };

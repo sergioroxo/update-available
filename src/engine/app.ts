@@ -42,7 +42,7 @@ const WORLD_SKY = COMMONS_WORLD.sky;
 import { buildClusterShell, relocationFor, RELOCATIONS, type ClusterShell, type EraKey,
   type RelocationPlan } from '../room/cluster';
 import { buildPointCloud, closeBackdropColor, type PointCloud } from '../room/pointCloud';
-import { buildDanielLine } from '../room/danielLine';
+import { buildDanielLine, lineReadPose } from '../room/danielLine';
 import { foldedPos } from '../room/clusterMorph';
 import { fileHistory } from '../witness/fileItem';
 import { entriesByEra } from '../witness/record';
@@ -94,7 +94,7 @@ import { mountXrInput, type XrInput } from '../frame/xrInput';
 import { buildRestoreEntrance, type RestoreEntrance } from '../room/restoreEntrance';
 import { mountHeldLayer } from '../room/heldLayer';
 import { FRAME } from '../desktop/theme/chrome';
-import { TeachingTv, TeachingTvs, TV_MOMENT } from '../room/teachingTv';
+import { TeachingTv, TeachingTvs } from '../room/teachingTv';
 import { mountHeldClearance, type HeldClearance, type ScreenRect } from '../frame/heldClearance';
 import { mountSeatCull } from '../room/seatCull';
 import { setVertexColourMerge, vertexColourMergeOn } from '../room/batching';
@@ -1025,7 +1025,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   let teachingTvs: TeachingTvs | null = null;
   /** the clocks its triggers read: when kit-read and Dad's message were first seen, and the frame clock (seconds) */
   const tvClock = { kitReadAt: -1, dadReadAt: -1, now: 0 };
-  const TV_AFTER_DAD = TV_MOMENT.afterDad;
+  /** ⚑ S445 — 2026's stream (respite) was up, or the headset on her face, last frame: the frame either begins, a set left beside her
+   *  screen goes back to its shelf */
+  let tvRespite = false, tvWorn = false;
+  /** ⚑ S445 — seconds the catch-up's end card ("That's your week.") stands before the 2026 set's offer is made: a breath (S412's
+   *  TV_AFTER_DAD went with Dad's link, unreachable since S412) */
+  const TV_OFFER_BREATH = 1.2;
   /** seconds a due moment waits for a Lamby balloon to be read before it takes the floor (the balloon hides, then returns) */
   const TV_GUIDE_PATIENCE = 8;
   let tvGeneration = -1;
@@ -1141,8 +1146,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S412 (UiB job 33 Part A; 26-4, 26-5) — 2026's set has no moment of its own any more: the parents' course comes
         //   through Mum's email, and only if Maya presses its link (os.e4.browser.onHedge → TeachingTvs.bringBeside). Dad's read
         //   no longer sends it (his: "a course for parents, so it doesn't make sense that the father would send it").
-        if (tape === '2026') return false;
-        return os.era === 'e4' && tvClock.dadReadAt >= 0 && tvClock.now - tvClock.dadReadAt >= TV_AFTER_DAD;
+        // ⚑ S445 (UiB job 42 Part E item 3; his 28 Nov: LambyVision "didn't appear at all as a suggestion") — and now an OFFER
+        //   (teaching_tvs.json 2026 `offer`), as 2016's Heartwood is (job 41 B7): due only while the act rests for it, at the catch-up's
+        //   end card (E4Acts.tvRest), and only if she has not reached the set herself (Mum's link lights it)
+        if (tape === '2026') return os.era === 'e4' && !!os.e4?.browser.acts.tvRest && teachingTvs?.tvs['2026'].state === 'off';
+        return false;
       },
       quiet: (tape, dueFor) => {
         // (not os.sendOfferPending: in 2026 it reads true for the whole era — e4HoldsTheSpine — and there is no send in 1997 or 2016)
@@ -1155,13 +1163,21 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         }
         // ⚑ S438 (B7) — after the training, the board at rest: nothing over it (the memory card, a page), nothing on the phone being read
         if (tape === '2016') { const q3 = era3Devices?.debugQueue(); return !!q3?.tvMomentFree && !era3Devices?.phoneInHand && (!q3.trainingOver || q3.heartwoodRest); }
-        return !!os.e4 && os.e4.stage === 'closed' && !os.e4.browser.draftLive;   // Dad's own notification may still be up: his link replaces it · ⚑ S404: never while Maya types her unsent line
+        // ⚑ S445 — 2026's offer: at the rest, when nothing else speaks (L silent, no notification, no film), no person's words are
+        //   open (never in a felt beat), never in the stream (respite), and L's window is open (its balloon is drawn there)
+        if (tape === '2026') {
+          const a = os.e4?.browser.acts, s = a?.screen;
+          return !!a && !!s && a.tvRest && !a.feltNow && !s.originalShown && !s.speaking && !s.typing && !s.desk.speaking && !a.floor && !a.respite
+            && !a.stream.on && !s.lFolded && !os.e4!.browser.guideSilent && dueFor >= TV_OFFER_BREATH;
+        }
+        return false;
       },
       held: () => os.paused || gameMenuBus.isOpen,
       eye: () => (xr?.active ? logicalHead() : camera),
       camera: () => (xr?.active ? null : camera.camera ?? null),
       xr: () => !!xr?.active,
-      announce: (tape) => { if (tape === '2026') os.e4?.browser.dadSharesTape(); },
+      // (⚑ S445 — 2026's moment is her offer now: Dad's old link, S390's announce, is never shared by it)
+      announce: (tape) => { if (tape === '2026' && os.e4?.browser.storyStep !== 'acts') os.e4?.browser.dadSharesTape(); },
       // ⚑ S392 — Lamby's call: os.tvCall feeds the guide's input; the balloon is up while its rung is the call's. ⚑ S394: the
       //   guide's balloon for the call (and the later offer) is drawn IN VIEW by the set's card, not on the glass
       call: (_tape, text) => { tvCallText = text ?? undefined; os.dirty = true; },
@@ -1380,7 +1396,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S412 (job 33 Part A, beat 3) — Mum's link brings the Lamby set off its shelf to the side of the monitor (never in
         //   front of it); the director waits while it comes and while it plays (one voice at a time)
         b.onHedge = () => teachingTvs?.bringBeside(app.root.findByName('era3-device-monitor') as pc.Entity | null) ?? false;
-        b.tvNow = () => ({ holding: !!teachingTvs?.holding, watching: !!teachingTvs?.watching, arriving: !!teachingTvs?.arriving });
+        b.tvNow = () => ({ holding: !!teachingTvs?.holding, watching: !!teachingTvs?.watching, arriving: !!teachingTvs?.arriving, inFront: !!teachingTvs?.inFront });
+        // ⚑ S445 (UiB job 42 Part E item 3) — the set's one 2026 offer is still to come or up: its moment not over, and the set not yet
+        //   reached (her Watch on Mum's link lights it; so does the offer). The catch-up's end rests while this holds (e4ActOne.ts)
+        b.tvOffer = () => { const m = teachingTvs?.moment('2026'); return !!m && m.stage !== 'done' && (m.running || teachingTvs?.tvs['2026'].state === 'off'); };
+        b.tvOfferBrought = () => teachingTvs?.offerAnswer('2026') === 'brought';
         // ⚑ S413 (job 33 Part B, beat 6) — "I put something calming on your console": Open it brings the console off the bed to
         //   her, before the eye (heldDevice's grammar: the same take as 1997's FIT IN); the director waits while it is in her hands
         b.onConsole = () => { if (!devices || os.era !== 'e4') return false; devices.take('e4', xr?.active ? logicalHead() : camera); return devices.held('e4'); };
@@ -1553,6 +1573,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       closeNote: (v) => xrWindowNote(v, 'Close')
     });
     siteViewerBus.xrActive = () => !!xr?.active;
+    siteViewerBus.atClose = () => !!cloud?.visible;   // ⚑ S448: the Lexicon at the Close carries the machine's toolbar
     let teamSkipPresses: number[] = [];   // S339: the team skip (debug builds only)
     let stickAt = 0; const STICK_PX_2026 = 288;   // S436: the stick's last scroll (ms), and 2026's speed at full tilt (px a second)
     xrInput = mountXrInput(app, {
@@ -2802,7 +2823,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   Maya's desk up over the partition to Daniel's seat) flies too, on its own arc, the facing held (yawTurn 0)
     // ⚑ S415 — and the turn to the room from 2026's acts: in a headset it is one snap of the facing under the world's follow
     //   (the turn's own leg, ~0 s), so the room is never re-formed under a captured view (that capture drew 90 calls at once)
-    const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || (closeStage === 'turn' && !!xr?.active);   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
+    const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || ((closeStage === 'turn' || closeStage === 'line') && !!xr?.active);   // S446b: and the headset's landing cut   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
     const fly = (!!relocLeg || closeIn) && (!!xr?.active || reducedMotion());
     if (fly) { if (!closeIn) via = undefined; }   // era legs fly straight; the Close's way in keeps its arc
     else if (xr?.active) { dur = 0.001; via = undefined; }
@@ -5099,7 +5120,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   without a camera move, so it runs on its own small clock
       if (closeStage === 'line') {
         // ⚑ S401 — his line is read on its own clock (danielLine.ts); then the eyes rise
-        danielLine?.tick(dt);
+        // ⚑ S446 — the clock starts once the camera has come to the CRT on the desk (a screen's turn; none in a headset)
+        if (!camMove) danielLine?.tick(dt);
         if (!danielLine || danielLine.done) advanceClose();
       } else if (closeStage === 'message') {
         // ⚑ S226 (his, 2026-10-10, cadence study Q6: "Press") — a card waits for a press, never for a clock: 39 words
@@ -5296,6 +5318,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S109 — the room bed on the same frame clock, and under the same two
         //   laws: the mute button and Esc/pause. Audio behind the menu does not
         //   keep playing silently; it stops. ("The frame never plays.")
+        // ⚑ S448 (UiB job 43 Part B, item 1) — one sound at a time: a film or a track playing in the site viewer holds the bed
+        //   (at the Close, its song) where it is; when it stops, ends or is paused, the bed plays on from that second
+        roomBed.setHeld(!!viewerAudio.playing() || viewerFilm.state() === 'playing' || viewerFilm.state() === 'loading');
         roomBed.setGamePaused(os.paused);
         roomBed.update(dt);
         if (morphLayer && morphLayerFade > 0 && !os.paused) {
@@ -5312,8 +5337,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           // S152 — the sentence line: whatever the look rests on, named; the
           //   S89 tape preview folds into it (a press-preview on touch still works)
           const r = aimRay();
-          if (!r || closeStage === 'message') cloud?.setFocus(null);   // S406 / H1: no aim, no panel framed
-          aimName = r ? aimNameUnderRay(r) : null;
+          // ⚑ S448 (UiB job 43 Part B, item 6; his headset run of 28 Nov, with the Lexicon open at the Close: "it's showing me click
+          //   areas of the panels behind it") — the window took every press already, but the ray went on through it: the panel
+          //   behind was framed (S406's hover) and named. While a window is up (a site, the Lexicon, the machine's page) it is all
+          //   the ray can be on: nothing behind it is framed, named or ended on.
+          const covered = siteViewerBus.isOpen;
+          if (!r || closeStage === 'message' || covered) cloud?.setFocus(null);   // S406 / H1: no aim, no panel framed
+          aimName = r && !covered ? aimNameUnderRay(r) : null;
+          if (covered) { aimAt = null; aimTagAt = null; aimPick = false; }
           const hoverText = aimName ?? (!cap && !tapes.inserted && hoveredTapeId
             ? `◈ ${tapes.def(hoveredTapeId).shelfLabel}` : null);
           if (cueT > 0) cueT -= dt; else cueText = null;
@@ -5551,6 +5582,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // the site viewer (the menu's Lexicon and websites) starting a track or a film: one thing heard at a time
         viewer: viewerFilm.state() === 'playing' ? `film:${viewerFilm.file()}` : viewerAudio.playing() ?? ''
       };
+      // ⚑ S445 (UiB job 42 Part E item 2) — HEDGE™ stays beside her screen until she closes it (teaching_tvs.json 2026 `stays`), but
+      //   not under the headset or into the stream: the frame the headset comes to her face (Join in VR: it would stand over the
+      //   session's glass) or her friends' stream opens (respite), it goes back to its shelf, paused where it was
+      const respite = !!b4?.acts.respite, worn = os.era === 'e4' && !!os.e4?.worn;
+      if ((respite && !tvRespite) || (worn && !tvWorn)) teachingTvs.homeStays();
+      tvRespite = respite; tvWorn = worn;
       teachingTvs.update(dt, closeStage ? 'close' : os.era, voices, os.updateArmed);
       // ⚑ S424 — Lesson 2 waits for Heartwood's offer (after Lesson 1) to be answered or let go (graceQueueLite.lessonState)
       if (q3) q3.heartwoodSettled = teachingTvs.offerSettled('2016');
@@ -6001,7 +6038,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   //   type 30 px on a computer (scaled down with the window, never under 20 px on a phone). Same voice, same words.
   Object.assign(closeMsgEl.style, {
     position: 'fixed', left: '50%', top: '42%', transform: 'translate(-50%, -50%)', zIndex: '12',
-    background: FRAME.glass, color: FRAME.bright, border: `1px solid ${FRAME.edge}`,
+    // ⚑ S446b — on an opaque ground (FRAME.card, the glass's own colour): the cloud's labels hang where the gaze is during the
+    //   cards now, and through the 0.78 glass they read behind the card's own words (after-f 02_first_card, computer and phone)
+    background: FRAME.card, color: FRAME.bright, border: `1px solid ${FRAME.edge}`,
     font: 'clamp(20px, 2.4vw, 30px)/1.5 monospace', padding: '0.9em 1.15em', borderRadius: '4px',
     width: 'min(880px, 88vw)', boxSizing: 'border-box', textAlign: 'left',
     opacity: '0', pointerEvents: 'none', transition: 'opacity 0.6s'
@@ -6027,6 +6066,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(xr?.active ? { text: c.text, by: c.by, foot: closeMessage.continue } : null);
     // the audit's handle (?debug=1 tools only): a card is up and a press anywhere turns it (tools/walk.mjs)
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: true, i };
+    cloud?.setCardDim(true);   // ⚑ S448 — the cloud steps back behind the card (pointCloud.ts `setCardDim`)
   }
   function nextCloseCard(): void {
     if (closeStage !== 'message') return;
@@ -6035,6 +6075,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(null);
     closeCard = -1;
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: false, i: -1 };
+    cloud?.setCardDim(false);
     // ⚑ S361 / H50 (his order) — only now, the messages read, do the panels appear
     openClosePanels();
   }
@@ -6098,7 +6139,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * out on the seat's own facing (`closeArcYaw`).
    */
   const CLOSE_XR_NIGHT_SECONDS = 2;
-  const CLOSE_STARS_READ_PITCH = 24;
+  /** ⚑ S446 (UiB job 43 Part A, his run of 28 Nov, point 41: "the network mesh should be on top of me") — on a screen the gaze
+   *  comes down with the stars to the CLOUD OVERHEAD now (its labels 28–73° up: cluster.json pointCloud `labels`), 24 → 40 */
+  const CLOSE_STARS_READ_PITCH = 40;
+  /** ⚑ S446 — Room 1's own facing (the desk ahead): on landing a headset cuts to it (S446b) and every screen turns to it */
+  const CLOSE_SEAT_YAW = 0;
+  /** ⚑ S446 — the screens' turn to the CRT on the desk takes at least this long (s); 90° under the 9.1 °/s law is ~15.3 s */
+  const CLOSE_LINE_TURN_MIN = 2;
   const CLOSE_PANELS_SECONDS = 8;
   const CLOSE_XR_PANELS_SECONDS = 2.5;
   /** the bearing the Close's sky is laid out on (the seat's facing when the stars come down) */
@@ -6178,11 +6225,16 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         //   screen a slow turn in place; in a headset startCamMove makes it one cut to the same facing (no conducted turn)
         closeStage = 'turn'; closeHoldT = 0;
         const ahead = Math.atan2(dx, dz) * 180 / Math.PI;   // the bearing from her seat toward Daniel's
+        // (⚑ S446b — in every look the crossing faces where it goes; a headset turns to Daniel's desk in one cut on landing, `line`.
+        //   S446's sideways glide with the desk ahead, c4af56b7, is kept in git for his choice: ONE VERSION in the build)
         const dyaw = ((ahead - camYaw + 540) % 360) - 180;
         startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : reducedMotion() ? CLOSE_TURN_REDUCED : CLOSE_TURN_SECONDS, true, undefined, dyaw === -180 ? 180 : dyaw);
         return;
       }
-      closeStage = 'travel';
+      // ⚑ S446 — any other way in still crosses to Daniel's seat (`turn` below starts the crossing when the eye is away from it;
+      //   since S415 this route went straight to `travel` and his line began wherever the eye was, the review route `__enterClose`
+      //   from Maya's room included: with the CRT now on Daniel's desk, it has to be reached)
+      closeStage = 'turn';
     }
     if (closeStage === 'turn') {
       const dx = camPos.x - EYE.x, dz = camPos.z - EYE.z;
@@ -6213,8 +6265,21 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       if (danielLine) {
         closeStage = 'line';
         // (the review route `?close=1` stands in 1997's room, where his own CRT is still on the desk: the lines go on its glass)
-        danielLine.begin(xr?.active ? logicalHead() : camera, !!xr?.active, xr?.active ? null : camera.camera ?? null,
-          !!cluster && foldedPos('crtBody', { e1: 0, e2: 1, e3: 2, e4: 3 }[cluster.era]) !== null);   // folded props scale, never disable
+        danielLine.begin(!!cluster && foldedPos('crtBody', { e1: 0, e2: 1, e3: 2, e4: 3 }[cluster.era]) !== null);   // folded props scale, never disable
+        // ⚑ S446 — the CRT stays on the desk; on a screen the CAMERA goes to it: it turns from the crossing's facing to the desk and
+        //   leans in along its line of sight until the lines read (danielLine.ts `lineReadPose`), at the comfort law's pace (≤ 9.1 °/s
+        //   at the smoothstep's 1.5× crest); the lines begin once it has landed (the `line` stage's tick waits on `camMove`).
+        // ⚑ S446b — in a headset ONE CUT on landing faces Daniel's desk: the same blink as the snap at Maya's seat (the world
+        //   follows the seat in one frame: no fade, no conducted turn, no re-formed room; `closeIn` below), so his body is square
+        //   on the chair and the seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing)
+        if (xr?.active) {
+          const land = ((CLOSE_SEAT_YAW - camYaw + 540) % 360) - 180;
+          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, 0.001, true, undefined, land);
+        } else {
+          const to = lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
+          const turn = Math.abs(((to.yaw - camYaw + 540) % 360) - 180), tilt = Math.abs(to.pitch - camPitch);
+          startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);
+        }
         return;
       }
       closeStage = 'line';
@@ -6301,9 +6366,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    */
   function leaveClose(era: EraKey, navigation = false): void {
     if (!cluster || !cloud) return;
+    // ⚑ S448 (UiB job 43 Part B, item 7) — whatever the Close's windows were playing stops with it (a track, a film)
+    siteViewerBus.close();
     cloud.hide();
     danielLine?.hide();   // S401
-    if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; }
+    if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; cloud.setCardDim(false); }
     closeStage = null;
     closeMorphBegun = false;
     skyLerp = null;
@@ -6315,6 +6382,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     closeRoomPending = null;
     if (camera.camera) camera.camera.clearColor = ROOM_SKY.clone();
     jumpToEraSettled(era, navigation);
+    // ⚑ S448 (UiB job 43 Part B, item 7; his headset run of 28 Nov: "I jumped to Vera and it did jump … but the song kept on
+    //   being here") — the machine's page's room returns came here WITHOUT `navigation`, and only a navigation jump asked for
+    //   the room's bed: the Close's song played on in Vera's room (his log, 12:25:41 → 12:26:18: era e3, bed close_song.mp3).
+    //   Every way out of the Close now hands the room its own bed.
+    if (!navigation) roomBed.set(BED_FOR[era] ?? null, 1.5);
     spine?.reopen(era);   // S150: the piece may end again from here (R3-113)
   }
 
@@ -6332,6 +6404,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * beat that belongs to another era.
    */
   gameMenuBus.jumpToEra = (era) => {
+    cancelForJump();
+    if (closeStage || cloud?.visible) leaveClose(era, true);
+    else { jumpToEraSettled(era, true); spine?.reopen(era); }
+    gameMenuBus.close();
+  };
+  /** every jump's cancelling: an entrance, a relocation, a modal must not keep writing over where the jump lands */
+  function cancelForJump(): void {
     if (restoreEntrance?.blocking) {
       restoreEntrance.cancel();
       const resolve = restoreSeatDone; restoreSeatDone = null; resolve?.();
@@ -6347,10 +6426,49 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     era3Devices?.closeForEraJump();
     setCommonsWorld(false);
     xrComfort.faceSeat();   // ⚑ S436 (B14): in a headset the new era's room faces the seat's own direction, not the head's turn at the menu
-    if (closeStage || cloud?.visible) leaveClose(era, true);
-    else { jumpToEraSettled(era, true); spine?.reopen(era); }
+  }
+
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 7; his headset run of 28 Nov: "it doesn't let me jump to the Close") — THE MAP'S "GO HERE" ON
+   * THE CLOSE. Like every other jump it lands SETTLED, not at the start of the beat: the same cancelling as a year's jump, the
+   * settled 2026 room under it (the state the Close is always asked for from, as `?era=4` and `__enterClose`), then the Close
+   * with its stars already down and the panels coming up (`openClosePanels`: the way a route that skipped the descent comes in),
+   * his song with them; the cards, his line and the crossing are not played again (a jump skips what comes between, as the
+   * confirm says). From there the panels, the machine's page and its way out are all as at the end of a visit.
+   */
+  gameMenuBus.jumpToClose = () => {
+    if (closeStage || cloud?.visible) { gameMenuBus.close(); return; }
+    if (!cluster || !cloud) return;
+    cancelForJump();
+    jumpToEraSettled('e4', true);   // (no `spine.reopen`: the visit is at its end, as it is when the Close is played into)
+    enterCloseSettled();
     gameMenuBus.close();
   };
+  function enterCloseSettled(): void {
+    if (!cluster || !cloud || cloud.visible || closeStage) return;
+    os.mapAtClose = true;
+    setCommonsWorld(false);
+    cloud.setPlayerLines(closePlayerLines());
+    clearLookOffset();
+    camMove = null;
+    tween = null;
+    os.e4?.debugStopDevice();
+    closeFromActs = false;
+    closeMorphBegun = false;
+    danielLine?.hide();
+    // the seat at Daniel's desk, facing it (the Close's own facing, S446): the sky is laid out on it
+    camPos.set(EYE.x, EYE.y, EYE.z); camPitch = 0; camYaw = CLOSE_SEAT_YAW;
+    authoredRig.setLocalPosition(camPos.x, camPos.y, camPos.z);
+    authoredRig.setLocalEulerAngles(camPitch, camYaw, 0);
+    xrComfort.faceSeat();
+    cluster.applyRig('close', true, 0.5);
+    roomBed.set(CLOSE_SONG, 1.5);
+    // ⚑ S448b — the sky already open (a jump skips the stars' 14 s descent, as it skips the cards): until S448b the panels
+    //   grew out of the ceiling's patch with the descent, and the eye at the seat saw an empty night for its first 5 s
+    beginStarsDown(true);
+    cloud.openNow();
+    openClosePanels();
+  }
 
   function jumpToEraSettled(era: EraKey, navigation = false): void {
     if (!cluster) return;
@@ -6390,6 +6508,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     spine?.onEra(era); // S58: seed the conductor to match the jump
   }
 
+  /** ⚑ S144 — your own file on the panels: the flagged entries first, three per era (S448: shared with the jump) */
+  function closePlayerLines(): Record<number, string[]> {
+    const by = entriesByEra();
+    const pick = (era: 'e1' | 'e2' | 'e3' | 'e4'): string[] => {
+      const es = by[era];
+      const flagged = es.filter((e) => e.flagged), rest = es.filter((e) => !e.flagged);
+      return [...flagged, ...rest].slice(0, 3).map((e) => e.witness);
+    };
+    return { 1: pick('e1'), 2: pick('e2'), 3: pick('e3'), 4: pick('e4') };
+  }
+
   function enterClose(): void {
     if (!cluster || !cloud || cloud.visible || closeStage) return;
     os.mapAtClose = true;
@@ -6408,15 +6537,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     setCommonsWorld(false);
     closeRoomPending = CLOSE_ROOM_ENTITIES.slice();
     // ⚑ S144: your own file on the panels — the flagged entries first, three per era
-    {
-      const by = entriesByEra();
-      const pick = (era: 'e1' | 'e2' | 'e3' | 'e4'): string[] => {
-        const es = by[era];
-        const flagged = es.filter((e) => e.flagged), rest = es.filter((e) => !e.flagged);
-        return [...flagged, ...rest].slice(0, 3).map((e) => e.witness);
-      };
-      cloud.setPlayerLines({ 1: pick('e1'), 2: pick('e2'), 3: pick('e3'), 4: pick('e4') });
-    }
+    cloud.setPlayerLines(closePlayerLines());
     clearLookOffset();
     camMove = null;
     tween = null;
@@ -6613,10 +6734,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (debugOn) (window as { __relocate?: (from: EraKey, to: EraKey) => void }).__relocate = replayRelocation;
     // S361 — ?debug=1 only: the Close from wherever the visitor is (tools/close-order-probe.mjs), and where it has got to
     if (debugOn) (window as { __enterClose?: () => void }).__enterClose = () => enterClose();
+    // ⚑ S448 — ?debug=1 only: the menu's bus, so a probe can ask the headset map's own jump (tools/s448-probe.mjs)
+    if (debugOn) (window as { __gameMenuBus?: unknown }).__gameMenuBus = gameMenuBus;
     if (debugOn) (window as { __closeState?: () => unknown }).__closeState = () => ({ stage: closeStage, card: closeCard,
       panels: !!cloud?.panelsShown, stars: !!cloud?.visible, open: cloud?.open ?? 0, arcYaw: closeArcYaw,
       // ⚑ S378 — the end of the Close: the gaze taken to the computer's panel (`ended`), and the page open (`page`)
-      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current,
+      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
       rig: closeMorphBegun, glitching: !!cluster?.busy });
     mountDebugPanel(os, {
       app,

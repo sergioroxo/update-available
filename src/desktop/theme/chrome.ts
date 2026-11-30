@@ -252,6 +252,9 @@ export const REFERENCE = {
 
 export const FRAME = {
   glass: 'rgba(10,10,14,0.78)',
+  /** ⚑ S446b — the glass's own colour, opaque: the ground of the Close's cards, which stand over the moving sky (at 0.78 the
+   *  network's labels read through the card's own text: a window over a window, his 24 Nov rule) */
+  card: '#0a0a0e',
   ink: '#cdd3df',
   // the game menu's own greys (S146: the map's columns import them instead of repeating them)
   bright: '#f2f4f8',

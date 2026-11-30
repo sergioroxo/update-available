@@ -52,6 +52,7 @@ import { ERA4 } from '../desktop/theme/era4';
 import { px, setFont, FRAME } from '../desktop/theme/chrome';
 import { setFaceEra, faceEra, type FaceEra, FACES, fontsReady } from '../desktop/theme/fonts';
 import { buildCloseCrt, type CloseCrt } from './closeCrt';
+import { isPhone } from './teachingTv';
 
 const P = clusterData.pointCloud;
 /** S358 / H19 — the seat's eye height (app.ts EYE.y): the Close's panels lean to face it */
@@ -144,6 +145,9 @@ export interface PointCloud {
   readonly visible: boolean;
   /** 0→1 as the ceiling's stars open out into the sky */
   readonly open: number;
+  /** ⚑ S448b — a jump lands SETTLED: the sky already opened round the seat, with no 14 s descent from the ceiling (the
+   *  coordinator's look at S448's landing: 5 s of an empty screen before anything came into view) */
+  openNow(): void;
   update(dt: number): void;
   /** ⚑ S163 / R3-111 — which panel a world-space ray lands on (0..3), or null.
    *  A press on a panel is the way to its sources (the frame's menu). */
@@ -169,6 +173,9 @@ export interface PointCloud {
   setFocus(i: number | null, button?: boolean): void;
   /** …and holds still for `seconds` after any press */
   holdDrift(seconds: number): void;
+  /** ⚑ S448 — a card of the Close's message is up: the cloud steps back behind it (its labels and links to a third, its
+   *  stars to two thirds) and comes forward again when the cards are done */
+  setCardDim(on: boolean): void;
   /** ⚑ S167 — THE CLEAR CORRIDOR (his 2026-09-21: "occlusion errors on the Close").
    *  Everything of the constellation that stands between the eye and Daniel's
    *  machine is in the way of it: labels and stars on that line of sight
@@ -234,8 +241,30 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
    * 0ee79d30; its numbers are kept in cluster.json `_retiredS422`.
    */
   const D2R = Math.PI / 180;
-  const LAY = (P as unknown as { labels: { dist: number; columnOffsetDeg: number; eraElevDeg: number[]; frameColumnsDeg: number[];
-    frameElevDeg: number[]; gap: number } }).labels;
+  /**
+   * ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 41: "the stars information should be at the top, like the previous
+   * version, where there's a huge cloud on top of you … the production script, the lexicon, APA, NARTH … right here at the top of
+   * it, so we have more space to read"; "the network mesh should be on top of me") — THE NETWORK IS A CLOUD OVERHEAD AGAIN. The
+   * earlier version he remembers is the S101 sky as it stood through the S2xx sessions (a3620894; last touched in S283, 1421a850,
+   * before the panel row of S378): its centre over the seat, the project's own documents in a cap DIRECTLY OVERHEAD "where the
+   * ceiling was", the warm stars a cloud round and above. S422 brought every label down to 16–53° in columns standing on the
+   * panels, so the network and the panels shared one band. Now:
+   *   · the years' sources (eras 1–4) in a RING over the front, 28–48° up, one column per year left to right (`eraColumnDeg`: the
+   *     star is the line's bullet, the label to its right), its widest label lowest (the rows narrow toward the zenith);
+   *   · the project's own documents (era 0: the production script, the Lexicon, the ethics …) in the CROWN above them, 56–72.5° up,
+   *     two columns over the front (`crownColumnDeg`: each label's middle on it), the shortest highest — the production script at the very top;
+   *   · the warm stars a large cloud whose core hangs over the seat (`cloud`), the satellites still all round (C-10: turning round,
+   *     only stars); the links are the labels' own, so the mesh is overhead too;
+   *   · the panels' band (their tops 10° up) and Daniel's machine below it keep nothing but themselves.
+   * Every label's CAPITALS are `capDeg` (1.1°: the headset's 1.0° floor with a tenth to spare) at its own distance, and on a screen
+   * at least the look's floor in CSS px (`floorPx`: 14 on the computer, 12 on a phone, × `floorMargin`) at the centre of the view
+   * (`labelScale`, up to `maxScale`; the layout is spaced for the largest). The face is a named monospace (`font`) and its capitals
+   * are measured on the device (`capFrac`), so an iPhone's Courier fallback can no longer shrink them. The S422 numbers are kept in
+   * cluster.json `labels._retiredS422`.
+   */
+  const LAY = (P as unknown as { labels: { dist: number; capDeg: number; floorPx: { computer: number; phone: number }; floorMargin: number;
+    maxScale: number; font: string; row: number; gap: number; eraColumnDeg: number[]; eraElevDeg: number[]; crownColumnDeg: number[];
+    crownElevDeg: number[] } }).labels;
   /** a point at bearing `th` (deg, + to the right of ahead), elevation `ph` (deg, + up), `d` metres from the eye */
   const toward = (th: number, ph: number, d: number): number[] =>
     [d * Math.cos(ph * D2R) * Math.sin(th * D2R), d * Math.sin(ph * D2R), -d * Math.cos(ph * D2R) * Math.cos(th * D2R)];
@@ -281,59 +310,111 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   const byEra: number[][] = [[], [], [], [], []];
   entries.forEach((e, i) => { byEra[Math.max(0, Math.min(4, e.era | 0))].push(i); });
   // each label's width in the atlas (px), measured now so the layout knows how far each one reaches (the atlas below draws
-  // them with the same font)
-  const ROW = 36;
-  const ATLAS = 1152; // 32 rows * ROW — the 32-label cap this atlas must fit
+  // them with the same font). ⚑ S446 — the atlas is drawn larger (`font` 36 px in `row` 50 px rows: was 26 in 36), so a label
+  // grown for a phone is not a magnified 26 px glyph; one row per label (was a fixed 32-row square)
+  const ROW = LAY.row;
+  const ATLAS_W = 1024;
+  const ATLAS_H = Math.max(64, Math.ceil((entries.length * ROW) / 64) * 64);
+  const UNIT = ROW / 36;   // the S209 book's measures were drawn for a 36 px row
+  const measure = document.createElement('canvas').getContext('2d');
   const labelPx: number[] = (() => {
-    const m = document.createElement('canvas').getContext('2d');
-    if (!m) return labels.map(() => ATLAS / 3);
-    m.font = 'bold 26px monospace';
-    return labels.map((t) => Math.min(ATLAS, m.measureText(t).width + (t === lexStrings.star ? 48 : 8)));
+    if (!measure) return labels.map(() => ATLAS_W / 3);
+    measure.font = LAY.font;
+    return labels.map((t) => Math.min(ATLAS_W, measure.measureText(t).width + (t === lexStrings.star ? 48 * UNIT : 8 * UNIT)));
   })();
-  const labelW = (i: number): number => (labelPx[i] / ROW) * P.labelHeight;
+  /** ⚑ S446 — a capital's height as a share of the label's quad, in the face this device draws (Menlo, DejaVu or Droid Sans Mono) */
+  const capFrac = (() => {
+    if (!measure) return 0.525;
+    measure.font = LAY.font; measure.textBaseline = 'alphabetic';
+    const a = measure.measureText('H').actualBoundingBoxAscent;
+    return a > 1 ? a / ROW : 0.525;
+  })();
+  /** a label's quad height over its distance, for capitals `capDeg × scale` degrees tall */
+  const heightPerDist = (scale: number): number => 2 * Math.tan((LAY.capDeg * scale / 2) * D2R) / capFrac;
   const apparatusNodes: number[][] = new Array(entries.length);
-  /** where each label's centre hangs (root space), set with its node */
-  const labelAt0: number[][] = new Array(entries.length);
   const apparatusHalf = P.apparatusNodeSize / 2;
-  /** one column of stars: the node at (th, ph), its label to its right (the node is the line's bullet) */
-  const place = (idx: number, th: number, ph: number, d: number): void => {
-    apparatusNodes[idx] = [...toward(th, ph, d), 1];
-    const w = labelW(idx);
-    // the label's centre: the bullet, a gap, then half the label, along the line at this elevation
-    const reach = apparatusHalf * 1.9 + LAY.gap + w / 2;
-    const dth = Math.atan2(reach, d * Math.cos(ph * D2R)) / D2R;
-    labelAt0[idx] = toward(th + dth, ph, d);
-    const hh = Math.atan2(P.labelHeight / 2, d) / D2R + 0.8;
-    readRects.push({ th: th + dth, ph, hw: Math.atan2(w / 2 + apparatusHalf * 2 + LAY.gap, d) / D2R + 0.8, hh });
-  };
+  /** where each label's centre hangs (root space), and its half sizes — set by `relayLabels` for the look's scale */
+  const labelCenters = new Float32Array(labels.length * 3);
+  const labelHalfW = new Float32Array(labels.length);
+  const labelHalfH = new Float32Array(labels.length);
+  /** the level unit vector to a bullet's right, as the eye at the centre sees it */
+  const rightOf = (n: number[]): number[] => { const h = Math.hypot(n[0], n[2]) || 1; return [-n[2] / h, 0, n[0] / h]; };
+  /** ⚑ S446 — each label to the right of its star (the star is its line's bullet), sized for `scale`: the centre, then its
+   *  distance, then the size again from that distance (a long label's middle is a little further than its star) */
+  function relayLabels(scale: number): void {
+    const hd = heightPerDist(scale);
+    for (let i = 0; i < labels.length; i++) {
+      const n = apparatusNodes[i];
+      let r = rightOf(n), d = Math.hypot(n[0], n[1], n[2]);
+      // the label faces the eye, level, so its right is the level right AT ITS MIDDLE: a few rounds until its left end is at its star
+      for (let k = 0; k < 5; k++) {
+        const h = d * hd, w = (labelPx[i] / ROW) * h;
+        const reach = apparatusHalf * 1.9 + LAY.gap + w / 2;
+        labelCenters[i * 3] = n[0] + r[0] * reach; labelCenters[i * 3 + 1] = n[1]; labelCenters[i * 3 + 2] = n[2] + r[2] * reach;
+        labelHalfW[i] = w / 2; labelHalfH[i] = h / 2;
+        const c = [labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]];
+        d = Math.hypot(c[0], c[1], c[2]); r = rightOf(c);
+      }
+    }
+  }
+  /** how far a label's middle stands from its star at the largest scale (m) */
+  const reachMax = (i: number, d: number): number => apparatusHalf * 1.9 + LAY.gap + (labelPx[i] / ROW) * d * heightPerDist(LAY.maxScale) / 2;
+  // eras 1–4: one column each, its widest label lowest
+  const widestFirst = (g: number[]): number[] => g.slice().sort((a, b) => labelPx[b] - labelPx[a]);
   for (let era = 1; era <= 4; era++) {
-    const col = (bearings[era - 1] ?? 0) + LAY.columnOffsetDeg;
-    byEra[era].forEach((idx, j) => {
-      const ph = LAY.eraElevDeg[Math.min(j, LAY.eraElevDeg.length - 1)] + Math.max(0, j - (LAY.eraElevDeg.length - 1)) * 4.5;
-      place(idx, col, ph, LAY.dist * (1 + (rng() - 0.5) * 0.04));
+    const col = LAY.eraColumnDeg[era - 1] ?? 0;
+    widestFirst(byEra[era]).forEach((idx, j) => {
+      const ph = LAY.eraElevDeg[Math.min(j, LAY.eraElevDeg.length - 1)] + Math.max(0, j - (LAY.eraElevDeg.length - 1)) * 5;
+      apparatusNodes[idx] = [...toward(col, ph, LAY.dist), 1];
     });
   }
-  // era 0 — the project's own documents, where the ceiling was: two columns over the front, higher than the years
-  byEra[0].forEach((idx, j) => {
-    const cols = LAY.frameColumnsDeg, rows = Math.ceil(byEra[0].length / cols.length);
-    const c = Math.floor(j / rows), r = j % rows;
-    place(idx, cols[Math.min(c, cols.length - 1)], LAY.frameElevDeg[Math.min(r, LAY.frameElevDeg.length - 1)], LAY.dist * (1 + (rng() - 0.5) * 0.04));
+  // era 0 — the crown: two columns over the front, the widest pair lowest. Each label's MIDDLE is set on its column and row (at the
+  // largest scale), and its star put where that label, facing the eye, level, begins: so near the zenith a long label's star stands
+  // out and down from its middle, and no label is drawn up into the zenith by its own length (a star set on the row and the label
+  // laid from it climbed: the production script's middle stood 80° up on an upright phone, over the ethics constraints)
+  widestFirst(byEra[0]).forEach((idx, j) => {
+    const cols = LAY.crownColumnDeg, row = Math.floor(j / cols.length), c = (j + row) % cols.length;
+    const ph = LAY.crownElevDeg[Math.min(row, LAY.crownElevDeg.length - 1)] + Math.max(0, row - (LAY.crownElevDeg.length - 1)) * 5;
+    const mid = toward(cols[c], ph, LAY.dist), r = rightOf(mid), k = reachMax(idx, LAY.dist);
+    apparatusNodes[idx] = [mid[0] - r[0] * k, mid[1], mid[2] - r[2] * k, 1];
   });
+  // the reading's rectangles: every label as it stands at the largest scale (its four corners, as the eye sees them), so no star
+  // and no link stands on a word in any look
+  relayLabels(LAY.maxScale);
+  for (let i = 0; i < labels.length; i++) {
+    const c = [labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]], r = rightOf(c);
+    const dl = Math.hypot(c[0], c[1], c[2]) || 1, nx = -c[0] / dl, ny = -c[1] / dl, nz = -c[2] / dl;
+    // up = n × right (level right, so up leans back toward the seat as the label rises)
+    const ux = ny * r[2] - nz * r[1], uy = nz * r[0] - nx * r[2], uz = nx * r[1] - ny * r[0];
+    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, 0], [1, 0]].map(([a, b]) => [
+      c[0] + r[0] * labelHalfW[i] * a + ux * labelHalfH[i] * b, c[1] + r[1] * labelHalfW[i] * a + uy * labelHalfH[i] * b,
+      c[2] + r[2] * labelHalfW[i] * a + uz * labelHalfH[i] * b]);
+    // the star (the bullet) with it
+    pts.push(apparatusNodes[i]);
+    const th = pts.map((q) => bearingOf(q[0], q[2])), ph = pts.map((q) => elevOf(q[0], q[1], q[2]));
+    const t0 = th[0], rel = th.map((t) => { let d = t - t0; while (d > 180) d -= 360; while (d < -180) d += 360; return d; });
+    const lo = Math.min(...rel), hi = Math.max(...rel), plo = Math.min(...ph), phi = Math.max(...ph);
+    readRects.push({ th: t0 + (lo + hi) / 2, ph: (plo + phi) / 2, hw: (hi - lo) / 2 + 0.8, hh: (phi - plo) / 2 + 0.8 });
+  }
+  relayLabels(1);
 
   // ── PERSON nodes: dense gaussian-ish core + scattered satellites. Soft, warm, unlabelled, unlinked — no names, no
   // stories, no count a player can read off. Kept out of everything that is read (`inRead`), at any distance; every
   // rejection is re-rolled, so the population is whole. ──
   const personNodes: number[][] = [];
+  const CLOUD = (P as unknown as { cloud: { center: number[]; rx: number; ry: number; minUp: number } }).cloud;
   for (let i = 0; i < P.coreCount; i++) {
     let x = 0, y = 0, z = 0;
+    // ⚑ S446 — the core is the CLOUD OVERHEAD (cluster.json `cloud`): a flattened swarm whose middle hangs over the seat, never
+    //   under `minUp` above the eye and never within `innerClear` of it (until S446 it hugged the eye, 0.85–1.6 m all round)
     for (let tries = 0; tries < 64; tries++) {
-      const r = P.innerClear + (P.coreRadius - P.innerClear) * ((rng() + rng() + rng()) / 3);
+      const r = (rng() + rng() + rng()) / 3 * 1.35;
       const th = rng() * Math.PI * 2;
       const ph = Math.acos(2 * rng() - 1);
-      x = r * Math.sin(ph) * Math.cos(th);
-      y = r * Math.cos(ph) * 0.75; // slightly flattened — a sky, not a ball
-      z = r * Math.sin(ph) * Math.sin(th);
-      if (!inRead(x, y, z, 1)) break;
+      x = CLOUD.center[0] + r * Math.sin(ph) * Math.cos(th) * CLOUD.rx;
+      y = CLOUD.center[1] + r * Math.cos(ph) * CLOUD.ry;
+      z = CLOUD.center[2] + r * Math.sin(ph) * Math.sin(th) * CLOUD.rx;
+      if (y >= CLOUD.minUp && Math.hypot(x, y, z) >= P.innerClear && !inRead(x, y, z, 1)) break;
     }
     personNodes.push([x, y, z, P.personScaleMin + rng() * (P.personScaleMax - P.personScaleMin)]);
   }
@@ -467,28 +548,27 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   // canvas atlas in the label colour; the material's grayscale emissive +
   // opacity carry the fade. Wording owned by Sérgio's pass
   // (close_network.json). ──
-  const labelCenters = new Float32Array(labels.length * 3);
-  const labelWidths = new Float32Array(labels.length);
   /** ⚑ S377 — which labels the sight-line has folded this frame (published by __closeLabels for the checks) */
   const labelFolded = new Uint8Array(labels.length);
-  /** ⚑ S422 — each label's up, as the last billboard pass drew it (root space; published by __closeLabels for the checks) */
+  /** ⚑ S422 — each label's up, as the last billboard pass drew it (root space; published by __closeLabels for the checks);
+   *  ⚑ S446 — and its right */
   const labelUp = new Float32Array(labels.length * 3);
+  const labelRight = new Float32Array(labels.length * 3);
   let labelMesh: pc.Mesh | null = null;
   let labelVertexData: Float32Array | null = null;
   let labelPositionOffset = 0;
   let labelVertexStride = 0;
-  // (ATLAS and ROW are set above, where the layout measures each label — S422)
+  // (ATLAS_W, ATLAS_H and ROW are set above, where the layout measures each label — S422, S446)
   const atlas = document.createElement('canvas');
-  atlas.width = ATLAS;
-  atlas.height = ATLAS;
+  atlas.width = ATLAS_W;
+  atlas.height = ATLAS_H;
   const actx = atlas.getContext('2d');
   const labelMat = new pc.StandardMaterial();
   if (actx && labels.length > 0) {
-    actx.clearRect(0, 0, ATLAS, ATLAS);
-    actx.font = 'bold 26px monospace';
+    actx.clearRect(0, 0, ATLAS_W, ATLAS_H);
+    actx.font = LAY.font;
     actx.textBaseline = 'middle';
     actx.fillStyle = P.labelColor;
-    const widths: number[] = [];
     labels.forEach((text, i) => {
       // ⚑ S174 / R4-17 — the seven process labels (era 0: the project's own
       //   documents) in the link's cool blue, not the lamp's warm: Sérgio read
@@ -497,18 +577,16 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       actx.fillStyle = entries[i].era === 0 ? P.link : P.labelColor;
       // ⚑ S209 / P7-47 — the Lexicon's star wears its costume: a small gilt book before a gold title
       if (text === lexStrings.star) {
-        const by = i * ROW + 6, bh = ROW - 12;
-        actx.fillStyle = P.labelColor; actx.fillRect(4, by, 34, bh);
-        actx.fillStyle = P.link; actx.fillRect(7, by + 3, 13, bh - 6); actx.fillRect(22, by + 3, 13, bh - 6);
-        actx.fillStyle = P.labelColor; actx.fillText(text, 44, i * ROW + ROW / 2, ATLAS - 48);
-        widths.push(Math.min(actx.measureText(text).width + 48, ATLAS));
+        const by = i * ROW + 6 * UNIT, bh = ROW - 12 * UNIT;
+        actx.fillStyle = P.labelColor; actx.fillRect(4 * UNIT, by, 34 * UNIT, bh);
+        actx.fillStyle = P.link; actx.fillRect(7 * UNIT, by + 3 * UNIT, 13 * UNIT, bh - 6 * UNIT); actx.fillRect(22 * UNIT, by + 3 * UNIT, 13 * UNIT, bh - 6 * UNIT);
+        actx.fillStyle = P.labelColor; actx.fillText(text, 44 * UNIT, i * ROW + ROW / 2, ATLAS_W - 48 * UNIT);
         return;
       }
-      actx.fillText(text, 4, i * ROW + ROW / 2, ATLAS - 8);
-      widths.push(Math.min(actx.measureText(text).width + 8, ATLAS));
+      actx.fillText(text, 4 * UNIT, i * ROW + ROW / 2, ATLAS_W - 8 * UNIT);
     });
     const tex = new pc.Texture(app.graphicsDevice, {
-      width: ATLAS, height: ATLAS, format: pc.PIXELFORMAT_RGBA8, mipmaps: false,
+      width: ATLAS_W, height: ATLAS_H, format: pc.PIXELFORMAT_RGBA8, mipmaps: false,
       minFilter: pc.FILTER_LINEAR, magFilter: pc.FILTER_LINEAR,
       addressU: pc.ADDRESS_CLAMP_TO_EDGE, addressV: pc.ADDRESS_CLAMP_TO_EDGE
     });
@@ -527,36 +605,16 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     const lp: number[] = [];
     const luv: number[] = [];
     const lidx: number[] = [];
-    const up = new pc.Vec3(0, 1, 0);
-    const nrm = new pc.Vec3();
-    const right = new pc.Vec3();
-    const upv = new pc.Vec3();
-    apparatusNodes.forEach((n, li) => {
-      nrm.set(-n[0], -n[1], -n[2]).normalize(); // faces the player at the center
-      right.cross(up, nrm);
-      if (right.length() < 1e-3) right.set(1, 0, 0); else right.normalize();
-      upv.cross(nrm, right).normalize();
-      const hgt = P.labelHeight;
-      const wid = (widths[li] / ROW) * hgt;
-      // ⚑ S422 — the label stands to the RIGHT of its star, on its line (the star is the line's bullet: `place` above);
-      //   until S422 it sat just above its node
-      const at = labelAt0[li] ?? [n[0], n[1] + surface(apparatusHalf, n) + hgt * 0.85, n[2]];
-      const cxp = at[0], cyp = at[1], czp = at[2];
-      labelCenters[li * 3] = cxp;
-      labelCenters[li * 3 + 1] = cyp;
-      labelCenters[li * 3 + 2] = czp;
-      labelWidths[li] = wid;
+    labels.forEach((_t, li) => {
+      // the first frame's quads (updateBillboards rewrites them every frame, facing the eye): level, at the label's centre
+      const c = [labelCenters[li * 3], labelCenters[li * 3 + 1], labelCenters[li * 3 + 2]], r = rightOf(c);
+      const hw = labelHalfW[li], hh = labelHalfH[li];
       const base = li * 4;
-      const corners = [
-        [-wid / 2, hgt / 2], [wid / 2, hgt / 2], [wid / 2, -hgt / 2], [-wid / 2, -hgt / 2]
-      ];
-      for (const [cx, cy] of corners) {
-        lp.push(cxp + right.x * cx + upv.x * cy, cyp + right.y * cx + upv.y * cy, czp + right.z * cx + upv.z * cy);
-      }
+      for (const [cx, cy] of [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]]) lp.push(c[0] + r[0] * cx, c[1] + cy, c[2] + r[2] * cx);
       // straight v (canvas top = v0) — the upload isn't y-flipped here
-      const v0 = (li * ROW) / ATLAS;
-      const v1 = ((li + 1) * ROW) / ATLAS;
-      const u1 = widths[li] / ATLAS;
+      const v0 = (li * ROW) / ATLAS_H;
+      const v1 = ((li + 1) * ROW) / ATLAS_H;
+      const u1 = labelPx[li] / ATLAS_W;
       // the (up × toCenter) frame already runs screen-left→right for the
       // viewer at the center, so u maps straight (mirrored-text fix)
       luv.push(0, v0, u1, v0, u1, v1, 0, v1);
@@ -570,8 +628,8 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     lmesh.setUvs(0, luv);
     lmesh.setIndices(lidx);
     lmesh.update(pc.PRIMITIVE_TRIANGLES);
-    let labelExtent = P.apparatusRadius;
-    for (const width of labelWidths) labelExtent = Math.max(labelExtent, P.apparatusRadius + width / 2);
+    // ⚑ S446 — the bounds hold every label at the largest scale (the cloud's radius and the widest label's reach)
+    const labelExtent = LAY.dist * 1.6 + 1;
     lmesh.aabb = new pc.BoundingBox(
       new pc.Vec3(),
       new pc.Vec3(labelExtent, labelExtent, labelExtent)
@@ -1054,10 +1112,14 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       const sc = root.getLocalScale().x;
       // S377: its world half-size, and whether the sight-line folded it this frame (tools/s377-close-check.mjs)
       const u = M.transformVector(new pc.Vec3(labelUp[i * 3], labelUp[i * 3 + 1], labelUp[i * 3 + 2])).normalize();
-      return { i, era: entries[i].era, text: entries[i].text, x: w.x, y: w.y, z: w.z, w: labelWidths[i],
-        hw: (labelWidths[i] / 2) * sc, hh: (P.labelHeight / 2) * sc, folded: labelFolded[i] === 1, receded: recedeK, up: { x: u.x, y: u.y, z: u.z } };
+      const rt = M.transformVector(new pc.Vec3(labelRight[i * 3], labelRight[i * 3 + 1], labelRight[i * 3 + 2])).normalize();
+      return { i, era: entries[i].era, text: entries[i].text, x: w.x, y: w.y, z: w.z, w: labelHalfW[i] * 2,
+        hw: labelHalfW[i] * sc, hh: labelHalfH[i] * sc, folded: labelFolded[i] === 1, receded: recedeK, up: { x: u.x, y: u.y, z: u.z },
+        right: { x: rt.x, y: rt.y, z: rt.z }, scale: labelScale, capFrac };
     });
   };
+  // ⚑ S448 review aid (read-only): how far the cloud has stepped back for a card, and the labels' opacity now
+  Object.defineProperty(window, '__closeCloudDim', { configurable: true, get: () => ({ cardK: +cardK.toFixed(3), labels: +labelMat.opacity.toFixed(3), stars: +apparatusMat.opacity.toFixed(3) }) });
   // ⚑ S175 review aid (read-only, like __closePanelSizes): where each panel hangs
   //   in the world right now, and what it shows — so a probe can aim a REAL press
   (window as unknown as { __closePanels: () => unknown }).__closePanels = () => {
@@ -1117,6 +1179,34 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   ceilingEnt.setLocalPosition(anchor[0], anchor[1], anchor[2]);
   app.root.addChild(ceilingEnt);
 
+  /**
+   * ⚑ S446 — THE LABELS' SCALE FOR THIS LOOK (1 = capitals `capDeg`): in a headset 1; on a screen as large as the look's floor needs
+   * at the view's centre (CSS px per degree from the camera's own view: a 1280 × 720 window at 42° holds 14 px at 1.1°, an upright
+   * phone at its 80° needs ~1.39°), never over `maxScale`, the size the layout is spaced for. Taken when the sky shows and again only
+   * if the canvas changes size or a headset session starts or ends (a pinch's zoom keeps it).
+   */
+  let labelScale = 1, scaleW = -1, scaleH = -1, scaleXr = false;
+  function lookScale(): number {
+    if (app.xr?.active) return 1;
+    const cam = (viewCamera?.() ?? app.systems.camera?.cameras[0]?.entity)?.camera;
+    const el = app.graphicsDevice.canvas as HTMLCanvasElement | undefined;
+    const h = el?.clientHeight || app.graphicsDevice.height;
+    if (!cam || !h) return 1;
+    const ppd = (h / 2) / Math.tan((cam.fov / 2) * D2R) * D2R;   // CSS px per degree at the view's centre
+    const floor = (isPhone() ? LAY.floorPx.phone : LAY.floorPx.computer) * LAY.floorMargin;
+    return Math.min(LAY.maxScale, Math.max(1, floor / ppd / LAY.capDeg));
+  }
+  function applyScale(force = false): void {
+    const el = app.graphicsDevice.canvas as HTMLCanvasElement | undefined;
+    const w = el?.clientWidth ?? 0, h = el?.clientHeight ?? 0, xr = !!app.xr?.active;
+    if (!force && w === scaleW && h === scaleH && xr === scaleXr) return;
+    scaleW = w; scaleH = h; scaleXr = xr;
+    const k = lookScale();
+    if (!force && Math.abs(k - labelScale) < 1e-3) return;
+    labelScale = k;
+    relayLabels(k);
+  }
+
   const warmColors = tones.map(hex);
   const apparatusColor = hex(P.link); // the piece's own witness-blue, reused
   const linkColor = apparatusColor;
@@ -1139,9 +1229,19 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   let corridor: SightCorridor | null = null;
   /** ⚑ S377 — how far the labels and links have receded for the Restart card, 0…1 (eased in `update`) */
   let recedeK = 0;
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 5) — THE CLOUD STEPS BACK WHILE A CARD IS READ. Since S446b the card stands on an opaque
+   * ground, so nothing of the cloud shows through its words; but the labels it covers were cut at its edges ("NARTH ho|"), a
+   * row of half-words framing every card. Chosen over hiding the cloud: the network stays where it is (the cards are read
+   * under it, in it), only quieter — its labels and links at CARD_DIM_LABELS, its stars at CARD_DIM_STARS — and it comes
+   * forward again, over CARD_DIM_SECONDS, when the last card is turned. One voice at a time: the card speaks.
+   */
+  let cardK = 0, cardWant = 0;
+  const CARD_DIM_LABELS = 0.3, CARD_DIM_STARS = 0.65, CARD_DIM_SECONDS = 0.8;
   const RECEDE_SECONDS = 1.2;
   const lw = new pc.Vec3();
   const sw = new pc.Vec3();
+  const ar = new pc.Vec3(), au = new pc.Vec3();
 
   /** ⚑ S174 / R4-15 — from the eye, does world point (x, y, z) land on the
    *  machine's silhouette (± margin) in the plane of its glass? Only what stands
@@ -1402,22 +1502,26 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     const upX = cosine * camUp.x - sine * camUp.z;
     const upY = camUp.y;
     const upZ = sine * camUp.x + cosine * camUp.z;
-    const halfHeight = P.labelHeight / 2;
-
     const rootM = corridor ? root.getWorldTransform() : null;
     const rs = root.getLocalScale().x;
     // ⚑ S422 (C-2) — in a headset each label faces the EYE'S PLACE (pitch included, never roll), not the head's turn: the
     //   labels hang above the panels and the project's own documents higher still, and an upright label 50° up was seen
     //   from below at half its height (measured: 6–7 px letters in the mock's view, 0.58°, where it was 1.34° face on). It
     //   does not move with the head's tilt or roll (S282's "it's a bit trippy" stands): only the seat's eye places it.
-    const faceEye = !!app.xr?.active;
+    // ⚑ S446 — and on a screen too. The labels hang overhead now (28–73° up). Turned to the CAMERA's right and up about a fixed
+    //   middle (S101) a label stood off its star whenever it was not in the middle of the view (up to 0.2 m in the 60° stills);
+    //   pinned to its star along the camera's right, the crown's rows crossed one another seen from the front at 60° (measured on
+    //   an upright phone). Facing the seat's eye, level, each label starts at its star from anywhere (`relayLabels`), nothing
+    //   crosses, and the one looked at is square on; off the middle of the view they follow the dome.
+    const faceEye = true;
     if (faceEye) { eyeInv.copy(root.getWorldTransform()).invert(); eyeInv.transformPoint(camera.getPosition(), eyeL); }
     for (let li = 0; li < labels.length; li++) {
       const centerAt = li * 3;
+      let halfWidth = labelHalfW[li];
+      const halfHeight = labelHalfH[li];   // S446: each label its own height (sized for its distance and the look)
       const centerX = labelCenters[centerAt];
       const centerY = labelCenters[centerAt + 1];
       const centerZ = labelCenters[centerAt + 2];
-      let halfWidth = labelWidths[li] / 2;
       let rX = rightX, rY = rightY, rZ = rightZ, uX = upX, uY = upY, uZ = upZ;
       if (faceEye) {
         // n: from the label to the eye; right = up × n (level); up = n × right
@@ -1435,10 +1539,11 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         //   (S174: the sight-line, not a box — see SightCorridor)
         // S377: by the rectangle it covers there, its own size projected with it (quadOnSight)
         rootM.transformPoint(lw.set(centerX, centerY, centerZ), lw);
-        if (quadOnSight(lw.x, lw.y, lw.z, (labelWidths[li] / 2) * rs, halfHeight * rs, 0.03)) { halfWidth = 0; labelFolded[li] = 1; }
+        if (quadOnSight(lw.x, lw.y, lw.z, labelHalfW[li] * rs, halfHeight * rs, 0.03)) { halfWidth = 0; labelFolded[li] = 1; }
       }
 
       labelUp[centerAt] = uX; labelUp[centerAt + 1] = uY; labelUp[centerAt + 2] = uZ;
+      labelRight[centerAt] = rX; labelRight[centerAt + 1] = rY; labelRight[centerAt + 2] = rZ;
       for (let corner = 0; corner < 4; corner++) {
         const horizontal = corner === 0 || corner === 3 ? -halfWidth : halfWidth;
         const vertical = corner < 2 ? halfHeight : -halfHeight;
@@ -1487,7 +1592,8 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   }
 
   function applyFade(): void {
-    const level = fadeLevel * (corridor ? corridor.dim : 1);   // S167: dimmed while the card is read
+    const ck = cardK * cardK * (3 - 2 * cardK);   // S448: the card's dimming, eased
+    const level = fadeLevel * (corridor ? corridor.dim : 1) * (1 - (1 - CARD_DIM_STARS) * ck);   // S167: dimmed while the card is read
     // PERSON tier: soft — opacity never reaches 1, even at full fade. This is
     // the whole visual argument: the apparatus gets to be sharp, the rooms
     // where people are do not, on purpose.
@@ -1505,7 +1611,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     apparatusMat.update();
     // the apparatus's own link web — crisp, traceable
     // S377: and both it and the labels recede while the Restart card is up (the stars stay)
-    const rk = recedeK * recedeK * (3 - 2 * recedeK), keep = 1 - rk;
+    const rk = recedeK * recedeK * (3 - 2 * recedeK), keep = (1 - rk) * (1 - (1 - CARD_DIM_LABELS / CARD_DIM_STARS) * ck);
     linkMat.emissive.set(linkColor.r * level * keep, linkColor.g * level * keep, linkColor.b * level * keep);
     linkMat.opacity = level * P.linkOpacity * keep;
     linkMat.update();
@@ -1587,6 +1693,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
 
   return {
     setFocus(i: number | null, button = false): void { setFocusImpl(visible ? i : null, button); },
+    setCardDim(on: boolean): void { cardWant = on ? 1 : 0; },
     show(yawDeg = 0): void {
       visible = true;
       root.enabled = true;
@@ -1594,10 +1701,12 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       yaw = yawDeg;
       panelsK = 0; panelsWant = 0;
       root.setLocalEulerAngles(0, yaw, 0);
+      applyScale(true);   // S446
       applyOpen();
       updateBillboards();
     },
     showPanels(on: boolean): void { panelsWant = on ? 1 : 0; },
+    openNow(): void { if (!visible) return; openK = 1; applyOpen(); updateBillboards(); },
     get panelsShown(): boolean { return visible && panelsK > 0.5; },
     setPlayerLines(linesByEra: Record<number, string[]>): void { panelRedraw?.(linesByEra); },
     hide(): void {
@@ -1608,6 +1717,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       panelsK = 0; panelsWant = 0;
       corridor = null;
       recedeK = 0;
+      cardK = 0; cardWant = 0;
       applySight();   // S174: every folded star and panel back, for the next Close
       // S175: and every panel back to its room's face
       panelFace.forEach((f, i) => { if (f >= 0) { panelFace[i] = -1; panelShowEra[i] = panelEra[i]; panelLabel[i] = null; showPanel?.(i); } });
@@ -1624,9 +1734,11 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       const recedeTo = corridor?.recede ? 1 : 0;
       const receding = recedeK !== recedeTo;
       if (receding) recedeK = recedeTo > recedeK ? Math.min(1, recedeK + dt / RECEDE_SECONDS) : Math.max(0, recedeK - dt / RECEDE_SECONDS);
+      const carding = cardK !== cardWant;
+      if (carding) cardK = cardWant > cardK ? Math.min(1, cardK + dt / CARD_DIM_SECONDS) : Math.max(0, cardK - dt / CARD_DIM_SECONDS);
       const panelsMoving = panelsK !== panelsWant;
       if (panelsMoving) panelsK = panelsWant > panelsK ? Math.min(1, panelsK + dt / P.fadeSeconds) : Math.max(0, panelsK - dt / P.fadeSeconds);
-      if (fadeLevel < 1 || receding || panelsMoving) {
+      if (fadeLevel < 1 || receding || panelsMoving || carding) {
         fadeLevel = Math.min(1, fadeLevel + dt / P.fadeSeconds);
         applyFade();
       }
@@ -1639,6 +1751,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       driftK += (want - driftK) * Math.min(1, dt / DRIFT_EASE_SECONDS);
       yaw += P.driftDegPerSec * dt * driftK; // the slow drift — alive, not surveilled; still while read (R3-112)
       root.setLocalEulerAngles(0, yaw, 0);
+      applyScale();   // S446: a resized canvas, or a headset session begun or ended
       shieldCrt();
       updateBillboards();
       if (corridor) applySight();
@@ -1708,18 +1821,25 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
       const dd = dx * dx + dy * dy + dz * dz;
       if (dd < 1e-9) return null;
-      const right = camera.right, up = camera.up;
       let best = -1, bestT = Infinity;
       for (let i = 0; i < labels.length; i++) {
         M.transformPoint(sw.set(labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]), sw);
         if (labelFolded[i]) continue;   // folded away (S377: as the billboard pass last folded it)
-        const t = ((sw.x - p0.x) * dx + (sw.y - p0.y) * dy + (sw.z - p0.z) * dz) / dd;
+        // ⚑ S446 — where the ray meets the label's own plane (it faces the seat's eye, level, not the camera), and across and up
+        //   that plane: measured about the nearest point on the ray instead, a label's depth off the ray went unmeasured in its
+        //   own axes, and the ray named a label 70° away from it
+        M.transformVector(ar.set(labelRight[i * 3], labelRight[i * 3 + 1], labelRight[i * 3 + 2]), ar).normalize();
+        M.transformVector(au.set(labelUp[i * 3], labelUp[i * 3 + 1], labelUp[i * 3 + 2]), au).normalize();
+        lh.cross(ar, au);
+        const den = dx * lh.x + dy * lh.y + dz * lh.z;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((sw.x - p0.x) * lh.x + (sw.y - p0.y) * lh.y + (sw.z - p0.z) * lh.z) / den;
         if (t <= 0 || t >= bestT || t > tMax) continue;   // W1-G2: nothing past the glass answers for it
-        const ox = sw.x - (p0.x + dx * t), oy = sw.y - (p0.y + dy * t), oz = sw.z - (p0.z + dz * t);
-        const h = Math.abs(ox * right.x + oy * right.y + oz * right.z);
-        const v = Math.abs(ox * up.x + oy * up.y + oz * up.z);
+        const ox = p0.x + dx * t - sw.x, oy = p0.y + dy * t - sw.y, oz = p0.z + dz * t - sw.z;
+        const h = Math.abs(ox * ar.x + oy * ar.y + oz * ar.z);
+        const v = Math.abs(ox * au.x + oy * au.y + oz * au.z);
         // the quad's own size, plus a little: a label is small, and a press is a press
-        if (h <= (labelWidths[i] / 2) * sc + 0.03 && v <= (P.labelHeight / 2) * sc + 0.03) { best = i; bestT = t; }
+        if (h <= labelHalfW[i] * sc + 0.03 && v <= labelHalfH[i] * sc + 0.03) { best = i; bestT = t; }
       }
       return best >= 0 ? { era: entries[best].era, text: entries[best].text } : null;
     },

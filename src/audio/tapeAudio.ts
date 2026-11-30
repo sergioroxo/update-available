@@ -143,6 +143,12 @@ const REGISTRY: Record<string, string> = {
   // ⚑ S412 (UiB job 33 Part A; T97·H6, his 21 Nov "Yes") — the 2026 company's one voice, Act I (L): Kokoro-82M rendered by
   //   tools/tts/kokoro_lines.py from data/dialog/s4_acts.json (each line's measured `seconds` beside it there)
   'l_a1_hello.mp3': `${AUDIO_BASE}l_a1_hello.mp3`,
+  // ⚑ S447 (UiB job 42 follow-up; his E6 of 30 Nov, "replace") — the same opening by the part of her day her screen woke in (clock26.ts
+  //   `dayPart`): "Good afternoon, Maya.", "Good evening, Maya.", "You're up late, Maya." and the rest of the line word for word; the
+  //   same tool, voice and speed as l_a1_hello (af_heart × 0.95), each `seconds` in s4_acts.json act1.b1.hello.at
+  'l_a1_hello_afternoon.mp3': `${AUDIO_BASE}l_a1_hello_afternoon.mp3`,
+  'l_a1_hello_evening.mp3': `${AUDIO_BASE}l_a1_hello_evening.mp3`,
+  'l_a1_hello_late.mp3': `${AUDIO_BASE}l_a1_hello_late.mp3`,
   'l_a1_soften.mp3': `${AUDIO_BASE}l_a1_soften.mp3`,
   'l_a1_truth.mp3': `${AUDIO_BASE}l_a1_truth.mp3`,
   'l_a1_goodcall.mp3': `${AUDIO_BASE}l_a1_goodcall.mp3`,
@@ -538,6 +544,8 @@ class RoomBed {
   private fadeSeconds = 2.5;
   private muted = false;
   private paused = false;
+  /** ⚑ S448 — held by a film or a track in the site viewer (one sound at a time): paused where it is, never restarted */
+  private held = false;
 
   /** the bed's own quiet level — the floor the whole mix sits on. Deliberately
    *  the hiss bed's number: this is ambient presence, never a voice. */
@@ -609,7 +617,7 @@ class RoomBed {
       incoming.loop = true;
       incoming.muted = this.muted;
       incoming.volume = 0;
-      if (!this.paused) incoming.play().catch(() => { /* autoplay policy or a headless harness */ });
+      if (!this.paused && !this.held) incoming.play().catch(() => { /* autoplay policy or a headless harness */ });
     }
     this.dyingLevel = this.level;
     this.level = name ? (RoomBed.LEVELS[name] ?? RoomBed.LEVEL) : 0;
@@ -662,9 +670,30 @@ class RoomBed {
     for (const el of [this.a, this.b]) {
       if (!el) continue;
       if (paused) el.pause();
+      else if (!this.held) el.play().catch(() => { /* see set() */ });
+    }
+  }
+
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 1; his headset run of 28 Nov at the Close: "If I'm playing a video it should pause the
+   * sound") — ONE SOUND AT A TIME. While a film or a track plays in the site viewer (the Close's sites, the menu's), the bed
+   * (at the Close, its song) is PAUSED, not faded and not stopped: the element keeps its place, and when the film or the
+   * track stops, ends or is paused, the bed plays on from the second it was held at. app.ts asks once a frame.
+   */
+  setHeld(held: boolean): void {
+    if (held === this.held) return;
+    this.held = held;
+    if (this.paused) return;   // the menu's pause holds it already; its resume asks `held` (setGamePaused)
+    for (const el of [this.a, this.b]) {
+      if (!el) continue;
+      if (held) el.pause();
       else el.play().catch(() => { /* see set() */ });
     }
   }
+  /** review: is the bed held, and where is the live one (s)? */
+  get holding(): boolean { return this.held; }
+  get position(): number | null { const el = this.live; return el ? el.currentTime : null; }
+  get sounding(): boolean { const el = this.live; return !!el && !el.paused; }
 
   /**
    * ⚑ S436 (UiB job 41 B15; his 2026 in the headset, 28 Nov: "the audio from the room just appeared" when the menu closed) — A BED THE
@@ -673,7 +702,7 @@ class RoomBed {
    * The next press (a click on the page, Enter VR's own, a trigger or grip in the headset) plays the live bed if it is not playing.
    */
   retry(): void {
-    if (this.paused) return;
+    if (this.paused || this.held) return;
     const el = this.live;
     if (el && el.paused) el.play().catch(() => { /* still no gesture: the next press tries again */ });
   }

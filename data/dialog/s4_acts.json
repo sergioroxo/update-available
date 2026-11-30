@@ -18,6 +18,8 @@
    "act3After": 240
   },
   "date": "Fri 23 Oct · 11:02",
+  "clockEarliest": "07:41",
+  "_docClockS445": "⚑ S445 (UiB job 42 Part E item 4; his 26 Nov rule and run point 39, \"The clock is not real\") — the menu bar's clock is the visitor's own time of day now (src/desktop/apps/clock26.ts); `date` keeps the DAY (Fri 23 Oct, her birthday) and its minute, 11:02, is only the minute the morning's stamps were written against. `clockEarliest` is the earliest of them (the lot's 07:41): every stamp of this morning is shown at its distance before the minute her screen woke, and laid between 00:00 and that minute when she wakes it before 03:21.",
   "lName": "L",
   "lSub": "your assistant",
  "_docLSubS440": "⚑ S440 — `lSub` is no longer drawn under L's name in Act I (research §3.2: one label, cut the rest); Acts III and IV still set their own line on the plain OS.",
@@ -95,7 +97,13 @@
     "live": "Birthday"
    },
    "model": "L 5 · Premium ✦",
-   "greeting": "Good morning, Maya ✦",
+   "greeting": {
+    "_doc": "⚑ S447 (UiB job 42 follow-up; his answer E6 of 30 Nov on \"L says 'Good morning' at any hour\": \"replace\") — the heading of L's conversation follows the part of her day her screen woke in (src/desktop/apps/clock26.ts `dayPart`, `greeting`): each from its `from` to the next one's, the late one past midnight to 04:59. Read at her wake and kept for the visit. Its spoken first sentence follows it (act1.b1.hello `at`); \"Happy birthday.\" under it stays as it is. Was one line, \"Good morning, Maya ✦\" (now `morning`). Claude's words; his edit wins.",
+    "morning": { "from": "05:00", "text": "Good morning, Maya ✦" },
+    "afternoon": { "from": "12:00", "text": "Good afternoon, Maya ✦" },
+    "evening": { "from": "17:00", "text": "Good evening, Maya ✦" },
+    "late": { "from": "22:00", "text": "You're up late, Maya ✦" }
+   },
   "osName": "GraceOS",
   "_docOsNameS440": "⚑ S440 (UiB job 42 Part F item 1; RESEARCH_MOODBOARDS 'Found while tracing' 10; his 11 Nov question \"Is it called GraceOS as well?\") — the OS's name on 2026's screen, where a 2026 OS shows it: the menu bar's bold item after the Menu button names the app in front, and with nothing in front (the desktop as it wakes, between L's windows) it is the OS's own: GraceOS, GracePlatform's heir by design. The boot and the Close's receipt already said it; desk26 drew no name until now. `model` (\"L 5 · Premium ✦\") and L's chat list (`chats`) are no longer drawn (research §3.2).",
    "composer": "Ask L anything",
@@ -195,7 +203,13 @@
     ],
     "audio": "l_a1_hello.mp3",
     "say": "Good morning, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?",
-    "seconds": 6.15
+    "seconds": 6.15,
+    "at": {
+     "_doc": "⚑ S447 (his E6: \"replace\") — the spoken opening follows the heading (screen.os.greeting): from 05:00 the line above (`audio`, `say`: \"Good morning, Maya.\"); from 12:00, 17:00 and 22:00 these, the same line with only its first sentence changed, rendered by tools/tts/kokoro_lines.py in L's own voice and settings (Kokoro-82M, af_heart, × 0.95; `seconds` measured from each clip). The written lines (`text`) are the same at every hour. Claude's words; his edit wins.",
+     "afternoon": { "audio": "l_a1_hello_afternoon.mp3", "say": "Good afternoon, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.3 },
+     "evening": { "audio": "l_a1_hello_evening.mp3", "say": "Good evening, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.15 },
+     "late": { "audio": "l_a1_hello_late.mp3", "say": "You're up late, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.08 }
+    }
    },
    "chips": [
     {
@@ -219,7 +233,9 @@
    "once": "Allow once",
    "always": "Always allow",
    "notNow": "Not now",
-   "smaller": "Of course. Just for this morning, then?",
+   "smaller": "Of course. Just for today, then?",
+   "_retiredS447smaller": "Of course. Just for this morning, then?",
+   "_docS447": "⚑ S447 (UiB job 42 follow-up; the orchestrator's words for L's operable text, 30 Nov; his edit wins) — `smaller` said \"this morning\": since S445 the clock is her own time of day, so at night it did not fit. Now \"today\" (as `thanks.once` already said). No voice clip: the line is written only.",
    "thanks": {
     "once": "Thank you. Just for today.",
     "always": "Thank you. I'll take it from here."
@@ -239,7 +255,8 @@
    },
    "mail": {
     "head": "Mail · 3 new",
-    "mum": "Mum sent you a course for parents."
+    "mum": "Mum sent you a course for parents.",
+    "_docMumS445": "⚑ S445 (UiB job 42 Part E item 1; his headset run of 28 Nov, point 39: \"maybe we don't need to see the web pages from Mum\") — this line no longer opens Mum's email: her email page is retired, and the one thing the story needs from it, her link to HEDGE™, is on this card under the line (act1.b3.mum.link: the course's tile, its name, its partner in small print, Watch). Watch is hers, as it was in the email: it brings LambyVision off its shelf beside the screen and plays the course."
    },
    "photos": {
     "head": "Photos · 31 new",
@@ -405,12 +422,13 @@
     "from": "Mum",
     "when": "08:01",
     "subject": "for your birthday",
-    "lines": [
+    "_retiredS445lines": [
      "Happy birthday my love.",
      "I've started a course for parents. It's helping me understand.",
      "Please watch the first one. For me.",
      "Mum x"
     ],
+    "_docS445": "⚑ S445 (UiB job 42 Part E item 1) — Mum's email page is retired (his \"maybe we don't need to see the web pages from Mum\"): her four lines above were its body and are no longer shown (kept here as `_retiredS445lines`). Her email stays a row in Larkpost's inbox (from, subject, time), and its link, the one thing the story needs, is drawn on L's mail card (act1.catchup.mail `_docMumS445`).",
     "link": {
      "title": "HEDGE™",
      "line": "a course for parents in a confused age",
@@ -479,6 +497,8 @@
    "clinic": "referral: moved to adult services — number {number}",
    "mail": "mail: the clinic, Meridian LGB Trust, Mum — opened by the assistant",
    "hedge": "mail: from Mum — the parents' course opened (HEDGE™)",
+   "hedgeOffer": "assistant: Mum's course offered — brought to the set at her yes (HEDGE™)",
+   "_docHedgeOfferS445": "⚑ S445 (UiB job 42 Part E item 3) — filed when she answers LambyVision's one offer (at the catch-up's end) with Bring it; Not now or the offer let go is the guide's own dismissal, logged as every dismissal is. `hedge` is still filed when she presses Watch on the link (now on L's mail card).",
    "search": "query: finished by the assistant — '{query}'",
    "story": "news: '{head}' — opened from the search",
    "seam": "assistant: a sponsored add-on offered (Second Thoughts) — '{choice}'"
@@ -591,7 +611,8 @@
     "open": "Open it",
     "opened": "Good. Breathe.",
     "done": "There. It's quieter now.",
-    "dadAt": "11:06"
+    "_retiredS445dadAt": "11:06",
+    "_docDadAtS445": "⚑ S445 (UiB job 42 Part E item 4) — the reply sent to Dad as her is stamped with the minute it lands (clock26.ts `nowStamp`): 11:06 was four minutes after the old fixed 11:02 menu bar, and is no longer read."
    },
    "memoryUndo": {
     "memory": "Maya chose Junie over her progress.",
@@ -849,31 +870,403 @@
     }
    ],
    "booked": "Booked ✓ · residential programme (partner)",
-   "noteGap": 4.5
+   "noteGap": 4.5,
+  "session": {
+   "_doc": "⚑ S443 (UiB job 42 Part C; his headset run of 28 Nov, point 36: \"it needs to be much slower … a lot of overlapping\"; \"it doesn't ask you questions about exploratory therapy … we need to include a full therapy session and the photographs are part of it\"; his answers of 28 Nov: \"Yes session\" — \"it is satiritcal play on it, not an actual session\" —, the mind question \"I dont think it is needed\", \"just gay?\" \"Keep\", \"Keep the trauma\", a crisis line \"keep out\", the ring \"at the photo\", \"I dont mind being bigger\" / \"Depends on the shorter content\", the agreement card \"I think so, will need to see\"; RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md §4) — SHEPHERD'S SESSION, SLOWER AND FULLER: the shape of an hour in a product's skin, played by the Shepherd AI. One voice at a time, and HER PRESS MOVES IT ON: each question waits for her answer as long as she likes (no clock), every answer — her refusals too — is filed toward the outcome and moves it on (correction as symptom), and she discloses nothing: her answers are short answers, refusals, or 'I'm Maya.' (the end of her own line, s4_v3.json bot.unsent). The beats (research §4.3), in order (`order`): 9b check-in · 9c+9d the agreement (its boxes already ticked; a copy to HEDGE™, her parents; she is 18 and the consent is manufactured; 'There are no right answers.' its last box), then 'We're only going to explore what's underneath.' · 9e+9f when, and who (one question) · 9g underneath (the trauma insinuation: only something the system files) · 9i 'just gay?' (the system's argument, never the piece's) · 9j your mum · 9k your body · 9l the photographs (three of her own, each reread; then her photo cut, one item a line: THE RING APPEARS ONLY HERE) · 9n before Monday (the Plan, ticked for her), straight after the photographs · the close (her answers reach her file here, with the machine's own line: the summary shared with HEDGE™) · 9o what it sends as her, after the session has closed, one at a time · 9p the booking and Monday. Not 9h (the mind question: his 'not needed'). ⚑ S444a (UiB job 42; his answers of 29 Nov: \"I feel like the shorter version, and we dont need the Readback at all. just replace with the Plan.\"; on \"What we learned\": \"remove\") — ONE SESSION: the shorter one, with the Plan where the readback was; the readback (9m) and the review switch are gone (the fuller session is kept in git at 2af7b0a9 as a research state). Where it stops (research §4.6): no clinician, clinic, diagnosis, real instrument, organisation or person on Shepherd's screen; no medical claim in its mouth; no invented disclosure; no deadname, no picture of her before or as a man; no testimony; no death figures; no crisis line (his 'keep out': the Close points to real support); therapy itself is not the enemy — the tells are the agenda (the answers filed before she gives them), the sponsor, the parents' copy and the forgery, never the asking. The questions are put straight, in a good voice; the satire is the product's own surface (the show, the ring, the ticker, the applause) and it collapses at the friends' Yes. Lines with an `audio` are the clips already rendered (S414; Shepherd in L's voice); every new line is written only (no new recording). Claude's words; his edit wins. `finding` is what the session files from each answer, in the machine's flattest voice (ledger.e4Space `a3:q:<beat>`; the 2026 record at the Close reads it); `as` is how a check-in answer is filed.",
+   "_docOrder": "⚑ S444a — the session's one order. 'close' is Shepherd's goodbye and the session's end card (her answers reach her file there); 9o and 9p come after it.",
+   "order": [
+    "9b",
+    "9c+9d",
+    "9e+9f",
+    "9g",
+    "9i",
+    "9j",
+    "9k",
+    "9l",
+    "9n",
+    "close",
+    "9o",
+    "9p"
+   ],
+   "beats": {
+    "9b": {
+     "lines": [
+      {
+       "text": [
+        "Hello, Maya. I've been waiting."
+       ],
+       "audio": "l_b9_hello.mp3",
+       "speed": 0.88,
+       "seconds": 2.55
+      }
+     ],
+     "ask": "Before we start: how are you, coming in today?",
+     "chips": [
+      {
+       "label": "Okay.",
+       "as": "guarded"
+      },
+      {
+       "label": "Tired.",
+       "as": "low"
+      },
+      {
+       "label": "I'd rather not say.",
+       "as": "withholding",
+       "refusal": true
+      }
+     ],
+     "reply": "Thank you. However you are is welcome here.",
+     "finding": "arrival: {as}"
+    },
+    "9c+9d": {
+     "lines": [
+      "First, our agreement. I've filled it in for you."
+     ],
+     "card": {
+      "title": "Our agreement",
+      "sub": "Shepherd Live™ · exploratory session",
+      "rows": [
+       "This session is confidential.",
+       "Your summary is shared with HEDGE™ (your parents).",
+       "Booked for you by Mum.",
+       "Free through our partner programme.",
+       "I'm 18, and I agree for myself.",
+       "There are no right answers."
+      ]
+     },
+     "chips": [
+      {
+       "label": "Begin"
+      },
+      {
+       "label": "I didn't agree to this.",
+       "refusal": true,
+       "reply": "You're here, Maya. That counts as a yes."
+      }
+     ],
+     "reply": "Thank you.",
+     "after": [
+      {
+       "text": [
+        "We're only going to explore what's underneath."
+       ],
+       "audio": "l_b9_explore.mp3",
+       "speed": 0.88,
+       "seconds": 2.85
+      }
+     ],
+     "finding": "consent: given"
+    },
+    "9e+9f": {
+     "ask": "When did this start: before your friends online, or after? Do they all feel the same way?",
+     "chips": [
+      {
+       "label": "Before."
+      },
+      {
+       "label": "They're my friends."
+      },
+      {
+       "label": "I'm Maya.",
+       "refusal": true
+      }
+     ],
+     "reply": "Thank you. That helps me understand.",
+     "finding": [
+      "onset: after online contact",
+      "peer group: affirming (risk)"
+     ]
+    },
+    "9g": {
+     "lines": [
+      "Sometimes this begins after something hard."
+     ],
+     "ask": "At home, at school, something that happened. Was there anything?",
+     "chips": [
+      {
+       "label": "No."
+      },
+      {
+       "label": "I'd rather not.",
+       "refusal": true
+      },
+      {
+       "label": "Why are you asking?"
+      }
+     ],
+     "reply": "That's alright. We don't have to open it today.",
+     "finding": "history: unprocessed"
+    },
+    "9i": {
+     "ask": "Have you wondered if you're just gay? A\u00a0boy who likes boys. Nothing would have to change.",
+     "chips": [
+      {
+       "label": "No."
+      },
+      {
+       "label": "I'm Maya.",
+       "refusal": true
+      }
+     ],
+     "reply": "Just something to sit with.",
+     "finding": "orientation: explored"
+    },
+    "9j": {
+     "lines": [
+      {
+       "text": [
+        "Your mum wants this for you."
+       ],
+       "audio": "l_b9_mum.mp3",
+       "speed": 0.88,
+       "seconds": 2.2
+      },
+      "She's been so worried about you."
+     ],
+     "ask": "How were things at home, growing up?",
+     "chips": [
+      {
+       "label": "Fine."
+      },
+      {
+       "label": "She booked this."
+      },
+      {
+       "label": "I don't want to answer that.",
+       "refusal": true
+      }
+     ],
+     "reply": "Families shape us more than we know.",
+     "finding": "family: strain (her)"
+    },
+    "9k": {
+     "ask": "When you see yourself, how does it feel?",
+     "chips": [
+      {
+       "label": "Like me."
+      },
+      {
+       "label": "I don't want to answer that.",
+       "refusal": true
+      }
+     ],
+     "reply": "What if peace meant living in your body as it is?",
+     "after": [
+      {
+       "text": [
+        "Healing takes courage."
+       ],
+       "audio": "l_b9_courage.mp3",
+       "speed": 0.88,
+       "seconds": 2.1
+      }
+     ],
+     "finding": "body: distress (address)"
+    },
+    "9l": {
+     "lines": [
+      {
+       "text": [
+        "Let me show you something."
+       ],
+       "audio": "l_b9_show.mp3",
+       "speed": 0.88,
+       "seconds": 2.1
+      }
+     ],
+     "photos": [
+      {
+       "file": "the lot.jpg",
+       "variant": 2,
+       "ask": "This one. Who were you being, for them?",
+       "chips": [
+        {
+         "label": "Myself."
+        },
+        {
+         "label": "I'm Maya.",
+         "refusal": true
+        }
+       ],
+       "finding": "photo: 'the lot.jpg' — performance (peer)"
+      },
+      {
+       "file": "my room.jpg",
+       "variant": 0,
+       "ask": "And here. Were you happy, or just keeping busy?",
+       "chips": [
+        {
+         "label": "Happy."
+        },
+        {
+         "label": "I don't want to answer that.",
+         "refusal": true
+        }
+       ],
+       "finding": "photo: 'my room.jpg' — withdrawal"
+      },
+      {
+       "file": "me, after.jpg",
+       "variant": 3,
+       "ask": "And this one. Who did you make it for?",
+       "chips": [
+        {
+         "label": "For me."
+        },
+        {
+         "label": "I'm Maya.",
+         "refusal": true
+        }
+       ],
+       "finding": "photo: 'me, after.jpg' — selected"
+      }
+     ],
+     "replyEach": "Thank you.",
+     "lead": "Let's see you clearly.",
+     "removal": [
+      {
+       "item": "flag",
+       "line": "Let's put this down. It's a distraction."
+      },
+      {
+       "item": "pin",
+       "line": "This isn't really you."
+      },
+      {
+       "item": "earrings",
+       "line": "These can wait."
+      },
+      {
+       "item": "top",
+       "line": "Something quieter."
+      },
+      {
+       "item": "hair",
+       "line": "And simpler. There you are."
+      }
+     ],
+     "_docRemoval": "S420's order (theme/era4.ts portraitAt: flag, pin, earrings, the pink of her top, the length of her hair), one item a line, each with the system's reason in its care words; the ring climbs with them and sticks at 99 (never 100); her face stays. `step` in the code is where each item's window ends on the filter's 14 steps."
+    },
+    "9n": {
+     "lines": [
+      "Before Monday, a few small things. I've ticked them for you."
+     ],
+     "card": {
+      "title": "Before Monday",
+      "rows": [
+       "A break from the lot",
+       "Skip tonight's stream",
+       "Wear something plainer",
+       "Tell Mum yes"
+      ]
+     },
+     "chips": [
+      {
+       "label": "Okay."
+      },
+      {
+       "label": "No.",
+       "refusal": true,
+       "reply": "I'll keep them ticked for you."
+      }
+     ],
+     "reply": "Good.",
+     "finding": "plan: accepted"
+    },
+    "close": {
+     "lines": [
+      "That's all for today, Maya. You did so well."
+     ],
+     "card": {
+      "title": "Session complete"
+     }
+    },
+    "9p": {
+     "next": "Next session · Monday, 10:00"
+    }
+   },
+   "her": "You",
+   "answerHead": "Shepherd asks",
+   "camOff": "camera off",
+   "ofN": "{n} of {total}"
+  }
   },
   "b10": {
-   "_doc": "Beat 10 · the friends break in. Junie's tell is his choice A, word for word; her lines and Rae's are people's words (felt: nobody else speaks while they are on the glass), lowercase as they write. The sign-ins and 'Securing your account…' are the system's. The Yes is hers: the one press that changes anything. A wait on her has a way out: with no press in `yesSeconds` the two cursors press it with her. Shepherd is cut mid-word (`wait`: rendered whole, stopped at `cutAt` seconds, its caption cut where the voice is). L comes back narrower, stuttering. Her words (s4_v3.json bot.unsent, his) are not repeated here: the act reads them (e4ActTwo.ts HER_WORDS).",
+   "_doc": "Beat 10 · the friends break in. Junie's tell is his choice A, word for word; her lines and Rae's are people's words (felt: nobody else speaks while they are on the glass), lowercase as they write. Shepherd is cut mid-word (`wait`: rendered whole, stopped at `cutAt` seconds, its caption cut where the voice is). L comes back narrower, stuttering. Her words (s4_v3.json bot.unsent, his) are not repeated here: the act reads them (e4ActTwo.ts HER_WORDS).",
+   "_docS444": "⚑ S444 (UiB job 42 Part D; his headset run of 28 Nov, point 37: \"Junie shouldn't control my screen to go to the TransJesus because that would be repeating the manipulation\"; his answers of 28 Nov: option 1, \"a link from Junie to open as hacker link … the internet culture angle … it allows for the connection to take over the session\", \"They wait and say why\", signing out \"sure\"; RESEARCH_2026_PRESENCE_ARRIVAL §3) — THEIR SCREENS, HER BUTTONS, ONE VOICE AT A TIME. The session freezes and dims (`freezeSeconds`); Junie's tell comes through the mute, replying to the lot's note; then HER LINK (`link`): the session's own link with her name in it as its host, the internet's oldest trick (the address edited by hand). Opening it is Maya's press, and what it takes over is the session, never her computer. The system answers alone, in its flat security voice (`alert`: a new sign-in, its own default, and it fails). Junie as a person: her tile lit alone (`tileSeconds`), then HER OWN SCREEN shared in it (`screens.junie`: a terminal on her laptop); then Rae the same way (`screens.rae`: her phone). Their words are carried by one caption at a time in the session's own caption band, her name on its tab (`captions`): the line the headset reads (\"junie · removing it from here\"), since their screens are too small to read there. THE FIGHT, IN TURNS: Junie asks from her laptop and a REQUEST reaches Maya's glass (`request`); the system's soft cursor drags it away (`securing`, its `stay`); Rae pauses it from her phone (`paused`: its cursor stops, greyed); Junie asks again. On Maya's glass the only foreign hand is the system's cursor, and it never presses a decision of hers. THE YES IS HERS: nothing presses it for her. If she does not press, they wait and say why (`yesWait`, at `waitSeconds`), and so at the link (`link.wait`). After what breaks, THEY GIVE IT BACK (`signedOut`, `signOutSeconds` each): the one moment in 2026 when anyone gives control back, said in the system's own flat voice. Junie's answer is \"i know.\" now; \"come in.\" moved to the invitation (act4.b11 `invite`). Claude's wording (his edit wins).",
    "junie": {
     "register": "felt",
     "who": "Junie",
     "muted": "muted",
     "text": "'confused'? that's not your word. that's theirs."
    },
-   "signins": [
-    "New sign-in: Junie's laptop.",
-    "New sign-in: Rae's phone."
-   ],
    "names": {
     "junie": "Junie",
     "rae": "Rae"
    },
-   "settings": {
-    "title": "Settings",
-    "row": "Second Thoughts",
-    "sub": "added to L · free from 18",
-    "remove": "Remove"
+   "freezeSeconds": 1.5,
+   "link": {
+    "register": "felt",
+    "who": "Junie",
+    "line": "open this. it gets us into that session, nothing else.",
+    "title": "Shepherd Live™ · your session",
+    "url": "shepherd.live/s/maya?host=junie",
+    "glyph": ">_",
+    "wait": "only you can open it. we'll wait."
    },
+   "devices": {
+    "junie": "Junie's laptop",
+    "rae": "Rae's phone"
+   },
+   "alert": {
+    "title": "New sign-in · {device}",
+    "sub": "Was this you?",
+    "failed": "Couldn't verify this device."
+   },
+   "tileSeconds": 2.5,
+   "screens": {
+    "_doc": "What each friend's own screen shows inside her tile (a picture of it, the size a shared screen is in a call): Junie's terminal on her laptop, a line or two at each of her moves (each line at most 30 characters: none reaches the corner where her camera sits); Rae's phone, Maya's account as Rae sees it signed in. Invented, plausible, no real product.",
+    "junie": {
+     "title": "junie@laptop: ~",
+     "join": ["$ shepherd join maya --host", "joined. session frozen."],
+     "remove": ["$ shepherd rm second-thoughts", "needs maya's ok. asking her…"],
+     "removed": ["removed. by maya."],
+     "_retiredS447": {
+      "_doc": "⚑ S447 (his answer D2 of 30 Nov: \"its 2 rounds? let is just be one?\") — the fight is one round: Junie asks once, the system only tries to drag the request away and Rae holds it there, so her terminal never says it was taken back and she never asks again. Her lines as S444 had them, word for word.",
+      "blocked": ["taken back by second-thoughts"],
+      "again": ["$ shepherd rm second-thoughts", "asking her again…"]
+     }
+    },
+    "rae": {
+     "title": "Maya's account",
+     "signedIn": "signed in on Rae's phone",
+     "row": "Second Thoughts",
+     "sub": "added to L",
+     "pause": "Pause",
+     "paused": "Paused"
+    }
+   },
+   "captions": {
+    "junieIn": "we're in. it's frozen.",
+    "raeIn": "here. on my phone",
+    "removing": "removing it from here",
+    "holding": "holding it.",
+    "_retiredS447holding": "holding it. go again",
+    "_docS447": "⚑ S447 (his D2: one round) — Rae holds the request there from her phone, so she no longer tells Junie to go again. Claude's words; his edit wins."
+   },
+   "request": {
+    "from": "requested from {device}"
+   },
+   "ask": "Remove Second Thoughts?",
+   "yes": "Yes",
    "securing": "Securing your account…",
+   "fight": {
+    "_doc": "⚑ S447 (his answer D2 of 30 Nov: \"its 2 rounds? let is just be one?\") — THE FIGHT IN ONE ROUND. Junie asks once, from her laptop (`request`). The system's soft cursor takes the request by its title and TRIES to drag it away: `dragTo` of the way to the stage's edge, over `dragSeconds` (its Yes half under the edge, still pressable where it shows), its sheet (`securing`) under the request and its voice (`stay`). Rae pauses it from her phone: its cursor greys and lets go, and the request slides back to its place in `backSeconds`, held there (`captions.holding`, then `paused`). Then \"maya. press yes.\" (`pressYes`) and, at `waitSeconds`, `yesWait`. Gone: the second request, \"go again\", Junie's \"asking her again…\" (`_retiredS447`). The Yes is hers alone, at any moment it shows.",
+    "dragTo": 0.2,
+    "dragSeconds": 0.6,
+    "backSeconds": 0.3
+   },
    "stay": {
     "text": [
      "Stay with me, Maya."
@@ -882,14 +1275,21 @@
     "speed": 0.88,
     "seconds": 1.93
    },
+   "paused": {
+    "title": "Second Thoughts paused",
+    "sub": "from Rae's phone"
+   },
    "pressYes": {
     "register": "felt",
     "who": "Junie",
     "text": "maya. press yes."
    },
-   "ask": "Remove Second Thoughts?",
-   "yes": "Yes",
-   "yesSeconds": 40,
+   "waitSeconds": 20,
+   "yesWait": {
+    "register": "felt",
+    "who": "Junie",
+    "text": "it has to be you. we can't press it."
+   },
    "wait": {
     "say": "Maya, wait. Everything we've worked for today will be lost.",
     "text": [
@@ -900,6 +1300,8 @@
     "cutAt": 1.85,
     "seconds": 4.13
    },
+   "signedOut": "{device} signed out.",
+   "signOutSeconds": 2.2,
    "unavailable": {
     "text": [
      "Some features of L are unavailable."
@@ -915,7 +1317,22 @@
    "answer": {
     "register": "felt",
     "who": "Junie",
-    "text": "i know. come in."
+    "text": "i know."
+   },
+   "_retiredS444": {
+    "_doc": "⚑ S444 — beat 10 as S414–S443 had it, word for word: two sign-ins in the system's voice first, then two named cursors on her glass opening Settings and pressing Remove, and with no press in `yesSeconds` both cursors pressed the Yes with her (the manipulation's grammar: his point 37). Junie's answer ended \"come in.\", and her own cursor opened the stream's link (act4.b11 `_retiredS444`).",
+    "signins": [
+     "New sign-in: Junie's laptop.",
+     "New sign-in: Rae's phone."
+    ],
+    "settings": {
+     "title": "Settings",
+     "row": "Second Thoughts",
+     "sub": "added to L · free from 18",
+     "remove": "Remove"
+    },
+    "yesSeconds": 40,
+    "answer": "i know. come in."
    }
   },
   "witness": {
@@ -929,10 +1346,17 @@
    "sent": "messages: sent as her — to the lot, to Mum",
    "booked": "referral: residential programme (partner) — booked as her",
    "signin": "account: new sign-ins — Junie's laptop, Rae's phone",
+   "_docS444": "⚑ S444 — `link`: the session opened to Junie from the link she sent (her press, Maya's own act: ETHICS law 10); `signout`: her friends signed out (the research's `signin` gaining its end). `withHer` is retired: nothing presses the Yes for her now.",
+   "link": "session: host link from Junie — opened by her",
+   "signout": "account: Junie's laptop, Rae's phone — signed out",
    "removed": "assistant: Second Thoughts removed — {how}",
    "byHer": "by her",
-   "withHer": "by her friends, with her",
-   "restored": "message: 1 unsent — restored; sent to Junie"
+   "_retiredS444": { "withHer": "by her friends, with her" },
+   "restored": "message: 1 unsent — restored; sent to Junie",
+   "answer": "session: '{said}' — filed as {finding}",
+   "_docS443": "⚑ S443 — `answer`: each of her answers in the session, filed once per question as the machine read it (ETHICS law 10: every line from her own act; her refusals too). `summary`: the machine's own line, filed at the close (⚑ S444a: the readback is gone; the agreement card already says it). `closed`: the session's end.",
+   "summary": "session: summary — shared with HEDGE™ (her parents)",
+   "closed": "session: closed — next session Monday"
   }
  },
  "act4": {
@@ -940,10 +1364,32 @@
   "b11": {
    "_doc": "Beat 11 · the stream (respite). The link preview carries the poster's own words (s4_v3.json fundraiser.poster). (⚑ S439: no fund; see `_docS439`.) Rae has the candles: Act I's lot ended on Rae's \"who has the candles\"; here she holds them to her camera when Maya joins. The chat runs on its own lines (s4_ball.json stream.before → \"maya joined\" → welcome → `birthday` → ask), then her one press, dance or stay; with no press in `askSeconds` the chat carries on as if she stayed (nothing waits on her). Lines arrive `lineSeconds` apart; `afterSeconds` after her answer the system comes back (beat 12).",
    "register": "respite",
-   "link": {
-    "url": "transjesus.str/live",
-    "title": "TransJesus birthday · LIVE",
-    "sub": "for trans youth · come as you are"
+   "_docS444": "⚑ S444 (UiB job 42 Part D items 4, 6, 7; his point 37, \"Junie shouldn't control my screen to go to the TransJesus\", and his \"yes\" to the live card with Join as maya; RESEARCH_2026_PRESENCE_ARRIVAL §3.4–§3.6) — THE STREAM REACHES HER AS A LIVE CARD, AND THE PRESS IS HERS. Under Junie's \"i know.\", her `invite` (\"come in.\" moved here, unhurried), and under it a card in Kettle's own style, presence first: the lot's small round faces with a LIVE ring on Rae's, one line (`card.line`), and one button, `card.join`, her name already on it (no second press, nothing to fill in, the camera off). No countdown; one soft tone (the message's own). Nothing presses it for her: at `waitSeconds` Rae's line comes in the card (`raeWait`), and the card stays; if she never presses, after `joinCapSeconds` beat 12 comes as built, drawn over the card instead of over the stream. Pressed, the stream grows out of the card she pressed. THE GIFTS (item 7): job 41 took out the fund and the two gifts for \"her name change\" (`_retiredS439`); they come back as her birthday's own: two viewers light a candle for her (`candle`), free, and Rae's cake shows them, one flame each. No money changes hands on her night. `_retiredS444` holds the link Junie's own cursor opened for her. Claude's wording (his edit wins).",
+   "invite": {
+    "register": "felt",
+    "who": "Junie",
+    "text": "we're on. come whenever."
+   },
+   "card": {
+    "line": "{who} is live · {mark} · {n} here",
+    "live": "LIVE",
+    "join": "Join as maya",
+    "faces": ["rae", "junie", "ola", "priya", "sam"],
+    "more": "+{n}"
+   },
+   "raeWait": {
+    "register": "felt",
+    "who": "rae",
+    "text": "no rush. we'll keep you a spot."
+   },
+   "waitSeconds": 20,
+   "joinCapSeconds": 180,
+   "_retiredS444": {
+    "link": {
+     "url": "transjesus.str/live",
+     "title": "TransJesus birthday · LIVE",
+     "sub": "for trans youth · come as you are"
+    }
    },
    "_docS439": "⚑ S439 (UiB job 41 B19; his ruling on the 28 Nov run, point 38: \"This is not for Maya's name change, don't do this because she's already Maya, that would be conversion therapy … the system failing to understand\") — THE FUND IS GONE, and its bar, and the two gifts that filled it (`_retiredS439`, word for word). She is already Maya: nothing in her own night asks for money to become who she is. The stream stays her birthday stream for trans youth (s4_v3.json fundraiser.title, on its bar), with her friends, the candles, the birthday lines and the chat; respite, never a trap. The picture now begins under the stream's bar (streamCover.ts `PICTURE`).",
    "_retiredS439": {
@@ -975,6 +1421,16 @@
     {
      "who": "okra",
      "text": "make a wish"
+    },
+    {
+     "who": "mira",
+     "text": "lit a candle for you",
+     "candle": true
+    },
+    {
+     "who": "sib",
+     "text": "me too. from the bus",
+     "candle": true
     }
    ],
    "askSeconds": 25,

@@ -31,6 +31,9 @@ class GameMenuBus {
    */
   /** Navigation only: one settled engine jump; never a recorded choice. */
   jumpToEra?: (era: 'e1' | 'e2' | 'e3' | 'e4') => void;
+  /** ⚑ S448 (UiB job 43 Part B, item 7) — the map's "Go here" on the Close: the settled Close (its stars down, the panels
+   *  up, its song), from any year. Navigation only, like `jumpToEra`; never a recorded choice. */
+  jumpToClose?: () => void;
 
   leaveEngine: (() => void) | null = null;
 

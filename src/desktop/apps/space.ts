@@ -335,6 +335,9 @@ export class E4Shell {
   }
   /** ⚑ S414 — Act III's session is on this glass (Join in VR) */
   private get sessionOnGlass(): boolean { return this.worn && this.browser.acts.shepherd.onGlass; }
+  /** ⚑ S447 (his answer D3 of 30 Nov) — her friends' layer is on the session's glass, drawn for the headset (shepherd.ts `big`): the
+   *  room lets the glass float larger (era3Devices `WORN_GROW`) */
+  get glassGrown(): boolean { return this.sessionOnGlass && this.browser.acts.shepherd.big; }
   /** ⚑ S414 — the acts own the device until their last line (no old studio starts under them) */
   private get actsRunning(): boolean { return this.browser.storyStep === 'acts' && !this.browser.acts.done; }
   /** ⚑ S414 — the session's controls on the glass (the Yes), in the glass's own coordinates (512 × 384), for the walker and

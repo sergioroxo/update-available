@@ -99,7 +99,7 @@ export function mountSiteViewerXr(app: pc.Application, head: pc.Entity, opts: {
     const fv = core.filmView();
     const st = fv ? viewerFilm.state(fv.file) : 'idle';
     if (!fv || st === 'idle' || !fctx) { if (filmPlane.enabled) filmPlane.enabled = false; filmKey = ''; return; }
-    const key = `${fv.x}|${fv.y}|${fv.w}|${fv.h}|${st}`;
+    const key = `${fv.x}|${fv.y}|${fv.w}|${fv.h}|${st}|${core.hover}`;   // S448: the bar under the picture lights its button
     const serial = viewerFilm.serial();
     if (key !== filmKey) {
       filmPlane.setLocalPosition((fv.x + fv.w / 2) / LW - 0.5, 0.002, (fv.y + fv.h / 2) / LH - 0.5);

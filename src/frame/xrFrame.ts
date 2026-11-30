@@ -232,7 +232,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   const drawCard = (c: { text: string; by?: string; foot?: string }): void => {
     const g = cardCtx;
     g.clearRect(0, 0, CARD_CW, CARD_CH);
-    g.fillStyle = FRAME.glass; g.fillRect(0, 0, CARD_CW, CARD_CH);
+    g.fillStyle = FRAME.card; g.fillRect(0, 0, CARD_CW, CARD_CH);   // S446b: opaque (no star or label shows through a card)
     g.strokeStyle = FRAME_EDGE; g.lineWidth = 3; g.strokeRect(1.5, 1.5, CARD_CW - 3, CARD_CH - 3);
     g.textBaseline = 'alphabetic'; g.textAlign = 'left';
     const wrap = (text: string, font: string, maxW: number): string[] => {
@@ -266,6 +266,38 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   let cardKey: string | null = null;
   /** ⚑ S422 — the cards' plate has been hung for this run of cards (it stays there until the last one goes) */
   let cardHung = false;
+  /**
+   * ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 28, reading the first card: "this should appear right in front of
+   * me or follow me … now I have to look to the left") — THE CARD FOLLOWS, in Lamby's call card's grammar (teachingTv.ts, S394:
+   * `call.followDeg` 30, `call.follow` 0.5 s). It is still hung once, where the eyes are, and a press never re-hangs it (S422, C-6:
+   * "it jumps the message to the other side"); but once the head has turned more than CARD_FOLLOW_DEG away from it (its yaw only:
+   * looking up at the stars does not move it), it glides back in front of the eyes, level, at its own distance. Never a fade.
+   */
+  const CARD_FOLLOW_DEG = 30, CARD_FOLLOW_S = 0.5;
+  let cardYaw = 0, cardClock = 0;
+  let cardGlide: { from: number; to: number; k: number } | null = null;
+  const headYaw = (): number | null => { const f = head.forward; return Math.hypot(f.x, f.z) < 1e-3 ? null : Math.atan2(-f.x, -f.z) * 180 / Math.PI; };
+  const wrapDeg = (a: number): number => ((a % 360) + 540) % 360 - 180;
+  const hangCardAt = (yaw: number): void => {
+    const p = head.getPosition(), r = yaw * Math.PI / 180;
+    cardPlane.setPosition(new pc.Vec3(p.x - Math.sin(r) * CARD_DIST, p.y - CARD_DROP, p.z - Math.cos(r) * CARD_DIST));
+    cardPlane.setEulerAngles(90, yaw, 0);
+  };
+  const followCard = (): void => {
+    const now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - cardClock) / 1000));
+    cardClock = now;
+    if (!cardPlane.enabled || !cardHung) { cardGlide = null; return; }
+    const hy = headYaw();
+    if (cardGlide) {
+      cardGlide.k = Math.min(1, cardGlide.k + dt / CARD_FOLLOW_S);
+      const e = cardGlide.k * cardGlide.k * (3 - 2 * cardGlide.k);
+      cardYaw = cardGlide.from + wrapDeg(cardGlide.to - cardGlide.from) * e;
+      hangCardAt(cardYaw);
+      if (cardGlide.k >= 1) cardGlide = null;
+      return;
+    }
+    if (hy !== null && Math.abs(wrapDeg(hy - cardYaw)) > CARD_FOLLOW_DEG) cardGlide = { from: cardYaw, to: hy, k: 0 };
+  };
 
   // ── S345 / T29 — the pointer's name tag ──
   const tagCanvas = document.createElement('canvas');
@@ -326,7 +358,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   app.root.addChild(gripPlane);
 
   let view: View = 'main';
-  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4'; label: string } | null = null;
+  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4' | 'close'; label: string } | null = null;
   let hits: Hit[] = [];
   let cursor: { x: number; y: number } | null = null;
   let hover: string | null = null;
@@ -444,7 +476,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
           let cy = y + 16;
           // ⚑ S271 (his 31 Oct: "we need to know if there's a way to jump… on the headset") — the browser map's
           //   "Go here", here too: a button at the head of each year's column, then the same confirm
-          if (era.id !== 'close' && gameMenuBus.jumpToEra) {
+          if (era.id === 'close' ? !!gameMenuBus.jumpToClose && !era.here : !!gameMenuBus.jumpToEra) {   // S448: the Close too
             const id = `go-${era.id}`, on = hover === id, bh = 40;
             ctx.fillStyle = DIALOG.panel; ctx.fillRect(x, cy, colW, bh); bevel(ctx, x, cy, colW, bh, on);
             uiFont(18, true); ctx.fillStyle = DIALOG.ink; ctx.fillText(copy.goHere, x + 12 + (on ? 1 : 0), cy + 10 + (on ? 1 : 0));
@@ -555,10 +587,10 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   const act = (id: string): void => {
     if (id.startsWith('go-')) {
       const era = gameMenuBus.mapSource?.().eras.find((e) => `go-${e.id}` === id);
-      if (era && era.id !== 'close') { jumpTarget = { era: era.id, label: era.label }; view = 'jumpConfirm'; dirty = true; }
+      if (era && (era.id !== 'close' || !!gameMenuBus.jumpToClose)) { jumpTarget = { era: era.id, label: era.label }; view = 'jumpConfirm'; dirty = true; }
       return;
     }
-    if (id === 'jump-yes') { const t = jumpTarget; jumpTarget = null; view = 'main'; if (t) gameMenuBus.jumpToEra?.(t.era); return; }
+    if (id === 'jump-yes') { const t = jumpTarget; jumpTarget = null; view = 'main'; if (t?.era === 'close') gameMenuBus.jumpToClose?.(); else if (t) gameMenuBus.jumpToEra?.(t.era); return; }
     switch (id) {
       case 'recentre': opts.onRecentre(); gameMenuBus.close(); return;
       case 'desk': gameMenuBus.close(); opts.onDesk?.(); return;
@@ -650,7 +682,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       //   other side") — the FIRST card hangs where the eyes are; every card after it is drawn on the same plate, where it is.
       //   Until S422 each card was hung again wherever the head pointed at the press, so a press made while looking at the
       //   stars threw the next card to that side. (The plate is on the frame's layer, over the sky: no star draws on it.)
-      if (!cardHung) { hang(cardPlane, CARD_DIST, CARD_DROP); cardHung = true; }
+      if (!cardHung) { hang(cardPlane, CARD_DIST, CARD_DROP); cardHung = true; cardYaw = headYaw() ?? cardPlane.getEulerAngles().y; cardGlide = null; }
       cardPlane.enabled = true;
     },
     setHint(text: string | null): void {
@@ -693,6 +725,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     },
     debugHit(ray: Ray): { x: number; y: number } | null { return planeHit(plane, ray, PLANE_W, PLANE_H, W, H); },
     tick(ray: Ray | null, wrist?: { at: pc.Vec3; palm: pc.Vec3 | null } | null): void {
+      followCard();   // S446
       if (!open) {
         // the tab: shown while immersive and closed; re-hung when the head has turned away from it
         const immersive = !!app.xr?.active;

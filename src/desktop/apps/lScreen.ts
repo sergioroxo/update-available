@@ -53,6 +53,7 @@ import { Desk26, drawWallpaper, drawMenuBar, drawDock, drawWindow, drawNote, aiW
   edgeRR, fit26, look26, glow, dockRect, appTile, TITLE_H, WIN_RADIUS, APPS26, type App26, type Tile26, type DockApp, type MenuBar26, type SeamApi } from './desk26';
 import { BRAND, WASH, breathMark, calmRing, softCursor, edgeGlow } from './brands26';
 import { drawLamby26, type Lamby26State } from './lambyAvatar26';
+import { dateLine, greeting } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
@@ -113,13 +114,18 @@ export interface LCard {
   head: string;
   /** the permission's line, the end card's line */
   line?: string;
-  lines?: { text: string; open?: string; soft?: string }[];
+  /** ⚑ S445 (Part E item 1) — `link`: a link card under the line (its height, and how it draws at x, y, w — hovered or not); the
+   *  whole card is the press `id` (Mum's course on the mail card: e4ActOne.ts `hedgeLink`) */
+  lines?: { text: string; open?: string; soft?: string; link?: CardLink }[];
   buttons?: { id: string; label: string }[];
   next?: boolean;
   back?: boolean;
   /** "2 of 4" */
   count?: string;
 }
+/** ⚑ S445 — a link card under a line of L's card: its press, its height, its drawing (returns the whole card and its button) */
+export interface CardLink { id: string; height: (ctx: CanvasRenderingContext2D, w: number) => number;
+  draw: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, on: boolean) => { hit: Rect; press: Rect } }
 /** ⚑ S440 (Part A item 2) — the guide's balloon, drawn in L's conversation: its words, its answers (lambyGuideDraw `guideButtons`) */
 export interface GuideCard { text: string; buttons: [string, string][] }
 
@@ -131,7 +137,7 @@ const S = (ACTS as unknown as { screen: { aiWidth: Record<string, number>; date:
 /** ⚑ S417 — the desktop's own words (s4_acts.json screen.os) */
 interface OsWords { menus: string[]; status: string; apps: Record<App26, string>; why: Record<string, string>;
   chats: { newChat: string; today: string; yesterday: string; todayList: string[]; yesterdayList: string[]; live: string };
-  model: string; greeting: string; composer: string; menu: { apps: string; whatToDo: string }; osName: string;
+  model: string; greeting: Record<string, { from: string; text: string }>; composer: string; menu: { apps: string; whatToDo: string }; osName: string;
   notes: { sorted: { title: string; text: string }; seconds: number } }
 /** ⚑ S440 — L at the side (s4_acts.json screen.l) */
 interface LWords { status: Record<Lamby26State, string>; second: string; help: string; close: string; next: string; back: string }
@@ -193,16 +199,11 @@ const PLAIN_AI: AiLook = { ...L_AI };
 /** ⚑ S441 (UiB job 42 Part B item 1) — SECOND THOUGHTS' WINDOW IS L'S WINDOW: the OS's light look (its pale wash is on its title
  *  band, its cards and its marks); no alarm red (her unsent line is in the window's grey) */
 const ST_AI: AiLook = { ...L_AI, alarm: OS26.winInk2 };
-/** S418's dark-and-yellow window, kept for Shepherd Live™'s skin only (Act III is Part C's; Second Thoughts no longer wears it) */
-const SH_AI: AiLook = {
-  ground: OS26.stPanel, ink: OS26.stText, ink2: OS26.stDim, title: OS26.stInk, title2: OS26.stPanel2, titleMark: OS26.stInk, titleMarkInk: PLACE.sunHi,
-  mark: PLACE.sunHi, markInk: OS26.stInk,
-  primary: PLACE.sunHi, primaryInk: OS26.stInk, primaryHi: null, quiet: OS26.stPanel2, quietInk: OS26.stText, quietEdge: PLACE.sunHi,
-  dots: PLACE.sunHi, memInk: PLACE.sunHi, memBox: OS26.stPanel2, memEdge: PLACE.sunHi, memKey: OS26.stDim, memVal: OS26.stText, alarm: OS26.stAlarm,
-  booked: PLACE.sunHi, bookedInk: OS26.stInk, voice: OS26.stPanel2, voiceOn: OS26.stPanel2, voiceInk: PLACE.sunHi, voiceEdge: PLACE.sunHi, lock: OS26.stDim,
-  chip: PLACE.sunHi, chipInk: OS26.stInk, chipEdge: PLACE.sunHi, spark: false, send: PLACE.sunHi, sendInk: OS26.stInk
-};
-const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: SH_AI };
+/** ⚑ S444 (UiB job 42 Part D) — SH_AI, S418's dark-and-yellow window kept for Shepherd Live™'s skin, is RETIRED: under that skin
+ *  the session always covers L's window (`full`: the session on the monitor, or its still card while it is on the headset's glass),
+ *  so it was never drawn (its words: git f7c69104). Should the window ever show under Shepherd's skin, it is L's own light one, as
+ *  Part B made Second Thoughts' — one piece, no garish yellow. */
+const AI_LOOKS: Record<Desk26['skin'], AiLook> = { l: L_AI, plain: PLAIN_AI, secondThoughts: ST_AI, shepherd: L_AI };
 /** ⚑ S441 — the fill of Next steps this many times a second (each step re-sends the monitor: half the animation clock) */
 export const FILL_HZ = 4;
 /** the padlock's ink on the locked ✦ (dark on a pale window, dim on Second Thoughts' dark one) */
@@ -309,7 +310,11 @@ export class LScreen {
   full: ((ctx: CanvasRenderingContext2D, r: Rect, push: (h: Hit) => void) => boolean) | null = null;
   cover: ((ctx: CanvasRenderingContext2D, W: number, H: number, push: (h: Hit) => void) => boolean) | null = null;
   onPress: ((id: string) => void) | null = null;
-  date = S.date;
+  /** ⚑ S445 (UiB job 42 Part E item 4) — the menu bar's day and time: the day stays Fri 23 Oct, the time is her own time of day
+   *  (clock26.ts), read once a second and redrawn when the minute turns (`update`) */
+  get date(): string { return dateLine(); }
+  private clockShown = '';
+  private clockSec = 0;
 
   // ── the layout ─────────────────────────────────────────────────────────────
   get aiWidth(): number { return this.aiW; }
@@ -469,6 +474,10 @@ export class LScreen {
 
   // ── the clock ──────────────────────────────────────────────────────────────
   update(dt: number): void {
+    // ⚑ S445 — the device's clock read once a second; the menu bar redrawn only when its minute turns (one upload a minute)
+    const secWas = Math.floor(this.clockSec);
+    this.clockSec += dt;
+    if (Math.floor(this.clockSec) !== secWas || !this.clockShown) { const d = dateLine(); if (d !== this.clockShown) { this.clockShown = d; this.version++; } }
     const stepOf = (t: number): number => Math.floor(t * ANIM_HZ);
     const before = this.animClock;
     this.animClock += dt;
@@ -516,6 +525,8 @@ export class LScreen {
   /** the step Lamby's own drawing is on (its breath, its fleece) */
   get avatarStep(): number { const st = this.shownState, per = st === 'rest' ? BREATH : st === 'away' ? 0.5 : 0.25; return Math.floor(this.stepClock / per); }
   notify(app: Tile26, title: string, text: string, seconds = OS.notes.seconds, tone?: 'st'): void { this.desk.notify({ app, title, text, seconds, tone }); }
+  /** ⚑ S444 — no notice of the system's is up or waiting (the friends' stream opens: nothing of the system's comes over it) */
+  clearNotices(): void { this.desk.clear(); this.version++; }
   setSkin(skin: Desk26['skin']): void { this.desk.setSkin(skin); if (skin === 'shepherd') this.lOpen = true; this.version++; }
   fallToPlain(): void { this.agentOn = false; this.desk.fall(['secondThoughts', 'peel', 'plain'], 0.4); this.version++; }
 
@@ -836,9 +847,10 @@ export class LScreen {
     const noteF = sans26(11, 400), noteStep = lineStep(11, 1.35);
     const greetF = sans26(GREET, 600), greetStep = lineStep(GREET, 1.25);
     const laid: { row: ChatRow | null; kind?: 'hello'; lines: Line[]; h: number }[] = [];
-    // the head of L's conversation: Lamby, large, and the greeting (his "it should start by the good morning")
+    // the head of L's conversation: Lamby, large, and the greeting (his "it should start by the good morning"; ⚑ S447: it follows
+    //   the part of her day her screen woke in, clock26.ts `greeting`)
     if (own) {
-      const g = wrapRich(ctx, OS.greeting, cw, GREET, greetF);
+      const g = wrapRich(ctx, greeting(), cw, GREET, greetF);
       laid.push({ row: null, kind: 'hello', lines: g, h: 46 + 8 + g.length * greetStep });
     }
     for (const row of this.rows) {
@@ -975,7 +987,7 @@ export class LScreen {
     let body = 0;
     const lines: { l: Line[]; soft: boolean }[] = [];
     if (c.line) { const l = wrapRich(ctx, c.line, inner, 12, lineF); lines.push({ l, soft: false }); body += l.length * st + 6; }
-    for (const ln of c.lines ?? []) { const l = wrapRich(ctx, ln.text, inner, 12, lineF); lines.push({ l, soft: !!ln.soft }); body += l.length * st + (ln.soft ? 24 : 0) + 8; }
+    for (const ln of c.lines ?? []) { const l = wrapRich(ctx, ln.text, inner, 12, lineF); lines.push({ l, soft: !!ln.soft }); body += l.length * st + (ln.soft ? 24 : 0) + (ln.link ? ln.link.height(ctx, inner + 2) + 4 : 0) + 8; }
     const head = c.kind === 'permission' ? 30 : 24;
     if (c.kind === 'present') {
       const tl = (c.lines ?? []).map((ln) => wrapRich(ctx, ln.text, inner - 96, 12, lineF));
@@ -1020,7 +1032,7 @@ export class LScreen {
       }
       return;
     }
-    const items = [...(c.line ? [{ text: c.line } as { text: string; open?: string; soft?: string }] : []), ...(c.lines ?? [])];
+    const items = [...(c.line ? [{ text: c.line } as { text: string; open?: string; soft?: string; link?: CardLink }] : []), ...(c.lines ?? [])];
     items.forEach((it, i) => {
       const lay = L.lines[i];
       const hgt = lay.l.length * st, block = hgt + (it.soft ? 24 : 0);
@@ -1039,6 +1051,13 @@ export class LScreen {
         const api: PageApi = { screen: this, control: (hh) => push(hh), anchor: (id, rr2) => this.anchor(id, rr2), pressable: true, hover: this.hover };
         this.drawOriginalTag(ctx, x + 12, yy, it.soft, api);
         yy += 20;
+      }
+      // ⚑ S445 — a link card under the line (Mum's course): the whole card is her press, its button drawn on it
+      if (it.link) {
+        yy += 4;
+        const k = it.link, r = k.draw(ctx, x + 12, yy, w - 24, this.hover === k.id);
+        push({ ...r.hit, id: k.id }); this.anchor(k.id, r.press);
+        yy += r.hit.h;
       }
       yy += c.line && i === 0 ? 6 : 8;
     });
@@ -1286,7 +1305,7 @@ export class LScreen {
 
 /** ⚑ S417 — which of her apps a page belongs to (the dock's dot; the app she may bring forward) */
 export function appOf(kind: string): App26 | null {
-  if (kind === 'kettle' || kind === 'thread' || kind === 'junie' || kind === 'junieLink') return 'kettle';
+  if (kind === 'kettle' || kind === 'thread' || kind === 'junie' || kind === 'junieLink' || kind === 'junieInvite') return 'kettle';
   if (kind === 'inbox' || kind === 'mail') return 'lark';
   if (kind === 'search' || kind === 'story' || kind === 'lastnight') return 'search';
   if (kind === 'photos') return 'photos';

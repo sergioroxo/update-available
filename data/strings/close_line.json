@@ -13,11 +13,9 @@
   "cardAt": [1.2, 3.2, 5.2, 7.4],
   "reveal": 0.32,
   "holdLast": 5,
-  "liftSeconds": 1.6,
-  "xrDist": 0.6,
-  "flatFill": 0.78,
-  "flatMaxW": 0.9,
-  "glassMinPx": 480,
   "glassFill": 0.96,
-  "clearance": 0.45
+  "readFloorPx": { "computer": 14, "phone": 12 },
+  "readMargin": 1.04,
+  "_docS446": "⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 28: \"the screen should have stayed there on the table\"; \"the camera should rotate, not force you to see to the other side\"; Daniel's CRT \"should still keep being there on the table, it should not move\") — the monitor is never lifted: it stands on the desk where it stood in 1997, in every look, and the lines are drawn on it there. On the computer and the phone the camera turns to the desk and leans in along its line of sight until the four lines' smallest capitals reach `readFloorPx` (CSS px; × `readMargin`), never nearer than the glass whole within `glassFill` of the view (src/room/danielLine.ts `lineReadPose`); in the headset the crossing faces where it goes and one cut on landing faces the desk (S446b), the eye over the middle of the chair, the glass 0.53 m before it. The lift's numbers are kept in `_retiredS446` (the S401–S422 lift is in 3e1c5b31).",
+  "_retiredS446": { "liftSeconds": 1.6, "xrDist": 0.6, "flatFill": 0.78, "flatMaxW": 0.9, "glassMinPx": 480, "clearance": 0.45 }
 }

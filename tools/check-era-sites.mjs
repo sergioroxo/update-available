@@ -52,7 +52,10 @@ for (const file of ['data/dossier/links.json', 'data/dossier/era_links.json']) {
   }
 }
 
-const PAGES = ['public/sites/index.html', ...['1997', '2003', '2016', '2026'].map((y) => `public/sites/${y}/index.html`)];
+// ⚑ S448 — and the Lexicon's own page (public/sites/lexicon/), read after the piece: checked as the hub is (no script, every
+//   outside link a verified row, every local link there), without the era pages' tabs
+const LEXICON_PAGE = 'public/sites/lexicon/index.html';
+const PAGES = ['public/sites/index.html', ...['1997', '2003', '2016', '2026'].map((y) => `public/sites/${y}/index.html`), LEXICON_PAGE];
 const TABS = ['story', 'practices', 'sources', 'images', 'media', 'words', 'missed'];
 const licenceText = text('assets/LICENSES.md') + '\n' + text('docs/reinterp/ATTRIBUTIONS.md');
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
@@ -75,6 +78,7 @@ for (const page of PAGES) {
   if (!existsSync(join(ROOT, page))) { fail(`${page} does not exist (run: node tools/gen_era_sites.mjs)`); continue; }
   const html = text(page);
   const isHub = page === 'public/sites/index.html';
+  const isLexicon = page === LEXICON_PAGE;
 
   // 3 — nothing that runs, nothing that loads from elsewhere
   // ⚑ S400 (UiB job 29 Part C) — an era page may carry ONE script: its year's game, `game.js` beside it (the piece's own
@@ -83,7 +87,7 @@ for (const page of PAGES) {
   //   read below (§3b) for any network or storage API.
   const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
   if (/<script\b/i.test(html)) {
-    const ok = !isHub && scripts.length === 1 && /^<script src="game\.js" defer><\/script>$/.test(scripts[0][0]);
+    const ok = !isHub && !isLexicon && scripts.length === 1 && /^<script src="game\.js" defer><\/script>$/.test(scripts[0][0]);
     if (!ok) fail(`${page}: a script other than its one game (<script src="game.js" defer></script>) — ${scripts.length} script tag(s)`);
     const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/) ?? [])[1] ?? '';
     for (const need of ["default-src 'none'", "script-src 'self'", "connect-src 'none'", "object-src 'none'"]) if (!csp.split(';').map((s) => s.trim()).includes(need)) fail(`${page}: has a script but its Content-Security-Policy lacks "${need}"`);
@@ -130,6 +134,10 @@ for (const page of PAGES) {
   if (isHub) {
     for (const y of ['1997', '2003', '2016', '2026']) if (!html.includes(`href="${y}/index.html"`)) fail(`${page}: the door to ${y} is missing`);
     if (!html.includes('href="../sources/index.html"')) fail(`${page}: the link to the old full sources list is missing`);
+    if (!html.includes('href="lexicon/index.html"')) fail(`${page}: the link to the Lexicon's page is missing`);
+  } else if (isLexicon) {
+    for (const id of ['first', 'words', 'reasons', 'arc', 'sources']) if (!html.includes(`id="${id}"`)) fail(`${page}: its section ${id} is missing`);
+    if (!html.includes('href="../index.html"')) fail(`${page}: the way back to the four years is missing`);
   } else {
     for (const t of TABS) {
       if (!html.includes(`id="t-${t}"`)) fail(`${page}: tab radio ${t} missing`);

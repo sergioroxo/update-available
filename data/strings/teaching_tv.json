@@ -21,9 +21,12 @@
   "2026": {
    "_doc": "Brought in after Maya has read Dad's message (his 7 Nov ruling: the pressure and the shame are her family's): Dad's next message is the link, and it plays on the Lamby set on her shelf. The leader is the share line with his words (\"Watch this. All of it.\" stays on the set's screen, B1).",
    "leader": [
-    "Dad shared a video to this screen",
-    "“Watch this. All of it.”"
+    "HEDGE™ · a course for parents",
+    "Shared with you by Mum",
+    "a partner of Second Thoughts"
    ],
+   "_docS445": "⚑ S445 (UiB job 42 Part E item 3) — the leader is the set's own label card, as 1997's and 2016's are: the course's name, who sent it (Mum: the course comes through her since S412, his \"a course for parents, so it doesn't make sense that the father would send it\") and its partner in the small print her link shows. It is what L's offer brings: the set stopped on its label, ▶ hers. Claude's words; his edit wins. Was Dad's share line (S390), unseen since S412 but for a blink while the tape loaded:",
+   "_retiredS445leader": ["Dad shared a video to this screen", "“Watch this. All of it.”"],
    "dadLine": "Watch this. All of it.",
    "dadLink": "HEDGE™ · a course for parents",
    "dadToast": "Watch this. All of it."
@@ -52,7 +55,9 @@
   "e3Later": "Your training is done. Heartwood, Session Two, is on the TV by the door. Shall I bring it?",
   "_docS438e3Later": "⚑ S438 (UiB job 41 B7; his 28 Nov run: Heartwood never came — Step 3 opened before the Mentor's message, and since S428 the offer is not made once Step 3 is open, while This week names the set) — the SAME one offer (Bring it · Not now, Lambient's own balloon from its taskbar button, once, counted in the eight), made at the next rest if it has not come after step 2: the training done and the board at rest (app.ts, the 2016 set's `due` / `quiet` / `callLine`). Words for that moment, not \"goes with this lesson\". Claude's words; his edit wins.",
    "_retiredS424e3": "⚑ S424 (UiB job 35 Part D, Act I beat 5; 16-7, his 20 Nov: \"The Heartwood disc should not be forced … I think we need to rethink how to introduce this\"; his 23 Nov call 7: \"The Heartwood disc is offered after Lesson 1. — Yes, but not mandatory\") — was \"GracePlatform has assigned you Heartwood, Session Two. I'll bring the disc to you.\" (and the set came before her eyes and played by itself). 2016's call is an OFFER now (src/room/teachingTv.ts TvMoment, `offer` in data/room/teaching_tvs.json): its two answers are `offer.yes` / `offer.no`; Bring it brings the set beside the monitor, stopped, ▶ lit; Not now (or ×, or letting it go) leaves the set lit by the door, to bring any time with a press on it. Asked once.",
-   "e4": "Your dad has sent you a course. I'll bring it to you."
+   "e4": "Mum's course for parents, HEDGE™, is on the set on your shelf. Shall I bring it?",
+   "_docS445e4": "⚑ S445 (UiB job 42 Part E item 3; his headset run of 28 Nov, point 39: LambyVision \"didn't appear at all as a suggestion\") — 2026's ONE OFFER, made the way 2016's Heartwood now is (job 41 B7): L's own balloon in L's conversation, Bring it · Not now (`offer`), once, counted in the era's eight, at a rest — the catch-up's end card (\"That's your week.\"), when nothing else speaks, no person's words are open and the set has not been reached (her Watch on Mum's link, on L's mail card, reaches it first). Bring it brings the set beside the screen, stopped on its label, ▶ hers; Not now (or ×, or letting it go) leaves it lit on her shelf, to bring with a press on it. Never in a felt or respite beat. Claude's words; his edit wins.",
+   "_retiredS445e4": "Your dad has sent you a course. I'll bring it to you. (⚑ S390's call, from when Dad's link sent the course; unreachable since S412, when the course came through Mum.)"
   },
   "e1": "The fellowship's tape has more on it. Shall I bring the TV to you?",
   "e3": "Your Heartwood session has more chapters. Shall I bring the disc to you?",

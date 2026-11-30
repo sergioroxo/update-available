@@ -395,6 +395,13 @@ const LAP = { w: 224, h: 140 };
           tvSet.card = true; tvSet.words = tvState.moments?.['2016']?.said ?? null;   // ⚑ S438 — which words it came with
           add(r.id + '@call', 'tvcall', r, onPlane('era3-device-workstation', r.x + r.w / 2, r.y + r.h / 2, WS.w, WS.h));
         }
+      } else if (tvState.call && tvState.call.glass && os.e4 && os.e4.browser) {
+        // ⚑ S445 (UiB job 42 Part E item 3) — 2026's offer is L's own balloon in L's window on her monitor: its Bring it · Not now (and
+        //   ×) are the monitor's own `lg-` rects, published here as the offer's answers (`@call`) so the walker answers them as 2016's
+        for (const r of os.e4.browser.hits || []) if (['lg-take', 'lg-later', 'lg-x'].includes(r.id)) {
+          tvSet.card = true; tvSet.words = tvState.moments?.['2026']?.said ?? null;
+          add(r.id + '@call', 'tvcall', r, onPlane('era3-device-monitor', r.x + r.w / 2, r.y + r.h / 2, MON.w, MON.h));
+        }
       }
       // between Lamby's yes and the set setting off there is a frame with neither the card nor the travel: the moment's own
       //   stage says the set is on its way (the walk's first run pressed the kit in that gap)

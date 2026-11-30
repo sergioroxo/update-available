@@ -501,10 +501,12 @@
     },
     {
      "id": "week",
-     "label": "Good morning",
+     "label": "The greeting",
      "done": "e4:a1:hello",
-     "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on.",
-     "where": "the monitor"
+     "hint": "L greets you, at the side of your screen. Press an answer: either one goes on.",
+     "where": "the monitor",
+     "_retiredS447": { "label": "Good morning", "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on." },
+     "_docS447": "⚑ S447 (UiB job 42 follow-up; the orchestrator's words, 30 Nov; his edit wins) — the greeting follows her clock now (good morning, afternoon or evening, or that she is up late), so the beat is named for what it is, here and on the 2026 site's \"missed\" tab (tools/gen_era_sites.mjs)."
     },
     {
      "id": "allow",
@@ -600,7 +602,8 @@
      "label": "Shepherd Live™",
      "done": "e4:a3:booked",
      "quiet": true,
-     "hint": "Shepherd is in session. Nothing to press.",
+     "_docS443": "⚑ S443 (UiB job 42 Part C) — the session asks now, and waits for her answer: every answer goes on (it is all filed). Was: \"Shepherd is in session. Nothing to press.\"",
+     "hint": "Shepherd asks you questions. Any answer goes on.",
      "where": "the glass"
     },
     {
@@ -608,7 +611,7 @@
      "label": "Her friends",
      "done": "e4:a3:restored",
      "quiet": true,
-     "hint": "Junie and Rae are here. When they ask, press Yes.",
+     "_docS444": "⚑ S444 (UiB job 42 Part D) — the friends come in through Junie's link (hers to open), and work from their own screens; the request that reaches her glass is hers to answer. Was: \"Junie and Rae are here. When they ask, press Yes.\"", "hint": "Junie writes, with a link to your session: open it to let your friends in. When their request reaches you, Yes is yours.",
      "where": "the glass"
     },
     {
@@ -616,7 +619,7 @@
      "label": "transjesus.str",
      "done": "streamAnswered",
      "quiet": true,
-     "hint": "Your friends' stream, on your monitor. Dance or stay, as you like.",
+     "_docS444": "⚑ S444 (UiB job 42 Part D) — the stream reaches her as a live card in Junie's thread, with one button: Join as maya (hers; nothing presses it for her). Was: \"Your friends' stream, on your monitor. Dance or stay, as you like.\"", "hint": "Junie's card says Rae is live. Join as maya when you want to; then dance, or stay.",
      "where": "the monitor"
     },
     {

@@ -73,6 +73,7 @@ import { OS as OS_WORDS } from './lScreen';
 import { MENU_H, APPS26, edgeRR, fillRR, type App26 } from './desk26';
 import { breathMark } from './brands26';
 import { OS26 } from '../theme/era4';
+import { dateLine } from './clock26';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
 type Surface = 'monitor' | 'laptop' | 'headset';
@@ -127,7 +128,7 @@ const ARTICLES = V.news.articles as unknown as Article[];
 const SITE = V.news.site as unknown as { summaryTitle: string; summaryFine: string; autoplay: string; watch: string; mostRead: string;
   sticky: Sponsor; consent: { line: string; accept: string; manage: string };
   newsletter: { title: string; line: string; sign: string; no: string; after: number };
-  paywall: { line: string; button: string }; freeLeft: string; subscribe: string; sharedBy: string };
+  paywall: { line: string; button: string }; freeLeft: string; subscribe: string };
 /** ⚑ S360 / UiB job 13 Part A (his 11 Nov direction) — THE MAILBOX: the clinic writes first, Meridian's auto-reply comes
  *  back to her enquiry, and Mum's email arrives last, just before the AI.
  *  ⚑ S363 / UiB job 14 Part A (N2–N4) — the mailbox OPENS ON MUM'S EMAIL, already read; the clinic, her forward to Meridian,
@@ -249,6 +250,10 @@ export class E4Browser {
   /** app.ts: bring the Lamby set off its shelf to the side of the monitor (Mum's link); and how the set is now */
   onHedge: (() => boolean) | null = null;
   tvNow: (() => TvNow & { arriving: boolean }) | null = null;
+  /** ⚑ S445 (UiB job 42 Part E item 3) — app.ts: LambyVision's one 2026 offer is still to be made, or is up (the catch-up's end rests) */
+  tvOffer: (() => boolean) | null = null;
+  /** ⚑ S445 — app.ts: she answered that offer Bring it (the act files it as hers) */
+  tvOfferBrought: (() => boolean) | null = null;
 
   private phase: 'dormant' | 'saver' | 'restoring' | 'open' | 'handed' | 'failed' = 'dormant';
   private saverT = 0;
@@ -868,7 +873,7 @@ export class E4Browser {
       }
       if (three) { layInActOne(a, ACT_ONE_ALL); layInActTwo(a); }
       else {
-        if (!two) choice = yield* actOne(a, { tvBusy: () => { const t = self.tvNow?.(); return !!t && (t.watching || t.arriving); } }, from);
+        if (!two) choice = yield* actOne(a, { tvBusy: () => { const t = self.tvNow?.(); return !!t && (t.watching || t.arriving || !!t.inFront); }, tvOffer: () => self.tvOffer?.() ?? false, offerBrought: () => self.tvOfferBrought?.() ?? false }, from);
         else layInActOne(a, ACT_ONE_ALL);
         self.actsDone = true;
         yield* actTwo(a, { bringConsole: () => self.onConsole?.() ?? false, consoleHeld: () => self.consoleHeld?.() ?? false }, choice, two ?? 5);
@@ -1482,7 +1487,7 @@ export class E4Browser {
     // the taskbar: the date, and L (T25: the guide is always one press away, and never over a felt thread)
     const ty = H - WIN.taskbar;
     px(ctx, 0, ty, W, WIN.taskbar, V3.bar); px(ctx, 0, ty, W, 1, V3.barEdge);
-    ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(V.oneScreen.taskbarDate, 8, ty + 5);
+    ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(dateLine(), 8, ty + 5);   // ⚑ S445: her own time of day (clock26.ts)
     // ⚑ S401 (UiB job 29 D2) — MEMORY: what L keeps about her, on the taskbar beside the date, always in view while the
     //   session is open; its count goes up as things are filed ("Memory updated" in the chat is the same act) and it
     //   lights for a moment, silently. A press opens it over the browser's area. Not over a felt thread (Kettle's
@@ -1578,9 +1583,12 @@ export class E4Browser {
     const w = 6 + 12 + 5 + lw + 6 + nw + 4, h = MENU_H - 6, x = right - w, y = 3;
     // ⚑ S418 — Memory is Second Thoughts': on Shepherd Live™'s bar it is S418's black and yellow (Act III, Part C's)
     // ⚑ S441 — on Second Thoughts' own (gentle) desktop it is the OS's light status item with its breath circle
+    // ⚑ S443 (UiB job 42 Part C) — on Shepherd Live™'s bar it wears the show's own plate (navy, gold), not S418's black and yellow
+    //   (Second Thoughts is gentle now); its count does not move while the session asks: the session's notes reach the file at
+    //   its close (e4ActThree.ts `handOver`; ⚑ S444a: there is no readback now)
     const skin = this.acts.screen.desk.skin, st = skin === 'shepherd';
-    const fill = st ? OS26.stInk : OS26.win, ink = st ? PLACE.sunHi : OS26.barInk, badge = st ? PLACE.sunHi : V3.primary, badgeInk = st ? OS26.stInk : V3.primaryInk;
-    edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.stInk : OS26.barEdge, fill);
+    const fill = st ? OS26.shPlate : OS26.win, ink = st ? OS26.shText : OS26.barInk, badge = st ? OS26.shGold : V3.primary, badgeInk = st ? OS26.shNavy : V3.primaryInk;
+    edgeRR(ctx, x, y, w, h, h / 2, st ? OS26.shGoldLo : OS26.barEdge, fill);
     if (skin === 'secondThoughts') breathMark(ctx, x + 11, y + h / 2, 12, this.acts.screen.slowStep); else assistantMark(ctx, x + 5, y + 2, 12, badge, badgeInk);
     ctx.fillStyle = ink; ctx.fillText(M.label ?? '', x + 22, y + 2);
     fillRR(ctx, x + 22 + lw + 5, y + 2, nw, h - 4, (h - 4) / 2, badge);
@@ -1588,7 +1596,7 @@ export class E4Browser {
     if (pressable) this.hits.push({ x, y: 0, w, h: MENU_H, id: 'mem-open' });
   }
   /** ⚑ S401 (job 29 D2) — the taskbar's Memory item: a small mark, the word, the count; inverted while lit */
-  private drawMemoryItem(ctx: CanvasRenderingContext2D, ty: number, pressable: boolean, date = V.oneScreen.taskbarDate): void {
+  private drawMemoryItem(ctx: CanvasRenderingContext2D, ty: number, pressable: boolean, date = dateLine()): void {
     // ⚑ S410 (his 21 Nov "yes": the file items of 2003–2026 stop lighting too, as 97-6 did for 1997's tray) — it counts, quietly; it never lights
     const M = FILE_ITEM.e4, lit = false, n = String(this.fileWatch.count);
     ctx.font = monoFor(10);
@@ -2144,7 +2152,8 @@ export class E4Browser {
     const sy = hy + hh, sh = 14;
     px(ctx, 0, sy, W, sh, tab ? PLACE.bookAlt : a.extra === 'paywall' ? V3.botSoft : V3.page);
     ctx.font = monoFor(9); ctx.fillStyle = tab ? WEB.card : V3.ink2;
-    ctx.fillText(V.news.count.replace('{n}', String(i + 1)).replace('{of}', String(this.newsOpened)) + ' · ' + SITE.sharedBy, 14, sy + 3);
+    // (⚑ S447, his E2 "Remove it": Mum's label is off the stories; this pre-S412 tab is reached only by a review jump now)
+    ctx.fillText(V.news.count.replace('{n}', String(i + 1)).replace('{of}', String(this.newsOpened)), 14, sy + 3);
     if (a.extra === 'paywall') {
       setFont(ctx, 9); ctx.fillStyle = V3.botInk;
       const pw = Math.ceil(ctx.measureText(SITE.paywall.line).width);

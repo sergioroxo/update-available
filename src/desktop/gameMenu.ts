@@ -478,7 +478,7 @@ export function mountGameMenu(): GameMenu {
    * Frame voice: it explains, because the frame never plays. Nothing files.
    */
   /** the era a player has opened on the map (its file, under the beats) — menu state, never filed */
-  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4'; label: string } | null = null;
+  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4' | 'close'; label: string } | null = null;
   const mapOpen = new Set<string>();
   function mapView(): void {
     heading(mapCopy.title);
@@ -520,12 +520,14 @@ export function mountGameMenu(): GameMenu {
         color: era.here ? DIALOG.titleBar : DIALOG.ink, background: 'transparent', border: 'none', padding: '0 0 6px', cursor: isAhead ? 'default' : 'pointer'
       } as CSSStyleDeclaration);
       col.appendChild(head);
-      if (era.id !== 'close' && gameMenuBus.jumpToEra) {
+      // ⚑ S448 (UiB job 43 Part B, item 7; his "it doesn't let me jump to the Close") — the Close has its "Go here" too, unless
+      //   you are there already
+      if (era.id === 'close' ? !!gameMenuBus.jumpToClose && !era.here : !!gameMenuBus.jumpToEra) {
         const go = document.createElement('button'); go.textContent = copy.goHere;
         go.id = `go-here-${era.id}`; go.dataset.action = go.id;
         Object.assign(go.style, { font: DIALOG.font, color: DIALOG.ink, background: DIALOG.panel, padding: '4px 8px', margin: '0 0 8px', cursor: 'pointer' });
         domBevel(go, true);
-        go.onclick = () => { jumpTarget = { era: era.id as 'e1' | 'e2' | 'e3' | 'e4', label: era.label }; view = 'jumpConfirm'; render(); };
+        go.onclick = () => { jumpTarget = { era: era.id as 'e1' | 'e2' | 'e3' | 'e4' | 'close', label: era.label }; view = 'jumpConfirm'; render(); };
         col.appendChild(go);
       }
       if (era.here) line(col, mapCopy.hereLabel, DIALOG.titleBar, '10px');
@@ -672,7 +674,7 @@ export function mountGameMenu(): GameMenu {
     if (view === 'jumpConfirm' && jumpTarget) {
       heading(copy.jumpConfirmTitle.replace('{era}', jumpTarget.label));
       paragraph(copy.jumpConfirmBody);
-      row(copy.jumpConfirmYes, () => { const target = jumpTarget; jumpTarget = null; view = 'main'; if (target) gameMenuBus.jumpToEra?.(target.era); });
+      row(copy.jumpConfirmYes, () => { const target = jumpTarget; jumpTarget = null; view = 'main'; if (target?.era === 'close') gameMenuBus.jumpToClose?.(); else if (target) gameMenuBus.jumpToEra?.(target.era); });
       row(copy.jumpConfirmNo, () => { jumpTarget = null; view = 'map'; render(); });
       return;
     }
