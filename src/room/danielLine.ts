@@ -45,6 +45,15 @@
  * faces north): the four lines slid away to one side while he read them. Now nothing moves it after the lift: it stands
  * before him, the lines on it, while the room's lights go; its glass goes dark with them (`off`) and it goes with the room
  * (`hide`). The return to the desk is in 0ee79d30 (phase 'return').
+ *
+ * ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 28: "the screen should have stayed there on the table"; "the camera
+ * should rotate, not force you to see to the other side"; Daniel's CRT "should still keep being there on the table, it should not
+ * move") — IT NEVER LEAVES THE DESK. The monitor stands where it stood in 1997 (REST) from the landing to the dark, and the four
+ * lines are drawn on it there, in every look; nothing lifts it. What moves is the visitor's view: on the computer and the phone
+ * the camera turns from the crossing's facing to the desk and leans in along its line of sight until the lines read (`lineReadPose`,
+ * below; app.ts starts the line's clock only once it has landed); in the headset the crossing already ends facing the desk (app.ts
+ * `advanceClose`, the 'turn' stage) with the eye over the middle of the chair, so the glass is 0.53 m before the eye and nothing
+ * turns. The lift (`liftSeconds`, `xrDist`, `flatFill`, `flatMaxW`, `glassMinPx`, `clearance`) is in 3e1c5b31.
  */
 import * as pc from 'playcanvas';
 import { buildCloseCrt, type GlassRect } from './closeCrt';
@@ -52,6 +61,7 @@ import { ERA1 } from '../desktop/theme/era1';
 import { FACES } from '../desktop/theme/fonts';
 import { PHONE, phoneFont, phoneWrap, roundRect as phoneRound } from '../desktop/theme/phone';
 import { V3, roundRect as v3Round } from '../desktop/theme/era4';
+import { isPhone } from './teachingTv';
 import caleb from '../../data/dialog/s2_caleb.json';
 import maiden from '../../data/dialog/s3_maiden.json';
 import v3 from '../../data/dialog/s4_v3.json';
@@ -64,7 +74,7 @@ const VERA = NOTES.find((e) => e.id === 'refusal')?.text ?? '';
 const NOTES_TITLE = (maiden.home as unknown as { fNotes: string }).fNotes;
 const UNSENT = (v3.bot as unknown as { unsent: { text: string } }).unsent;
 const S = staging as unknown as { cards: { year: string | null; mark?: string }[]; cardAt: number[]; reveal: number; holdLast: number;
-  liftSeconds: number; xrDist: number; flatFill: number; flatMaxW: number; glassMinPx: number; glassFill: number; clearance: number };
+  glassFill: number; readFloorPx: { computer: number; phone: number }; readMargin: number };
 const CARDS = 4;
 /** ⚑ S419 — the 2026 card's mark: the tag Kettle shows under her words once her friends have sent them to Junie (beat 10). A key
  *  of the Close's own: bot.unsent.mark ("Not sent") stays with the S404 draft box, a research state where it is still true. */
@@ -73,11 +83,9 @@ const MAYA_MARK = S.cards[1]?.mark ?? '';
 /** the room's glass centre (app.ts SCREEN; the CRT's own origin), the case (era1.json crtBody) and the glass (closeCrt.ts
  *  GLASS), metres */
 const REST = { x: 0, y: 1.08, z: 0 };
-const CASE = { w: 0.54, h: 0.44 };
 const GLASS = { w: 0.4, h: 0.3 };
 const GW = 800, GH = 600;
 const D2R = Math.PI / 180;
-const smooth = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 /** a palette colour at an alpha (the colour is the palette's; only its opacity is set) */
 function alpha(hex: string, a: number): string {
@@ -96,9 +104,15 @@ const YEAR_H = 30;
 /** Vera's Notes: the phone's sizes ×2.1 */
 const NOTE = { bar: 36, title: 20, size: 27, step: 34, padX: 22, padTop: 14, padBottom: 14, r: 14, minW: 400 };
 /** Maya's message box: the composer's own shape at ×2 */
-const BOX = { size: 26, step: 33, padX: 26, padTop: 14, row: 40, padBottom: 8, r: 26, minW: 440, mark: 18 };
+/** ⚑ S446 — her words 26 → 28 px (step 33 → 35): read from the chair, 0.53–0.56 m away, the four lines' capitals are ≥ 1.0° */
+const BOX = { size: 28, step: 35, padX: 26, padTop: 14, row: 40, padBottom: 8, r: 26, minW: 440, mark: 18 };
 /** 2003's Messenger: the XP frame and the period's bubbles at ×2 */
-const WIN = { bar: 30, frame: 3, inset: 8, gap: 14, pad: 12, danielMax: 30, danielMin: 18, caleb: 34, bubblePadX: 12, bubblePadY: 9 };
+/** ⚑ S446 — `danielMax` 30 → 36 and Caleb's 34 → 36: his line, on its one row, reads at the answer's size (its capitals 16.9 → 20.2
+ *  px of the glass: 1.06° from the middle of the chair, it was 0.92° there at 30). The row holds it once the cards stand 30 px from
+ *  the glass's sides (`GLASS_PAD`, was 44): 690 of 694 px; the type still steps down if a face runs wider. `gap` 14 → 12. */
+const WIN = { bar: 30, frame: 3, inset: 8, gap: 12, pad: 12, danielMax: 36, danielMin: 18, caleb: 36, bubblePadX: 12, bubblePadY: 9 };
+/** ⚑ S446 — the cards' margin from the glass's sides (px; was 44), and between the cards (was 14) */
+const GLASS_PAD = 30, CARD_GAP = 12;
 
 interface Layout { x: number; y: number; w: number; h: number }
 
@@ -220,7 +234,7 @@ function beam(c: CanvasRenderingContext2D, x: number, y: number, w: number): voi
 
 /** where the three cards stand (measured once per draw; the type is the same each time) */
 function place(c: CanvasRenderingContext2D): { note: Layout; box: Layout; win: WinLayout; years: { x: number; y: number }[] } {
-  const PADX = 44, GAP = 14;
+  const PADX = GLASS_PAD, GAP = CARD_GAP;
   const full = GW - PADX * 2;
   const n0 = noteCard(c, true, { x: 0, y: 0 }, Math.min(560, full));
   const b0 = messageBox(c, true, { x: 0, y: 0 }, Math.min(600, full));
@@ -276,26 +290,38 @@ export function drawLineGlass(c: CanvasRenderingContext2D, shown: number, k: num
   return { x: 0, y: 0, w: 0, h: 0 };
 }
 
-/** the eye's frame (teachingTv.ts eyeFrame): in a headset level-ish, pitch held between 0 and −30° */
-function eyeFrame(eye: pc.Entity, xr: boolean): { fwd: pc.Vec3; up: pc.Vec3 } {
-  let fwd = eye.forward.clone(), up = eye.up.clone();
-  if (xr) {
-    const h = new pc.Vec3(fwd.x, 0, fwd.z);
-    if (h.lengthSq() < 1e-6) h.set(-up.x, 0, -up.z);
-    h.normalize();
-    const pitch = Math.max(-30, Math.min(0, Math.asin(Math.max(-1, Math.min(1, fwd.y))) / D2R)) * D2R;
-    fwd = new pc.Vec3(h.x * Math.cos(pitch), Math.sin(pitch), h.z * Math.cos(pitch));
-    up = new pc.Vec3(0, 1, 0).sub(fwd.clone().mulScalar(fwd.y)).normalize();
-  }
-  return { fwd: fwd.normalize(), up: up.normalize() };
+/** ⚑ S446 — the smallest capitals of the four lines on the glass (glass px), measured in the faces they are drawn in */
+export function lineCapsPx(): number {
+  const c = document.createElement('canvas').getContext('2d');
+  if (!c) return 18;
+  const cap = (font: string): number => { c.font = font; c.textBaseline = 'alphabetic'; return c.measureText('H').actualBoundingBoxAscent; };
+  phoneFont(c, NOTE.size, 400);
+  const note = cap(c.font);
+  const ds = chatWindow(c, true, { x: 0, y: 0 }, GW - GLASS_PAD * 2, 0).danielSize;
+  return Math.min(note, cap(`600 ${BOX.size}px ${FACES.e4.family}`), cap(`${ds}px ${FACES.e2.family}`), cap(`${WIN.caleb}px ${FACES.e2.family}`));
 }
-/** a rotation whose +Z faces the eye (−fwd) and whose +Y is `up` */
-function faceRot(fwd: pc.Vec3, up: pc.Vec3): pc.Quat {
-  const z = fwd.clone().mulScalar(-1), x = new pc.Vec3().cross(up, z).normalize();
-  const y = new pc.Vec3().cross(z, x).normalize();
-  const m = new pc.Mat4();
-  m.data.set([x.x, x.y, x.z, 0, y.x, y.y, y.z, 0, z.x, z.y, z.z, 0, 0, 0, 0, 1]);
-  return new pc.Quat().setFromMat4(m);
+
+/**
+ * ⚑ S446 — WHERE A SCREEN'S CAMERA READS THE CRT ON THE DESK. On the line from the glass's centre to the seat's eye (a seated head
+ * leaning toward its screen), at the distance where the four lines' smallest capitals reach the look's floor (data/strings/
+ * close_line.json `readFloorPx`: 14 CSS px on the computer, 12 on a phone, × `readMargin`), never nearer than the glass's whole
+ * width and height within `glassFill` of the view, never further than the seat's eye. Facing the desk (yaw 0, Room 1's own facing),
+ * looking at the glass's centre. On an upright phone the glass's width decides (the lines stay under the floor: reported, S446).
+ */
+export function lineReadPose(eye: { x: number; y: number; z: number }, cam: pc.CameraComponent | null, gd: pc.GraphicsDevice):
+  { x: number; y: number; z: number; pitch: number; yaw: number; dist: number } {
+  const fov = cam?.fov ?? 42, tanV = Math.tan((fov / 2) * D2R);
+  const el = gd.canvas as HTMLCanvasElement | undefined;
+  const cssH = el?.clientHeight || gd.height, cssW = el?.clientWidth || gd.width, aspect = cssH > 0 ? cssW / cssH : 16 / 9;
+  const floor = (isPhone() ? S.readFloorPx.phone : S.readFloorPx.computer) * S.readMargin;
+  const capM = lineCapsPx() * (GLASS.w / GW);
+  const dFloor = capM * cssH / (2 * tanV * floor);
+  const dWhole = Math.max(GLASS.h / (2 * tanV * S.glassFill), GLASS.w / (2 * tanV * aspect * S.glassFill));
+  const vx = eye.x - REST.x, vy = eye.y - REST.y, vz = eye.z - REST.z, L = Math.hypot(vx, vy, vz) || 1;
+  const d = Math.min(L, Math.max(dWhole, dFloor));
+  const k = d / L;
+  return { x: REST.x + vx * k, y: REST.y + vy * k, z: REST.z + vz * k,
+    pitch: -Math.atan2(vy, Math.hypot(vx, vz)) / D2R, yaw: Math.atan2(vx, vz) / D2R, dist: d };
 }
 
 /** ⚑ S422 — 'rest' is now "read, and left where it is" (no 'return' to the desk any more: C-1) */
@@ -306,10 +332,10 @@ export interface DanielLine {
   readonly phase: LinePhase;
   /** the lines have been read (⚑ S422: the monitor stays where it was brought) */
   readonly done: boolean;
-  /** the monitor on the desk, dark; then the lines, brought before `eye` (the pose fixed now). `inPlace`: the room's
+  /** the monitor on the desk, dark; then the lines, drawn on it where it stands (⚑ S446: never lifted). `inPlace`: the room's
    *  own CRT already stands on the desk (the review route `?close=1` begins in 1997's room) — then the lines are on ITS
-   *  glass, where the eye already is, and nothing is lifted (two monitors in one place would fight) */
-  begin(eye: pc.Entity, xr: boolean, cam: pc.CameraComponent | null, inPlace?: boolean): void;
+   *  glass and this one's body stays off (two monitors in one place would fight) */
+  begin(inPlace?: boolean): void;
   tick(dt: number): void;
   /** gone, at once (the lights are out, or the Close was left) */
   hide(): void;
@@ -329,10 +355,8 @@ export function buildDanielLine(app: pc.AppBase): DanielLine {
   entity.enabled = false;
   app.root.addChild(entity);
   const restPos = new pc.Vec3(REST.x, REST.y, REST.z), restRot = new pc.Quat();
-  const to = { pos: new pc.Vec3(), rot: new pc.Quat() };
-  const via = new pc.Vec3();
-  /** `tl`: seconds since the lift began (the cards' clock) */
-  let phase: LinePhase = 'off', t = 0, tl = 0, still = false;
+  /** `tl`: seconds since the lines began (the cards' clock) */
+  let phase: LinePhase = 'off', t = 0, tl = 0;
   const body = entity.findByName('close-crt-body') as pc.Entity | null;
   /** in place: the glass laid on the room's own, just in front of the desktop's (z 0) and behind the bezel's face */
   const IN_PLACE_Z = 0.006;
@@ -343,64 +367,24 @@ export function buildDanielLine(app: pc.AppBase): DanielLine {
     if (n !== shown || q !== k) { shown = n; k = q; crt.redraw(); }
   };
   const lastAt = (): number => S.cardAt[CARDS - 1] + S.holdLast;
-  /** the cards for the lift's clock */
+  /** the cards for the lines' clock */
   const cardsAt = (time: number): void => {
     let n = 0;
     for (let i = 0; i < CARDS; i++) if (time >= S.cardAt[i]) n = i + 1;
     const kk = n ? Math.min(1, (time - S.cardAt[n - 1]) / Math.max(0.01, S.reveal)) : 1;
     show(n, kk);
   };
-  const placeAt = (kk: number, back: boolean): void => {
-    const s = smooth(kk), u = 1 - s;
-    const a = back ? to.pos : restPos, b = back ? restPos : to.pos;
-    entity.setPosition(u * u * a.x + 2 * u * s * via.x + s * s * b.x, u * u * a.y + 2 * u * s * via.y + s * s * b.y,
-      u * u * a.z + 2 * u * s * via.z + s * s * b.z);
-    const q = new pc.Quat().slerp(back ? to.rot : restRot, back ? restRot : to.rot, s);
-    entity.setRotation(q);
-  };   // (S422: only ever called forward now — the lift)
   return {
     entity,
     get phase() { return phase; },
     get done() { return phase === 'rest'; },
     get shown() { return shown; },
     get drawn() { return k >= 1; },
-    begin(eye, xr, cam, inPlace = false) {
-      still = inPlace;
+    begin(inPlace = false) {
       if (body) body.enabled = !inPlace;
       tl = 0;
-      if (inPlace) {
-        entity.setPosition(restPos.x, restPos.y, restPos.z + IN_PLACE_Z); entity.setRotation(restRot);
-        to.pos.copy(entity.getPosition()); to.rot.copy(restRot); via.copy(to.pos);
-        entity.enabled = true; show(0, 1); phase = 'dark'; t = 0;
-        return;
-      }
-      const { fwd, up } = eyeFrame(eye, xr);
-      let d: number;
-      if (xr) d = Math.max(0.5, S.xrDist);
-      else {
-        const fov = cam?.fov ?? 42, tanV = Math.tan((fov / 2) * D2R);
-        const gd = app.graphicsDevice, aspect = gd.height > 0 ? gd.width / gd.height : 16 / 9;
-        d = Math.max(CASE.h / (2 * tanV * S.flatFill), CASE.w / (2 * tanV * aspect * S.flatMaxW));
-        // ⚑ S404 — a small view (a phone): closer, until the glass is `glassMinPx` wide or fills `glassFill` of the view
-        const cssW = (gd.canvas as HTMLCanvasElement | undefined)?.clientWidth || gd.width;
-        const glassPx = (GLASS.w / (2 * d * tanV * aspect)) * cssW;
-        if (glassPx < S.glassMinPx) {
-          const fill = Math.max(GLASS.h / (2 * tanV * S.glassFill), GLASS.w / (2 * tanV * aspect * S.glassFill));
-          d = Math.max(fill, d * glassPx / S.glassMinPx);
-        }
-      }
-      const eyeP = eye.getPosition().clone();
-      to.pos.copy(eyeP).add(fwd.clone().mulScalar(d));
-      to.rot.copy(faceRot(fwd, up));
-      // the curve keeps `clearance` from the eye (from the desk at the side it swings round, never through the head)
-      const half = new pc.Vec3().lerp(restPos, to.pos, 0.5), mid = half.clone();
-      const away = mid.clone().sub(eyeP);
-      if (away.length() < S.clearance) {
-        if (away.lengthSq() < 1e-6) away.set(1, 0, 0);
-        mid.copy(eyeP).add(away.normalize().mulScalar(S.clearance));
-      }
-      via.copy(mid).mulScalar(2).sub(half);
-      entity.setPosition(restPos); entity.setRotation(restRot);
+      // ⚑ S446 — on the desk where it stood in 1997, in every look: the visitor's view comes to it (app.ts), it never comes to them
+      entity.setPosition(restPos.x, restPos.y, restPos.z + (inPlace ? IN_PLACE_Z : 0)); entity.setRotation(restRot);
       entity.enabled = true;
       show(0, 1);
       phase = 'dark'; t = 0;
@@ -409,17 +393,12 @@ export function buildDanielLine(app: pc.AppBase): DanielLine {
       if (phase === 'off' || phase === 'rest') return;
       t += dt;
       if (phase === 'dark') {
-        if (t >= PACE.arriveSeconds) { phase = 'lift'; t = 0; tl = 0; }
+        if (t >= PACE.arriveSeconds) { phase = 'held'; t = 0; tl = 0; }
         return;
       }
-      if (phase === 'lift' || phase === 'held') { tl += dt; cardsAt(tl); }
-      if (phase === 'lift') {
-        if (!still) placeAt(Math.min(1, t / S.liftSeconds), false);
-        if (still || t >= S.liftSeconds) { phase = 'held'; t = 0; }
-      } else if (phase === 'held') {
-        // ⚑ S422 (C-1) — read; it stays before him (no return to the desk at his side)
-        if (tl >= lastAt()) { phase = 'rest'; t = 0; }
-      }
+      tl += dt; cardsAt(tl);
+      // ⚑ S422 (C-1) — read; it stays where it is
+      if (tl >= lastAt()) { phase = 'rest'; t = 0; }
     },
     hide() { entity.enabled = false; phase = 'off'; show(0, 1); if (body) body.enabled = true; },
     off() { if (entity.enabled) show(0, 1); }

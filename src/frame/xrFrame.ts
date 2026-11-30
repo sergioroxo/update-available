@@ -266,6 +266,38 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   let cardKey: string | null = null;
   /** ⚑ S422 — the cards' plate has been hung for this run of cards (it stays there until the last one goes) */
   let cardHung = false;
+  /**
+   * ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 28, reading the first card: "this should appear right in front of
+   * me or follow me … now I have to look to the left") — THE CARD FOLLOWS, in Lamby's call card's grammar (teachingTv.ts, S394:
+   * `call.followDeg` 30, `call.follow` 0.5 s). It is still hung once, where the eyes are, and a press never re-hangs it (S422, C-6:
+   * "it jumps the message to the other side"); but once the head has turned more than CARD_FOLLOW_DEG away from it (its yaw only:
+   * looking up at the stars does not move it), it glides back in front of the eyes, level, at its own distance. Never a fade.
+   */
+  const CARD_FOLLOW_DEG = 30, CARD_FOLLOW_S = 0.5;
+  let cardYaw = 0, cardClock = 0;
+  let cardGlide: { from: number; to: number; k: number } | null = null;
+  const headYaw = (): number | null => { const f = head.forward; return Math.hypot(f.x, f.z) < 1e-3 ? null : Math.atan2(-f.x, -f.z) * 180 / Math.PI; };
+  const wrapDeg = (a: number): number => ((a % 360) + 540) % 360 - 180;
+  const hangCardAt = (yaw: number): void => {
+    const p = head.getPosition(), r = yaw * Math.PI / 180;
+    cardPlane.setPosition(new pc.Vec3(p.x - Math.sin(r) * CARD_DIST, p.y - CARD_DROP, p.z - Math.cos(r) * CARD_DIST));
+    cardPlane.setEulerAngles(90, yaw, 0);
+  };
+  const followCard = (): void => {
+    const now = performance.now(), dt = Math.min(0.1, Math.max(0, (now - cardClock) / 1000));
+    cardClock = now;
+    if (!cardPlane.enabled || !cardHung) { cardGlide = null; return; }
+    const hy = headYaw();
+    if (cardGlide) {
+      cardGlide.k = Math.min(1, cardGlide.k + dt / CARD_FOLLOW_S);
+      const e = cardGlide.k * cardGlide.k * (3 - 2 * cardGlide.k);
+      cardYaw = cardGlide.from + wrapDeg(cardGlide.to - cardGlide.from) * e;
+      hangCardAt(cardYaw);
+      if (cardGlide.k >= 1) cardGlide = null;
+      return;
+    }
+    if (hy !== null && Math.abs(wrapDeg(hy - cardYaw)) > CARD_FOLLOW_DEG) cardGlide = { from: cardYaw, to: hy, k: 0 };
+  };
 
   // ── S345 / T29 — the pointer's name tag ──
   const tagCanvas = document.createElement('canvas');
@@ -650,7 +682,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       //   other side") — the FIRST card hangs where the eyes are; every card after it is drawn on the same plate, where it is.
       //   Until S422 each card was hung again wherever the head pointed at the press, so a press made while looking at the
       //   stars threw the next card to that side. (The plate is on the frame's layer, over the sky: no star draws on it.)
-      if (!cardHung) { hang(cardPlane, CARD_DIST, CARD_DROP); cardHung = true; }
+      if (!cardHung) { hang(cardPlane, CARD_DIST, CARD_DROP); cardHung = true; cardYaw = headYaw() ?? cardPlane.getEulerAngles().y; cardGlide = null; }
       cardPlane.enabled = true;
     },
     setHint(text: string | null): void {
@@ -693,6 +725,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     },
     debugHit(ray: Ray): { x: number; y: number } | null { return planeHit(plane, ray, PLANE_W, PLANE_H, W, H); },
     tick(ray: Ray | null, wrist?: { at: pc.Vec3; palm: pc.Vec3 | null } | null): void {
+      followCard();   // S446
       if (!open) {
         // the tab: shown while immersive and closed; re-hung when the head has turned away from it
         const immersive = !!app.xr?.active;

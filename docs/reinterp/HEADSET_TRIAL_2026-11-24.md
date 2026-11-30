@@ -316,3 +316,15 @@ Job 42 Part D's own list, with your questions (and your Part C answers, built): 
 | 42-E6 the popping (not changed) | — | in the session, the music drops when Shepherd starts a line and comes back up when the line ends. Is that the popping you heard? |
 
 Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11-30.md`.
+
+## Added by job 43 Part A (30 Nov): the Close's room
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-A1 the Close: you land in Daniel's chair | the log's `close:` stages `turn` → `travel` → `line`; the plate's `head` line at `close:line` | at the end of 2026 one cut turns you a quarter (it was a half) to face the way Daniel's desk faces; you glide sideways to your left, over the wall, into his room, and land in his chair facing his desk: over the middle of the seat, a little toward the screen, never on its arm (measured in the emulation: 4 cm in front of the middle; it was 18 cm toward the arm and 14 cm behind). Nothing turns when you land. Does the sideways glide sit well with you? |
+| 43-A2 his CRT stays on the desk | `close:line` | the CRT stands on the desk in front of you, dark, and the four lines appear on it there; it never moves to you; it goes with the room when the lights go. Can you read the four lines from the chair (about 1.0° tall, 53 cm away)? The small years and "Sent to Junie" (0.7°)? |
+| 43-A3 the card follows you | `close:message` | the first card hangs in front of you. Turn your head a little: it stays where it is. Turn more than about 30°: it glides back in front of you (no fade). |
+| 43-A4 the network above you | `close:descend` to `close:open`; draws per eye in the log | the labelled stars as a big cloud overhead: each year's sources in a ring 28–48° up (1997 on the left … 2026 on the right), the project's own documents at the top (the Lexicon lowest, the production script highest); at eye level only the panels and Daniel's machine. Look up and turn: does every label read (capitals 1.1°)? Is this the "huge cloud on top of you" you remembered? |
+| 43-A5 the Lexicon's star | — | aim at "The Lexicon — Multimedia Edition" in the cloud and press: the Lexicon opens. Aim between the labels: the ray names nothing. |
+
+On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read; during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
