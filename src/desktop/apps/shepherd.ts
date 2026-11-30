@@ -31,6 +31,13 @@
  *     anything, the request that reaches her glass from a friend's screen: Remove Second Thoughts? · requested from Junie's laptop ·
  *     Yes (`a3-yes`). On her glass the only foreign hand is the system's soft cursor: it drags the request away once, then is held
  *     still from Rae's phone. Her friends' named cursors (S414) are retired: they never touch her glass.
+ *     ⚑ S447 (his answers of 30 Nov: "its 2 rounds? let is just be one?"; "they need to be seen in headset as well, because the
+ *     coding image is so cool / shoudl be bigger") — ONE ROUND: the request reaches her glass once; the system's cursor only TRIES to
+ *     drag it away, and once Rae holds it the request is back in its place (its sheet comes UNDER it now, so it never moves when the
+ *     system speaks). IN A HEADSET (`big`: the glass, the large-text setting on, from Junie's message on) the friends' layer takes the
+ *     whole glass (the column of what it sent as her goes, as the pictures went), their tiles stand at the left as large as the glass
+ *     allows, and their own screens are painted at a size the headset can read (Junie's terminal and Rae's phone, `paintTerminal`,
+ *     `paintPhone`), while the room lets the glass float larger (era3Devices `WORN_GROW`). On the computer and the phone, as built.
  *   · WHAT BREAKS: the picture stops where it is, tears in bands (stepped, never flashing; reduced motion gets a cut) and
  *     goes dark.
  *
@@ -39,7 +46,7 @@
  * copied; `version` bumps only when a step lands. The surface that shows it is re-uploaded on those bumps and never else.
  */
 import { setFont, px } from '../theme/chrome';
-import { fontFor, monoFor, sans26, sansFor, lineStep } from '../theme/fonts';
+import { fontFor, monoFor, sans26, sansFor, lineStep, largeText } from '../theme/fonts';
 import { ERA4, PLACE, WEB, V3, CLIP, KETTLE, OS26, roundRect, roundEdge, pill, mayaPhoto, paintPortrait, portraitAt, paintDefaultAvatar, thumb, photograph } from '../theme/era4';
 import { reducedMotion } from '../../state/motion';
 import { wrapRich, drawLine, personBubble, ANIM_HZ, type Hit, type Rect } from './lScreen';
@@ -220,6 +227,9 @@ export class ShepherdSession {
   herTile = { name: 'Maya', off: 'camera off' };
   /** where the session is drawn: the glass of the held headset (VR) */
   get onGlass(): boolean { return this.on && this.door === 'vr'; }
+  /** ⚑ S447 — her friends' layer drawn for the headset: on the glass, with the headset's large text on, from Junie's message on (the
+   *  layer has come; it stays for the rest of the act) */
+  get big(): boolean { return this.onGlass && largeText() && this.layerSeen; }
   get broken(): boolean { return this.breakT >= 0; }
   /** the ring's number: 0 … 99, and never 100 */
   get becoming(): number { return Math.round((this.photoStep / PHOTO_STEPS) * PH.stopAt); }
@@ -356,7 +366,11 @@ export class ShepherdSession {
     const anchor = (id: string, a: Rect): void => { this.anchors.set(id, { x: (a.x - r.x) / r.w, y: (a.y - r.y) / r.h, w: a.w / r.w, h: a.h / r.h }); };
     ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
     ctx.textBaseline = 'top';
-    const colW = this.notes.length || this.booked || this.frozen ? Math.max(150, Math.min(250, Math.round(r.w * (r.w < 600 ? 0.42 : 0.35)))) : 0;
+    // ⚑ S444c — once her friends' layer has come over the frozen session, it stays come (the pictures never come back mid-act)
+    //   (⚑ S447: read before the layout, which it now changes in a headset)
+    if (this.frozen && (this.callCards() || this.callLaid())) this.layerSeen = true;
+    // ⚑ S447 — in a headset her friends' layer takes the whole glass: the column of what it sent as her goes with the pictures
+    const colW = this.big ? 0 : this.notes.length || this.booked || this.frozen ? Math.max(150, Math.min(250, Math.round(r.w * (r.w < 600 ? 0.42 : 0.35)))) : 0;
     // the sponsors ride on the bar where it is wide enough (the monitor), on a strip of their own under it where it is not
     setFont(ctx, 11);
     const sponsorW = Math.ceil(ctx.measureText(SH.sponsor).width) + 16;
@@ -373,9 +387,7 @@ export class ShepherdSession {
     const picBandY = r.y + r.h - (this.show ? TICK : 0) - BAND;
     const stage: Rect = { x: r.x, y: top, w: r.w - colW, h: bandY - top };
     const pic: Rect = { x: r.x, y: top, w: r.w - colW, h: picBandY - top };
-    // ⚑ S444c — once her friends' layer has come over the frozen session, it stays come (the pictures never come back mid-act)
     this.stageNow = stage;
-    if (this.frozen && (this.callCards() || this.callLaid())) this.layerSeen = true;
     if (this.dark) {
       // dark: the session is gone; her friends (people, not the show) are still there until they sign out
       px(ctx, r.x, r.y, r.w, r.h, ERA4.field);
@@ -513,14 +525,18 @@ export class ShepherdSession {
    *  by side across the top and the cards' room under them; before the tiles, the cards have the whole stage */
   private callLayout(st: Rect): { laid: boolean; at: Record<Friend, Rect>; area: Rect } {
     const laid = this.callLaid(), NAME = 16, wide = st.w >= 400;
-    let area: Rect = { x: st.x + 8, y: st.y + 6, w: st.w - 16, h: st.h - 12 };
+    // ⚑ S447 — in a headset the call stands under the stage's row of bulbs (as the photographs do, `BULBS_END`): its cards had their
+    //   top edge on the bulbs (the coordinator's photo rule); elsewhere 6 px under the stage's top, as built
+    const top = this.big ? BULBS_END + 3 : 6, y0 = st.y + top;
+    let area: Rect = { x: st.x + 8, y: y0, w: st.w - 16, h: st.h - top - 6 };
     const at: Record<Friend, Rect> = { junie: { x: 0, y: 0, w: 0, h: 0 }, rae: { x: 0, y: 0, w: 0, h: 0 } };
     if (laid) {
       if (wide) {
-        const tw = Math.max(110, Math.min(184, Math.floor((((st.h - 20) / 2) - NAME) * 16 / 9))), th = NAME + Math.round(tw * 9 / 16);
-        at.junie = { x: st.x + 8, y: st.y + 6, w: tw, h: th };
-        at.rae = { x: st.x + 8, y: st.y + 6 + th + 8, w: tw, h: th };
-        area = { x: st.x + tw + 22, y: st.y + 6, w: st.w - tw - 30, h: st.h - 12 };
+        // (⚑ S447: in a headset the tiles are as large as the glass's height allows; on the monitor 184 at most, as built)
+        const tw = Math.max(110, Math.min(this.big ? 400 : 184, Math.floor((((st.h - top - 14) / 2) - NAME) * 16 / 9))), th = NAME + Math.round(tw * 9 / 16);
+        at.junie = { x: st.x + 8, y: y0, w: tw, h: th };
+        at.rae = { x: st.x + 8, y: y0 + th + 8, w: tw, h: th };
+        area = { x: st.x + tw + 22, y: y0, w: st.w - tw - 30, h: st.h - top - 6 };
       } else {
         const tw = Math.floor((st.w - 24) / 2), th = NAME + Math.round(tw * 9 / 16);
         at.junie = { x: st.x + 8, y: st.y + 6, w: tw, h: th };
@@ -554,8 +570,9 @@ export class ShepherdSession {
     anchor('cards', area);
     if (this.msg) { this.drawMessage(ctx, area, push, anchor); return; }
     let y = area.y;
-    if (this.sheet) y = this.drawSheet(ctx, area, y) + 8;
-    if (this.request) y = this.drawRequest(ctx, area, y, st, push, anchor) + 8;
+    // ⚑ S447 — with the request up, the system's sheet comes UNDER it: the request never moves when the system speaks
+    if (this.request) { y = this.drawRequest(ctx, area, y, st, push, anchor) + 8; if (this.sheet) y = this.drawSheet(ctx, area, y) + 8; }
+    else if (this.sheet) y = this.drawSheet(ctx, area, y) + 8;
     for (const x of this.said) {
       if (y > area.y + area.h - 24) break;
       y = this.drawSaid(ctx, area, y, x.who, x.text) + 6;
@@ -586,14 +603,14 @@ export class ShepherdSession {
   /** a friend's own screen, painted once per change at its own size, then only copied (a call's shared screen is a picture) */
   private paintScreen(who: Friend): HTMLCanvasElement | null {
     if (typeof document === 'undefined') return null;
-    const T = this.tile[who], key = `${T.mode}|${T.lines.join('\n')}`;
+    const T = this.tile[who], big = this.big, key = `${T.mode}|${T.lines.join('\n')}|${big}`;
     const had = this.shots[who];
     if (had && had.key === key) return had.c;
     const c = had?.c ?? document.createElement('canvas');
     c.width = SCREEN_W; c.height = SCREEN_H;
     const g = c.getContext('2d'); if (!g) return null;
     g.textBaseline = 'top';
-    if (who === 'junie') paintTerminal(g, T.lines); else paintPhone(g, T.mode);
+    if (who === 'junie') paintTerminal(g, T.lines, big); else paintPhone(g, T.mode, big);
     this.shots[who] = { key, c };
     return c;
   }
@@ -703,7 +720,7 @@ export class ShepherdSession {
     // its Yes acts wherever any of it shows (a drawn button always acts; the part slid under the column's edge is not drawn)
     const vis = Math.min(bw + 12, st.x + st.w - (bx - 6));
     if (!this.yesPressed && vis > 6) push({ x: bx - 6, y: by - 6, w: vis, h: 38, id: 'a3-yes' });
-    if (q.drag > 0) this.dragAt = { x: Math.min(x + 52, st.x + st.w - 12), y: y + 22 };
+    if (q.drag > 0 && !this.held) this.dragAt = { x: Math.min(x + 52, st.x + st.w - 12), y: y + 22 };   // (⚑ S447: held, it has let go)
     return y + h;
   }
 
@@ -842,7 +859,7 @@ export class ShepherdSession {
 
   /** the photo: a MIRROR on the headset's glass, SIDE BY SIDE on the monitor. ⚑ S418 — turned into the show's graphic: the
    *  pictures to the left (at the size their seams still show: job 33's beat, 26-18), BECOMING's big gold ring to the right */
-  private drawPhoto(ctx: CanvasRenderingContext2D, s: Rect, _floorY: number): void {
+  private drawPhoto(ctx: CanvasRenderingContext2D, s: Rect, floorY: number): void {
     this.ensureHer();
     this.ensureAlt();
     const mirror = this.door === 'vr';
@@ -891,23 +908,29 @@ export class ShepherdSession {
     //   rest of the picture (it is drawn here, under the tear).
     if (this.frozen && this.layerSeen) {
       const L = this.callLayout(this.stageNow);
-      if (L.laid && !this.callCards()) this.drawCallRing(ctx, L.area);
+      // (⚑ S447: in a headset the ring keeps above the studio floor's rim, so the rim never runs through its words)
+      if (L.laid && !this.callCards()) this.drawCallRing(ctx, L.area, this.big ? floorY : undefined);
       return;
     }
     this.drawBecoming(ctx, cx, cy, R);
   }
-  /** ⚑ S444c — the ring in the call's free room: the largest (R ≤ 64) that fits it whole with its words, in its middle */
-  private drawCallRing(ctx: CanvasRenderingContext2D, area: Rect): void {
+  /** ⚑ S444c — the ring in the call's free room: the largest (R ≤ 64) that fits it whole with its words, in its middle. ⚑ S447 —
+   *  `floorY` (the headset's larger room): the room is taken only down to the floor's rim, where the ring fits there whole (the
+   *  rim ran through BECOMING); where it does not, the whole room, as before */
+  private drawCallRing(ctx: CanvasRenderingContext2D, room: Rect, floorY?: number): void {
     // above its centre: R + half its stroke + the applause marks (14); below: R + half the badge + the word, the file's name and
     //   the sign (56) — drawBecoming's own measures
     const ext = (r: number): { up: number; down: number } => {
       const lw = Math.max(7, Math.round(r * 0.17)), bh = Math.max(14, Math.round(r * 0.3)) + 8;
       return { up: r + lw / 2 + 14, down: r + bh / 2 + 56 };
     };
+    const fits = (a: Rect, r: number): boolean => ext(r).up + ext(r).down <= a.h - 8 && 2 * ext(r).up <= a.w - 8;
+    const above: Rect | null = floorY !== undefined && floorY - 4 > room.y ? { ...room, h: Math.min(room.h, floorY - 4 - room.y) } : null;
+    const area = above && fits(above, 30) ? above : room;
     let R = 64;
-    while (R > 30 && (ext(R).up + ext(R).down > area.h - 8 || 2 * ext(R).up > area.w - 8)) R--;
+    while (R > 30 && !fits(area, R)) R--;
     const e = ext(R);
-    if (e.up + e.down > area.h - 8 || 2 * e.up > area.w - 8) return;   // no room for it whole: not at all
+    if (!fits(area, R)) return;   // no room for it whole: not at all
     const cx = area.x + Math.round(area.w / 2), cy = area.y + Math.round((area.h - e.up - e.down) / 2 + e.up);
     this.drawBecoming(ctx, cx, cy, R);
   }
@@ -1227,8 +1250,11 @@ function drawFigure(ctx: CanvasRenderingContext2D, k: Friend, t: Rect): void {
 }
 
 /** ⚑ S444 — Junie's own screen: a terminal on her laptop (its title, her commands in her yellow, what came back), the newest at the
- *  foot, painted at SCREEN_W × SCREEN_H */
-function paintTerminal(g: CanvasRenderingContext2D, lines: string[]): void {
+ *  foot, painted at SCREEN_W × SCREEN_H. ⚑ S447 — `big`: the headset's (the glass, large text on), her terminal zoomed for the call
+ *  as a coder zooms one she shares (the 30-character lines at the largest size that still fits the picture's width, 17 px), drawn
+ *  into the larger tile on the larger glass (`paintTerminalBig`) */
+function paintTerminal(g: CanvasRenderingContext2D, lines: string[], big = false): void {
+  if (big) { paintTerminalBig(g, lines); return; }
   const W = SCREEN_W, H = SCREEN_H;
   px(g, 0, 0, W, H, ERA4.panel);
   px(g, 0, 0, W, 20, ERA4.panelEdge);
@@ -1247,9 +1273,35 @@ function paintTerminal(g: CanvasRenderingContext2D, lines: string[]): void {
   g.fillStyle = PLACE.sunHi; g.fillText('$', 10, y); px(g, 24, y + 2, 8, 14, ERA4.textHi);
 }
 
+/** ⚑ S447 — Junie's terminal for the headset: the same lines, zoomed. Its title bar, then her lines at 17 px (stepped down a pixel at a
+ *  time only if a line would not fit the width), the newest at the foot; the rows that pass under her camera (the corner, in the tile)
+ *  are short ones (her prompt, "removed. by maya."), so nothing of hers is drawn over */
+function paintTerminalBig(g: CanvasRenderingContext2D, lines: string[]): void {
+  const W = SCREEN_W, H = SCREEN_H, BAR_H = 24;
+  px(g, 0, 0, W, H, ERA4.panel);
+  px(g, 0, 0, W, BAR_H, ERA4.panelEdge);
+  for (let i = 0; i < 3; i++) roundRect(g, 8 + i * 13, 8, 9, 9, 5, i === 0 ? WEB.danger : i === 1 ? PLACE.sunHi : PLACE.plant);
+  g.font = monoFor(15); g.fillStyle = ERA4.text;
+  const tw = Math.ceil(g.measureText(B10_SCREENS.junie.title).width); g.fillText(B10_SCREENS.junie.title, Math.round((W - tw) / 2), 4);
+  let size = 17;
+  const widest = (): number => { g.font = monoFor(size); return Math.max(0, ...lines.map((l) => g.measureText(l).width)); };
+  while (size > 12 && widest() > W - 18) size--;
+  g.font = monoFor(size);
+  const step = size + 4, top = BAR_H + 5, fit = Math.floor((H - top) / step), shown = lines.slice(-(fit - 1));
+  let y = top;
+  for (const l of shown) {
+    g.fillStyle = l.startsWith('$') ? PLACE.sunHi : ERA4.textHi;
+    g.fillText(l, 10, y); y += step;
+  }
+  g.fillStyle = PLACE.sunHi; g.fillText('$', 10, y);
+  px(g, 10 + Math.ceil(g.measureText('$ ').width), y + 2, Math.round(size * 0.55), size - 2, ERA4.textHi);
+}
+
 /** ⚑ S444 — Rae's own screen: her phone, shared (portrait, between the call's dark bars): Maya's account as Rae sees it signed in,
- *  Second Thoughts in it, and Pause (pressed, then Paused). `mode`: 'account' · 'pausing' · 'paused' */
-function paintPhone(g: CanvasRenderingContext2D, mode: string): void {
+ *  Second Thoughts in it, and Pause (pressed, then Paused). `mode`: 'account' · 'pausing' · 'paused'. ⚑ S447 — `big`: the headset's
+ *  (`paintPhoneBig`) */
+function paintPhone(g: CanvasRenderingContext2D, mode: string, big = false): void {
+  if (big) { paintPhoneBig(g, mode); return; }
   const W = SCREEN_W, H = SCREEN_H, P = B10_SCREENS.rae, F = sansFor('e4');
   // (a picture of her phone: its type is the phone's own, fixed — never raised to the headset's floor, which is for the glass)
   const font = (size: number, weight: 400 | 600): string => `${weight} ${size}px ${F}`;
@@ -1267,6 +1319,33 @@ function paintPhone(g: CanvasRenderingContext2D, mode: string): void {
   fillRR(g, bx, by, bw, 22, 11, on ? OS26.winSideOn : OS26.menuButton);
   g.font = font(9, 600); g.fillStyle = on ? OS26.winInk : OS26.menuButtonInk;
   const t = on ? P.paused : P.pause, tw = Math.ceil(g.measureText(t).width); g.fillText(t, bx + Math.round((bw - tw) / 2), by + 6);
+}
+
+/** ⚑ S447 — Rae's phone for the headset: her phone's screen zoomed for the call, as a viewer zooms a shared phone — it fills the
+ *  picture's height (its top and foot run past it), a little left of centre so her camera, in the tile's corner, never lies on it;
+ *  the same words at a size the headset can read (12 px the smallest: about 1.1° on the larger glass) */
+function paintPhoneBig(g: CanvasRenderingContext2D, mode: string): void {
+  const W = SCREEN_W, H = SCREEN_H, P = B10_SCREENS.rae, F = sansFor('e4');
+  const font = (size: number, weight: 400 | 600): string => `${weight} ${size}px ${F}`;
+  px(g, 0, 0, W, H, ERA4.field);
+  const pw = 168, x = 56, y = -16, ph = H + 32, ix = x + 12, iw = pw - 24;
+  roundRect(g, x, y, pw, ph, 16, OS26.win);
+  const put = (t: string, size: number, weight: 400 | 600, ink: string, tx: number, ty: number, room: number): void => {
+    let s2 = size; g.font = font(s2, weight);
+    while (s2 > 10 && g.measureText(t).width > room) { s2--; g.font = font(s2, weight); }
+    g.fillStyle = ink; g.fillText(t, tx, ty);
+  };
+  put(P.title, 15, 600, OS26.winInk, ix, 10, iw);
+  put(P.signedIn, 12, 400, OS26.winInk2, ix, 31, iw);
+  px(g, x + 8, 52, pw - 16, 1, OS26.winRule);
+  breathMark(g, ix + 8, 75, 15);
+  put(P.row, 14, 600, OS26.winInk, ix + 22, 61, iw - 22);
+  put(P.sub, 12, 400, OS26.winInk2, ix + 22, 80, iw - 22);
+  const bw = pw - 24, bx = x + 12, bh = 30, by = H - 14 - bh, on = mode === 'paused';
+  if (mode === 'pausing') { g.strokeStyle = PLACE.textileHi; g.lineWidth = 4; rr(g, bx - 4, by - 4, bw + 8, bh + 8, (bh + 8) / 2); g.stroke(); }
+  fillRR(g, bx, by, bw, bh, bh / 2, on ? OS26.winSideOn : OS26.menuButton);
+  g.font = font(15, 600); g.fillStyle = on ? OS26.winInk : OS26.menuButtonInk;
+  const t = on ? P.paused : P.pause, tw = Math.ceil(g.measureText(t).width); g.fillText(t, bx + Math.round((bw - tw) / 2), by + 7);
 }
 
 /** ⚑ S444 — the sheet's state, drawn without words: three dots (it is working), a ring with a bar (it failed), a tick (done) */

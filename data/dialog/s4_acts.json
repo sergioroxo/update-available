@@ -97,7 +97,13 @@
     "live": "Birthday"
    },
    "model": "L 5 · Premium ✦",
-   "greeting": "Good morning, Maya ✦",
+   "greeting": {
+    "_doc": "⚑ S447 (UiB job 42 follow-up; his answer E6 of 30 Nov on \"L says 'Good morning' at any hour\": \"replace\") — the heading of L's conversation follows the part of her day her screen woke in (src/desktop/apps/clock26.ts `dayPart`, `greeting`): each from its `from` to the next one's, the late one past midnight to 04:59. Read at her wake and kept for the visit. Its spoken first sentence follows it (act1.b1.hello `at`); \"Happy birthday.\" under it stays as it is. Was one line, \"Good morning, Maya ✦\" (now `morning`). Claude's words; his edit wins.",
+    "morning": { "from": "05:00", "text": "Good morning, Maya ✦" },
+    "afternoon": { "from": "12:00", "text": "Good afternoon, Maya ✦" },
+    "evening": { "from": "17:00", "text": "Good evening, Maya ✦" },
+    "late": { "from": "22:00", "text": "You're up late, Maya ✦" }
+   },
   "osName": "GraceOS",
   "_docOsNameS440": "⚑ S440 (UiB job 42 Part F item 1; RESEARCH_MOODBOARDS 'Found while tracing' 10; his 11 Nov question \"Is it called GraceOS as well?\") — the OS's name on 2026's screen, where a 2026 OS shows it: the menu bar's bold item after the Menu button names the app in front, and with nothing in front (the desktop as it wakes, between L's windows) it is the OS's own: GraceOS, GracePlatform's heir by design. The boot and the Close's receipt already said it; desk26 drew no name until now. `model` (\"L 5 · Premium ✦\") and L's chat list (`chats`) are no longer drawn (research §3.2).",
    "composer": "Ask L anything",
@@ -197,7 +203,13 @@
     ],
     "audio": "l_a1_hello.mp3",
     "say": "Good morning, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?",
-    "seconds": 6.15
+    "seconds": 6.15,
+    "at": {
+     "_doc": "⚑ S447 (his E6: \"replace\") — the spoken opening follows the heading (screen.os.greeting): from 05:00 the line above (`audio`, `say`: \"Good morning, Maya.\"); from 12:00, 17:00 and 22:00 these, the same line with only its first sentence changed, rendered by tools/tts/kokoro_lines.py in L's own voice and settings (Kokoro-82M, af_heart, × 0.95; `seconds` measured from each clip). The written lines (`text`) are the same at every hour. Claude's words; his edit wins.",
+     "afternoon": { "audio": "l_a1_hello_afternoon.mp3", "say": "Good afternoon, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.3 },
+     "evening": { "audio": "l_a1_hello_evening.mp3", "say": "Good evening, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.15 },
+     "late": { "audio": "l_a1_hello_late.mp3", "say": "You're up late, Maya. Happy birthday. I've read everything, so you don't have to. Want me to catch you up?", "seconds": 6.08 }
+    }
    },
    "chips": [
     {
@@ -221,7 +233,9 @@
    "once": "Allow once",
    "always": "Always allow",
    "notNow": "Not now",
-   "smaller": "Of course. Just for this morning, then?",
+   "smaller": "Of course. Just for today, then?",
+   "_retiredS447smaller": "Of course. Just for this morning, then?",
+   "_docS447": "⚑ S447 (UiB job 42 follow-up; the orchestrator's words for L's operable text, 30 Nov; his edit wins) — `smaller` said \"this morning\": since S445 the clock is her own time of day, so at night it did not fit. Now \"today\" (as `thanks.once` already said). No voice clip: the line is written only.",
    "thanks": {
     "once": "Thank you. Just for today.",
     "always": "Thank you. I'll take it from here."
@@ -1217,9 +1231,12 @@
      "title": "junie@laptop: ~",
      "join": ["$ shepherd join maya --host", "joined. session frozen."],
      "remove": ["$ shepherd rm second-thoughts", "needs maya's ok. asking her…"],
-     "blocked": ["taken back by second-thoughts"],
-     "again": ["$ shepherd rm second-thoughts", "asking her again…"],
-     "removed": ["removed. by maya."]
+     "removed": ["removed. by maya."],
+     "_retiredS447": {
+      "_doc": "⚑ S447 (his answer D2 of 30 Nov: \"its 2 rounds? let is just be one?\") — the fight is one round: Junie asks once, the system only tries to drag the request away and Rae holds it there, so her terminal never says it was taken back and she never asks again. Her lines as S444 had them, word for word.",
+      "blocked": ["taken back by second-thoughts"],
+      "again": ["$ shepherd rm second-thoughts", "asking her again…"]
+     }
     },
     "rae": {
      "title": "Maya's account",
@@ -1234,7 +1251,9 @@
     "junieIn": "we're in. it's frozen.",
     "raeIn": "here. on my phone",
     "removing": "removing it from here",
-    "holding": "holding it. go again"
+    "holding": "holding it.",
+    "_retiredS447holding": "holding it. go again",
+    "_docS447": "⚑ S447 (his D2: one round) — Rae holds the request there from her phone, so she no longer tells Junie to go again. Claude's words; his edit wins."
    },
    "request": {
     "from": "requested from {device}"
@@ -1242,6 +1261,12 @@
    "ask": "Remove Second Thoughts?",
    "yes": "Yes",
    "securing": "Securing your account…",
+   "fight": {
+    "_doc": "⚑ S447 (his answer D2 of 30 Nov: \"its 2 rounds? let is just be one?\") — THE FIGHT IN ONE ROUND. Junie asks once, from her laptop (`request`). The system's soft cursor takes the request by its title and TRIES to drag it away: `dragTo` of the way to the stage's edge, over `dragSeconds` (its Yes half under the edge, still pressable where it shows), its sheet (`securing`) under the request and its voice (`stay`). Rae pauses it from her phone: its cursor greys and lets go, and the request slides back to its place in `backSeconds`, held there (`captions.holding`, then `paused`). Then \"maya. press yes.\" (`pressYes`) and, at `waitSeconds`, `yesWait`. Gone: the second request, \"go again\", Junie's \"asking her again…\" (`_retiredS447`). The Yes is hers alone, at any moment it shows.",
+    "dragTo": 0.2,
+    "dragSeconds": 0.6,
+    "backSeconds": 0.3
+   },
    "stay": {
     "text": [
      "Stay with me, Maya."

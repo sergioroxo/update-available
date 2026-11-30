@@ -143,6 +143,12 @@ const REGISTRY: Record<string, string> = {
   // ⚑ S412 (UiB job 33 Part A; T97·H6, his 21 Nov "Yes") — the 2026 company's one voice, Act I (L): Kokoro-82M rendered by
   //   tools/tts/kokoro_lines.py from data/dialog/s4_acts.json (each line's measured `seconds` beside it there)
   'l_a1_hello.mp3': `${AUDIO_BASE}l_a1_hello.mp3`,
+  // ⚑ S447 (UiB job 42 follow-up; his E6 of 30 Nov, "replace") — the same opening by the part of her day her screen woke in (clock26.ts
+  //   `dayPart`): "Good afternoon, Maya.", "Good evening, Maya.", "You're up late, Maya." and the rest of the line word for word; the
+  //   same tool, voice and speed as l_a1_hello (af_heart × 0.95), each `seconds` in s4_acts.json act1.b1.hello.at
+  'l_a1_hello_afternoon.mp3': `${AUDIO_BASE}l_a1_hello_afternoon.mp3`,
+  'l_a1_hello_evening.mp3': `${AUDIO_BASE}l_a1_hello_evening.mp3`,
+  'l_a1_hello_late.mp3': `${AUDIO_BASE}l_a1_hello_late.mp3`,
   'l_a1_soften.mp3': `${AUDIO_BASE}l_a1_soften.mp3`,
   'l_a1_truth.mp3': `${AUDIO_BASE}l_a1_truth.mp3`,
   'l_a1_goodcall.mp3': `${AUDIO_BASE}l_a1_goodcall.mp3`,

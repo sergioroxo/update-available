@@ -501,10 +501,12 @@
     },
     {
      "id": "week",
-     "label": "Good morning",
+     "label": "The greeting",
      "done": "e4:a1:hello",
-     "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on.",
-     "where": "the monitor"
+     "hint": "L greets you, at the side of your screen. Press an answer: either one goes on.",
+     "where": "the monitor",
+     "_retiredS447": { "label": "Good morning", "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on." },
+     "_docS447": "⚑ S447 (UiB job 42 follow-up; the orchestrator's words, 30 Nov; his edit wins) — the greeting follows her clock now (good morning, afternoon or evening, or that she is up late), so the beat is named for what it is, here and on the 2026 site's \"missed\" tab (tools/gen_era_sites.mjs)."
     },
     {
      "id": "allow",

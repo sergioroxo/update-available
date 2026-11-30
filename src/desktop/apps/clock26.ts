@@ -48,3 +48,24 @@ export function earlier(stamp: string): string {
 export function nowStamp(): string { return clockOf(nowMinutes()); }
 /** the menu bar's day and time */
 export function dateLine(): string { return `${DAY} · ${nowStamp()}`; }
+
+// ── ⚑ S447 (UiB job 42 follow-up; his answer E6 of 30 Nov on "L says 'Good morning' at any hour": "replace") ──────────────────
+/** THE GREETING FOLLOWS HER CLOCK: the part of her day her screen woke in names L's heading ("Good morning, Maya ✦", "Good afternoon,
+ *  Maya ✦", "Good evening, Maya ✦", "You're up late, Maya ✦") and the first sentence of its spoken line (e4ActOne `hello`). Each part
+ *  runs from its `from` to the next one's (s4_acts.json screen.os.greeting: 05:00, 12:00, 17:00, 22:00; the late one runs past
+ *  midnight to 04:59). It is read at her wake and kept for the visit, as a greeting once said stays said; the day never changes. */
+export type DayPart = 'morning' | 'afternoon' | 'evening' | 'late';
+const GREETING = (ACTS as unknown as { screen: { os: { greeting: Record<DayPart, { from: string; text: string }> } } }).screen.os.greeting;
+const PARTS: DayPart[] = ['morning', 'afternoon', 'evening', 'late'];
+/** the part of the day a minute falls in: the part whose `from` is the latest at or before it (wrapping past midnight) */
+export function dayPartAt(min: number): DayPart {
+  const m = ((Math.floor(min) % 1440) + 1440) % 1440;
+  let best: DayPart = 'late', at = -1;
+  for (const p of PARTS) { const f = toMin(GREETING[p].from); if (f <= m && f > at) { best = p; at = f; } }
+  if (at < 0) { for (const p of PARTS) { const f = toMin(GREETING[p].from); if (f > at) { best = p; at = f; } } }   // before the day's first: the last one runs on
+  return best;
+}
+/** the part of the day her screen woke in */
+export function dayPart(): DayPart { return dayPartAt(wokeAt()); }
+/** L's heading for it */
+export function greeting(): string { return GREETING[dayPart()].text; }

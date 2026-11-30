@@ -11,6 +11,12 @@
  * (the two-eye session mock, the presses, the frozen clock) is tools/s443-probe.mjs's, unchanged.
  *
  * Writes <out>/probes/s444-<run>-<…>.json and the stills to <out>/<build>/<look>/ (the monitor and the glass at 2× to <out>/<build>/close/).
+ *
+ * ⚑ S447 (his answer D2 of 30 Nov: "its 2 rounds? let is just be one?") — the fight is ONE ROUND now: `presses` checks exactly one
+ * request (it reaches her glass once, is dragged, held by Rae, and stays: no second request, no "asking her again…" on Junie's screen);
+ * a press on the Yes while it is dragged is tried at drag ≥ 0.2 (the drag now stops at a quarter of the way); `times` also gives the
+ * friends' act from Junie's message to her Yes. The headset's angles are measured by tools/s447-probe.mjs --run angles (the `frame`
+ * run's `angles` below still assume S444's 12 px terminal in its small tile).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -388,7 +394,7 @@ const SNAP4 = () => {
   const b = window.__os.e4.browser, a = b.acts, sh = a.shepherd, st = a.stream, pg = a.screen.page;
   return { t: +a.t.toFixed(2), beat: a.beat, felt: a.feltNow, floor: a.floor, booked: sh.booked, frozen: sh.frozen, msg: sh.msg ? { link: sh.msg.link, opened: sh.msg.opened, wait: sh.msg.wait } : null,
     sheet: sh.sheet ? `${sh.sheet.title} | ${sh.sheet.status ?? ''}` : null, request: sh.request ? { from: sh.request.from, drag: sh.request.drag } : null, held: sh.held,
-    said: sh.said.map((x) => x.text), tiles: { junie: { ...sh.tile.junie, lines: sh.tile.junie.lines.length }, rae: { ...sh.tile.rae, lines: undefined } }, dark: sh.dark, on: sh.on,
+    said: sh.said.map((x) => x.text), tiles: { junie: { ...sh.tile.junie, lines: sh.tile.junie.lines.length, text: sh.tile.junie.lines.join(' | ') }, rae: { ...sh.tile.rae, lines: undefined } }, dark: sh.dark, on: sh.on,
     page: pg ? { kind: pg.kind, sent: !!pg.sent, answered: !!pg.answered, invite: !!pg.invite, rae: !!pg.rae, joined: !!pg.joined, band: pg.band ?? null, terminated: !!pg.terminated } : null,
     stream: { on: st.on, grow: st.grow, count: st.count, candles: st.candles, dark: st.dark, terminated: st.terminated },
     hits: b.hits.map((h) => h.id).filter((id) => /^a[34]-/.test(id)), visor: window.__os.e4.visorHits.map((h) => h.id), menu: null };
@@ -465,10 +471,20 @@ async function drive4(page, { door = 'here', jump = null, policy = () => 0, wait
   const end = await page.evaluate(SNAP4);
   return { tl, voices, hitsSeen: [...hitsSeen], waits, pressedAt, R, cursorLog, ledger, end };
 }
-/** a reader: before each press, the reading time of what is in front of her */
-const READER = (id, x) => (id === 'a3-link' ? readHoldOf("open this. it gets us into that session, nothing else. Shepherd Live™ · your session")
-  : id === 'a3-yes' ? (x.held && x.said.length >= 1 ? readHoldOf("Remove Second Thoughts? requested from Junie's laptop") + readHoldOf('maya. press yes.') + 0.4 : 999)
-  : id === 'a4-join' ? readHoldOf("we're on. come whenever. rae is live · transjesus.str · 41 here Join as maya") : id.startsWith('a4-') ? 2 : 0);
+/** a reader: before each press, the reading time of what is in front of her. ⚑ S447 — the Yes: the request stays on her glass through
+ *  the one round (it is no longer dragged away and asked again, which restarted S444's clock at the second request), so a reader
+ *  presses once Rae holds it and Junie's "maya. press yes." has had its reading time (counted from when that line came) */
+let pressYesAt = null;
+const READER = (id, x) => {
+  if (!x.said.length) pressYesAt = null;
+  if (id === 'a3-yes') {
+    if (!(x.held && x.said.length >= 1)) return 999;
+    if (pressYesAt === null) pressYesAt = x.t;
+    return x.t - pressYesAt >= readHoldOf('maya. press yes.') + 0.4 ? 0 : 999;
+  }
+  return id === 'a3-link' ? readHoldOf("open this. it gets us into that session, nothing else. Shepherd Live™ · your session")
+    : id === 'a4-join' ? readHoldOf("we're on. come whenever. rae is live · transjesus.str · 41 here Join as maya") : id.startsWith('a4-') ? 2 : 0;
+};
 /** someone who answers at once */
 const AT_ONCE = () => 0;
 
@@ -477,8 +493,14 @@ if (RUN === 'presses') {
   for (const [name, door, policy] of [['reader-here', 'here', READER], ['atonce-here', 'here', AT_ONCE], ['reader-vr', 'vr', READER]]) {
     const { page, errors } = await openPage(door === 'vr' ? 'desktop' : 'desktop');
     const r = await drive4(page, { door, policy });
+    // ⚑ S447 — the one round, read off the act's own timeline: how many times a request reached her glass, how far it was dragged,
+    //   whether Rae held it, and what Junie's screen ever said
+    const requests = r.tl.filter((x, i) => x.request && !(r.tl[i - 1]?.request)).length;
+    const maxDrag = Math.max(0, ...r.tl.map((x) => x.request?.drag ?? 0));
+    const heldEver = r.tl.some((x) => x.held && x.request), junieSaid = [...new Set(r.tl.map((x) => x.tiles.junie.text))].join(' || ');
     out[name] = { presses: r.R.presses, sessionClicks: r.R.clicks, screenCursorClicks: r.R.screenClicks.filter((c) => /friends|restored|invite|stream/.test(c.beat)), cursorLog: r.cursorLog.filter((c) => /friends|restored|invite|stream/.test(c.beat)),
-      hitsSeen: r.hitsSeen, ledger: r.ledger, end: r.end, errors };
+      hitsSeen: r.hitsSeen, ledger: r.ledger, end: r.end, errors, requests, maxDrag: +maxDrag.toFixed(2), heldEver, junieSaid };
+    console.log(`  requests that reached her glass: ${requests}; dragged to ${out[name].maxDrag}; held by Rae: ${heldEver}`);
     console.log(`\n— ${name} —`);
     for (const p2 of r.R.presses) console.log(`  her press ${p2.id} at ${p2.t} s (${p2.beat})`);
     for (const c of r.R.clicks) console.log(`  session cursor "${c.who}" pressed at ${c.t} s (${c.beat}) on [${c.under.join(', ')}]`);
@@ -490,7 +512,7 @@ if (RUN === 'presses') {
     const { page } = await openPage('desktop');
     let tried = false;
     const r = await drive4(page, { door: 'here', policy: (id) => (id === 'a3-yes' ? null : 0), stop: (x) => x.dark || x.t > 200,
-      during: async (pg, x) => { if (!tried && x.request && x.request.drag >= 0.3) { tried = await pressId(pg, 'a3-yes'); await ff(pg, 0.1); } } });
+      during: async (pg, x) => { if (!tried && x.request && x.request.drag >= 0.2 && !x.held) { tried = await pressId(pg, 'a3-yes'); await ff(pg, 0.1); } } });
     out.duringDrag = { tried, presses: r.R.presses, darkened: r.end.dark || !r.end.on, removed: r.ledger.filter((l) => l.startsWith('a3:removed')) };
     console.log(`\n— a press on the Yes while it is dragged — pressed ${tried}; taken: ${r.R.presses.some((p2) => p2.id === 'a3-yes')}; the session broke: ${out.duringDrag.darkened}`);
     await page.close();
@@ -503,6 +525,14 @@ if (RUN === 'presses') {
   check('no-l-cursor', 'no other cursor (L\'s, Second Thoughts\' own on the desktop) presses anything in beats 10–11', all.every((k) => out[k].screenCursorClicks.length === 0));
   check('her-presses', 'every press in the act is hers and is one of: the link, the Yes, Join as maya, dance · stay', all.every((k) => out[k].presses.every((p2) => /^a3-link$|^a3-yes$|^a4-join$|^a4-(?:dance|stay)$/.test(p2.id))), all.map((k) => out[k].presses.map((p2) => p2.id)));
   check('fight-reader', 'a reader sees the fight in turns: the system drags the first request once, then is held', out['reader-here'].sessionClicks.length === 1 && out['reader-vr'].sessionClicks.length === 1);
+  // ⚑ S447 — one round
+  check('one-request', `ONE ROUND: the request reaches her glass exactly once (${['reader-here', 'atonce-here', 'reader-vr'].map((k) => `${k} ${out[k].requests}`).join(', ')})`,
+    ['reader-here', 'atonce-here', 'reader-vr'].every((k) => out[k].requests === 1));
+  check('drag-held', `the reader's round: the system's cursor drags it (to ${out['reader-here'].maxDrag} / ${out['reader-vr'].maxDrag} of the way) and Rae holds it there, the request still on her glass`,
+    ['reader-here', 'reader-vr'].every((k) => out[k].maxDrag > 0.1 && out[k].heldEver));
+  check('no-again', `Junie never asks again: her screen never says "asking her again…" nor that it was taken back (${out['reader-here'].junieSaid.slice(-160)})`,
+    ['reader-here', 'atonce-here', 'reader-vr'].every((k) => !/again|taken back/.test(out[k].junieSaid)));
+  check('at-once-no-drag', 'someone who presses at once on the request is never dragged (the quick press works, as before)', out['atonce-here'].maxDrag === 0 && out['atonce-here'].sessionClicks.length === 0);
   check('drag-press-taken', 'a press on the Yes while it is being dragged is taken (never lost)', out.duringDrag.tried && out.duringDrag.presses.some((p2) => p2.id === 'a3-yes') && out.duringDrag.removed.length === 1);
   save('s444-presses.json');
 }
@@ -590,10 +620,13 @@ if (RUN === 'times') {
       yesPressed: rel(P('a3-yes')), dark: rel(at((x) => x.dark)), signedOut: rel(at((x) => x.tiles.rae.out)), restored: rel(at((x) => x.page?.sent)),
       iKnow: rel(at((x) => x.page?.answered)), invite: rel(at((x) => x.page?.invite)), join: rel(P('a4-join')), presses: r.R.presses.map((p2) => p2.id)
     };
+    // ⚑ S447 — the friends' act from Junie's message to her Yes
+    const T = report.times[name]; T.tellToYes = T.tell !== null && T.yesPressed !== null ? +(T.yesPressed - T.tell).toFixed(1) : null;
+    T.requestToYes = T.request !== null && T.yesPressed !== null ? +(T.yesPressed - T.request).toFixed(1) : null;
     console.log(`${name}: ${JSON.stringify(report.times[name])}`);
     await page.close();
   }
-  check('times', `from the booking to her Join: a reader ${report.times.reader.join} s, someone who answers at once ${report.times.atOnce.join} s`, report.times.reader.join !== null && report.times.atOnce.join !== null);
+  check('times', `from the booking to her Join: a reader ${report.times.reader.join} s, someone who answers at once ${report.times.atOnce.join} s; from Junie's message to her Yes: a reader ${report.times.reader.tellToYes} s, at once ${report.times.atOnce.tellToYes} s`, report.times.reader.join !== null && report.times.atOnce.join !== null);
   save('s444-times.json');
 }
 

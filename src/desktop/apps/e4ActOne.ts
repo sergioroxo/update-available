@@ -3,7 +3,9 @@
  * 29–35; RESEARCH_2026_ASSISTANT_UI §3) — REBUILT ON NEXT, WITH L AT THE SIDE:
  *
  *   1. GOOD MORNING. The screen wakes on the bare desktop; L's window at the right edge greets her (Lamby large, "Good morning,
- *      Maya ✦", job 33's first lines, spoken). Catch me up · I'll look myself: both lead on.
+ *      Maya ✦", job 33's first lines, spoken). Catch me up · I'll look myself: both lead on. ⚑ S447 (his E6 of 30 Nov, "replace"):
+ *      the greeting follows the part of her day her screen woke in (clock26.ts `dayPart`): good morning, good afternoon, good
+ *      evening, or "You're up late, Maya ✦", the heading and the spoken line's first sentence alike (act1.b1.hello `at`).
  *   2. LET L USE YOUR COMPUTER? Step one of the agent, a drawn three-way permission in L's card: Allow once · Always allow ·
  *      Not now (Not now is agreed with, and asked smaller, once). The piece never asks the device for anything.
  *   3. THE CATCH-UP SHOWS ITS WORK, ON NEXT. The step list (Messages · Mail · Photos · Last night). For each: L's own mint cursor
@@ -33,15 +35,17 @@ import { E4Acts, type Beat, fillIn } from './e4Acts';
 import { fillRR, edgeRR, alpha, fit26, type App26 } from './desk26';
 import { drawContagionClip, CLIP_LOOP_SECONDS, CLIP_POSTER_SECONDS, startClipSound, stopClipSound, pauseClipSound, resumeClipSound } from './contagionClip';
 import { drawLamby26 } from './lambyAvatar26';
-import { earlier, wakeClock } from './clock26';
+import { earlier, wakeClock, dayPart } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import V from '../../../data/dialog/s4_v3.json';
 import BROWSER from '../../../data/dialog/s4_browser.json';
 import BOOT from '../../../data/dialog/s4_boot.json';
 
 type Spoken = { text: string[]; audio?: string; seconds?: number };
+/** ⚑ S447 — the spoken opening by the part of her day (clock26.ts `dayPart`): the morning's is `hello` itself */
+type Hello = Spoken & { at?: Partial<Record<'afternoon' | 'evening' | 'late', { audio: string; say: string; seconds: number }>> };
 const A1 = (ACTS as unknown as { act1: {
-  b1: { totals: { m: number; e: number; s: number }; hello: Spoken; chips: { id: string; label: string }[]; howTo: string; stay: string };
+  b1: { totals: { m: number; e: number; s: number }; hello: Hello; chips: { id: string; label: string }[]; howTo: string; stay: string };
   allow: { title: string; line: string; once: string; always: string; notNow: string; smaller: string; thanks: { once: string; always: string } };
   catchup: { steps: string[]; of: string; messages: { head: string }; mail: { head: string; mum: string };
     photos: { head: string; lines: string[]; window: string }; lastnight: { head: string; line: string }; end: { head: string; line: string };
@@ -68,11 +72,14 @@ const REPLY = (BROWSER as unknown as { enquiry: { reply: string[] } }).enquiry.r
 const DRAFT = (V.mail.emails.draft as { lines: string[] }).lines;
 const SEARCH = (BOOT as unknown as { search: { typed: string; completions: string[] } }).search;
 interface Article { id: string; mast: string; date: string; head: string; body: string[]; readings?: { label: string; text: string }[];
-  source: string; look: string; mumNote?: string; address?: string; nav?: string[]; summary?: string[]; mostRead?: string[] }
+  source: string; look: string; address?: string; nav?: string[]; summary?: string[]; mostRead?: string[] }
 const ARTICLES = (V as unknown as { news: { articles: Article[] } }).news.articles;
-const SITE = (V as unknown as { news: { site: { sharedBy: string; mostRead: string; summaryTitle: string; summaryFine: string } } }).news.site;
-/** the story Mum shared (as built: the HHS report she forwarded) */
-const MUM_SHARED = 'hhs';
+const SITE = (V as unknown as { news: { site: { mostRead: string; summaryTitle: string; summaryFine: string } } }).news.site;
+/** ⚑ S447 (his answer E2 of 30 Nov, after seeing the two pictures: "Remove it") — the Kestrel story (the US report) no longer carries
+ *  Mum's label: no "Shared by Mum" pill on its search result, no note of hers under its headline (s4_v3.json keeps both words as
+ *  `_retiredS447…`). What the story does on its own is kept, keyed on the story: it names "exploratory therapy", so opening it meets
+ *  that word in the Lexicon (and files its record line, as every story does) */
+const EXPLORATORY_STORY = 'hhs';
 
 type Who = 'lot' | 'mum' | 'dad' | 'junie';
 const WHO: Who[] = ['lot', 'mum', 'dad', 'junie'];
@@ -455,7 +462,7 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
     const hl = serif26(17, 700), hs = lineStep(17, 1.25);
     ctx.font = hl;
     const lines = Math.max(1, Math.ceil(ctx.measureText(a.head).width / (w - 24)));
-    const rh = 22 + lines * hs + 26 + (a.id === MUM_SHARED ? 22 : 0);
+    const rh = 22 + lines * hs + 26;
     if (on) fillRR(ctx, x - 8, y0 - 6, w + 16, rh + 4, 8, OS26.winSide);
     fillRR(ctx, x, y + 2, 12, 12, 6, a.look === 'tabloid' ? PLACE.book : a.look === 'tech' ? OS26.appSearch : OS26.appLark);
     ctx.font = sans26(12, 600); ctx.fillStyle = OS26.winInk; ctx.fillText(a.mast, x + 18, y);
@@ -463,7 +470,6 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
     y += 22;
     y += para(ctx, a.head, x, y, w - 24, hl, hs, OS26.winInk) + 4;
     ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2; ctx.fillText(a.date, x, y); y += 20;
-    if (a.id === MUM_SHARED) { ctx.font = sans26(11, 600); const sw = Math.ceil(ctx.measureText(SITE.sharedBy).width) + 16; pill(ctx, x, y, sw, 18, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(SITE.sharedBy, x + 8, y + 2); y += 24; }
     api.control({ x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6, id: `story-${i}` });
     api.anchor(`story-${i}`, { x: x - 8, y: y0 - 6, w: w + 16, h: y - y0 + 6 });
     y += 6; hair(ctx, x, y, w); y += 16;
@@ -473,7 +479,7 @@ function drawSearch(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pa
 
 /**
  * ⚑ S440 — A STORY, AS A NEWS SITE ON A LARGE PHONE (E4-09; his "doesn't read as a news article"): the toolbar and its address,
- * the masthead and its sections, the kicker, the headline in the vendored serif at 700 (24/30), "Shared by Mum" with her words,
+ * the masthead and its sections, the kicker, the headline in the vendored serif at 700 (24/30) (⚑ S447: no "Shared by Mum" under it),
  * the byline row between hairlines, a lead picture with no faces, the body at 16/25, the two readings as two subheaded passages
  * of equal weight in the flow (never boxes side by side), the source under a hairline, and Most read. As it is, not edited by
  * the AI (26-6).
@@ -498,11 +504,6 @@ function drawStory(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, api: Pag
   ctx.font = sans26(12, 600); ctx.fillStyle = accent; ctx.fillText(section.toUpperCase(), x, y); y += 22;
   // the headline
   y += para(ctx, a.head, x, y, w, tab ? sans26(23, 600) : serif26(24, 700), tab ? lineStep(23, 1.2) : lineStep(24, 1.22), OS26.winInk) + 12;
-  if (a.id === MUM_SHARED && a.mumNote) {
-    ctx.font = sans26(12, 400);
-    const t = `${SITE.sharedBy} · “${a.mumNote}”`, tw = Math.min(w, Math.ceil(ctx.measureText(t).width) + 20);
-    fillRR(ctx, x, y, tw, 24, 12, PLACE.textileHi); ctx.fillStyle = WEB.ink; ctx.fillText(fitEnd(ctx, t, tw - 20), x + 10, y + 5); y += 34;
-  }
   // the byline row, between hairlines
   hair(ctx, x, y, w); y += 10;
   ctx.font = sans26(12, 400); ctx.fillStyle = OS26.winInk2;
@@ -668,7 +669,7 @@ export function wireActOne(c: E4Acts): void {
     s.open({ kind: 'story', title: a.mast, i, hers: true, ownBack: true }, true);
     s.visitorBack = true;
     c.file(`a1:story:${a.id}`, 'read', fillIn(W.story, { head: a.head }));
-    if (a.id === MUM_SHARED) meetWord('exploratory', 'e4-news');
+    if (a.id === EXPLORATORY_STORY) meetWord('exploratory', 'e4-news');
     playOnce('ui_press.mp3');
     return true;
   });
@@ -714,7 +715,10 @@ function* hello(c: E4Acts): Beat {
   markE4('eighteen');
   c.file('a1:week', 'read', fillIn(W.week, { m: String(B1.totals.m), e: String(B1.totals.e), s: String(B1.totals.s) }));
   yield 1.2;
-  yield* c.say(B1.hello, { hold: false });
+  // ⚑ S447 — its first sentence follows her clock, as the heading above it does (only the voice: the words under the heading are
+  //   the same at every hour)
+  const part = dayPart(), alt = part === 'morning' ? undefined : B1.hello.at?.[part];
+  yield* c.say(alt ? { ...B1.hello, audio: alt.audio, seconds: alt.seconds } : B1.hello, { hold: false });
   const got = yield* c.ask(B1.chips.map((x, i) => ({ ...x, kind: i === 0 ? 'primary' as const : 'quiet' as const })), B1.howTo);
   c.file('a1:hello', 'answered', fillIn(W.hello, { answer: B1.chips.find((x) => x.id === got)?.label ?? '' }));
   yield 0.6;

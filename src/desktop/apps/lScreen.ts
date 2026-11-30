@@ -53,7 +53,7 @@ import { Desk26, drawWallpaper, drawMenuBar, drawDock, drawWindow, drawNote, aiW
   edgeRR, fit26, look26, glow, dockRect, appTile, TITLE_H, WIN_RADIUS, APPS26, type App26, type Tile26, type DockApp, type MenuBar26, type SeamApi } from './desk26';
 import { BRAND, WASH, breathMark, calmRing, softCursor, edgeGlow } from './brands26';
 import { drawLamby26, type Lamby26State } from './lambyAvatar26';
-import { dateLine } from './clock26';
+import { dateLine, greeting } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
@@ -137,7 +137,7 @@ const S = (ACTS as unknown as { screen: { aiWidth: Record<string, number>; date:
 /** ⚑ S417 — the desktop's own words (s4_acts.json screen.os) */
 interface OsWords { menus: string[]; status: string; apps: Record<App26, string>; why: Record<string, string>;
   chats: { newChat: string; today: string; yesterday: string; todayList: string[]; yesterdayList: string[]; live: string };
-  model: string; greeting: string; composer: string; menu: { apps: string; whatToDo: string }; osName: string;
+  model: string; greeting: Record<string, { from: string; text: string }>; composer: string; menu: { apps: string; whatToDo: string }; osName: string;
   notes: { sorted: { title: string; text: string }; seconds: number } }
 /** ⚑ S440 — L at the side (s4_acts.json screen.l) */
 interface LWords { status: Record<Lamby26State, string>; second: string; help: string; close: string; next: string; back: string }
@@ -847,9 +847,10 @@ export class LScreen {
     const noteF = sans26(11, 400), noteStep = lineStep(11, 1.35);
     const greetF = sans26(GREET, 600), greetStep = lineStep(GREET, 1.25);
     const laid: { row: ChatRow | null; kind?: 'hello'; lines: Line[]; h: number }[] = [];
-    // the head of L's conversation: Lamby, large, and the greeting (his "it should start by the good morning")
+    // the head of L's conversation: Lamby, large, and the greeting (his "it should start by the good morning"; ⚑ S447: it follows
+    //   the part of her day her screen woke in, clock26.ts `greeting`)
     if (own) {
-      const g = wrapRich(ctx, OS.greeting, cw, GREET, greetF);
+      const g = wrapRich(ctx, greeting(), cw, GREET, greetF);
       laid.push({ row: null, kind: 'hello', lines: g, h: 46 + 8 + g.length * greetStep });
     }
     for (const row of this.rows) {

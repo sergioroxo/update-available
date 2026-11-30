@@ -128,7 +128,7 @@ const ARTICLES = V.news.articles as unknown as Article[];
 const SITE = V.news.site as unknown as { summaryTitle: string; summaryFine: string; autoplay: string; watch: string; mostRead: string;
   sticky: Sponsor; consent: { line: string; accept: string; manage: string };
   newsletter: { title: string; line: string; sign: string; no: string; after: number };
-  paywall: { line: string; button: string }; freeLeft: string; subscribe: string; sharedBy: string };
+  paywall: { line: string; button: string }; freeLeft: string; subscribe: string };
 /** ⚑ S360 / UiB job 13 Part A (his 11 Nov direction) — THE MAILBOX: the clinic writes first, Meridian's auto-reply comes
  *  back to her enquiry, and Mum's email arrives last, just before the AI.
  *  ⚑ S363 / UiB job 14 Part A (N2–N4) — the mailbox OPENS ON MUM'S EMAIL, already read; the clinic, her forward to Meridian,
@@ -2152,7 +2152,8 @@ export class E4Browser {
     const sy = hy + hh, sh = 14;
     px(ctx, 0, sy, W, sh, tab ? PLACE.bookAlt : a.extra === 'paywall' ? V3.botSoft : V3.page);
     ctx.font = monoFor(9); ctx.fillStyle = tab ? WEB.card : V3.ink2;
-    ctx.fillText(V.news.count.replace('{n}', String(i + 1)).replace('{of}', String(this.newsOpened)) + ' · ' + SITE.sharedBy, 14, sy + 3);
+    // (⚑ S447, his E2 "Remove it": Mum's label is off the stories; this pre-S412 tab is reached only by a review jump now)
+    ctx.fillText(V.news.count.replace('{n}', String(i + 1)).replace('{of}', String(this.newsOpened)), 14, sy + 3);
     if (a.extra === 'paywall') {
       setFont(ctx, 9); ctx.fillStyle = V3.botInk;
       const pw = Math.ceil(ctx.measureText(SITE.paywall.line).width);

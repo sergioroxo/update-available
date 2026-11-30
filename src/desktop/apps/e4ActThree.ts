@@ -36,6 +36,11 @@
  * as its last box, when and who as one question, and the Plan straight after the photographs. No readback: her answers reach her
  * file at the close. (The fuller session is kept in git at 2af7b0a9 as a research state.)
  *
+ * ⚑ S447 (UiB job 42 follow-up; his answers of 30 Nov on Parts D and E) — THE FIGHT IN ONE ROUND ("its 2 rounds? let is just be
+ * one?"): Junie asks once; the system's cursor tries to drag the request away ("Stay with me, Maya."), and Rae holds it there from her
+ * phone ("holding it."); the Yes is hers. No second request, no "go again", no "asking her again…". And THE MUSIC NO LONGER DROPS
+ * under Shepherd's lines ("remove the drop"): the session's theme plays at its own level from the first line to the break.
+ *
  * Every wait on her has a cap and a way out (Part A's lesson): the doors (the system opens it here for her), the headset
  * (the same). ⚑ S444 — not the link nor the Yes: they are hers alone, and nothing presses them for her; her friends wait, and say
  * why (the game menu always works). A press that arrives mid-transition is either taken by the wait it
@@ -67,7 +72,8 @@ const A3 = (ACTS as unknown as { act3: {
     unavailable: Spoken; lSub: string; toJunie: string; answer: { text: string };
     // ⚑ S444 (UiB job 42 Part D)
     freezeSeconds: number; link: { line: string; wait: string }; devices: Record<Friend, string>; alert: { title: string; sub: string; failed: string };
-    tileSeconds: number; screens: { junie: { join: string[]; remove: string[]; blocked: string[]; again: string[]; removed: string[] } };
+    tileSeconds: number; screens: { junie: { join: string[]; remove: string[]; removed: string[] } };
+    fight: { dragTo: number; dragSeconds: number; backSeconds: number };
     captions: { junieIn: string; raeIn: string; removing: string; holding: string }; request: { from: string }; ask: string; securing: string;
     paused: { title: string; sub: string }; waitSeconds: number; yesWait: { text: string }; signedOut: string; signOutSeconds: number };
   witness: Record<string, string>;
@@ -182,11 +188,10 @@ export function wireActThree(c: E4Acts): void {
 }
 
 // ── the voices ──────────────────────────────────────────────────────────────
-/** the 2003 theme, under the session: ducked while Shepherd speaks */
+/** the 2003 theme, under the session. ⚑ S447 (his E7 of 30 Nov on the popping: "remove the drop") — at its own level throughout:
+ *  it no longer drops to 40 % while Shepherd speaks (S445's `themeDuck`, the "up and down with the text" he heard, is gone) */
 let theme: HTMLAudioElement | null = null;
-let themeBase = 1;
-function themeOn(): void { if (!theme) { theme = playLoop(B9.theme); themeBase = theme?.volume ?? 1; } }
-function themeDuck(on: boolean): void { if (theme) theme.volume = Math.max(0, Math.min(1, themeBase * (on ? 0.4 : 1))); }
+function themeOn(): void { if (!theme) theme = playLoop(B9.theme); }
 function themeOff(): void { stopClip(theme); theme = null; }
 /** ⚑ the act was left before its end (a review jump, the acts begun again): the session's music does not play on */
 export function stopActThreeSound(): void { themeOff(); }
@@ -198,11 +203,9 @@ function* shepherdSays(c: E4Acts, line: Spoken): Beat {
   yield () => !c.feltNow;
   const text = line.text.join(' ');
   sh.say(text, true);
-  themeDuck(true);
   const clip = s.speak(line.audio, line.seconds, true);
   yield Math.max(readHold(text), clip ? clip + 0.6 : 0);
   sh.say(text, false);
-  themeDuck(false);
 }
 
 // ── THE ACT ─────────────────────────────────────────────────────────────────
@@ -525,12 +528,13 @@ function* holdOr(c: E4Acts, seconds: number, done: () => boolean): Beat {
   yield () => done() || c.t - t0 >= seconds;
 }
 /** a friend's words in the session's caption band (felt: the system says nothing while they are read); read, they go, as a
- *  call's live caption does (one voice at a time: the next line never arrives over them) */
-function* caption(c: E4Acts, who: Friend, text: string): Beat {
+ *  call's live caption does (one voice at a time: the next line never arrives over them). ⚑ S447 — `done`: a press of hers that
+ *  ends the wait (the Yes, while the request shows) */
+function* caption(c: E4Acts, who: Friend, text: string, done: () => boolean = () => false): Beat {
   const sh = c.shepherd;
   c.feltNow = true;
   sh.caption = { who, text }; sh.touch();
-  yield readHold(text) + 0.4;
+  yield* holdOr(c, readHold(text) + 0.4, done);
   sh.caption = null; sh.touch();
   c.feltNow = false;
 }
@@ -543,6 +547,63 @@ function* alert(c: E4Acts, who: Friend): Beat {
   yield readHold([title, B10.alert.sub]);
   sh.sheet = { title, sub: B10.alert.sub, status: B10.alert.failed, state: 'fail' }; sh.touch();
   yield readHold(B10.alert.failed) + 0.4;
+  sh.sheet = null; sh.touch();
+}
+
+/** ⚑ S447 — the one round, from the system's first move to Rae's hold: its soft cursor takes the request by its title (never its Yes)
+ *  and TRIES to drag it off her glass (`fight.dragTo` of the way, its Yes half under the stage's edge, still hers where it shows);
+ *  under it, the system's sheet ("Securing your account…") and Shepherd's "Stay with me, Maya."; then Rae, from her phone, pauses it:
+ *  its cursor greys and lets go, resting at its own side over no word (S444c), and the request slides back to its place, held there
+ *  ("holding it.", then "Second Thoughts paused · from Rae's phone" under it). Her press, at any moment, ends it there (`took`). */
+function* tryToTake(c: E4Acts, took: () => boolean): Beat {
+  const s = c.screen, sh = c.shepherd, F = B10.fight;
+  yield () => took() || sh.hasAnchor('request');
+  if (took()) return;
+  sh.cursorTo('system', 'request', 1.2, { x: 0.6, y: 0.96 });
+  yield () => took() || sh.arrived('system');
+  if (took()) return;
+  sh.click('system'); playOnce('agent_2026.mp3');
+  c.cursorLog.push({ id: 'request', beat: c.beat });
+  const n = Math.max(1, Math.round(F.dragSeconds * ANIM_HZ));
+  for (let i = 1; i <= n; i++) {
+    if (took()) return;
+    if (sh.request) sh.request.drag = (F.dragTo * i) / n;
+    sh.touch();
+    yield 1 / ANIM_HZ;
+  }
+  //   the system, while its cursor holds the request half off her glass: its sheet under it, then Shepherd's voice (no switch)
+  sh.sheet = { title: B10.securing, state: 'busy' }; sh.touch();
+  yield* holdOr(c, readHold(B10.securing) + 0.3, took);
+  if (took()) { sh.sheet = null; sh.touch(); return; }
+  const stay = B10.stay.text.join(' ');
+  sh.say(stay, true);
+  const clip = s.speak(B10.stay.audio, B10.stay.seconds, true);
+  yield* holdOr(c, Math.max(readHold(stay), clip ? clip + 0.6 : 0), took);
+  sh.say('', false); sh.sheet = null; sh.touch();
+  if (took()) return;
+  yield* holdOr(c, 0.6, took);
+  if (took()) return;
+  //   Rae, from her phone: she pauses it (her own screen: Pause, pressed there, by her)
+  sh.share('rae', 'pausing');
+  yield* holdOr(c, 0.9, took);
+  if (took()) return;
+  sh.share('rae', 'paused');
+  //   …and the system's cursor stops, greyed, and lets go: it rests at its own side (⚑ S444c: the free foot of the column of what it
+  //   sent as her, over no word; where there is no column, as in the headset, the cards' room's bottom left corner) while the
+  //   request slides back to its place
+  sh.held = true;
+  if (!sh.placeCursor('system', 'rest', 0.5, 0.35)) sh.placeCursor('system', 'cards', 0.06, 0.95);
+  const d0 = sh.request?.drag ?? 0, m = Math.max(1, Math.round(F.backSeconds * ANIM_HZ));
+  for (let i = 1; i <= m; i++) {
+    if (sh.request) sh.request.drag = d0 * (1 - i / m);
+    sh.touch();
+    yield 1 / ANIM_HZ;
+  }
+  if (took()) return;
+  yield* caption(c, 'rae', B10.captions.holding, took);
+  if (took()) return;
+  sh.sheet = { title: B10.paused.title, sub: B10.paused.sub, state: 'done' }; sh.touch();
+  yield* holdOr(c, readHold([B10.paused.title, B10.paused.sub]) + 0.3, took);
   sh.sheet = null; sh.touch();
 }
 
@@ -585,68 +646,24 @@ function* beat10(c: E4Acts, hooks: ActThreeHooks, door: Door): Beat {
   yield 1.4;
   yield* caption(c, 'rae', B10.captions.raeIn);
   c.file('a3:signin', 'done', W.signin);
-  // ── 7 · THE FIGHT FOR THE GLASS, IN TURNS, from their own screens (never two moving at once). From the moment a request reaches
-  //   her glass its Yes is hers: a press at any point is taken, and nothing else ever presses it ──
+  // ── 7 · ⚑ S447 (his D2 of 30 Nov: "its 2 rounds? let is just be one?") — THE FIGHT FOR THE GLASS, ONE ROUND, from their own
+  //   screens (never two moving at once). Junie asks once; the system's cursor tries to drag the request away; Rae holds it there.
+  //   From the moment the request reaches her glass its Yes is hers: a press at any point is taken (also while it is dragged, and
+  //   while anyone speaks), and nothing else ever presses it ──
   c.clearPress();
   let pressed = false;
   const took = (): boolean => { if (!pressed && c.take(['a3-yes'])) pressed = true; return pressed; };
   const from = fillIn(B10.request.from, { device: B10.devices.junie });
   const reqHold = readHold([B10.ask, from]);
-  let lines = S10.junie.join.concat(S10.junie.remove);
-  //   Junie, from her laptop: the request reaches her glass
+  const lines = S10.junie.join.concat(S10.junie.remove);
+  //   Junie, from her laptop: the request reaches her glass (once)
   sh.share('junie', 'remove', lines);
   yield 1.2;
   yield* caption(c, 'junie', B10.captions.removing);
   sh.request = { from, drag: 0 }; sh.touch();
   c.path = ['a3-yes'];
   yield* holdOr(c, reqHold, took);
-  if (!pressed) {
-    //   the system: its soft cursor takes the request by its title (never its Yes) and drags it off her glass
-    yield () => took() || sh.hasAnchor('request');
-    if (!pressed) sh.cursorTo('system', 'request', 1.2, { x: 0.6, y: 0.96 });
-    yield () => took() || sh.arrived('system');
-    if (!pressed) {
-      sh.click('system'); playOnce('agent_2026.mp3');
-      c.cursorLog.push({ id: 'request', beat: c.beat });
-      const n = Math.max(1, Math.round(0.8 * ANIM_HZ));
-      for (let i = 1; i <= n; i++) {
-        if (took()) break;
-        if (sh.request) sh.request.drag = i / n;
-        sh.touch();
-        yield 1 / ANIM_HZ;
-      }
-    }
-  }
-  if (!pressed) {
-    sh.request = null; sh.hide('system'); c.path = [];
-    sh.sheet = { title: B10.securing, state: 'busy' }; sh.touch();
-    yield readHold(B10.securing) + 0.3;
-    yield* shepherdSays(c, B10.stay);   // its voice (L's, through the session): "Stay with me, Maya."
-    sh.say('', false);
-    lines = lines.concat(S10.junie.blocked);
-    sh.share('junie', 'blocked', lines);
-    sh.sheet = null; sh.touch();
-    yield 1.0;
-    //   Rae, from her phone: she pauses it (her own screen: Pause, pressed there, by her)
-    sh.share('rae', 'pausing');
-    yield 0.9;
-    sh.share('rae', 'paused');
-    //   …and the system's cursor stops, greyed: ⚑ S444c — at its own side, in the free foot of the column of what it sent as her,
-    //   over no word (it rested on the ring's APPLAUSE); if that foot has no room, at the cards' room's bottom left corner
-    if (!sh.placeCursor('system', 'rest', 0.5, 0.35)) sh.placeCursor('system', 'cards', 0.06, 0.95);
-    sh.held = true; sh.touch();
-    yield* caption(c, 'rae', B10.captions.holding);
-    sh.sheet = { title: B10.paused.title, sub: B10.paused.sub, state: 'done' }; sh.touch();
-    yield readHold([B10.paused.title, B10.paused.sub]) + 0.3;
-    sh.sheet = null; sh.touch();
-    //   Junie asks again: the request reaches her, and this time it stays
-    lines = lines.concat(S10.junie.again);
-    sh.share('junie', 'again', lines);
-    yield 1.2;
-    sh.request = { from, drag: 0 }; sh.touch();
-    c.path = ['a3-yes'];
-    yield* holdOr(c, reqHold, took);
-  }
+  if (!pressed) yield* tryToTake(c, took);
   // ── 8 · THE YES, the one lit thing: Junie beside it. Nothing presses it for her: at `waitSeconds` she says why they wait ──
   if (!pressed) {
     c.feltNow = true;
@@ -679,7 +696,7 @@ function* beat10(c: E4Acts, hooks: ActThreeHooks, door: Door): Beat {
   playOnce('static_2026.mp3');
   yield () => sh.dark;
   setStudioLight(false);
-  sh.share('junie', 'removed', lines.concat(S10.junie.removed));
+  sh.share('junie', 'removed', S10.junie.join.concat(S10.junie.remove, S10.junie.removed));
   yield 1.4;
   // ── 10 · THEY GIVE IT BACK: back to their cameras, and signed out, one at a time, in the system's own flat voice (the one moment
   //   in 2026 when anyone gives control back) ──

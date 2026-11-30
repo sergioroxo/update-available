@@ -12,6 +12,9 @@
  *     node tools/s445-probe.mjs --run roomcmp                                     # before vs after, pixel by pixel, screens masked
  *     node tools/s445-probe.mjs --port 5856 --run times  --build before|after   # 2026 from her wake to the Close: a reader, and at once
  *     node tools/s445-probe.mjs --port 5856 --run frame  --build before|after   # the headset: draws per eye and frame cost at each changed place
+ *     node tools/s445-probe.mjs --port 5856 --run greeting --build after         # ⚑ S447: the clock at 08:00, 13:00, 19:00, 01:00: L's heading and
+ *                                                                               #   its spoken opening match the time; the day stays Fri 23 Oct
+ *     node tools/s445-probe.mjs --port 5856 --run pops   --build after           # ⚑ S447: the theme keeps its level through Shepherd's lines
  *
  * `?era=4`, each state by its review jump, then the visitor's own presses on the published rects (`__os.e4.pressBrowser` on the
  * monitor; the glass's `visorHits` through `handleClick`; the set in the room by a real click at its key's place on the page), and
@@ -543,7 +546,49 @@ if (RUN === 'pops') {
   report.pops = { theme, ducks: theme.filter((v) => v.to < v.from).length, rises: theme.filter((v) => v.to > v.from).length, lines: said.size,
     other: vol.filter((v) => !/restorify_media_theme/.test(v.name)).slice(0, 40), started: sounds, log, errors: errors.slice(0, 3) };
   console.log(`theme volume steps: ${report.pops.ducks} down, ${report.pops.rises} up, over ${said.size} spoken lines; other volume changes ${report.pops.other.length}; clips started ${sounds.length}`);
-  save('s445-pops.json');
+  // ⚑ S447 (his E7 of 30 Nov: "remove the drop") — the session's theme keeps its level through every line of Shepherd's
+  //   (the theme's own level is set once as it starts, before any line: 1 → its level; that is not a step under a line)
+  const spoken = sounds.filter((n) => /^l_b9_|^l_b10_/.test(n));
+  const steps = theme.slice(1);
+  report.pops.shepherdClips = spoken; report.pops.firstSet = theme[0] ?? null; report.pops.stepsAfterStart = steps;
+  check('no-drop', `the theme's volume never steps after it starts (${theme[0] ? `set once as it starts, ${theme[0].from} → ${theme[0].to} at ${theme[0].t} s` : 'never set'}; then ${steps.filter((v) => v.to < v.from).length} down, ${steps.filter((v) => v.to > v.from).length} up) while ${spoken.length} of Shepherd's clips play (${[...new Set(spoken)].join(', ')})`,
+    steps.length === 0 && spoken.length > 0 && sounds.some((n) => /restorify_media_theme/.test(n)));
+  save(`s445-pops-${BUILD}.json`);
+  await done();
+}
+
+// ── ⚑ S447 — THE GREETING FOLLOWS HER CLOCK (his E6 of 30 Nov, "replace"): the heading of L's conversation and the first sentence of
+//   its spoken line, at four times of day; the day stays Fri 23 Oct ────────────────────────────────────────────────────────────────
+if (RUN === 'greeting') {
+  const acts = JSON.parse(fs.readFileSync(path.resolve('data/dialog/s4_acts.json'), 'utf8'));
+  const G = acts.screen.os.greeting, H = acts.act1.b1.hello;
+  const TIMES = [[{ h: 8, m: 0, s: 5 }, 'morning'], [{ h: 13, m: 0, s: 5 }, 'afternoon'], [{ h: 19, m: 0, s: 5 }, 'evening'], [{ h: 1, m: 0, s: 5 }, 'late']];
+  const ALL = Object.entries(G).filter(([k]) => !k.startsWith('_')).map(([, v]) => v.text.replace(/\s*✦$/, ''));
+  report.greeting = {};
+  for (const [T, part] of TIMES) {
+    const label = `${String(T.h).padStart(2, '0')}:${String(T.m).padStart(2, '0')}`;
+    const want = { heading: G[part].text.replace(/\s*✦$/, ''), clip: part === 'morning' ? H.audio : H.at[part].audio, seconds: part === 'morning' ? H.seconds : H.at[part].seconds };
+    const { page, errors } = await openPage('desktop', { clock: T });
+    await freeze(page, true);
+    await page.evaluate(() => window.__os.debugJump('e4Act1'));
+    await wait(800);
+    const log = [];
+    await runSteps(page, [['ff', HIT('l-catchup'), 40, 0.5], ['tick', 0.5]], log);
+    // (L's lines are drawn a word and a space at a time: the words are joined and their spaces made single)
+    const words = await monitorWords(page), all = words.join(' ').replace(/\s+/g, ' ');
+    const sounds = await page.evaluate(() => window.__sounds.map((x) => x.name));
+    const hellos = sounds.filter((n) => /^l_a1_hello/.test(n));
+    const bar = words.find((w) => /23 Oct/.test(w)) ?? null;
+    const shown = ALL.filter((g) => all.includes(g));
+    // the clip's real length against the line's `seconds` (the director holds the line for max(reading, seconds + a breath))
+    const dur = await page.evaluate(async (name) => { const a = new Audio(`/assets/audio/${name}`); await new Promise((r) => { a.addEventListener('loadedmetadata', r); a.addEventListener('error', r); }); return a.duration; }, want.clip);
+    report.greeting[label] = { part, want, shown, hellos, bar, clipSeconds: Number.isFinite(dur) ? +dur.toFixed(2) : null, log, errors: errors.slice(0, 3) };
+    console.log(`${label} (${part}): heading ${JSON.stringify(shown)}; spoken ${JSON.stringify(hellos)}; bar "${bar}"; clip ${dur?.toFixed?.(2)} s against seconds ${want.seconds}`);
+    check(`greeting-${label}`, `at ${label} L's heading is "${G[part].text}" (and no other greeting), its spoken opening is ${want.clip} (${want.seconds} s; the file ${Number.isFinite(dur) ? dur.toFixed(2) : '?'} s), the day Fri 23 Oct`,
+      shown.length === 1 && shown[0] === want.heading && hellos.length === 1 && hellos[0] === want.clip && !!bar && bar.startsWith('Fri 23 Oct') && Number.isFinite(dur) && Math.abs(dur - want.seconds) <= 0.06);
+    await page.close();
+  }
+  save(`s445-greeting-${BUILD}.json`);
   await done();
 }
 

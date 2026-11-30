@@ -714,6 +714,16 @@ void TOTAL_CORRECTIONS;   // S149: no longer the era's trigger (see tick); kept 
 // ⚑ S282 (headset B, 1 Nov: the session "is out of focus… should be a little bit bigger and further from my screen, because
 //   it's too close to my eyes") — 0.30 m → 0.55 m, and a touch larger in the view (≈ 54° wide, was ≈ 50°)
 const WORN = { distance: 0.55, w: 0.56, h: 0.42 } as const;
+/** ⚑ S447 (UiB job 42 follow-up; his answer D3 of 30 Nov: "they need to be seen in headset as well, because the coding image is so
+ *  cool / shoudl be bigger, the VR headest can be more floating and occupy more space") — IN A HEADSET, FROM JUNIE'S MESSAGE ON, THE
+ *  SESSION'S GLASS FLOATS LARGER: ×`WORN_GROW` about its own centre at the same distance (0.55 m: his S282 "too close to my eyes"
+ *  still holds), ≈ 54° → ≈ 69° across, so her friends' own screens can be read on it (shepherd.ts `big`). It grows over
+ *  `GROW_SECONDS` (smoothstep; no fade, no turn: it stays where she looks) and stays grown until the headset is set down. Only in
+ *  a headset: on the computer and the phone the glass and their screens are as built. Why from Junie's message and not for the
+ *  whole session: the session's own frames (its cards, the ring, the photographs, Part C's journey to the face) stay as he saw
+ *  them, and the glass makes room at the moment her friends' layer takes it over. */
+const WORN_GROW = 1.35;
+const GROW_SECONDS = 0.6;
 /** the touch is not a movement (Sérgio, 2026-08-06) — no donning animation.
  *  This is only the picture arriving, and it is short enough not to be one. */
 // ⚑ S443 (UiB job 42 Part C item 7; his headset run, 28 Nov, point 28: "the VR headset should come to my face") — 0.55 → 0.9 s: what
@@ -1325,6 +1335,7 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
   let visor: Screen | null = null;
   let visorK = 0;            // 0 = on the stand, 1 = on your face
   let visorCarry: pc.Vec3 | null = null;   // S270g: in a hand (VR), before it reaches the face
+  let growK = 0;             // ⚑ S447: 0 = the worn glass at its size, 1 = grown for her friends (WORN_GROW)
   let phoneCarry: pc.Vec3 | null = null, phoneBuzz = 0;   // S270h / VR-03
   let camEntity: pc.Entity | null = null;
   /** the camera's yaw at the moment the device went on — every later yaw is
@@ -1550,6 +1561,10 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     // ⚑ S443 — and since S443 the model is what makes the journey: it travels from the desk to her face (or back), and is hidden only
     //   while it is on her face (the glass is the picture then). See `driveModel`.
     driveModel(cam);
+    // ⚑ S447 — her friends' layer on the glass, in a headset: it grows (it stays grown through the glitch on her face, and is back at
+    //   its size once the headset is off her face)
+    if (worn && !!app.xr?.active && shell.glassGrown) growK = Math.min(1, growK + dt / GROW_SECONDS);
+    else if (!pinned || visorK === 0) growK = 0;
     if (visorK === 0 && visorCarry && cam) {
       // in the hand: held at the carry point, its glass turned to the eyes
       visor.entity.setPosition(visorCarry);
@@ -1565,6 +1580,7 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     const p = cam.getPosition();
     const f = cam.forward;
     const k = visorK * visorK * (3 - 2 * visorK); // smoothstep, as the held read
+    const gk = growK * growK * (3 - 2 * growK), grow = 1 + (WORN_GROW - 1) * gk;
     wornPos.set(
       p.x + f.x * WORN.distance, p.y + f.y * WORN.distance, p.z + f.z * WORN.distance
     );
@@ -1575,9 +1591,9 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
     visor.entity.setPosition(nowPos);
     visor.entity.setRotation(nowQuat);
     visor.entity.setLocalScale(
-      PLACEMENT.visor.size.w + (WORN.w - PLACEMENT.visor.size.w) * k,
+      PLACEMENT.visor.size.w + (WORN.w * grow - PLACEMENT.visor.size.w) * k,
       1,
-      PLACEMENT.visor.size.h + (WORN.h - PLACEMENT.visor.size.h) * k
+      PLACEMENT.visor.size.h + (WORN.h * grow - PLACEMENT.visor.size.h) * k
     );
     // …and the picture answers the turn, in steps, and gets nowhere.
     if (worn) shell.setLook(((bearing() - wornYaw + 540) % 360) - 180);

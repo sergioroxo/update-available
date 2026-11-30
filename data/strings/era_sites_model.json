@@ -6177,9 +6177,9 @@
         "where": "Where: the monitor."
        },
        {
-        "label": "Good morning",
+        "label": "The greeting",
         "opt": "",
-        "hint": "L says good morning, at the side of your screen. Press an answer: either one goes on.",
+        "hint": "L greets you, at the side of your screen. Press an answer: either one goes on.",
         "where": "Where: the monitor."
        },
        {
