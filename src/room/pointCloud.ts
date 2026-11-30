@@ -145,6 +145,9 @@ export interface PointCloud {
   readonly visible: boolean;
   /** 0→1 as the ceiling's stars open out into the sky */
   readonly open: number;
+  /** ⚑ S448b — a jump lands SETTLED: the sky already opened round the seat, with no 14 s descent from the ceiling (the
+   *  coordinator's look at S448's landing: 5 s of an empty screen before anything came into view) */
+  openNow(): void;
   update(dt: number): void;
   /** ⚑ S163 / R3-111 — which panel a world-space ray lands on (0..3), or null.
    *  A press on a panel is the way to its sources (the frame's menu). */
@@ -1703,6 +1706,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       updateBillboards();
     },
     showPanels(on: boolean): void { panelsWant = on ? 1 : 0; },
+    openNow(): void { if (!visible) return; openK = 1; applyOpen(); updateBillboards(); },
     get panelsShown(): boolean { return visible && panelsK > 0.5; },
     setPlayerLines(linesByEra: Record<number, string[]>): void { panelRedraw?.(linesByEra); },
     hide(): void {

@@ -6463,6 +6463,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrComfort.faceSeat();
     cluster.applyRig('close', true, 0.5);
     roomBed.set(CLOSE_SONG, 1.5);
+    // ⚑ S448b — the sky already open (a jump skips the stars' 14 s descent, as it skips the cards): until S448b the panels
+    //   grew out of the ceiling's patch with the descent, and the eye at the seat saw an empty night for its first 5 s
+    beginStarsDown(true);
+    cloud.openNow();
     openClosePanels();
   }
 
