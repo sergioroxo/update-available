@@ -348,3 +348,5 @@ Job 43 Part A's own list, with your questions (and your job 42 D and E answers, 
 | 43-B11 the map reaches the Close | the log: `close:open` after the jump | open the menu, Where you are, "Go here" on the Close, Jump: you land at the Close with the stars and the panels (not the cards again), the song with them. |
 
 On the computer and the phone (no headset): the same windows; on a computer the window shows a third more of each page; on a phone the bar of each player has two rows (its buttons, then its line and time), and the title bar says only the year.
+
+Job 43 Part B's own list, with your questions: `HEADSET_CHECKLIST_JOB43B_2026-11-30.md`.
