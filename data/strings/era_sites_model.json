@@ -335,6 +335,12 @@
     "url": "https://theneedlenews.com/2026/08/this-ai-chatbot-pushes-conversion-therapy-on-trans-users/"
    }
   ],
+  "lexiconSection": "The Lexicon",
+  "lexiconSectionLead": "The piece's dictionary: the plain words first, then the words these networks used, what each one claims, and what the evidence says.",
+  "lexiconHere": "Open the Lexicon here",
+  "lexiconHereNote": "The Lexicon — Multimedia Edition, in this window.",
+  "lexiconPage": "The Lexicon as a web page",
+  "lexiconPageNote": "Every word on one page, to read after the piece.",
   "aboutTitle": "About the project",
   "about": [
    "This is a piece about how organised “conversion” networks (SOGICE) targeted queer people online, from 1997 to 2026. Four updates, thirty years: none of them changed who anyone was.",
@@ -1259,6 +1265,29 @@
       "t": "Sound and film made for this project. They play only when you press play. Nothing loads before that."
      },
      {
+      "k": "index",
+      "label": "On this tab:",
+      "items": [
+       {
+        "label": "Tapes",
+        "id": "tapes"
+       },
+       {
+        "label": "Songs",
+        "id": "songs"
+       },
+       {
+        "label": "Sources",
+        "id": "sources"
+       }
+      ]
+     },
+     {
+      "k": "h3",
+      "t": "Tapes",
+      "id": "tapes"
+     },
+     {
       "k": "media",
       "title": "“Understanding Your Roots” — the fellowship’s tape",
       "what": "The video that came with Daniel’s Un-Walk kit, on the Lamby set behind his seat: the programme’s own teaching on why a boy becomes gay, and its procedure for overwriting him — “our mind works like a computer” — cut by its own commercials. The tape is the programme’s screen and never corrects itself. The line under its subtitles names the document each lesson comes from; under the player that line is printed with its times, each number leads to its full reference, and below them is the long version of its break, what it asked of people, pastors and families, with every source. 2 minutes 3. In the piece it starts where you left it on the Lamby set.",
@@ -1286,47 +1315,6 @@
          "1:33  [3] Exodus booklet, 1987, back cover",
          "1:36  [4] Exodus booklet PR-01, 1996, p. 17",
          "1:49  [1] Love in Action handbook, 1995, p. 133"
-        ]
-       },
-       {
-        "title": "References",
-        "lines": [
-         "[1] Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984). Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 13. printed pp. 128–133 and 135 (PDF pp. 136–141, 143): chapter thirteen, “Displacement: Putting Off/Putting On” (printed pp. 128–140).",
-         "A ministry handbook for pastors, counselors and lay workers; both lessons, both question cards, the first advert's name and the break come from its chapter on “displacement”.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "[2] Exodus International–North America, resource booklets coded #PR-01 to #PR-13 (© 1993–1998): the back page “Resource Booklets” printed after each booklet. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, PDF p. 13. the back page (PDF p. 13).",
-         "A numbered series of short booklets sold by Exodus; its back page sorts them into five categories, which the invented Pocket Library advert copies.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "[3] Exodus International–North America, Emotional Dependency (1987 edition), back cover. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 9, PDF p. 15. the back cover (PDF p. 15).",
-         "An Exodus booklet whose back cover prints its price, 1.00, the price the Pocket Library advert repeats.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "[4] Exodus International–North America, Is Homosexuality Inborn? (resource booklet #PR-01), © 1996. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, printed p. 17 (PDF p. 34). printed p. 17 (PDF p. 34).",
-         "Booklet one of the same Exodus series, on whether orientation is inborn; on its page 17 it concedes that most gay people never chose it, which is where the tape ends.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "# What the bar no longer carries",
-         "In December 1973 the American Psychiatric Association's Board of Trustees voted to remove homosexuality from its diagnostic manual. — Jack Drescher, “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4):565–575, 2015 (PMC4695779), https://pmc.ncbi.nlm.nih.gov/articles/PMC4695779/ read 15 Nov 2026",
-         "In 1987 the last trace, “ego-dystonic homosexuality”, was removed in the manual's revision, DSM-III-R. — Jack Drescher, “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4):565–575, 2015 (PMC4695779), https://pmc.ncbi.nlm.nih.gov/articles/PMC4695779/ read 15 Nov 2026",
-         "In May 1990 the World Health Organization adopted ICD-10, whose note reads: “Sexual orientation by itself is not to be regarded as a disorder.” — World Health Organization, ICD-10 (browser, 2019 version), block F66, Note, https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=F66 read 15 Nov 2026; adoption “May 1990 (WHA43.24)”, https://www.who.int/standards/classifications/classification-of-diseases read 15 Nov 2026",
-         "",
-         "# The two adverts: what is real and what is invented",
-         "“Mountains of Material” is invented. Its name is the handbook's own phrase for Scripture memorization: “adding mountains of material to your memory tapes”. — Love in Action, Helping People Step Out of Homosexuality (“a handbook for pastors, counselors, lay workers”), revised edition © 1995 (first published © 1984 as Steps Out of Homosexuality), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 13, printed p. 130 (PDF p. 138) and p. 132 (PDF p. 140); read on the page image, 15 Nov 2026",
-         "The Pocket Library is invented. The real Exodus booklets were numbered #PR-01 to #PR-13 (© 1993–1998), and an Exodus booklet was priced 1.00 in 1987. — Exodus International–North America, “Resource Booklets” (the back page printed after each booklet in the series), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 12, PDF p. 13, the codes on the booklets in the folder; read on the page image, 15 Nov 2026; Emotional Dependency (Exodus International–North America edition, 1987), back cover, priced “1.00”, Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 9, PDF p. 15, the back cover; read on the page image, 15 Nov 2026",
-         "Their phone numbers are fictional (the 555-01xx range), and no prices are invented: the only price shown, 1.00, is a 1987 Exodus booklet's. — Exodus International–North America, “Resource Booklets” (the back page printed after each booklet in the series), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 12, PDF p. 13, the codes on the booklets in the folder; read on the page image, 15 Nov 2026; Emotional Dependency (Exodus International–North America edition, 1987), back cover, priced “1.00”, Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 9, PDF p. 15, the back cover; read on the page image, 15 Nov 2026",
-         "",
-         "# Left out of the two-minute tape",
-         "Roots and Recovery was a real video, sold for $20 with “an overview of nine proven principles”. The listing even warned that its “product quality is not typical … However, we make this resource available due to the relevance of its message.” This listing is from 2001, after this tape's year. — Focus on the Family, the truth comes out: The Roots and Causes of Male Homosexuality (© 2001), resources pages, printed p. 39 (PDF p. 22), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 6 Folder 5, the listing “Understanding Homosexuality: Roots and Recovery”; read on the page image, 15 Nov 2026",
-         "The Un-Walk Steps class is invented. Its rules are the Love in Action class manual's own: “There is no free lunch!”, “KEEP A JOURNAL!”, “Be on time!”, “lessons read, homework done, pen and binder in hand”. — Love in Action, Steps Out Program Class Manual (c. 1994; its latest dated item is June 1994), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 13 Folder 1, Program Overview p. iii (PDF p. 6); Group Interaction p. v (PDF p. 16); read on the page image, 15 Nov 2026",
-         "Women Relating to Men is a real flyer: its title, its two hooks (“I Don't Want To Go To This Class!”, “I Wish I Had Gone To This Class”) and its five topics. Its presenters and its church are not named here. — The flyer “Women Relating to Men … For All Married and Single Women”, Thursday 11 June 1992, 7:30 P.M., Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 1 Folder 3 (“Women Only”), PDF p. 17, the flyer's text; read on the page image, 15 Nov 2026",
-         "",
-         "# How the tape quotes",
-         "The felt board's strips and both question cards carry the handbook's own words (the questions are its workbook questions 2 and 5). The narrator reads the handbook verbatim or in close paraphrase, and the bar names the page each time. — Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984). Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 13. printed pp. 128–133 and 135 (PDF pp. 136–141, 143): chapter thirteen, “Displacement: Putting Off/Putting On” (printed pp. 128–140)",
-         "At the end, booklet one's page shows the narrator's paraphrase of its sentence (“Their claim of not having asked for their orientation is, in most cases, true”) and its own four words, “something they never chose”. The title on its cover, “Born That Way?”, is invented; the page number is the real page's. — Exodus International–North America, Is Homosexuality Inborn? (resource booklet #PR-01), © 1996. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, printed p. 17 (PDF p. 34).",
-         "The break is the handbook's own admission, printed under its heading “Remember Half The Process Won't Work”, in the same chapter as the tape's lessons. — Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984), printed p. 133 (PDF p. 141), under the heading “Remember Half The Process Won't Work”; Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 13; read on the page image, 15 Nov 2026",
-         ""
         ]
        },
        {
@@ -1377,6 +1365,11 @@
         ]
        }
       ]
+     },
+     {
+      "k": "h3",
+      "t": "Songs",
+      "id": "songs"
      },
      {
       "k": "media",
@@ -1457,6 +1450,57 @@
       "credit": "Credit: Composed in code by Claude (Anthropic's AI) for the project, with tools/make_releasework_loop.py. Synthesised: no samples, no recordings. Project-original.",
       "lyrics": [],
       "lyricsTitle": "The words of the song"
+     },
+     {
+      "k": "h3",
+      "t": "Sources",
+      "id": "sources"
+     },
+     {
+      "k": "p",
+      "t": "The references behind each tape, number by number. The numbers on each tape's source line lead here."
+     },
+     {
+      "k": "lines",
+      "title": "“Understanding Your Roots” — the fellowship’s tape · References",
+      "lines": [
+       "[1] Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984). Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 13. printed pp. 128–133 and 135 (PDF pp. 136–141, 143): chapter thirteen, “Displacement: Putting Off/Putting On” (printed pp. 128–140).",
+       "A ministry handbook for pastors, counselors and lay workers; both lessons, both question cards, the first advert's name and the break come from its chapter on “displacement”.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "[2] Exodus International–North America, resource booklets coded #PR-01 to #PR-13 (© 1993–1998): the back page “Resource Booklets” printed after each booklet. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, PDF p. 13. the back page (PDF p. 13).",
+       "A numbered series of short booklets sold by Exodus; its back page sorts them into five categories, which the invented Pocket Library advert copies.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "[3] Exodus International–North America, Emotional Dependency (1987 edition), back cover. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 9, PDF p. 15. the back cover (PDF p. 15).",
+       "An Exodus booklet whose back cover prints its price, 1.00, the price the Pocket Library advert repeats.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "[4] Exodus International–North America, Is Homosexuality Inborn? (resource booklet #PR-01), © 1996. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, printed p. 17 (PDF p. 34). printed p. 17 (PDF p. 34).",
+       "Booklet one of the same Exodus series, on whether orientation is inborn; on its page 17 it concedes that most gay people never chose it, which is where the tape ends.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "# What the bar no longer carries",
+       "In December 1973 the American Psychiatric Association's Board of Trustees voted to remove homosexuality from its diagnostic manual. — Jack Drescher, “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4):565–575, 2015 (PMC4695779), https://pmc.ncbi.nlm.nih.gov/articles/PMC4695779/ read 15 Nov 2026",
+       "In 1987 the last trace, “ego-dystonic homosexuality”, was removed in the manual's revision, DSM-III-R. — Jack Drescher, “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4):565–575, 2015 (PMC4695779), https://pmc.ncbi.nlm.nih.gov/articles/PMC4695779/ read 15 Nov 2026",
+       "In May 1990 the World Health Organization adopted ICD-10, whose note reads: “Sexual orientation by itself is not to be regarded as a disorder.” — World Health Organization, ICD-10 (browser, 2019 version), block F66, Note, https://icd.who.int/browse10/2019/en/GetConcept?ConceptId=F66 read 15 Nov 2026; adoption “May 1990 (WHA43.24)”, https://www.who.int/standards/classifications/classification-of-diseases read 15 Nov 2026",
+       "",
+       "# The two adverts: what is real and what is invented",
+       "“Mountains of Material” is invented. Its name is the handbook's own phrase for Scripture memorization: “adding mountains of material to your memory tapes”. — Love in Action, Helping People Step Out of Homosexuality (“a handbook for pastors, counselors, lay workers”), revised edition © 1995 (first published © 1984 as Steps Out of Homosexuality), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 13, printed p. 130 (PDF p. 138) and p. 132 (PDF p. 140); read on the page image, 15 Nov 2026",
+       "The Pocket Library is invented. The real Exodus booklets were numbered #PR-01 to #PR-13 (© 1993–1998), and an Exodus booklet was priced 1.00 in 1987. — Exodus International–North America, “Resource Booklets” (the back page printed after each booklet in the series), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 12, PDF p. 13, the codes on the booklets in the folder; read on the page image, 15 Nov 2026; Emotional Dependency (Exodus International–North America edition, 1987), back cover, priced “1.00”, Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 9, PDF p. 15, the back cover; read on the page image, 15 Nov 2026",
+       "Their phone numbers are fictional (the 555-01xx range), and no prices are invented: the only price shown, 1.00, is a 1987 Exodus booklet's. — Exodus International–North America, “Resource Booklets” (the back page printed after each booklet in the series), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 12, PDF p. 13, the codes on the booklets in the folder; read on the page image, 15 Nov 2026; Emotional Dependency (Exodus International–North America edition, 1987), back cover, priced “1.00”, Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 9, PDF p. 15, the back cover; read on the page image, 15 Nov 2026",
+       "",
+       "# Left out of the two-minute tape",
+       "Roots and Recovery was a real video, sold for $20 with “an overview of nine proven principles”. The listing even warned that its “product quality is not typical … However, we make this resource available due to the relevance of its message.” This listing is from 2001, after this tape's year. — Focus on the Family, the truth comes out: The Roots and Causes of Male Homosexuality (© 2001), resources pages, printed p. 39 (PDF p. 22), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 6 Folder 5, the listing “Understanding Homosexuality: Roots and Recovery”; read on the page image, 15 Nov 2026",
+       "The Un-Walk Steps class is invented. Its rules are the Love in Action class manual's own: “There is no free lunch!”, “KEEP A JOURNAL!”, “Be on time!”, “lessons read, homework done, pen and binder in hand”. — Love in Action, Steps Out Program Class Manual (c. 1994; its latest dated item is June 1994), Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 13 Folder 1, Program Overview p. iii (PDF p. 6); Group Interaction p. v (PDF p. 16); read on the page image, 15 Nov 2026",
+       "Women Relating to Men is a real flyer: its title, its two hooks (“I Don't Want To Go To This Class!”, “I Wish I Had Gone To This Class”) and its five topics. Its presenters and its church are not named here. — The flyer “Women Relating to Men … For All Married and Single Women”, Thursday 11 June 1992, 7:30 P.M., Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 1 Folder 3 (“Women Only”), PDF p. 17, the flyer's text; read on the page image, 15 Nov 2026",
+       "",
+       "# How the tape quotes",
+       "The felt board's strips and both question cards carry the handbook's own words (the questions are its workbook questions 2 and 5). The narrator reads the handbook verbatim or in close paraphrase, and the bar names the page each time. — Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984). Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 13. printed pp. 128–133 and 135 (PDF pp. 136–141, 143): chapter thirteen, “Displacement: Putting Off/Putting On” (printed pp. 128–140)",
+       "At the end, booklet one's page shows the narrator's paraphrase of its sentence (“Their claim of not having asked for their orientation is, in most cases, true”) and its own four words, “something they never chose”. The title on its cover, “Born That Way?”, is invented; the page number is the real page's. — Exodus International–North America, Is Homosexuality Inborn? (resource booklet #PR-01), © 1996. Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2, Folder 12, printed p. 17 (PDF p. 34).",
+       "The break is the handbook's own admission, printed under its heading “Remember Half The Process Won't Work”, in the same chapter as the tape's lessons. — Love in Action, Helping People Step Out of Homosexuality (a handbook for pastors, counselors and lay workers), revised edition © 1995 (first published © 1984), printed p. 133 (PDF p. 141), under the heading “Remember Half The Process Won't Work”; Smithsonian National Museum of American History, Archives Center, NMAH.AC.1428 (the Mattachine Society of Washington “Love in Action” Collection), Box 2 Folder 13; read on the page image, 15 Nov 2026",
+       ""
+      ]
      }
     ],
     "words": [
@@ -2321,6 +2365,25 @@
       "t": "Sound and film made for this project. They play only when you press play. Nothing loads before that."
      },
      {
+      "k": "index",
+      "label": "On this tab:",
+      "items": [
+       {
+        "label": "Songs",
+        "id": "songs"
+       },
+       {
+        "label": "Films",
+        "id": "films"
+       }
+      ]
+     },
+     {
+      "k": "h3",
+      "t": "Songs",
+      "id": "songs"
+     },
+     {
       "k": "media",
       "title": "“Chase the Clouds” — the Restorify jingle",
       "what": "The song that plays under the helper's cartoon when the machine boots. It is bright on purpose. The words are below.",
@@ -2407,6 +2470,11 @@
       "credit": "Credit: Composed in code by Claude (Anthropic's AI) for the project, with tools/make_tones.sh. Synthesised: no samples, no recordings. Project-original.",
       "lyrics": [],
       "lyricsTitle": "The words of the song"
+     },
+     {
+      "k": "h3",
+      "t": "Films",
+      "id": "films"
      },
      {
       "k": "media",
@@ -3627,6 +3695,33 @@
       "t": "Sound and film made for this project. They play only when you press play. Nothing loads before that."
      },
      {
+      "k": "index",
+      "label": "On this tab:",
+      "items": [
+       {
+        "label": "Tapes",
+        "id": "tapes"
+       },
+       {
+        "label": "Songs",
+        "id": "songs"
+       },
+       {
+        "label": "Films",
+        "id": "films"
+       },
+       {
+        "label": "Sources",
+        "id": "sources"
+       }
+      ]
+     },
+     {
+      "k": "h3",
+      "t": "Tapes",
+      "id": "tapes"
+     },
+     {
       "k": "media",
       "title": "“Heartwood” — Session Two: The Roots",
       "what": "The course GracePlatform assigned to Vera, played from the disc in the Lamby set by her door: a women’s small-group course on a Leader’s Edition disc, on why a woman loves a woman. At its centre is a 1993 booklet’s computer, re-issued word for word under a 2016 look. The line under its subtitles names the document each teaching comes from; under the player that line is printed with its times, each number leads to its full reference, and below them is the long version of its break, what it asked of women, leaders and families, with every source. 1 minute 57. In the piece it starts where you left it on the Lamby set.",
@@ -3650,41 +3745,6 @@
          "1:15  [1] Emotional Dependency, 1990, pp. 8–9",
          "1:19  [1] Emotional Dependency, 1990, pp. 16–17",
          "1:42  [1] Emotional Dependency, 1990, p. 25"
-        ]
-       },
-       {
-        "title": "References",
-        "lines": [
-         "[1] Emotional Dependency: A Threat to Close Friendships (InterVarsity Press, 1990; first published by Love in Action, 1984, and by Exodus International–North America, 1987). National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 9. printed pp. 7, 8–9, 15, 16–17, 25 (PDF pp. 21–30).",
-         "A booklet on close friendships between women that called such a friendship between women \"emotional dependency\" and a sin, listed its warning signs, and told readers how to end it; the tape quotes its definition, its signs, its marriage exception and its warning of grief.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "[2] Exodus Global Alliance, \"Women\" resources page (\"Emotional Dependency, 5 Pack … Package of 5\"), Internet Archive capture of 11 June 2016: web.archive.org/web/20160611170337/http://www.exodusglobalalliance.org/forwomenp521.php, read 15 Nov 2026. web page.",
-         "A ministry network's online shop that still sold the 1987 booklet in packs of five for women's groups in June 2016; the tape's trailer sells it the same way.",
-         "",
-         "[3] Focus on the Family, The Heart of the Matter: The Roots and Causes of Female Homosexuality (© 2001). National Museum of American History, Archives Center, NMAH.AC.1428, Box 6, Folder 4. printed p. 10 (PDF p. 8): \"three primary conditions\"; printed p. 14 (PDF p. 10): \"an identity crisis\".",
-         "A booklet that taught that lesbianism grows from \"three primary conditions\" in a woman's past and is \"not a sexual orientation problem\" but \"an identity crisis\"; the tape's first chapter fills in its words.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "[4] Exodus International–North America, Are People Born Gay? Understanding the Roots of Homosexuality, booklet #PR-02 (© 1993). National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 12. printed p. 19 (PDF p. 11), read on the page image.",
-         "A booklet that explained a lesbian woman with a computer analogy: a heterosexual woman has a floppy disc titled \"woman\", a lesbian woman \"has no file to put it in\"; the tape's third chapter reads it word for word.",
-         "https://sova.si.edu/record/nmah.ac.1428",
-         "",
-         "# What the bar no longer carries (v5 showed these in its margin; the bar now carries only the source of what is said)",
-         "The World Health Organization's office for the Americas said in May 2012 that homosexuality is not an illness, \"and therefore it requires no cure\", and that \"cures\" lack medical justification. — Pan American Health Organization (Regional Office of the WHO for the Americas), \"'Cures' for an illness that does not exist\", position statement, May 2012, p. 1; news release 17 May 2012, paho.org/en/news/17-5-2012-therapies-change-sexual-orientation-lack-medical-justification-and-threaten-health, read 15 Nov 2026.",
-         "The Royal College of Psychiatrists said in April 2014: \"There is no sound scientific evidence that sexual orientation can be changed.\" — Royal College of Psychiatrists, Position Statement PS02/2014 (April 2014), p. 2, https://www.rcpsych.ac.uk/docs/default-source/improving-care/better-mh-policy/position-statements/ps02_2014.pdf?sfvrsn=b39bd77c_4",
-         "Exodus International, which published booklets [1] and [4], announced on 19 June 2013, at its own conference, that it was closing; its president apologised. — Religion News Service in The Christian Century (24 July 2013 issue), \"'Ex-gay' group closes as its president apologizes\", christiancentury.org/article/2013-06/ex-gay-group-exodus-international-shuts-down-president-apologizes, read 15 Nov 2026.",
-         "",
-         "# Real and invented on this tape",
-         "Heartwood, Heartwood Ministries, the DVD menu, the Viewer Guide pages and the chapter titles are invented. The form is real: small-group DVD courses with a Leader's Edition and a discussion guide were sold to churches in the 2010s. — Restored Hope Network, \"Suggested Books by Category\" (PDF, August 2014), p. 1 (Such Were Some of You, a DVD \"video curriculum\", Regular and Leader's Edition); review at dove.org/review/10417-such-were-some-of-you/, read 15 Nov 2026.",
-         "The trailer \"Too Close?\" is invented copy. What it sells is real: the booklet [1] with its checklist of signs (printed pp. 8–9, 15), sold for $1 and, in June 2016, in packs of five [2]. — Emotional Dependency, 1987 edition (Exodus International–North America), NMAH.AC.1428 Box 2 Folder 9, PDF p. 15 (the $1 price); Focus on the Family order page, \"With a checklist\", $1 (The Heart of the Matter, PDF p. 21); [2].",
-         "The lesson's end credits (\"© 2016 Heartwood Ministries. Every copy you buy plants another seed.\") are invented, in a ministry's voice. In v5 they opened the disc; he asked for them at the end of the lesson. — invented (the piece); his note on v5, 15 Nov 2026",
-         "Spoken lines that the documents do not give word for word are the course's own framing: \"Grab your journal and your workbook, friend. Today we go underneath.\", \"Here's a picture from an older teaching… Remember floppy disks?\", \"Save that one, friend.\", and the trailer's copy. The teaching in between is quoted or closely paraphrased, with its page in the bar. — the tape's script table (REPORT.md)",
-         "",
-         "# Moved off the tape (v5 had them; the two-minute tape does not)",
-         "The \"Deep Roots\" trailer: a church's Living Waters group, March 2016: \"Monday evenings at 7 p.m. for 20 weeks\"; \"The cost is $150 (payment plans are available)\"; \"Groups fill up in a matter of days\". — A church counselling centre's \"Living Waters\" group page, posted 29 March 2016, a public page read 15 Nov 2026 (its address carries a person's name, so it is not printed here).",
-         "The chapter on mothers and fathers: \"defensive detachment\" (a girl who pulls back from a mother \"perceived as distant, bitter, critical, overbearing and unloving\") and the father's \"score card of passing or failing as a little girl\". — The Heart of the Matter [3], printed p. 17 (PDF p. 11); Are People Born Gay? [4], printed p. 8 (PDF p. 6).",
-         ""
         ]
        },
        {
@@ -3723,6 +3783,11 @@
         ]
        }
       ]
+     },
+     {
+      "k": "h3",
+      "t": "Songs",
+      "id": "songs"
      },
      {
       "k": "media",
@@ -3823,6 +3888,11 @@
       "lyricsTitle": "The words of the song"
      },
      {
+      "k": "h3",
+      "t": "Films",
+      "id": "films"
+     },
+     {
       "k": "media",
       "title": "The forty-second testimony video — described, not played",
       "what": "In the job “Tag the video”, Vera sees a forty-second testimony video and chooses its tags. The tags are the house vocabulary of the network. The explicit word is greyed out: “not used in house style”. Documented audits found that euphemistic terms surface providers, where explicit terms surface critical information. The video exists only inside the piece, on its screens, so no file is published here.",
@@ -3831,6 +3901,51 @@
       "credit": "Credit: Invented for the piece. Nothing is reproduced.",
       "lyrics": [],
       "lyricsTitle": "The words of the song"
+     },
+     {
+      "k": "h3",
+      "t": "Sources",
+      "id": "sources"
+     },
+     {
+      "k": "p",
+      "t": "The references behind each tape, number by number. The numbers on each tape's source line lead here."
+     },
+     {
+      "k": "lines",
+      "title": "“Heartwood” — Session Two: The Roots · References",
+      "lines": [
+       "[1] Emotional Dependency: A Threat to Close Friendships (InterVarsity Press, 1990; first published by Love in Action, 1984, and by Exodus International–North America, 1987). National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 9. printed pp. 7, 8–9, 15, 16–17, 25 (PDF pp. 21–30).",
+       "A booklet on close friendships between women that called such a friendship between women \"emotional dependency\" and a sin, listed its warning signs, and told readers how to end it; the tape quotes its definition, its signs, its marriage exception and its warning of grief.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "[2] Exodus Global Alliance, \"Women\" resources page (\"Emotional Dependency, 5 Pack … Package of 5\"), Internet Archive capture of 11 June 2016: web.archive.org/web/20160611170337/http://www.exodusglobalalliance.org/forwomenp521.php, read 15 Nov 2026. web page.",
+       "A ministry network's online shop that still sold the 1987 booklet in packs of five for women's groups in June 2016; the tape's trailer sells it the same way.",
+       "",
+       "[3] Focus on the Family, The Heart of the Matter: The Roots and Causes of Female Homosexuality (© 2001). National Museum of American History, Archives Center, NMAH.AC.1428, Box 6, Folder 4. printed p. 10 (PDF p. 8): \"three primary conditions\"; printed p. 14 (PDF p. 10): \"an identity crisis\".",
+       "A booklet that taught that lesbianism grows from \"three primary conditions\" in a woman's past and is \"not a sexual orientation problem\" but \"an identity crisis\"; the tape's first chapter fills in its words.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "[4] Exodus International–North America, Are People Born Gay? Understanding the Roots of Homosexuality, booklet #PR-02 (© 1993). National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 12. printed p. 19 (PDF p. 11), read on the page image.",
+       "A booklet that explained a lesbian woman with a computer analogy: a heterosexual woman has a floppy disc titled \"woman\", a lesbian woman \"has no file to put it in\"; the tape's third chapter reads it word for word.",
+       "https://sova.si.edu/record/nmah.ac.1428",
+       "",
+       "# What the bar no longer carries (v5 showed these in its margin; the bar now carries only the source of what is said)",
+       "The World Health Organization's office for the Americas said in May 2012 that homosexuality is not an illness, \"and therefore it requires no cure\", and that \"cures\" lack medical justification. — Pan American Health Organization (Regional Office of the WHO for the Americas), \"'Cures' for an illness that does not exist\", position statement, May 2012, p. 1; news release 17 May 2012, paho.org/en/news/17-5-2012-therapies-change-sexual-orientation-lack-medical-justification-and-threaten-health, read 15 Nov 2026.",
+       "The Royal College of Psychiatrists said in April 2014: \"There is no sound scientific evidence that sexual orientation can be changed.\" — Royal College of Psychiatrists, Position Statement PS02/2014 (April 2014), p. 2, https://www.rcpsych.ac.uk/docs/default-source/improving-care/better-mh-policy/position-statements/ps02_2014.pdf?sfvrsn=b39bd77c_4",
+       "Exodus International, which published booklets [1] and [4], announced on 19 June 2013, at its own conference, that it was closing; its president apologised. — Religion News Service in The Christian Century (24 July 2013 issue), \"'Ex-gay' group closes as its president apologizes\", christiancentury.org/article/2013-06/ex-gay-group-exodus-international-shuts-down-president-apologizes, read 15 Nov 2026.",
+       "",
+       "# Real and invented on this tape",
+       "Heartwood, Heartwood Ministries, the DVD menu, the Viewer Guide pages and the chapter titles are invented. The form is real: small-group DVD courses with a Leader's Edition and a discussion guide were sold to churches in the 2010s. — Restored Hope Network, \"Suggested Books by Category\" (PDF, August 2014), p. 1 (Such Were Some of You, a DVD \"video curriculum\", Regular and Leader's Edition); review at dove.org/review/10417-such-were-some-of-you/, read 15 Nov 2026.",
+       "The trailer \"Too Close?\" is invented copy. What it sells is real: the booklet [1] with its checklist of signs (printed pp. 8–9, 15), sold for $1 and, in June 2016, in packs of five [2]. — Emotional Dependency, 1987 edition (Exodus International–North America), NMAH.AC.1428 Box 2 Folder 9, PDF p. 15 (the $1 price); Focus on the Family order page, \"With a checklist\", $1 (The Heart of the Matter, PDF p. 21); [2].",
+       "The lesson's end credits (\"© 2016 Heartwood Ministries. Every copy you buy plants another seed.\") are invented, in a ministry's voice. In v5 they opened the disc; he asked for them at the end of the lesson. — invented (the piece); his note on v5, 15 Nov 2026",
+       "Spoken lines that the documents do not give word for word are the course's own framing: \"Grab your journal and your workbook, friend. Today we go underneath.\", \"Here's a picture from an older teaching… Remember floppy disks?\", \"Save that one, friend.\", and the trailer's copy. The teaching in between is quoted or closely paraphrased, with its page in the bar. — the tape's script table (REPORT.md)",
+       "",
+       "# Moved off the tape (v5 had them; the two-minute tape does not)",
+       "The \"Deep Roots\" trailer: a church's Living Waters group, March 2016: \"Monday evenings at 7 p.m. for 20 weeks\"; \"The cost is $150 (payment plans are available)\"; \"Groups fill up in a matter of days\". — A church counselling centre's \"Living Waters\" group page, posted 29 March 2016, a public page read 15 Nov 2026 (its address carries a person's name, so it is not printed here).",
+       "The chapter on mothers and fathers: \"defensive detachment\" (a girl who pulls back from a mother \"perceived as distant, bitter, critical, overbearing and unloving\") and the father's \"score card of passing or failing as a little girl\". — The Heart of the Matter [3], printed p. 17 (PDF p. 11); Are People Born Gay? [4], printed p. 8 (PDF p. 6).",
+       ""
+      ]
      }
     ],
     "words": [
@@ -5797,6 +5912,33 @@
       "t": "Sound and film made for this project. They play only when you press play. Nothing loads before that."
      },
      {
+      "k": "index",
+      "label": "On this tab:",
+      "items": [
+       {
+        "label": "Tapes",
+        "id": "tapes"
+       },
+       {
+        "label": "Songs",
+        "id": "songs"
+       },
+       {
+        "label": "Films",
+        "id": "films"
+       },
+       {
+        "label": "Sources",
+        "id": "sources"
+       }
+      ]
+     },
+     {
+      "k": "h3",
+      "t": "Tapes",
+      "id": "tapes"
+     },
+     {
       "k": "media",
       "title": "“HEDGE™” — a course for parents",
       "what": "The link Maya’s mum sent on her birthday, “Please watch the first one”, played on the Lamby set from her shelf: a campaign course for parents that tells its own story of “how it happens”, from 1988 to today, as escalation and fear. The line under its subtitles names where each reason was taught; under the player that line is printed with its times, each number leads to its full reference, and below them is the long version of its break, what it asked of people, pastors and families, with every source. 2 minutes 3. In the piece it starts where you left it on the Lamby set.",
@@ -5833,69 +5975,6 @@
          "1:33  [2] “Responding to Family Members…”, 2025",
          "1:43  [13] An election ad, AP, 28 Oct 2026",
          "1:49  [4] “The Building Blocks…”, 2019, p. 1"
-        ]
-       },
-       {
-        "title": "References",
-        "lines": [
-         "[1] The Federalist, 28 Nov 2016, “Why We Should Have Seen The Transgender Craze Coming” (opinion); read 15 Nov 2026. the title; “a tiny seed, a mere spore”.",
-         "An opinion piece that told the rise of trans young people as a threat that should have been foreseen; the tape takes its \"we saw it coming\" frame from the title.",
-         "",
-         "[2] Love & Truth Network, “18 - Responding to Family Members Who Have Embraced Gender Ideology”, blog post on “The Narrow Way”, dated 31 Oct 2025 (the same text archived 10 Apr 2025); read 15 Nov 2026. steps 1, 4 and 6.",
-         "A ministry's six-step script for families whose loved one \"embraced gender ideology\"; the tape quotes its \"swept up by gender ideology\", \"a new, false gender identity\", \"the liberty to make their own choices\" and \"7-10 years\".",
-         "",
-         "[3] Exodus International North America, Exodus Telephone Counseling Manual, © 1988, “Transsexuality” tab. National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 10. printed pp. 46–47 (PDF pp. 50–51).",
-         "The ex-gay network's manual for its telephone volunteers; its pages for trans callers look for \"a false identity\" and the hurt behind it, \"usually family members\". The tape voices its model, never its conditions on a caller's name and clothes.",
-         "https://mads.si.edu/mads/id/NMAH-AC1428-B002-F010-000001",
-         "",
-         "[4] Reconciliation Ministries of Michigan, “The Building Blocks of Gender Confusion”, newsletter article, © 2019, 4 pp.; read on the page images. p. 1 (the admission), p. 2 (“only deeper”), p. 4 (the social group).",
-         "A ministry newsletter that says no one is certain what causes \"gender confusion\", then lists causes for three pages: the family roots of homosexuality \"only deeper\", and friends.",
-         "",
-         "[5] Sorrowful Hearts, “Parents” page (first archived Dec 2013; live 2026); read 15 Nov 2026. web page.",
-         "A parents' prayer list that promises each child added will be \"prayed for by all the members at least once a day\"; the tape's Prayer Wall advert is invented on its model.",
-         "",
-         "[6] Focus on the Family, When a Loved One Says “I'm Gay” (Love Won Out series), © 2002. NMAH.AC.1428, Box 8, Folder 5. printed p. 43 (PDF p. 24).",
-         "A parents' booklet whose resource pages ask \"Are you afraid your child may be struggling with gender identity…?\"; the tape quotes the question.",
-         "",
-         "[7] The Christian Post, 5 Aug 2003, report on the July 2003 Exodus assembly; read 15 Nov 2026. web.",
-         "A news report on the ex-gay network's plans to watch Sunday-school children for \"gender identity deficits\"; the tape quotes \"Prevention tops the list\".",
-         "",
-         "[8] ERLC (the Southern Baptist Convention's Ethics & Religious Liberty Commission), Sexual Brokenness and the Hope of the Gospel, © 2014. pp. 108, 127.",
-         "A Southern Baptist book for churches; it calls a parent whose children have \"unmonitored access to the Internet\" negligent, and its author knows \"how many times they text\".",
-         "",
-         "[9] CAAPS (Coalition for the Advancement & Application of Psychological Science), Position Statement on Rapid-Onset Gender Dysphoria (ROGD), 26 Jul 2021; signatories include the American Psychological Association; read 15 Nov 2026. web.",
-         "A statement by psychological and psychiatric bodies: ROGD \"is not a diagnostic classification or subtype\" in the DSM or the ICD, \"nor is it under consideration for inclusion in future editions\". The tape puts it in the bar, in these words, while the course teaches contagion.",
-         "https://www.caaps.co/rogd-statement",
-         "",
-         "[10] Executive Order 14168, “Defending Women From Gender Ideology Extremism and Restoring Biological Truth to the Federal Government”, signed 20 Jan 2025; Federal Register, Vol. 90, No. 19 (30 Jan 2025), pp. 8615–8618. Read on its official page, govinfo.gov (content/pkg/FR-2025-01-30/html/2025-02090.htm), on 16 Nov 2026. the title; sections 2(f), 3(e), 3(g).",
-         "An executive order of 2025 that has \"gender ideology\" in its title and defines and defunds it in its text; the tape says only \"governments\", with no name, number, country or flag.",
-         "",
-         "[11] UN Independent Expert on sexual orientation and gender identity, report A/76/152, 15 Jul 2021. pp. 4–5, paras 9–11.",
-         "A UN report that traces \"gender ideology\" to opposition to the Cairo (1994) and Beijing (1995) conferences, calls it \"a linguistic formula used symbolically to refer in an accusatory manner\", and notes its use by state actors.",
-         "",
-         "[12] The dossier card “The chat front doors” (documentary; data/dossier/practices.json chatDoors): a ministry's AI Assistant page (menu item Oct 2025; chat widget from June 2026; page printed 14 Nov 2026); a same-sex-attraction newsletter's chatbot (21 Jan 2026); a paid parents' course's chatbot page (printed 14 Nov 2026). web pages, printed.",
-         "Three dated chat windows that became the first contact with a conversion programme; the dossier's line: they \"remembered what you told it, and held you to it\". The tape's Ask Hedge is invented; nobody opened the real chats, and no words from them are on screen.",
-         "",
-         "[13] Associated Press, 28 Oct 2026 (via News4JAX): a report on 2026 campaign advertising about transgender people; read 15 Nov 2026. web.",
-         "A news report on 2026 election advertising; one ad closes \"If you care about your children, …\", the line the tape's last call to action borrows.",
-         "",
-         "# What is known (dated facts the bar no longer carries)",
-         "Homosexuality left the American Psychiatric Association's manual in December 1973 and the WHO's classification in 1990. — “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4), 2015; WHO ICD-10 F66 (“Sexual orientation by itself is not to be regarded as a disorder”).",
-         "In 2013 DSM-5 replaced “gender identity disorder” with “gender dysphoria”: “gender non-conformity is not in itself a mental disorder”. — American Psychiatric Association, “Gender Dysphoria Diagnosis” (Nov 2017); read 15 Nov 2026.",
-         "In June 2013 Exodus International, whose 1988 manual opens the tape, shut down, and its president apologised. — Religion News Service in The Christian Century, issue of 24 Jul 2013; read 15 Nov 2026.",
-         "ICD-11, in force since 1 January 2022, moved gender incongruence out of the chapter of mental disorders. — WHO, “Gender incongruence and transgender health in the ICD” (FAQ); WHO news, 11 Feb 2022.",
-         "",
-         "# What is invented, and what is real",
-         "HEDGE™, its host, its \"phone-line counsellor\" (faceless, IDENTITY PROTECTED), its lessons, its homework, its countdown and Ask Hedge are invented. Their reasons are quoted or paraphrased from the documents [1]–[13]. — this tape",
-         "The Prayer Wall advert is invented on the model of a real parents' prayer list [5]; its names are invented and gender-neutral. — Sorrowful Hearts, “Parents” page (live 2026).",
-         "The news outlets (NATIONAL 24, THE MORNING DESK, FAMILY NEWS NOW, METRO 7, THE EVENING HOUR, NEWSLINE) are invented; no anchor, face, flag or country is shown. — this tape",
-         "Ask Hedge is invented; the chat doors are real [12]. Its memory and its check-ins are the behaviour the dossier documents (\"remembered what you told it, and held you to it\"); nobody opened the real chats, and none of their words is on screen. — dossier card “The chat front doors” (data/dossier/practices.json, chatDoors).",
-         "\"Free. Donor-supported.\" describes the real ministries' model, as in the earlier versions of this tape. — as v3 §3.4 (not re-read for v6).",
-         "",
-         "# What left the tape in v6",
-         "The appointment beat (a free coaching call that shrinks) and the vertical-phone advert were dropped (his notes on v5); the Prayer Wall is now the only advert. The under-18 half of the 2025 post's sentence is no longer quoted anywhere. — his notes on v5, 15 Nov 2026",
-         "Every line now says \"they\" and \"your child\": the course is not about one kind of child. — his note on v5: \"let's not genderise, since this is not just happening to trans women\"",
-         ""
         ]
        },
        {
@@ -5936,14 +6015,9 @@
       ]
      },
      {
-      "k": "media",
-      "title": "THE GREAT BECOMING — the clip",
-      "what": "In 2026 the assistant, Second Thoughts, makes this video for Maya out of her own week: her friends, her eighteenth birthday, the email that turned her away. It tells her life back to her as a contagion, and ticks off its “signs” one by one. Her own data, typed into each picture, undoes every tick. The last card turns the alarm into a promise: “You can still come back.” It is invented for the piece, and it says “Made with AI” on every frame. 58 seconds, with its music and the system's narrator.",
-      "file": "assets/video/the_great_becoming.mp4",
-      "type": "video",
-      "credit": "Credit: Made for this project by Claude (Anthropic's AI) at the project lead's direction. The picture is drawn in code (src/desktop/apps/contagionClip.ts) and rendered with tools/render-clip.mjs; the music is tools/make_clip_music.py; the narrator is a synthetic voice made at build time (Supertonic). Type: Inter (SIL Open Font License). No real person, footage or recording. Project-original.",
-      "lyrics": [],
-      "lyricsTitle": "The words of the song"
+      "k": "h3",
+      "t": "Songs",
+      "id": "songs"
      },
      {
       "k": "media",
@@ -5964,6 +6038,94 @@
       "credit": "Credit: Composed in code by Claude (Anthropic's AI) for the project, 11 Nov 2026, with tools/make_transjesus_song.py; chosen by the project lead. Project-original.",
       "lyrics": [],
       "lyricsTitle": "The words of the song"
+     },
+     {
+      "k": "h3",
+      "t": "Films",
+      "id": "films"
+     },
+     {
+      "k": "media",
+      "title": "THE GREAT BECOMING — the clip",
+      "what": "In 2026 the assistant, Second Thoughts, makes this video for Maya out of her own week: her friends, her eighteenth birthday, the email that turned her away. It tells her life back to her as a contagion, and ticks off its “signs” one by one. Her own data, typed into each picture, undoes every tick. The last card turns the alarm into a promise: “You can still come back.” It is invented for the piece, and it says “Made with AI” on every frame. 58 seconds, with its music and the system's narrator.",
+      "file": "assets/video/the_great_becoming.mp4",
+      "type": "video",
+      "credit": "Credit: Made for this project by Claude (Anthropic's AI) at the project lead's direction. The picture is drawn in code (src/desktop/apps/contagionClip.ts) and rendered with tools/render-clip.mjs; the music is tools/make_clip_music.py; the narrator is a synthetic voice made at build time (Supertonic). Type: Inter (SIL Open Font License). No real person, footage or recording. Project-original.",
+      "lyrics": [],
+      "lyricsTitle": "The words of the song"
+     },
+     {
+      "k": "h3",
+      "t": "Sources",
+      "id": "sources"
+     },
+     {
+      "k": "p",
+      "t": "The references behind each tape, number by number. The numbers on each tape's source line lead here."
+     },
+     {
+      "k": "lines",
+      "title": "“HEDGE™” — a course for parents · References",
+      "lines": [
+       "[1] The Federalist, 28 Nov 2016, “Why We Should Have Seen The Transgender Craze Coming” (opinion); read 15 Nov 2026. the title; “a tiny seed, a mere spore”.",
+       "An opinion piece that told the rise of trans young people as a threat that should have been foreseen; the tape takes its \"we saw it coming\" frame from the title.",
+       "",
+       "[2] Love & Truth Network, “18 - Responding to Family Members Who Have Embraced Gender Ideology”, blog post on “The Narrow Way”, dated 31 Oct 2025 (the same text archived 10 Apr 2025); read 15 Nov 2026. steps 1, 4 and 6.",
+       "A ministry's six-step script for families whose loved one \"embraced gender ideology\"; the tape quotes its \"swept up by gender ideology\", \"a new, false gender identity\", \"the liberty to make their own choices\" and \"7-10 years\".",
+       "",
+       "[3] Exodus International North America, Exodus Telephone Counseling Manual, © 1988, “Transsexuality” tab. National Museum of American History, Archives Center, NMAH.AC.1428, Box 2, Folder 10. printed pp. 46–47 (PDF pp. 50–51).",
+       "The ex-gay network's manual for its telephone volunteers; its pages for trans callers look for \"a false identity\" and the hurt behind it, \"usually family members\". The tape voices its model, never its conditions on a caller's name and clothes.",
+       "https://mads.si.edu/mads/id/NMAH-AC1428-B002-F010-000001",
+       "",
+       "[4] Reconciliation Ministries of Michigan, “The Building Blocks of Gender Confusion”, newsletter article, © 2019, 4 pp.; read on the page images. p. 1 (the admission), p. 2 (“only deeper”), p. 4 (the social group).",
+       "A ministry newsletter that says no one is certain what causes \"gender confusion\", then lists causes for three pages: the family roots of homosexuality \"only deeper\", and friends.",
+       "",
+       "[5] Sorrowful Hearts, “Parents” page (first archived Dec 2013; live 2026); read 15 Nov 2026. web page.",
+       "A parents' prayer list that promises each child added will be \"prayed for by all the members at least once a day\"; the tape's Prayer Wall advert is invented on its model.",
+       "",
+       "[6] Focus on the Family, When a Loved One Says “I'm Gay” (Love Won Out series), © 2002. NMAH.AC.1428, Box 8, Folder 5. printed p. 43 (PDF p. 24).",
+       "A parents' booklet whose resource pages ask \"Are you afraid your child may be struggling with gender identity…?\"; the tape quotes the question.",
+       "",
+       "[7] The Christian Post, 5 Aug 2003, report on the July 2003 Exodus assembly; read 15 Nov 2026. web.",
+       "A news report on the ex-gay network's plans to watch Sunday-school children for \"gender identity deficits\"; the tape quotes \"Prevention tops the list\".",
+       "",
+       "[8] ERLC (the Southern Baptist Convention's Ethics & Religious Liberty Commission), Sexual Brokenness and the Hope of the Gospel, © 2014. pp. 108, 127.",
+       "A Southern Baptist book for churches; it calls a parent whose children have \"unmonitored access to the Internet\" negligent, and its author knows \"how many times they text\".",
+       "",
+       "[9] CAAPS (Coalition for the Advancement & Application of Psychological Science), Position Statement on Rapid-Onset Gender Dysphoria (ROGD), 26 Jul 2021; signatories include the American Psychological Association; read 15 Nov 2026. web.",
+       "A statement by psychological and psychiatric bodies: ROGD \"is not a diagnostic classification or subtype\" in the DSM or the ICD, \"nor is it under consideration for inclusion in future editions\". The tape puts it in the bar, in these words, while the course teaches contagion.",
+       "https://www.caaps.co/rogd-statement",
+       "",
+       "[10] Executive Order 14168, “Defending Women From Gender Ideology Extremism and Restoring Biological Truth to the Federal Government”, signed 20 Jan 2025; Federal Register, Vol. 90, No. 19 (30 Jan 2025), pp. 8615–8618. Read on its official page, govinfo.gov (content/pkg/FR-2025-01-30/html/2025-02090.htm), on 16 Nov 2026. the title; sections 2(f), 3(e), 3(g).",
+       "An executive order of 2025 that has \"gender ideology\" in its title and defines and defunds it in its text; the tape says only \"governments\", with no name, number, country or flag.",
+       "",
+       "[11] UN Independent Expert on sexual orientation and gender identity, report A/76/152, 15 Jul 2021. pp. 4–5, paras 9–11.",
+       "A UN report that traces \"gender ideology\" to opposition to the Cairo (1994) and Beijing (1995) conferences, calls it \"a linguistic formula used symbolically to refer in an accusatory manner\", and notes its use by state actors.",
+       "",
+       "[12] The dossier card “The chat front doors” (documentary; data/dossier/practices.json chatDoors): a ministry's AI Assistant page (menu item Oct 2025; chat widget from June 2026; page printed 14 Nov 2026); a same-sex-attraction newsletter's chatbot (21 Jan 2026); a paid parents' course's chatbot page (printed 14 Nov 2026). web pages, printed.",
+       "Three dated chat windows that became the first contact with a conversion programme; the dossier's line: they \"remembered what you told it, and held you to it\". The tape's Ask Hedge is invented; nobody opened the real chats, and no words from them are on screen.",
+       "",
+       "[13] Associated Press, 28 Oct 2026 (via News4JAX): a report on 2026 campaign advertising about transgender people; read 15 Nov 2026. web.",
+       "A news report on 2026 election advertising; one ad closes \"If you care about your children, …\", the line the tape's last call to action borrows.",
+       "",
+       "# What is known (dated facts the bar no longer carries)",
+       "Homosexuality left the American Psychiatric Association's manual in December 1973 and the WHO's classification in 1990. — “Out of DSM: Depathologizing Homosexuality”, Behavioral Sciences 5(4), 2015; WHO ICD-10 F66 (“Sexual orientation by itself is not to be regarded as a disorder”).",
+       "In 2013 DSM-5 replaced “gender identity disorder” with “gender dysphoria”: “gender non-conformity is not in itself a mental disorder”. — American Psychiatric Association, “Gender Dysphoria Diagnosis” (Nov 2017); read 15 Nov 2026.",
+       "In June 2013 Exodus International, whose 1988 manual opens the tape, shut down, and its president apologised. — Religion News Service in The Christian Century, issue of 24 Jul 2013; read 15 Nov 2026.",
+       "ICD-11, in force since 1 January 2022, moved gender incongruence out of the chapter of mental disorders. — WHO, “Gender incongruence and transgender health in the ICD” (FAQ); WHO news, 11 Feb 2022.",
+       "",
+       "# What is invented, and what is real",
+       "HEDGE™, its host, its \"phone-line counsellor\" (faceless, IDENTITY PROTECTED), its lessons, its homework, its countdown and Ask Hedge are invented. Their reasons are quoted or paraphrased from the documents [1]–[13]. — this tape",
+       "The Prayer Wall advert is invented on the model of a real parents' prayer list [5]; its names are invented and gender-neutral. — Sorrowful Hearts, “Parents” page (live 2026).",
+       "The news outlets (NATIONAL 24, THE MORNING DESK, FAMILY NEWS NOW, METRO 7, THE EVENING HOUR, NEWSLINE) are invented; no anchor, face, flag or country is shown. — this tape",
+       "Ask Hedge is invented; the chat doors are real [12]. Its memory and its check-ins are the behaviour the dossier documents (\"remembered what you told it, and held you to it\"); nobody opened the real chats, and none of their words is on screen. — dossier card “The chat front doors” (data/dossier/practices.json, chatDoors).",
+       "\"Free. Donor-supported.\" describes the real ministries' model, as in the earlier versions of this tape. — as v3 §3.4 (not re-read for v6).",
+       "",
+       "# What left the tape in v6",
+       "The appointment beat (a free coaching call that shrinks) and the vertical-phone advert were dropped (his notes on v5); the Prayer Wall is now the only advert. The under-18 half of the 2025 post's sentence is no longer quoted anywhere. — his notes on v5, 15 Nov 2026",
+       "Every line now says \"they\" and \"your child\": the course is not about one kind of child. — his note on v5: \"let's not genderise, since this is not just happening to trans women\"",
+       ""
+      ]
      }
     ],
     "words": [

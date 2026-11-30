@@ -281,7 +281,26 @@ function scriptModel(X) {
  * (preload none: nothing loads before a press), the words where there are some, and the credit. A row with no file is
  * described, not played. Every file must be one the licence ledger claims as the project's own (check-era-sites §6).
  */
-function mediaHtml(m, up, tag = 'article') {
+/** ⚑ S448 — a tape's text block as HTML (was inside mediaHtml: the Media tab's Sources section prints the references too) */
+function noteHtml(n) {
+  // S394 — a teaching tape's three text blocks under the player: the margin, the long break, the sources (visible, selectable)
+  if (n.kind === 'margin') return `<section class="tapemargin"><h4>${esc(n.title)}</h4><ol>${n.margin.map((x) => `<li><span class="t">${esc(x.time)}</span> <b>${esc(x.head)}</b>${x.text ? ` — ${esc(x.text)}` : ''}</li>`).join('')}</ol></section>`;
+  if (n.kind === 'bar') {
+    // each [n] in the line is a link to its reference (the same page, the References block — S448: in the tab's Sources section)
+    const linked = (text) => esc(text).replace(/\[(\d+)\]/g, (_, k) => `<a href="#ref-${n.tape}-${k}">[${k}]</a>`);
+    return `<section class="tapebar"><h4>${esc(n.title)}</h4>${n.lead ? `<p>${esc(n.lead)}</p>` : ''}<ul>${n.bar.map((x) => `<li><span class="t">${esc(x.time)}</span> ${linked(x.text)}</li>`).join('')}</ul></section>`;
+  }
+  if (n.kind === 'refs') {
+    const ref = (r) => `<li id="ref-${n.tape}-${r.n}"><b>[${r.n}]</b> ${esc(r.citation)}${r.pages ? ` ${esc(r.pages.replace(/\.$/, ''))}.` : ''}<br>${esc(r.about)}${r.url ? ` ${ext({ url: r.url, label: r.label })}` : ''}</li>`;
+    const notes = n.notes.map((x) => `<h5>${esc(x.heading)}</h5><ul>${x.items.map((i) => `<li>${esc(i.text)}<span class="src"> — ${esc(i.source)}</span></li>`).join('')}</ul>`).join('');
+    return `<section class="taperefs"><h4>${esc(n.title)}</h4><ul class="refs">${n.refs.map(ref).join('')}</ul>${notes}</section>`;
+  }
+  if (n.kind === 'break') return `<section class="tapebreak"><h4>${esc(n.title)}</h4>${n.intro ? `<p>${esc(n.intro)}</p>` : ''}${n.sections.map((sec) => `<h5>${esc(sec.heading)}</h5><ul>${sec.items.map((i) => `<li>${esc(i.text)}<span class="src"> — ${esc(i.source)}</span></li>`).join('')}</ul>`).join('')}</section>`;
+  return `<section class="tapesources"><h4>${esc(n.title)}</h4><ul>${n.sources.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
+}
+/** ⚑ S448 — a tape's references (its `refs`, or a v5 tape's `sources`): the Media tab's Sources section holds them */
+const isRefNote = (n) => n.kind === 'refs' || n.kind === 'sources';
+function mediaHtml(m, up, tag = 'article', skipRefs = false) {
   const C = S.common;
   const credit = `<p class="credit">${esc(C.creditLabel)}: ${esc(m.credit)}</p>`;
   if (!m.file) return `<${tag} class="media nofile"><h3>${esc(m.title)}</h3><p>${esc(m.what)}</p>${credit}</${tag}>`;
@@ -291,28 +310,34 @@ function mediaHtml(m, up, tag = 'article') {
     : `<audio controls preload="none" src="${up}${m.file}">`;
   const close = m.type === 'video' ? '</video>' : '</audio>';
   const lyr = m.lyrics ? `<details><summary>${esc(C.lyricsTitle)}</summary><p class="lyrics">${lyricsOf(m.lyrics).map(esc).join('<br>')}</p></details>` : '';
-  // S394 — a teaching tape's three text blocks under the player: the margin, the long break, the sources (visible, selectable)
-  const blk = (n) => {
-    if (n.kind === 'margin') return `<section class="tapemargin"><h4>${esc(n.title)}</h4><ol>${n.margin.map((x) => `<li><span class="t">${esc(x.time)}</span> <b>${esc(x.head)}</b>${x.text ? ` — ${esc(x.text)}` : ''}</li>`).join('')}</ol></section>`;
-    if (n.kind === 'bar') {
-      // each [n] in the line is a link to its reference (the same page, the References block under it)
-      const linked = (text) => esc(text).replace(/\[(\d+)\]/g, (_, k) => `<a href="#ref-${n.tape}-${k}">[${k}]</a>`);
-      return `<section class="tapebar"><h4>${esc(n.title)}</h4>${n.lead ? `<p>${esc(n.lead)}</p>` : ''}<ul>${n.bar.map((x) => `<li><span class="t">${esc(x.time)}</span> ${linked(x.text)}</li>`).join('')}</ul></section>`;
-    }
-    if (n.kind === 'refs') {
-      const ref = (r) => `<li id="ref-${n.tape}-${r.n}"><b>[${r.n}]</b> ${esc(r.citation)}${r.pages ? ` ${esc(r.pages.replace(/\.$/, ''))}.` : ''}<br>${esc(r.about)}${r.url ? ` ${ext({ url: r.url, label: r.label })}` : ''}</li>`;
-      const notes = n.notes.map((x) => `<h5>${esc(x.heading)}</h5><ul>${x.items.map((i) => `<li>${esc(i.text)}<span class="src"> — ${esc(i.source)}</span></li>`).join('')}</ul>`).join('');
-      return `<section class="taperefs"><h4>${esc(n.title)}</h4><ul class="refs">${n.refs.map(ref).join('')}</ul>${notes}</section>`;
-    }
-    if (n.kind === 'break') return `<section class="tapebreak"><h4>${esc(n.title)}</h4>${n.intro ? `<p>${esc(n.intro)}</p>` : ''}${n.sections.map((sec) => `<h5>${esc(sec.heading)}</h5><ul>${sec.items.map((i) => `<li>${esc(i.text)}<span class="src"> — ${esc(i.source)}</span></li>`).join('')}</ul>`).join('')}</section>`;
-    return `<section class="tapesources"><h4>${esc(n.title)}</h4><ul>${n.sources.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
-  };
-  const notes = (m.notes ?? []).map(blk).join('');
+  const notes = (m.notes ?? []).filter((n) => !skipRefs || !isRefNote(n)).map(noteHtml).join('');
   return `<${tag} class="media"><h3>${esc(m.title)}</h3><p>${esc(m.what)}</p>${el}<a href="${up}${m.file}">${esc(m.title)}</a>${close}${lyr}${notes}${credit}</${tag}>`;
 }
+/**
+ * ⚑ S448 (UiB job 43 Part B, item 3; his "the media panel should have … a subsection so you can jump quickly") — A YEAR'S MEDIA IN
+ * SECTIONS, the same on the page and in the window: Tapes (the teaching tapes), Songs (songs, jingles, loops), Films (the other
+ * films, and the ones described, not played), and Sources (each tape's references, out of the tape so it reads as a player and
+ * its text). Only the sections a year has; in that order.
+ */
+const MEDIA_ORDER = ['tapes', 'songs', 'films', 'sources'];
+function mediaSections(year) {
+  const media = S.eras[year].media ?? [];
+  const sectionOf = (m) => (m.tape ? 'tapes' : m.type === 'video' || (!m.file && /video|television|film|spot/i.test(m.title)) ? 'films' : 'songs');
+  const out = [];
+  for (const id of MEDIA_ORDER) {
+    if (id === 'sources') {
+      const refs = media.filter((m) => m.file).flatMap((m) => (m.notes ?? []).filter(isRefNote).map((n) => ({ title: m.title, note: n })));
+      if (refs.length) out.push({ id, title: S.common.mediaIndex.sources, refs });
+      continue;
+    }
+    const items = media.filter((m) => sectionOf(m) === id);
+    if (items.length) out.push({ id, title: S.common.mediaIndex[id], items });
+  }
+  return out;
+}
 /** the same card as the in-piece site viewer reads it (data/strings/era_sites_model.json) */
-const mediaModel = (m) => ({ k: 'media', title: m.title, what: m.what, file: m.file || '', type: m.type || 'audio', credit: `${S.common.creditLabel}: ${m.credit}`, lyrics: m.lyrics ? lyricsOf(m.lyrics) : [], lyricsTitle: S.common.lyricsTitle,
-  ...(m.notes ? { notes: m.notes.map((n) => ({ title: n.title, lines: n.lines })) } : {}) });
+const mediaModel = (m, skipRefs = false) => ({ k: 'media', title: m.title, what: m.what, file: m.file || '', type: m.type || 'audio', credit: `${S.common.creditLabel}: ${m.credit}`, lyrics: m.lyrics ? lyricsOf(m.lyrics) : [], lyricsTitle: S.common.lyricsTitle,
+  ...(m.notes ? { notes: m.notes.filter((n) => !skipRefs || !isRefNote(n)).map((n) => ({ title: n.title, lines: n.lines })) } : {}) });
 
 // ── the seven tab panels (the same content, whatever the skin) ──────────────────────────────────────────────
 function panelsFor(year, up) {
@@ -404,9 +429,15 @@ ${src}
 ${period.length ? `<p>${esc(C.periodLead)}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}`;
 
   // MEDIA
-  const items = E.media.map((m) => mediaHtml(m, up)).join('\n');
+  // ⚑ S448 — in sections, with the index at the top (mediaSections)
+  const secs = mediaSections(year);
+  const MI = C.mediaIndex;
+  const index = secs.length > 1 ? `<nav class="mindex" aria-label="${esc(MI.label)}"><span>${esc(MI.label)}</span>${secs.map((x) => `<a href="#m-${x.id}">${esc(x.title)}</a>`).join('')}</nav>` : '';
+  const items = secs.map((x) => `<h3 class="msec" id="m-${x.id}">${esc(x.title)}</h3>\n` + (x.id === 'sources'
+    ? `<p>${esc(MI.sourcesLead)}</p>` + x.refs.map((r) => `<div class="mrefs"><h4>${esc(r.title)}</h4>${noteHtml(r.note)}</div>`).join('\n')
+    : x.items.map((m) => mediaHtml(m, up, 'article', true)).join('\n'))).join('\n');
   // ⚑ S400 — the year's game first (gameHtml), then the sound and film
-  out.media = `<h2 id="h-media">${esc(S.tabs.media)}</h2>${gameHtml(year, up)}<p class="lede">${esc(C.mediaLead)}</p>${items}`;
+  out.media = `<h2 id="h-media">${esc(S.tabs.media)}</h2>${gameHtml(year, up)}<p class="lede">${esc(C.mediaLead)}</p>${index}${items}`;
 
   // WORDS
   const terms = wordsOf(year);
@@ -471,6 +502,8 @@ figure img{display:block;width:100%}figcaption{margin-top:8px;font-size:.92rem}
 .media{background:var(--card);border:1px solid var(--rule);padding:12px 16px;margin:14px 0}
 .media h3{margin:0 0 4px}.media audio,.media video{display:block;width:100%;margin:10px 0}
 .media a{font-size:.85rem}details{margin:8px 0}summary{cursor:pointer;font-weight:700}
+.mindex{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 18px}.mindex a{padding:4px 14px;border:2px solid var(--link);border-radius:20px;text-decoration:none;font-weight:700}
+.msec{margin-top:32px}.mrefs h4{margin:18px 0 4px}
 .lyrics{line-height:1.8}.tapebreak,.tapesources,.tapemargin{margin-top:12px}.tapebreak p{margin:.2em 0}.tapebreak h5{margin:.8em 0 .2em}.tapemargin ol{padding-left:1.4em}.tapemargin li{margin:.2em 0;font-size:.92rem}.src{font-size:.82em;opacity:.7}.tapesources li{margin:.25em 0;font-size:.92rem}
 .terms dt{font-weight:700;margin-top:14px}.terms dd{margin:2px 0 0}
 .lexstat{font-weight:400;font-size:.78rem;border:1px solid var(--rule);padding:0 6px;border-radius:3px}
@@ -951,6 +984,7 @@ a{color:${c.price}}
 <section aria-labelledby="also"><h2 id="also">${esc(H.alsoTitle)}</h2>
 <div class="card"><p><a href="../sources/index.html">${esc(H.oldSources)}</a><br>${esc(H.oldSourcesNote)}</p></div>
 <div class="card"><p><a href="../index.html?reinterp=1">${esc(S.playLabel)}</a><br>${esc(H.playNote)}</p></div>
+<div class="card"><p><a href="lexicon/index.html">${esc(H.lexiconPage)}</a><br>${esc(H.lexiconPageNote)}</p></div>
 <div class="card"><details><summary>${esc(H.lexiconTitle)}</summary><p>${esc(H.lexiconLead)}</p><ul class="l">${lexLinks}</ul></details></div>
 </section>
 <section aria-labelledby="sound"><h2 id="sound">${esc(H.soundTitle)}</h2><p>${esc(H.soundLead)}</p>
@@ -962,6 +996,74 @@ ${[H.film, ...H.sound].map((m) => mediaHtml(m, '../', 'div').replace('<div class
 </main></body></html>
 `;
   return head(`${H.title} | ${S.siteName}`, H.lede, css) + body;
+}
+
+// ══ ⚑ S448 — THE LEXICON AS A PAGE OF THIS SITE ═══════════════════════════════════════════════════════════════
+// His 28 Nov, at the Close: "should the lexicon be something outside of this, so people can look into it". The piece's Lexicon
+// (src/room/lexicon.ts, the Multimedia Edition) is drawn on a canvas inside the piece; this is the same dictionary as a plain
+// page beside the four years, built from the same file (data/strings/lexicon.json), to read after the piece: First Words,
+// their words (each with its years, what it claims and what the evidence says), the reasons they gave, the arc across thirty
+// years, and the Lexicon's own sources (the same selection as lexicon.ts `LEXICON_SOURCES`, every link a verified row). No
+// script, nothing fetched; the hub's palette. The seller's lines ("as it was sold") stay in the piece, where their satire
+// collapses against the status plate; this page carries the plain words.
+const LEX_DOCS = ['docs/reinterp/RESEARCH_LEXICON_2026-10-02.md', 'docs/reinterp/LEXICON_SOURCES_VERIFIED_2026-10-11.md'];
+function lexiconSources() {
+  const out = [], seen = new Set();
+  for (const [key, arr] of Object.entries(links)) for (const l of arr) {
+    if (!(LEX_DOCS.includes(l.verifiedIn) || key === 'lexicon#first') || seen.has(l.url)) continue;
+    seen.add(l.url); out.push(l);
+  }
+  return out;
+}
+function lexiconPage() {
+  const c = makePalette('lexicon', {
+    bg: 'PLACE.wallHi', ink: 'PLACE.ink', card: 'WALL.cardHi', rule: 'PLACE.wallLo', accent: 'WALL.accent', white: 'ERA1.white', price: 'WALL.price'
+  });
+  mustRead('lexicon', c, [['ink', 'bg'], ['ink', 'card'], ['price', 'bg'], ['price', 'card']]);
+  const css = `:root{--body:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:${c.bg};color:${c.ink};font:17px/1.65 var(--body)}
+main{max-width:760px;margin:0 auto;padding:36px 18px 64px}
+h1{font-size:clamp(1.7rem,6vw,2.4rem);line-height:1.15;margin:0 0 8px}
+h2{font-size:1.4rem;margin:48px 0 8px;padding-top:8px;border-top:2px solid ${c.rule}}
+h3{font-size:1.1rem;margin:28px 0 4px}
+.lede{font-size:1.1rem}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav.toc a{padding:4px 14px;border:2px solid ${c.price};border-radius:20px;text-decoration:none;font-weight:700}
+.stat{display:inline-block;font-size:.8rem;font-weight:700;border:1px solid ${c.rule};background:${c.card};padding:0 8px;border-radius:3px;margin-left:6px;vertical-align:2px}
+.years{font-size:.9rem;margin:0}
+.later{border-left:4px solid ${c.rule};padding:2px 12px;margin:6px 0}
+.aka{font-size:.95rem;margin:0}.srcs{font-size:.88rem}
+ul{padding-left:20px}li{margin:6px 0}
+.foot{font-size:.85rem;margin-top:36px}
+a{color:${c.price}}
+:focus-visible{outline:3px solid ${c.price};outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:${c.white};padding:6px}`;
+  const H = S.hub;
+  const F = lex.first;
+  const years = (t) => t.eras.join(' · ');
+  const sources = lexiconSources();
+  const T = { first: lex.ui.tabs.first ?? 'First Words', words: H.lexiconPageWords, reasons: lex.tabs.reasons, arc: lex.arcTitle, sources: lex.tabs.sources };
+  const body = `<body><a class="skip" href="#main">${esc(S.skipLabel)}</a>
+<main id="main">
+<p><a href="../index.html">${esc(H.lexiconPageBack)}</a> · ${esc(S.siteName)} · ${esc(S.projectLine)}</p>
+<h1>${esc(H.lexiconPageTitle)}</h1>
+<p class="lede">${esc(H.lexiconPageLede)}</p>
+<nav class="toc" aria-label="${esc(H.lexiconPageTitle)}"><a href="#first">${esc(T.first)}</a><a href="#words">${esc(T.words)}</a><a href="#reasons">${esc(T.reasons)}</a><a href="#arc">${esc(T.arc)}</a><a href="#sources">${esc(T.sources)}</a></nav>
+<section aria-labelledby="first"><h2 id="first">${esc(T.first)}</h2><p>${esc(F.intro)}</p>
+${F.entries.map((e) => `<h3 id="first-${esc(e.id)}">${esc(e.term)}</h3>${e.aka ? `<p class="aka">${esc(e.aka)}</p>` : ''}<p>${esc(e.text)}</p><p class="srcs">${esc(H.lexiconPageSourcesFirst)}: ${e.src.map((k) => esc(F.src[k] ?? k)).join('; ')}</p>`).join('\n')}
+</section>
+<section aria-labelledby="words"><h2 id="words">${esc(T.words)}</h2><p>${esc(H.lexiconPageWordsLead)}</p>
+${lex.terms.map((t) => `<h3 id="w-${esc(t.id)}">${esc(t.term)}<span class="stat">${esc(lex.statusLabels[t.status] ?? t.status)}</span></h3><p class="years">${esc(H.lexiconPageYears)}: ${esc(years(t))}</p><p>${esc(t.close)}</p>${t.later ? `<p class="later"><b>${esc(H.lexiconPageIn2026)}:</b> ${esc(t.later)}</p>` : ''}`).join('\n')}
+</section>
+<section aria-labelledby="reasons"><h2 id="reasons">${esc(T.reasons)}</h2><p>${esc(lex.reasonsIntro)}</p>
+${['women', 'men', 'trans'].map((g) => `<h3>${esc(lex.groups[g])}</h3><ul>${lex.reasons[g].map((r) => `<li>${esc(r.reason)} <span class="stat">${esc(r.status)} · ${esc(r.era)}</span></li>`).join('')}</ul>`).join('\n')}
+</section>
+<section aria-labelledby="arc"><h2 id="arc">${esc(T.arc)}</h2><ul>${lex.arc.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>
+<section aria-labelledby="sources"><h2 id="sources">${esc(T.sources)}</h2><p>${esc(lex.sourcesIntro)}</p>
+<ul>${sources.map((l) => `<li>${ext(l)}</li>`).join('')}${(F.unlinked ?? []).map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>
+<p class="foot"><a href="../index.html">${esc(H.lexiconPageBack)}</a><br>${esc(S.common.contentNote)}<br>${esc(S.common.records)} · Updated ${esc(S.updated)}</p>
+</main></body></html>
+`;
+  return head(`${H.lexiconPageTitle} | ${S.siteName}`, H.lexiconPageLede, css) + body;
 }
 
 // ══ the VIEWER MODEL — the same content as the pages, as data, for the in-piece site viewer ═══════════════════
@@ -1049,9 +1151,14 @@ function panelsModel(year) {
     { k: 'h3', t: C.periodTitle },
     ...(period.length ? [{ k: 'p', t: C.periodLead }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.note })) }] : [{ k: 'p', t: C.periodNone }])
   ];
+  // ⚑ S448 — in sections, with the index at the top (mediaSections: the page has the same)
+  const secs = mediaSections(year);
   out.media = [
     { k: 'h2', t: S.tabs.media }, ...(E.game ? [{ k: 'note', t: gameElsewhere(E.game) }] : []), { k: 'lede', t: C.mediaLead },
-    ...E.media.map(mediaModel)
+    ...(secs.length > 1 ? [{ k: 'index', label: C.mediaIndex.label, items: secs.map((x) => ({ label: x.title, id: x.id })) }] : []),
+    ...secs.flatMap((x) => [{ k: 'h3', t: x.title, id: x.id }, ...(x.id === 'sources'
+      ? [{ k: 'p', t: C.mediaIndex.sourcesLead }, ...x.refs.map((r) => ({ k: 'lines', title: `${r.title} · ${r.note.title}`, lines: r.note.lines }))]
+      : x.items.map((m) => mediaModel(m, true)))])
   ];
   const terms = wordsOf(year);
   const reasons = reasonsOf(year);
@@ -1084,6 +1191,9 @@ function viewerModel() {
       alsoTitle: H.alsoTitle, oldSources: H.oldSources, oldSourcesNote: H.oldSourcesNote,
       soundTitle: H.soundTitle, soundLead: H.soundLead, film: mediaModel(H.film), sound: H.sound.map(mediaModel),
       lexiconTitle: H.lexiconTitle, lexiconLead: H.lexiconLead, lexiconLinks: (links['lexicon#sources'] ?? []).map((l) => ({ label: l.label, url: l.url })),
+      // ⚑ S448 — the Lexicon on this site: opened here, and its own page
+      lexiconSection: H.lexiconSection, lexiconSectionLead: H.lexiconSectionLead, lexiconHere: H.lexiconHere, lexiconHereNote: H.lexiconHereNote,
+      lexiconPage: H.lexiconPage, lexiconPageNote: H.lexiconPageNote,
       aboutTitle: H.aboutTitle, about: about.paragraphs, howTitle: H.howTitle, how: H.how
     },
     eras
@@ -1097,6 +1207,7 @@ const files = new Map([
   ['public/sites/2003/index.html', site2003()],
   ['public/sites/2016/index.html', site2016()],
   ['public/sites/2026/index.html', site2026()],
+  ['public/sites/lexicon/index.html', lexiconPage()],
   ['data/strings/era_sites_model.json', JSON.stringify(viewerModel(), null, 1) + '\n']
 ]);
 
@@ -1113,6 +1224,6 @@ if (CHECK) {
   }
   const games = await buildSiteGames();
   const nLinks = Object.values(links).reduce((a, l) => a + l.length, 0) + Object.values(eraLinks).reduce((a, l) => a + l.length, 0);
-  console.log(`wrote ${files.size} files (5 pages under public/sites/ + the viewer model) and ${games.length} games — ${nLinks} verified links on file`);
+  console.log(`wrote ${files.size} files (6 pages under public/sites/ + the viewer model) and ${games.length} games — ${nLinks} verified links on file`);
   for (const [year, spec] of used) console.log(`  ${year}: ${Object.entries(spec).map(([k, v]) => `${k}=${v}`).join(' ')}`);
 }

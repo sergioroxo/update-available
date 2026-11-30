@@ -21,7 +21,9 @@ let mounted = false;
 /** the logical size of the window for a given viewport — type stays the same size in logical px, the canvas scales */
 export function logicalSize(vw: number, vh: number): { W: number; H: number; scale: number; cssW: number; cssH: number } {
   const availW = Math.floor(vw * 0.97), availH = Math.floor(vh * 0.95);
-  const W = availW < 500 ? 440 : availW < 800 ? 640 : availW < 1100 ? 1024 : Math.min(1600, Math.round(availW / 1.15));
+  // ⚑ S448 (item 5, "more space") — on a computer one logical px is one CSS px (was 1.15): body 22 px, and a laptop's window
+  //   shows a third more of the page under the site's header (the 1280 × 720 view: 326 → about 420 px of page)
+  const W = availW < 500 ? 440 : availW < 800 ? 640 : availW < 1100 ? 1024 : Math.min(1600, availW);
   const H = Math.max(520, Math.min(1400, Math.round(W * availH / availW)));
   const scale = Math.min(availW / W, availH / H);
   return { W, H, scale, cssW: Math.floor(W * scale), cssH: Math.floor(H * scale) };

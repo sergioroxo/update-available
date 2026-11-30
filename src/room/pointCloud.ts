@@ -170,6 +170,9 @@ export interface PointCloud {
   setFocus(i: number | null, button?: boolean): void;
   /** …and holds still for `seconds` after any press */
   holdDrift(seconds: number): void;
+  /** ⚑ S448 — a card of the Close's message is up: the cloud steps back behind it (its labels and links to a third, its
+   *  stars to two thirds) and comes forward again when the cards are done */
+  setCardDim(on: boolean): void;
   /** ⚑ S167 — THE CLEAR CORRIDOR (his 2026-09-21: "occlusion errors on the Close").
    *  Everything of the constellation that stands between the eye and Daniel's
    *  machine is in the way of it: labels and stars on that line of sight
@@ -1112,6 +1115,8 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         right: { x: rt.x, y: rt.y, z: rt.z }, scale: labelScale, capFrac };
     });
   };
+  // ⚑ S448 review aid (read-only): how far the cloud has stepped back for a card, and the labels' opacity now
+  Object.defineProperty(window, '__closeCloudDim', { configurable: true, get: () => ({ cardK: +cardK.toFixed(3), labels: +labelMat.opacity.toFixed(3), stars: +apparatusMat.opacity.toFixed(3) }) });
   // ⚑ S175 review aid (read-only, like __closePanelSizes): where each panel hangs
   //   in the world right now, and what it shows — so a probe can aim a REAL press
   (window as unknown as { __closePanels: () => unknown }).__closePanels = () => {
@@ -1221,6 +1226,15 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   let corridor: SightCorridor | null = null;
   /** ⚑ S377 — how far the labels and links have receded for the Restart card, 0…1 (eased in `update`) */
   let recedeK = 0;
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 5) — THE CLOUD STEPS BACK WHILE A CARD IS READ. Since S446b the card stands on an opaque
+   * ground, so nothing of the cloud shows through its words; but the labels it covers were cut at its edges ("NARTH ho|"), a
+   * row of half-words framing every card. Chosen over hiding the cloud: the network stays where it is (the cards are read
+   * under it, in it), only quieter — its labels and links at CARD_DIM_LABELS, its stars at CARD_DIM_STARS — and it comes
+   * forward again, over CARD_DIM_SECONDS, when the last card is turned. One voice at a time: the card speaks.
+   */
+  let cardK = 0, cardWant = 0;
+  const CARD_DIM_LABELS = 0.3, CARD_DIM_STARS = 0.65, CARD_DIM_SECONDS = 0.8;
   const RECEDE_SECONDS = 1.2;
   const lw = new pc.Vec3();
   const sw = new pc.Vec3();
@@ -1575,7 +1589,8 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   }
 
   function applyFade(): void {
-    const level = fadeLevel * (corridor ? corridor.dim : 1);   // S167: dimmed while the card is read
+    const ck = cardK * cardK * (3 - 2 * cardK);   // S448: the card's dimming, eased
+    const level = fadeLevel * (corridor ? corridor.dim : 1) * (1 - (1 - CARD_DIM_STARS) * ck);   // S167: dimmed while the card is read
     // PERSON tier: soft — opacity never reaches 1, even at full fade. This is
     // the whole visual argument: the apparatus gets to be sharp, the rooms
     // where people are do not, on purpose.
@@ -1593,7 +1608,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     apparatusMat.update();
     // the apparatus's own link web — crisp, traceable
     // S377: and both it and the labels recede while the Restart card is up (the stars stay)
-    const rk = recedeK * recedeK * (3 - 2 * recedeK), keep = 1 - rk;
+    const rk = recedeK * recedeK * (3 - 2 * recedeK), keep = (1 - rk) * (1 - (1 - CARD_DIM_LABELS / CARD_DIM_STARS) * ck);
     linkMat.emissive.set(linkColor.r * level * keep, linkColor.g * level * keep, linkColor.b * level * keep);
     linkMat.opacity = level * P.linkOpacity * keep;
     linkMat.update();
@@ -1675,6 +1690,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
 
   return {
     setFocus(i: number | null, button = false): void { setFocusImpl(visible ? i : null, button); },
+    setCardDim(on: boolean): void { cardWant = on ? 1 : 0; },
     show(yawDeg = 0): void {
       visible = true;
       root.enabled = true;
@@ -1697,6 +1713,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       panelsK = 0; panelsWant = 0;
       corridor = null;
       recedeK = 0;
+      cardK = 0; cardWant = 0;
       applySight();   // S174: every folded star and panel back, for the next Close
       // S175: and every panel back to its room's face
       panelFace.forEach((f, i) => { if (f >= 0) { panelFace[i] = -1; panelShowEra[i] = panelEra[i]; panelLabel[i] = null; showPanel?.(i); } });
@@ -1713,9 +1730,11 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       const recedeTo = corridor?.recede ? 1 : 0;
       const receding = recedeK !== recedeTo;
       if (receding) recedeK = recedeTo > recedeK ? Math.min(1, recedeK + dt / RECEDE_SECONDS) : Math.max(0, recedeK - dt / RECEDE_SECONDS);
+      const carding = cardK !== cardWant;
+      if (carding) cardK = cardWant > cardK ? Math.min(1, cardK + dt / CARD_DIM_SECONDS) : Math.max(0, cardK - dt / CARD_DIM_SECONDS);
       const panelsMoving = panelsK !== panelsWant;
       if (panelsMoving) panelsK = panelsWant > panelsK ? Math.min(1, panelsK + dt / P.fadeSeconds) : Math.max(0, panelsK - dt / P.fadeSeconds);
-      if (fadeLevel < 1 || receding || panelsMoving) {
+      if (fadeLevel < 1 || receding || panelsMoving || carding) {
         fadeLevel = Math.min(1, fadeLevel + dt / P.fadeSeconds);
         applyFade();
       }

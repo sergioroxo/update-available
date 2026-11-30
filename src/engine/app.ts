@@ -1573,6 +1573,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       closeNote: (v) => xrWindowNote(v, 'Close')
     });
     siteViewerBus.xrActive = () => !!xr?.active;
+    siteViewerBus.atClose = () => !!cloud?.visible;   // ⚑ S448: the Lexicon at the Close carries the machine's toolbar
     let teamSkipPresses: number[] = [];   // S339: the team skip (debug builds only)
     let stickAt = 0; const STICK_PX_2026 = 288;   // S436: the stick's last scroll (ms), and 2026's speed at full tilt (px a second)
     xrInput = mountXrInput(app, {
@@ -5317,6 +5318,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S109 — the room bed on the same frame clock, and under the same two
         //   laws: the mute button and Esc/pause. Audio behind the menu does not
         //   keep playing silently; it stops. ("The frame never plays.")
+        // ⚑ S448 (UiB job 43 Part B, item 1) — one sound at a time: a film or a track playing in the site viewer holds the bed
+        //   (at the Close, its song) where it is; when it stops, ends or is paused, the bed plays on from that second
+        roomBed.setHeld(!!viewerAudio.playing() || viewerFilm.state() === 'playing' || viewerFilm.state() === 'loading');
         roomBed.setGamePaused(os.paused);
         roomBed.update(dt);
         if (morphLayer && morphLayerFade > 0 && !os.paused) {
@@ -5333,8 +5337,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           // S152 — the sentence line: whatever the look rests on, named; the
           //   S89 tape preview folds into it (a press-preview on touch still works)
           const r = aimRay();
-          if (!r || closeStage === 'message') cloud?.setFocus(null);   // S406 / H1: no aim, no panel framed
-          aimName = r ? aimNameUnderRay(r) : null;
+          // ⚑ S448 (UiB job 43 Part B, item 6; his headset run of 28 Nov, with the Lexicon open at the Close: "it's showing me click
+          //   areas of the panels behind it") — the window took every press already, but the ray went on through it: the panel
+          //   behind was framed (S406's hover) and named. While a window is up (a site, the Lexicon, the machine's page) it is all
+          //   the ray can be on: nothing behind it is framed, named or ended on.
+          const covered = siteViewerBus.isOpen;
+          if (!r || closeStage === 'message' || covered) cloud?.setFocus(null);   // S406 / H1: no aim, no panel framed
+          aimName = r && !covered ? aimNameUnderRay(r) : null;
+          if (covered) { aimAt = null; aimTagAt = null; aimPick = false; }
           const hoverText = aimName ?? (!cap && !tapes.inserted && hoveredTapeId
             ? `◈ ${tapes.def(hoveredTapeId).shelfLabel}` : null);
           if (cueT > 0) cueT -= dt; else cueText = null;
@@ -6056,6 +6066,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(xr?.active ? { text: c.text, by: c.by, foot: closeMessage.continue } : null);
     // the audit's handle (?debug=1 tools only): a card is up and a press anywhere turns it (tools/walk.mjs)
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: true, i };
+    cloud?.setCardDim(true);   // ⚑ S448 — the cloud steps back behind the card (pointCloud.ts `setCardDim`)
   }
   function nextCloseCard(): void {
     if (closeStage !== 'message') return;
@@ -6064,6 +6075,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(null);
     closeCard = -1;
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: false, i: -1 };
+    cloud?.setCardDim(false);
     // ⚑ S361 / H50 (his order) — only now, the messages read, do the panels appear
     openClosePanels();
   }
@@ -6354,9 +6366,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    */
   function leaveClose(era: EraKey, navigation = false): void {
     if (!cluster || !cloud) return;
+    // ⚑ S448 (UiB job 43 Part B, item 7) — whatever the Close's windows were playing stops with it (a track, a film)
+    siteViewerBus.close();
     cloud.hide();
     danielLine?.hide();   // S401
-    if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; }
+    if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; cloud.setCardDim(false); }
     closeStage = null;
     closeMorphBegun = false;
     skyLerp = null;
@@ -6368,6 +6382,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     closeRoomPending = null;
     if (camera.camera) camera.camera.clearColor = ROOM_SKY.clone();
     jumpToEraSettled(era, navigation);
+    // ⚑ S448 (UiB job 43 Part B, item 7; his headset run of 28 Nov: "I jumped to Vera and it did jump … but the song kept on
+    //   being here") — the machine's page's room returns came here WITHOUT `navigation`, and only a navigation jump asked for
+    //   the room's bed: the Close's song played on in Vera's room (his log, 12:25:41 → 12:26:18: era e3, bed close_song.mp3).
+    //   Every way out of the Close now hands the room its own bed.
+    if (!navigation) roomBed.set(BED_FOR[era] ?? null, 1.5);
     spine?.reopen(era);   // S150: the piece may end again from here (R3-113)
   }
 
@@ -6385,6 +6404,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * beat that belongs to another era.
    */
   gameMenuBus.jumpToEra = (era) => {
+    cancelForJump();
+    if (closeStage || cloud?.visible) leaveClose(era, true);
+    else { jumpToEraSettled(era, true); spine?.reopen(era); }
+    gameMenuBus.close();
+  };
+  /** every jump's cancelling: an entrance, a relocation, a modal must not keep writing over where the jump lands */
+  function cancelForJump(): void {
     if (restoreEntrance?.blocking) {
       restoreEntrance.cancel();
       const resolve = restoreSeatDone; restoreSeatDone = null; resolve?.();
@@ -6400,10 +6426,45 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     era3Devices?.closeForEraJump();
     setCommonsWorld(false);
     xrComfort.faceSeat();   // ⚑ S436 (B14): in a headset the new era's room faces the seat's own direction, not the head's turn at the menu
-    if (closeStage || cloud?.visible) leaveClose(era, true);
-    else { jumpToEraSettled(era, true); spine?.reopen(era); }
+  }
+
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 7; his headset run of 28 Nov: "it doesn't let me jump to the Close") — THE MAP'S "GO HERE" ON
+   * THE CLOSE. Like every other jump it lands SETTLED, not at the start of the beat: the same cancelling as a year's jump, the
+   * settled 2026 room under it (the state the Close is always asked for from, as `?era=4` and `__enterClose`), then the Close
+   * with its stars already down and the panels coming up (`openClosePanels`: the way a route that skipped the descent comes in),
+   * his song with them; the cards, his line and the crossing are not played again (a jump skips what comes between, as the
+   * confirm says). From there the panels, the machine's page and its way out are all as at the end of a visit.
+   */
+  gameMenuBus.jumpToClose = () => {
+    if (closeStage || cloud?.visible) { gameMenuBus.close(); return; }
+    if (!cluster || !cloud) return;
+    cancelForJump();
+    jumpToEraSettled('e4', true);   // (no `spine.reopen`: the visit is at its end, as it is when the Close is played into)
+    enterCloseSettled();
     gameMenuBus.close();
   };
+  function enterCloseSettled(): void {
+    if (!cluster || !cloud || cloud.visible || closeStage) return;
+    os.mapAtClose = true;
+    setCommonsWorld(false);
+    cloud.setPlayerLines(closePlayerLines());
+    clearLookOffset();
+    camMove = null;
+    tween = null;
+    os.e4?.debugStopDevice();
+    closeFromActs = false;
+    closeMorphBegun = false;
+    danielLine?.hide();
+    // the seat at Daniel's desk, facing it (the Close's own facing, S446): the sky is laid out on it
+    camPos.set(EYE.x, EYE.y, EYE.z); camPitch = 0; camYaw = CLOSE_SEAT_YAW;
+    authoredRig.setLocalPosition(camPos.x, camPos.y, camPos.z);
+    authoredRig.setLocalEulerAngles(camPitch, camYaw, 0);
+    xrComfort.faceSeat();
+    cluster.applyRig('close', true, 0.5);
+    roomBed.set(CLOSE_SONG, 1.5);
+    openClosePanels();
+  }
 
   function jumpToEraSettled(era: EraKey, navigation = false): void {
     if (!cluster) return;
@@ -6443,6 +6504,17 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     spine?.onEra(era); // S58: seed the conductor to match the jump
   }
 
+  /** ⚑ S144 — your own file on the panels: the flagged entries first, three per era (S448: shared with the jump) */
+  function closePlayerLines(): Record<number, string[]> {
+    const by = entriesByEra();
+    const pick = (era: 'e1' | 'e2' | 'e3' | 'e4'): string[] => {
+      const es = by[era];
+      const flagged = es.filter((e) => e.flagged), rest = es.filter((e) => !e.flagged);
+      return [...flagged, ...rest].slice(0, 3).map((e) => e.witness);
+    };
+    return { 1: pick('e1'), 2: pick('e2'), 3: pick('e3'), 4: pick('e4') };
+  }
+
   function enterClose(): void {
     if (!cluster || !cloud || cloud.visible || closeStage) return;
     os.mapAtClose = true;
@@ -6461,15 +6533,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     setCommonsWorld(false);
     closeRoomPending = CLOSE_ROOM_ENTITIES.slice();
     // ⚑ S144: your own file on the panels — the flagged entries first, three per era
-    {
-      const by = entriesByEra();
-      const pick = (era: 'e1' | 'e2' | 'e3' | 'e4'): string[] => {
-        const es = by[era];
-        const flagged = es.filter((e) => e.flagged), rest = es.filter((e) => !e.flagged);
-        return [...flagged, ...rest].slice(0, 3).map((e) => e.witness);
-      };
-      cloud.setPlayerLines({ 1: pick('e1'), 2: pick('e2'), 3: pick('e3'), 4: pick('e4') });
-    }
+    cloud.setPlayerLines(closePlayerLines());
     clearLookOffset();
     camMove = null;
     tween = null;
@@ -6666,10 +6730,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (debugOn) (window as { __relocate?: (from: EraKey, to: EraKey) => void }).__relocate = replayRelocation;
     // S361 — ?debug=1 only: the Close from wherever the visitor is (tools/close-order-probe.mjs), and where it has got to
     if (debugOn) (window as { __enterClose?: () => void }).__enterClose = () => enterClose();
+    // ⚑ S448 — ?debug=1 only: the menu's bus, so a probe can ask the headset map's own jump (tools/s448-probe.mjs)
+    if (debugOn) (window as { __gameMenuBus?: unknown }).__gameMenuBus = gameMenuBus;
     if (debugOn) (window as { __closeState?: () => unknown }).__closeState = () => ({ stage: closeStage, card: closeCard,
       panels: !!cloud?.panelsShown, stars: !!cloud?.visible, open: cloud?.open ?? 0, arcYaw: closeArcYaw,
       // ⚑ S378 — the end of the Close: the gaze taken to the computer's panel (`ended`), and the page open (`page`)
-      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current,
+      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
       rig: closeMorphBegun, glitching: !!cluster?.busy });
     mountDebugPanel(os, {
       app,

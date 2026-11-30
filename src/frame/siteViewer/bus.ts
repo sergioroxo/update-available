@@ -18,6 +18,8 @@ export interface MachineHooks {
 class SiteViewerBus {
   /** set by app.ts once the engine exists: is an immersive session running? */
   xrActive: () => boolean = () => false;
+  /** ⚑ S448 — set by app.ts: is the Close up (its stars and panels)? The Lexicon opened there carries the machine's toolbar */
+  atClose: () => boolean = () => false;
   openDom: ((t: ViewerTarget) => void) | null = null;
   openXr: ((t: ViewerTarget) => void) | null = null;
   closeDom: (() => void) | null = null;

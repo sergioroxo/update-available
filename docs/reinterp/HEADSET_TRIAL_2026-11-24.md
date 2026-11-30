@@ -330,3 +330,21 @@ Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11
 On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read; during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
 
 Job 43 Part A's own list, with your questions (and your job 42 D and E answers, built as S447): `HEADSET_CHECKLIST_JOB43A_2026-11-30.md`.
+
+## Added by job 43 Part B (30 Nov): players, panels, the Lexicon, jumps
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-B1 a film pauses the Close's song | the log's `bed` stays `close_song.mp3` (the song is held, not swapped) | at the Close open a year's Media tab and play a film (2026's HEDGE™): the song stops while it plays; press Pause: the song comes back from where it stopped, not from the start. A song from a Media tab does the same. |
+| 43-B2 every player has the same controls | — | every song and every film on the four sites and the hub has the same black bar: ◄◄ 10 · Play / Pause · 10 ►► · its line · its time ("0:12 / 1:33"). Press each: back and ahead move 10 seconds; a press on the line goes to that point. The words of a song are still under its player. |
+| 43-B3 the Media tab's index | — | at the top of each year's Media tab: "On this tab:" and a row of buttons (Tapes · Songs · Films · Sources, only those the year has). Each one jumps to its part of the page. A tape's references are now in Sources at the foot of the tab. |
+| 43-B4 the boot cut | — | 2003's Media tab, "“Chase the Clouds” — the boot cut": press Play. It is six seconds long (the time reads 0:06): do you hear it now that the song pauses for it? |
+| 43-B5 the windows, one design | — | the sites and the hub: one text column with space either side, the same five type sizes, fewer boxes (links, sources and media stand on the page), the title bar says only the year. Does it read less convoluted? |
+| 43-B6 the cloud steps back for a card | `close:message` | while a card is up the cloud's labels and links fade to a third and its stars dim; after the last card they come back. |
+| 43-B7 nothing behind the Lexicon | — | open the Lexicon at the Close (its star, or the menu) and move the ray over it: no panel behind it lights up, and a press stays in the Lexicon. |
+| 43-B8 the machine's page from the Lexicon | — | the Lexicon at the Close has the machine's toolbar: "The machine's page" (was "Restart"), Receipt, The Lexicon, Back to the panels. |
+| 43-B9 the Lexicon on the Close's site | — | the hub ("Four years") has "The Lexicon": Open the Lexicon here, and The Lexicon as a web page (sites/lexicon/, to read after the piece; on a computer it opens in a new tab). |
+| 43-B10 a jump from the Close stops the song | the log: `era:e3` and `bed` `bed_2016.mp3` on the same tick | from the machine's page press 2016 (Vera's room): the Close's song stops and Vera's room is heard. The map's jump the same. |
+| 43-B11 the map reaches the Close | the log: `close:open` after the jump | open the menu, Where you are, "Go here" on the Close, Jump: you land at the Close with the stars and the panels (not the cards again), the song with them. |
+
+On the computer and the phone (no headset): the same windows; on a computer the window shows a third more of each page; on a phone the bar of each player has two rows (its buttons, then its line and time), and the title bar says only the year.

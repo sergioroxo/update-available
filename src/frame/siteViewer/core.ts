@@ -14,7 +14,7 @@ import { FILM, SKINS, isMachineView, type View, type Year } from './skins';
 import { drawMachinePage, ReceiptPrint, LexiconPage, MACHINE_COPY } from './machine';
 import lexStrings from '../../../data/strings/lexicon.json';
 import { TAPES, cueAt, marginAt, tapeOfFile } from '../../narrative/teachingTapes';
-import { FILM_BAND_K, FILM_BAR, FILM_INSET, layoutDoc, type Doc, type DocHit, type Op, type Rect, wrap } from './layout';
+import { FILM_BAND_K, SKIP_SECONDS, TYPE, barGeo, layoutDoc, type Doc, type DocHit, type Op, type PlayerKind, type Rect, wrap } from './layout';
 import type { FilmState } from './audio';
 import { drawScrollbar, drawSiteHeader, drawStatus, drawWindow, roundRect, SCROLL_W, type DrawEnv, type Hit } from './frame';
 import { siteViewerBus } from './bus';
@@ -29,7 +29,8 @@ export interface ViewerHost {
   openUrl(url: string): void;
   /** a press on a page of this site's own (relative path from the app root) */
   openPage(path: string): void;
-  audio: { toggle(file: string): void; playing(): string | null };
+  /** ⚑ S448 — a track is a player as a film is (audio.ts `viewerAudio`) */
+  audio: PlayerApi & { playing(): string | null };
   /** ⚑ S371 — the one film (audio.ts `viewerFilm`): its pictures are drawn by the window itself */
   film: FilmApi;
   /** ⚑ S371 — the headset: the mount draws a loaded film's rect on a plane of its own (so only that rect is uploaded
@@ -41,15 +42,19 @@ export interface ViewerHost {
   ringHover?: boolean;
 }
 
-export interface FilmApi {
+/** ⚑ S448 — what every player answers (a track's and a film's alike): the one bar drives either */
+export interface PlayerApi {
   file(): string | null;
   state(file?: string): FilmState;
-  video(): HTMLVideoElement | null;
-  hasFrame(): boolean;
   time(): { t: number; dur: number };
   toggle(file: string): void;
+  skip(file: string, sec: number): void;
   seek(file: string, frac: number): void;
   stop(): void;
+}
+export interface FilmApi extends PlayerApi {
+  video(): HTMLVideoElement | null;
+  hasFrame(): boolean;
 }
 type FilmOp = Extract<Op, { t: 'film' }>;
 /** m:ss */
@@ -103,7 +108,9 @@ export class ViewerCore {
     this.leaveFilm();   // S371
     // ⚑ S378 — a fresh open: no pages behind it; the machine's family opens on its first face
     this.history = [];
-    this.machineMode = target === 'machine';
+    // ⚑ S448 (item 6; his "missing … a button to open the machine's page") — at the Close the Lexicon (from its star, the menu)
+    //   opens in the machine's window: its toolbar's first tab is the machine's page
+    this.machineMode = target === 'machine' || (target === 'lexicon' && siteViewerBus.atClose() && !!siteViewerBus.machine);
     this.enterMachineView(target);
   }
   /** ⚑ S378 — move to another page and keep this one behind "Back" (a page's own button, a Lexicon word's year link) */
@@ -128,6 +135,7 @@ export class ViewerCore {
     this.view = target; this.tab = want && target !== 'hub' && !isMachineView(target) && MODEL.tabIds.includes(want) ? want : 'story';
     this.scroll = 0; this.hover = ''; this.doc = null;
     this.leaveFilm();
+    if (target === 'lexicon' && siteViewerBus.atClose() && siteViewerBus.machine) this.machineMode = true;   // S448
     this.enterMachineView(target, tab !== undefined);
   }
   private enterMachineView(target: View, returning = false): void {
@@ -168,7 +176,12 @@ export class ViewerCore {
         { k: 'pagelink', label: H.oldSources, note: H.oldSourcesNote, href: 'sources/index.html' },
         // ⚑ S371 — the sound and film that belong to the whole piece: the opening film, then the music of no one year
         { k: 'h3', t: H.soundTitle }, { k: 'p', t: H.soundLead }, H.film, ...H.sound,
-        { k: 'h3', t: H.lexiconTitle }, { k: 'p', t: H.lexiconLead }, { k: 'links', items: H.lexiconLinks },
+        // ⚑ S448 (item 6; his "should the lexicon be something outside of this, so people can look into it") — the Lexicon on
+        //   this site: opened here, in this window, and its own web page beside the four years; then its sources
+        { k: 'h3', t: H.lexiconSection }, { k: 'p', t: H.lexiconSectionLead },
+        { k: 'viewlink', label: H.lexiconHere, note: H.lexiconHereNote, view: 'lexicon' },
+        { k: 'pagelink', label: H.lexiconPage, note: H.lexiconPageNote, href: 'sites/lexicon/index.html' },
+        { k: 'h4', t: H.lexiconTitle }, { k: 'p', t: H.lexiconLead }, { k: 'links', items: H.lexiconLinks },
         { k: 'h3', t: H.aboutTitle }, ...H.about.map((t) => ({ k: 'p' as const, t })),
         { k: 'h3', t: H.howTitle }, { k: 'ul', items: H.how.map((t) => ({ t })) },
         ...foot
@@ -199,7 +212,9 @@ export class ViewerCore {
     const back = this.history.length ? [{ id: 'back', label: `◄ ${MACHINE_COPY.back}`, active: false, tip: MACHINE_COPY.tips.back }] : [];
     if (isMachineView(this.view)) { this.renderMachine(env, back); return; }
     const era = this.view === 'hub' ? null : MODEL.eras[this.view];
-    const title = era ? `${era.heading} — ${MODEL.siteName}` : MODEL.hub.title;
+    // ⚑ S448 (item 5) — the title bar names the site and the year only; the year's masthead under it carries its heading (the
+    //   heading was said twice, in the title and the masthead)
+    const title = W < 640 ? (era ? String(this.view) : MODEL.hub.title) : `${MODEL.siteName} — ${era ? this.view : MODEL.hub.title}`;
     const years = [
       ...back,
       { id: 'view:hub', label: 'Four years', active: this.view === 'hub', tip: 'The four websites' },
@@ -212,8 +227,8 @@ export class ViewerCore {
     });
     this.vp = vp0;
     const textW = vp0.w - SCROLL_W;
-    const key = `${this.view}|${this.tab}|${Math.round(textW)}`;
-    if (!this.doc || key !== this.docKey) { this.doc = layoutDoc(ctx, this.blocks(), textW, skin, this.host.canOpenPage, true); this.docKey = key; }
+    const key = `${this.view}|${this.tab}|${Math.round(textW)}|${Math.round(vp0.h)}`;
+    if (!this.doc || key !== this.docKey) { this.doc = layoutDoc(ctx, this.blocks(), textW, skin, this.host.canOpenPage, true, vp0.h); this.docKey = key; }
     const doc = this.doc;
     this.maxScroll = Math.max(0, doc.h - vp0.h);
     this.scroll = Math.max(0, Math.min(this.maxScroll, Math.round(this.scroll)));
@@ -234,7 +249,7 @@ export class ViewerCore {
     const top = this.scroll - 80, bottom = this.scroll + vp0.h + 80;
     this.filmAt = null;
     for (const op of doc.ops) {
-      const oh = op.t === 'text' ? op.lh : op.t === 'rect' || op.t === 'chip' || op.t === 'img' || op.t === 'play' || op.t === 'film' ? op.h : 0;
+      const oh = op.t === 'text' ? op.lh : op.h;
       if (op.y + oh < top || op.y > bottom) continue;
       if (op.t === 'film' && op.y + op.h > this.scroll && op.y < this.scroll + vp0.h) this.filmAt = { op, sx: vp0.x + op.x, sy: vp0.y + op.y - this.scroll };
       this.drawOp(ctx, op, skin.font);
@@ -263,7 +278,7 @@ export class ViewerCore {
     const { ctx } = env;
     const M = MACHINE_COPY;
     const tabs = this.machineMode
-      ? (['machine', 'receipt', 'lexicon'] as const).map((v) => ({ id: `view:${v}`, label: M.tabs[v], active: this.view === v, tip: M.tips[v === 'machine' ? 'machine' : v] }))
+      ? (['machine', 'receipt', 'lexicon'] as const).map((v) => ({ id: `view:${v}`, label: env.W < 640 ? (M.tabsShort?.[v] ?? M.tabs[v]) : M.tabs[v], active: this.view === v, tip: M.tips[v === 'machine' ? 'machine' : v] }))
       : [];
     // ⚑ S422 (UiB job 35 Part B, C-5; his headset run of 20 Nov: "we should be able to go back, if you want to, to the
     //   panels") — opened from the Close, the machine's window says how to get back to the panels: a press, never a look
@@ -362,24 +377,17 @@ export class ViewerCore {
         wrap(ctx, op.alt, `18px ${face}`, op.w - 30).slice(0, 5).forEach((l, i) => ctx.fillText(l, op.x + 15, op.y + 30 + i * 26));
         return;
       }
-      case 'play': {
+      case 'bar': { this.paintBar(ctx, op.x, op.y, op.w, op.h, op.kind, op.file); return; }
+      case 'btn': {
+        // ⚑ S448 — the one in-page control style (the Media tab's index): an outlined pill in the site's link colour, filled
+        //   under the pointer
         const skin = SKINS[this.view];
-        // a track: Play / Stop; a film (S371): Play the film / Pause / Play / Play again
-        const fs = op.kind === 'film' ? this.host.film.state(op.file) : 'idle';
-        const playing = op.kind === 'film' ? fs === 'playing' || fs === 'loading' : this.host.audio.playing() === op.file;
-        const hv = this.hover !== '' && this.docHits.some((h) => h.id === this.hover && (h.act.type === 'audio' || h.act.type === 'film') && h.act.file === op.file);
-        roundRect(ctx, op.x, op.y, op.w, op.h, skin.os === 'w95' || skin.os === 'xp' ? 4 : 8);
-        ctx.fillStyle = playing || hv ? skin.link : skin.card; ctx.fill(); ctx.strokeStyle = skin.link; ctx.lineWidth = 3; ctx.stroke();
-        const ink = playing || hv ? skin.contentBg : skin.link;
-        ctx.fillStyle = ink;
-        if (playing && op.kind === 'film') { ctx.fillRect(op.x + 22, op.y + 13, 7, 22); ctx.fillRect(op.x + 34, op.y + 13, 7, 22); }
-        else if (playing) ctx.fillRect(op.x + 22, op.y + 14, 18, 20);
-        else if (fs !== 'error') { ctx.beginPath(); ctx.moveTo(op.x + 22, op.y + 12); ctx.lineTo(op.x + 40, op.y + 24); ctx.lineTo(op.x + 22, op.y + 36); ctx.closePath(); ctx.fill(); }
-        ctx.font = op.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-        const label = op.kind === 'film'
-          ? (playing ? 'Pause' : fs === 'paused' ? 'Play' : fs === 'ended' ? 'Play again' : fs === 'error' ? 'Cannot play here' : op.label)
-          : (playing ? 'Stop' : op.label);
-        ctx.fillText(label, op.x + (fs === 'error' ? 22 : 56), op.y + 25);
+        const on = this.hover === op.id;
+        roundRect(ctx, op.x, op.y, op.w, op.h, op.h / 2);
+        if (on) { ctx.fillStyle = skin.link; ctx.fill(); }
+        ctx.strokeStyle = skin.link; ctx.lineWidth = 2; ctx.stroke();
+        ctx.font = op.font; ctx.fillStyle = on ? skin.contentBg : skin.link; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(op.s, op.x + op.w / 2, op.y + op.h / 2 + 1); ctx.textAlign = 'left';
         return;
       }
       case 'film': {
@@ -392,7 +400,7 @@ export class ViewerCore {
 
   /**
    * ⚑ S371 — A FILM'S SCREEN: the picture (the film's current frame, drawn from the hidden video element), and under it
-   * the progress line with the time gone and the length. Before the first press it is a poster (a round play button and
+   * (⚑ S448) the one player's bar, a song's too: back, Play / Pause, ahead, the line, the time. Before the first press it is a poster (a round play button and
    * "Play the film"): nothing loads until the press. Paused, the picture stays with the button over it; at the end,
    * "Play again". Drawn at (x, y) in the context's own units, so the window, the browser's per-frame repaint and the
    * headset's film plane all draw the same thing.
@@ -427,17 +435,70 @@ export class ViewerCore {
       wrap(ctx, word, font, w - 60).forEach((l, i) => ctx.fillText(l, cx, (icon ? cy + r + 4 : cy) + i * 30));
       ctx.textAlign = 'left';
     }
-    // the progress line: the time gone, the line (filled as far as the film has played, a knob at the head), the length
-    const { t, dur } = st === 'idle' ? { t: 0, dur: 0 } : F.time();
+    // ⚑ S448 — under the picture (and a v4/v5 tape's band), the one player's bar, the same as a song's
     if (band > 0) this.paintBand(ctx, x, y + pic, w, band, op.file, st === 'idle' ? 0 : F.time().t);
-    const by = y + pic + band + FILM_BAR / 2, x0 = x + FILM_INSET, x1 = x + w - FILM_INSET;
-    const k = dur > 0 ? Math.max(0, Math.min(1, t / dur)) : 0;
-    ctx.fillStyle = FILM.track; ctx.fillRect(x0, by - 3, x1 - x0, 6);
-    ctx.fillStyle = FILM.ink; ctx.fillRect(x0, by - 3, Math.round((x1 - x0) * k), 6);
-    ctx.beginPath(); ctx.arc(x0 + (x1 - x0) * k, by, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.font = `18px ${SKINS[this.view].mono}`; ctx.textBaseline = 'middle';
-    ctx.textAlign = 'right'; ctx.fillText(clock(t), x0 - 14, by);
-    ctx.textAlign = 'left'; ctx.fillText(dur > 0 ? clock(dur) : '-:--', x1 + 14, by);
+    this.paintBar(ctx, x, y + pic + band, w, op.bar, 'film', op.file);
+  }
+
+  /** ⚑ S448 — is this control of this player under the pointer? */
+  private hoverCtl(file: string, what: 'back' | 'toggle' | 'fwd' | 'line'): boolean {
+    if (!this.hover.startsWith('d')) return false;
+    const h = this.docHits.find((d) => d.id === this.hover);
+    if (!h) return false;
+    if (what === 'line') return h.act.type === 'seek' && h.act.file === file;
+    return h.act.type === 'ctl' && h.act.file === file && h.act.what === what;
+  }
+
+  /**
+   * ⚑ S448 (UiB job 43 Part B, item 2) — THE ONE PLAYER'S BAR, for a song and a film alike (layout.ts `barGeo`): black whatever
+   * the page (FILM's tokens), three buttons in one style (◄◄ 10 · Play / Pause · 10 ►►; the one under the pointer turns white),
+   * the line (filled as far as it has played, a knob at the head; a press goes to that point) and the time, "0:12 / 1:33".
+   */
+  private paintBar(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, kind: PlayerKind, file: string): void {
+    const api = kind === 'film' ? this.host.film : this.host.audio;
+    const st = api.state(file);
+    const { t, dur } = st === 'idle' ? { t: 0, dur: 0 } : api.time();
+    const skin = SKINS[this.view];
+    const g = barGeo(x, y, w, h);
+    ctx.fillStyle = FILM.screen; roundRect(ctx, x, y, w, h, 6); ctx.fill();
+    const word = `700 ${TYPE.small}px ${skin.font}`;
+    const tri = (cx: number, cy: number, dir: 1 | -1, s: number): void => {
+      ctx.beginPath(); ctx.moveTo(cx - dir * s * 0.55, cy - s * 0.7); ctx.lineTo(cx + dir * s * 0.55, cy); ctx.lineTo(cx - dir * s * 0.55, cy + s * 0.7); ctx.closePath(); ctx.fill();
+    };
+    const button = (r: Rect, what: 'back' | 'toggle' | 'fwd', draw: (ink: string) => void): void => {
+      const on = this.hoverCtl(file, what);
+      roundRect(ctx, r.x, r.y, r.w, r.h, 6); ctx.fillStyle = on ? FILM.ink : FILM.track; ctx.fill();
+      draw(on ? FILM.screen : FILM.ink);
+    };
+    ctx.textBaseline = 'middle';
+    // ◄◄ 10 and 10 ►►: two triangles and the seconds, as strokes and text (no font can drop a glyph)
+    button(g.back, 'back', (ink) => {
+      const cy = g.back.y + g.back.h / 2; ctx.fillStyle = ink;
+      tri(g.back.x + 17, cy, -1, 12); tri(g.back.x + 29, cy, -1, 12);
+      ctx.font = word; ctx.textAlign = 'left'; ctx.fillText(String(SKIP_SECONDS), g.back.x + 40, cy + 1);
+    });
+    const playing = st === 'playing' || st === 'loading';
+    button(g.toggle, 'toggle', (ink) => {
+      const cy = g.toggle.y + g.toggle.h / 2, ix = g.toggle.x + 22; ctx.fillStyle = ink;
+      if (playing) { ctx.fillRect(ix - 8, cy - 9, 6, 18); ctx.fillRect(ix + 2, cy - 9, 6, 18); } else tri(ix, cy, 1, 14);
+      ctx.font = word; ctx.textAlign = 'left';
+      ctx.fillText(playing ? 'Pause' : st === 'ended' ? 'Again' : 'Play', g.toggle.x + 42, cy + 1);
+    });
+    button(g.fwd, 'fwd', (ink) => {
+      const cy = g.fwd.y + g.fwd.h / 2; ctx.fillStyle = ink;
+      ctx.font = word; ctx.textAlign = 'left'; ctx.fillText(String(SKIP_SECONDS), g.fwd.x + 12, cy + 1);
+      tri(g.fwd.x + g.fwd.w - 29, cy, 1, 12); tri(g.fwd.x + g.fwd.w - 17, cy, 1, 12);
+    });
+    // the line
+    const k = dur > 0 ? Math.max(0, Math.min(1, t / dur)) : 0, L = g.line;
+    ctx.fillStyle = FILM.track; ctx.fillRect(L.x, L.y, L.w, L.h);
+    ctx.fillStyle = FILM.ink; ctx.fillRect(L.x, L.y, Math.round(L.w * k), L.h);
+    ctx.beginPath(); ctx.arc(L.x + L.w * k, L.y + L.h / 2, this.hoverCtl(file, 'line') ? 12 : 9, 0, Math.PI * 2); ctx.fill();
+    // the time
+    ctx.font = `${TYPE.small}px ${skin.mono}`; ctx.fillStyle = FILM.ink; ctx.textAlign = 'right';
+    const time = st === 'error' ? 'cannot play' : st === 'loading' && dur === 0 ? 'loading…' : `${clock(t)} / ${dur > 0 ? clock(dur) : '-:--'}`;
+    ctx.fillText(time, g.time.x + g.time.w, g.time.y + g.time.h / 2 + 1);
+    ctx.textAlign = 'left';
   }
 
   /** ⚑ S394 — a teaching tape's live text: the caption (up to 2 lines, centred) and under it the margin line (head dim, text) */
@@ -565,12 +626,24 @@ export class ViewerCore {
     const a = h.act;
     if (a.type === 'url') this.host.openUrl(a.url);
     else if (a.type === 'page') this.host.openPage(a.href);
-    else if (a.type === 'audio') this.host.audio.toggle(a.file);
     else if (a.type === 'film') this.host.film.toggle(a.file);
-    else if (a.type === 'seek') {
-      if (this.host.film.state(a.file) === 'idle') this.host.film.toggle(a.file);
-      else this.host.film.seek(a.file, (x - (this.vp.x + a.x0)) / a.w);
+    else if (a.type === 'ctl') {
+      // ⚑ S448 — the one player's buttons, for a song and a film alike
+      const api = a.kind === 'film' ? this.host.film : this.host.audio;
+      if (a.what === 'toggle') api.toggle(a.file);
+      else api.skip(a.file, a.what === 'back' ? -SKIP_SECONDS : SKIP_SECONDS);
     }
+    else if (a.type === 'seek') {
+      const api = a.kind === 'film' ? this.host.film : this.host.audio;
+      if (api.state(a.file) === 'idle') api.toggle(a.file);
+      else api.seek(a.file, Math.max(0, Math.min(1, (x - (this.vp.x + a.x0)) / a.w)));
+    }
+    else if (a.type === 'jump') {
+      // ⚑ S448 — the Media tab's index: its section's heading near the top of the window
+      const at = this.doc?.anchors[a.id];
+      if (at !== undefined) this.scrollTo(at - 8);
+    }
+    else if (a.type === 'view') this.go(a.view);
     else if (a.type === 'door') this.setView(a.year as Year);
   }
   /** returns true if the offset moved */
@@ -618,6 +691,7 @@ export class ViewerCore {
     const op = this.doc?.ops.find((o) => o.t === 'text' && o.s.includes(s));
     if (!op) return false;
     this.scroll = Math.max(0, Math.min(this.maxScroll, op.y - 30));
+    this.host.changed();   // S448: the mount repaints (a review call has no wheel turn behind it)
     return true;
   }
   /** review tools: the centre of a hit (a window button, a tab, a link) in logical px */
@@ -632,13 +706,33 @@ export class ViewerCore {
   /** review tools: the toast showing now, or '' */
   toastText(): string { return this.toast && performance.now() <= this.toast.until ? this.toast.text : ''; }
   /** for review tools */
-  info(): { view: View; tab: TabId; scroll: number; maxScroll: number; docH: number; vp: Rect; film: { file: string | null; state: FilmState; t: number; dur: number; onScreen: boolean } } {
+  info(): { view: View; tab: TabId; scroll: number; maxScroll: number; docH: number; vp: Rect; film: { file: string | null; state: FilmState; t: number; dur: number; onScreen: boolean }; audio: { file: string | null; state: FilmState; t: number; dur: number } } {
     const F = this.host.film;
     return { view: this.view, tab: this.tab, scroll: this.scroll, maxScroll: this.maxScroll, docH: this.doc?.h ?? 0, vp: this.vp,
-      film: { file: F.file(), state: F.state(), ...F.time(), onScreen: !!this.filmAt } };
+      film: { file: F.file(), state: F.state(), ...F.time(), onScreen: !!this.filmAt },
+      audio: { file: this.host.audio.file(), state: this.host.audio.state(), ...this.host.audio.time() } };
   }
   /** review tools: every document hit that plays something (a track, a film, a film's progress line), in page order */
-  mediaHits(): { id: string; type: string; file: string; sx: number; sy: number; w: number; h: number }[] {
-    return this.docHits.flatMap((h) => (h.act.type === 'audio' || h.act.type === 'film' || h.act.type === 'seek' ? [{ id: h.id, type: h.act.type, file: h.act.file, sx: h.sx, sy: h.sy, w: h.w, h: h.h }] : []));
+  mediaHits(): { id: string; type: string; file: string; what: string; kind: string; sx: number; sy: number; w: number; h: number }[] {
+    return this.docHits.flatMap((h) => (h.act.type === 'film' || h.act.type === 'seek' || h.act.type === 'ctl'
+      ? [{ id: h.id, type: h.act.type, file: h.act.file, what: h.act.type === 'ctl' ? h.act.what : h.act.type, kind: h.act.type === 'film' ? 'film' : h.act.kind, sx: h.sx, sy: h.sy, w: h.w, h: h.h }] : []));
   }
+  /** ⚑ S448 review: every player on the page (by its file and kind), wherever it is in the document (doc px) */
+  players(): { file: string; kind: string; y: number }[] {
+    const out: { file: string; kind: string; y: number }[] = [];
+    for (const h of this.doc?.hits ?? []) if (h.act.type === 'ctl' && h.act.what === 'toggle' && !out.some((o) => o.file === (h.act as { file: string }).file)) out.push({ file: h.act.file, kind: h.act.kind, y: h.y });
+    return out;
+  }
+  /** ⚑ S448 review: scroll so a player's bar stands in the window (its toggle near the middle); true if found */
+  scrollToPlayer(file: string): boolean {
+    const h = this.doc?.hits.find((d) => d.act.type === 'ctl' && d.act.what === 'toggle' && d.act.file === file);
+    if (!h) return false;
+    // a film: its picture's top at the window's top (picture and bar in view); a song: its bar in the middle
+    const pic = this.doc?.hits.find((d) => d.act.type === 'film' && d.act.file === file);
+    this.scroll = Math.max(0, Math.min(this.maxScroll, pic ? pic.y - 8 : h.y - Math.round(this.vp.h / 2)));
+    this.host.changed();
+    return true;
+  }
+  /** ⚑ S448 review: the Media tab's index — its sections and where they are */
+  anchors(): Record<string, number> { return { ...(this.doc?.anchors ?? {}) }; }
 }

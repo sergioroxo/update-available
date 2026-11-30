@@ -8,7 +8,7 @@ import type { Status, Year } from './skins';
 
 export interface Link { label: string; url: string; note?: string }
 export type Block =
-  | { k: 'h2' | 'h3' | 'h4'; t: string; status?: Status; tag?: string }
+  | { k: 'h2' | 'h3' | 'h4'; t: string; status?: Status; tag?: string; /** ⚑ S448 — a section the index jumps to */ id?: string }
   | { k: 'p' | 'lede' | 'small' | 'note'; t: string }
   | { k: 'quote'; t: string; status: Status; tag: string; long: string }
   | { k: 'dl'; rows: [string, string][] }
@@ -24,6 +24,12 @@ export type Block =
   | { k: 'terms'; rows: { term: string; status: string; def: string }[] }
   | { k: 'beats'; items: { label: string; opt: string; hint: string; where: string }[] }
   | { k: 'pagelink'; label: string; note: string; href: string }
+  /** ⚑ S448 — the Media tab's index (its sections, by `h3` id) */
+  | { k: 'index'; label: string; items: { label: string; id: string }[] }
+  /** ⚑ S448 — a tape's references, in the Media tab's Sources section (a title and its lines, "# " a heading) */
+  | { k: 'lines'; title: string; lines: string[] }
+  /** ⚑ S448 — another page of this window (the hub's way to the Lexicon) */
+  | { k: 'viewlink'; label: string; note: string; view: 'lexicon' }
   /** the hub's four doors (built in the viewer from HubModel, not in the generated file) */
   | { k: 'doors'; items: { year: Year; who: string; text: string }[] };
 
@@ -38,6 +44,8 @@ export interface HubModel {
   /** ⚑ S371 — the sound and film of the whole piece: the opening film, then the music that belongs to no one year */
   soundTitle: string; soundLead: string; film: MediaBlock; sound: MediaBlock[];
   lexiconTitle: string; lexiconLead: string; lexiconLinks: { label: string; url: string }[];
+  /** ⚑ S448 — the Lexicon on this site: opened in the window, and its own page (sites/lexicon/index.html) */
+  lexiconSection: string; lexiconSectionLead: string; lexiconHere: string; lexiconHereNote: string; lexiconPage: string; lexiconPageNote: string;
   aboutTitle: string; about: string[]; howTitle: string; how: string[];
 }
 export interface SiteModel {

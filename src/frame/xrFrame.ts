@@ -358,7 +358,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   app.root.addChild(gripPlane);
 
   let view: View = 'main';
-  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4'; label: string } | null = null;
+  let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4' | 'close'; label: string } | null = null;
   let hits: Hit[] = [];
   let cursor: { x: number; y: number } | null = null;
   let hover: string | null = null;
@@ -476,7 +476,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
           let cy = y + 16;
           // ⚑ S271 (his 31 Oct: "we need to know if there's a way to jump… on the headset") — the browser map's
           //   "Go here", here too: a button at the head of each year's column, then the same confirm
-          if (era.id !== 'close' && gameMenuBus.jumpToEra) {
+          if (era.id === 'close' ? !!gameMenuBus.jumpToClose && !era.here : !!gameMenuBus.jumpToEra) {   // S448: the Close too
             const id = `go-${era.id}`, on = hover === id, bh = 40;
             ctx.fillStyle = DIALOG.panel; ctx.fillRect(x, cy, colW, bh); bevel(ctx, x, cy, colW, bh, on);
             uiFont(18, true); ctx.fillStyle = DIALOG.ink; ctx.fillText(copy.goHere, x + 12 + (on ? 1 : 0), cy + 10 + (on ? 1 : 0));
@@ -587,10 +587,10 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   const act = (id: string): void => {
     if (id.startsWith('go-')) {
       const era = gameMenuBus.mapSource?.().eras.find((e) => `go-${e.id}` === id);
-      if (era && era.id !== 'close') { jumpTarget = { era: era.id, label: era.label }; view = 'jumpConfirm'; dirty = true; }
+      if (era && (era.id !== 'close' || !!gameMenuBus.jumpToClose)) { jumpTarget = { era: era.id, label: era.label }; view = 'jumpConfirm'; dirty = true; }
       return;
     }
-    if (id === 'jump-yes') { const t = jumpTarget; jumpTarget = null; view = 'main'; if (t) gameMenuBus.jumpToEra?.(t.era); return; }
+    if (id === 'jump-yes') { const t = jumpTarget; jumpTarget = null; view = 'main'; if (t?.era === 'close') gameMenuBus.jumpToClose?.(); else if (t) gameMenuBus.jumpToEra?.(t.era); return; }
     switch (id) {
       case 'recentre': opts.onRecentre(); gameMenuBus.close(); return;
       case 'desk': gameMenuBus.close(); opts.onDesk?.(); return;
