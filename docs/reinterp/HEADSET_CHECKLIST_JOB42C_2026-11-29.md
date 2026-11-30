@@ -1,4 +1,6 @@
-STATUS: answered 29 Nov (questions 1–4 and the content note built as S444a; 5 and 6 carried to `HEADSET_CHECKLIST_JOB42D_2026-11-29.md`)
+STATUS: history-only
+
+*Answered 29 Nov: questions 1–4 and the content note built as S444a; 5 and 6 carried to `HEADSET_CHECKLIST_JOB42D_2026-11-29.md`.*
 
 # Headset checklist, job 42 Part C: Shepherd's session, and the headset to your face (29 Nov 2026)
 

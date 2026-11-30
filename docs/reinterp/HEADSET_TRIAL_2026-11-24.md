@@ -314,3 +314,5 @@ Job 42 Part D's own list, with your questions (and your Part C answers, built): 
 | 42-E4 2026: the clock is real | — | the menu bar shows your own time of day, "Fri 23 Oct · hh:mm"; the morning's messages and emails are stamped before it, in their order; the reply Second Thoughts sends Dad as you is stamped the minute it is sent. Is it right? |
 | 42-E5 2026: where HEDGE™ goes back by itself | — | only two places: when the headset comes to your face (Join in VR: it would stand over the session's glass) and when the stream opens. Is that all right? |
 | 42-E6 the popping (not changed) | — | in the session, the music drops when Shepherd starts a line and comes back up when the line ends. Is that the popping you heard? |
+
+Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11-30.md`.
