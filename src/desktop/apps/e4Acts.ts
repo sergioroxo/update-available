@@ -37,7 +37,9 @@ export type Beat<R = void> = Generator<Wait, R, void>;
 export type Line = string | { text: string[]; audio?: string; seconds?: number };
 
 /** what the room tells the director about the Lamby set (app.ts) */
-export interface TvNow { holding: boolean; watching: boolean }
+export interface TvNow { holding: boolean; watching: boolean;
+  /** ⚑ S445 — a set held before her eyes (not beside the screen): what is behind it cannot be read */
+  inFront?: boolean }
 
 export class E4Acts {
   readonly screen = new LScreen();
@@ -72,6 +74,9 @@ export class E4Acts {
   feltNow = false;
   /** ⚑ S413 — something else has the floor (the film's own narrator, in beat 7): the guide waits, one voice at a time */
   floor = false;
+  /** ⚑ S445 (UiB job 42 Part E item 3) — the act rests for LambyVision's one offer (the catch-up's end card): app.ts makes the 2026
+   *  set's offer due only while this is set, and the act waits until it is answered, let go or not made */
+  tvRest = false;
   /** the acts are over: the seam has been passed (Act I's last press) */
   done = false;
   /** ⚑ S440 — her answer to L's "Let L use your computer?" was Always allow (Part B's "Second Thoughts will take care of approvals
@@ -109,6 +114,7 @@ export class E4Acts {
   start(script: Beat): void {
     this.gen = script; this.waitLeft = 0; this.waitFor = null; this.done = false;
     this.stepWait = false;   // ⚑ S441 — a step left unfinished (a jump, the acts begun again) never keeps the guide silent
+    this.tvRest = false;     // ⚑ S445 — nor a rest left unfinished keeps the set's offer due
     this.step();
   }
   /** a page's own presses: return true when taken */

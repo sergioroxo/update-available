@@ -58,7 +58,11 @@ type Style = 'vcr' | 'dvd' | 'hedge';
 /** ⚑ S424 — `offer`: the era's moment is Lambient's offer, not a call (2016: asked once, nothing comes or plays unasked);
  *  `beside`: the monitor a brought set stands beside (never in front of); `xrFitDeg`: in a headset the whole set is kept
  *  inside this many degrees of the line of sight (data/room/teaching_tvs.json) */
-interface TvSpec { era: string; place: { pos: number[]; yaw: number }; style: Style; seat: number[]; offer?: boolean; beside?: string; xrFitDeg?: number; xrBeside?: XrBeside; touchBeside?: TouchBeside }
+interface TvSpec { era: string; place: { pos: number[]; yaw: number }; style: Style; seat: number[]; offer?: boolean; beside?: string; xrFitDeg?: number; xrBeside?: XrBeside; touchBeside?: TouchBeside;
+  /** ⚑ S445 — a set with no `beside` monitor brought beside this screen at S412's place (TeachingTv.takeBeside: her offer's yes, a press
+   *  on the lit set), before the eye only where there is no room beside it; `stays`: brought beside, it stays until she closes it
+   *  (a voice of the story pauses it and no longer sends it back) — 2026 (data/room/teaching_tvs.json `_docS445`) */
+  besideScreen?: string; stays?: boolean }
 /** ⚑ S431 — in a headset, where the brought set stands beside its monitor (data/room/teaching_tvs.json `xrBeside`): the side away
  *  from the Handset Window, the eye it must share with the monitor (one Quest-like eye, half-angles in degrees), the margin inside
  *  that eye, the gap between its inner side and the monitor's glass, and its depth as a share of the monitor's */
@@ -579,6 +583,8 @@ export class TeachingTv {
   beside = false;
   /** ⚑ S424 — the monitor this set is brought beside (its spec's `beside`), resolved when it is needed; null: before the eye */
   besideMonitor: (() => pc.Entity | null) | null = null;
+  /** ⚑ S445 — the screen this set is brought beside at S412's place (its spec's `besideScreen`: 2026), resolved when it is needed */
+  besideScreen: (() => pc.Entity | null) | null = null;
   /** ⚑ S424 — where it was last brought: which band of the view (for the probes and the stills) */
   fitted: { band: string; k: number; turn?: number; glassOfMonitor?: number; headTurn?: number; how?: 'both' | 'taken'; kWhole?: number; past?: boolean } | null = null;
   /**
@@ -987,6 +993,9 @@ export class TeachingTv {
   bringHere(eye: pc.Entity, xr: boolean, cam?: pc.CameraComponent | null): void {
     const m = this.besideMonitor?.() ?? null;
     if (m && this.takeFitted(eye, xr, cam, m, this.spec.xrFitDeg ?? 43)) return;
+    // ⚑ S445 — 2026: beside her screen where Mum's link brings it (S412's place), before the eye only where there is no room
+    const sc = this.besideScreen?.() ?? null;
+    if (sc && this.takeBeside(eye, xr, cam, sc)) return;
     this.take(eye, xr, cam);
   }
   /** back to its place, paused where it was (the visitor's body press or ⏻; or the story moving on) */
@@ -1319,7 +1328,7 @@ export class TeachingTv {
     return { floor: this.floorCap, barH: this.barH, moments: out };
   }
 
-  /** the tape's label before it rolls: a VCR's blue, the disc's input card with the assignment, Dad's share line (⚑ S396: the
+  /** the tape's label before it rolls: a VCR's blue, the disc's input card with the assignment, the course's card (⚑ S445; was Dad's share line) (⚑ S396: the
    *  label is the tape's own picture; the player's PLAY sign is gone from the glass — the deck's ▶ and its display say it) */
   private drawLeader(): void {
     const c = this.ctx!, L = this.look, lines = W.tapes[this.tape].leader;
@@ -1347,10 +1356,17 @@ export class TeachingTv {
       fit(lines[1], 40, room); c.fillStyle = ERA3.accent; c.fillText(lines[1], cx, cy - 18 * k);
       fit(lines[2], 42, room); c.fillStyle = ERA3.ink; c.fillText(lines[2], cx, cy + 56 * k);
     } else {
-      // 2026: Dad's share line, and his words ("Watch this. All of it." stays, on the set's screen)
+      // ⚑ S445 — 2026: the course's own label card (teaching_tv.json tapes.2026 `leader`: its name, who sent it, its partner),
+      //   as 1997's and 2016's are; Dad's share line (S390) is retired. Two lines are drawn as before if the data gives two.
       const room = pic.w - 96 * k;
-      fit(lines[0], 36, room); c.fillStyle = L.dim; c.fillText(lines[0], cx, cy - 46 * k);
-      fit(lines[1], 60, room); c.fillStyle = L.ink; c.fillText(lines[1], cx, cy + 40 * k);
+      if (lines.length >= 3) {
+        fit(lines[0], 34, room); c.fillStyle = L.dim; c.fillText(lines[0], cx, cy - 78 * k);
+        fit(lines[1], 52, room); c.fillStyle = L.ink; c.fillText(lines[1], cx, cy - 8 * k);
+        fit(lines[2], 30, room); c.fillStyle = L.dim; c.fillText(lines[2], cx, cy + 62 * k);
+      } else {
+        fit(lines[0], 36, room); c.fillStyle = L.dim; c.fillText(lines[0], cx, cy - 46 * k);
+        fit(lines[1], 60, room); c.fillStyle = L.ink; c.fillText(lines[1], cx, cy + 40 * k);
+      }
     }
     c.textAlign = 'left';
   }
@@ -1738,6 +1754,9 @@ export class TeachingTvs {
     for (const id of TAPE_IDS) {
       const name = this.tvs[id].spec.beside;
       if (name) this.tvs[id].besideMonitor = () => app.root.findByName(name) as pc.Entity | null;
+      // ⚑ S445 — 2026: beside her screen at S412's place (the offer's yes, a press on the lit set), as Mum's link brings it
+      const screen = this.tvs[id].spec.besideScreen;
+      if (screen) this.tvs[id].besideScreen = () => app.root.findByName(screen) as pc.Entity | null;
       // ⚑ S425 — the computer's look, for a set brought beside its monitor large enough to read
       this.tvs[id].lookTo = (yaw, pitch, how) => host.look?.(yaw, pitch, how);   // ⚑ S435: `how`, a touch view's conducted turn
       this.tvs[id].lookNow = () => host.facing?.() ?? null;
@@ -1754,11 +1773,20 @@ export class TeachingTvs {
   get holding(): boolean { return TAPE_IDS.some((t) => this.tvs[t].held); }
   /** a held set is playing: the visitor is watching (the story waits: one voice at a time) */
   get watching(): boolean { return TAPE_IDS.some((t) => this.tvs[t].held && this.tvs[t].playing); }
+  /** ⚑ S445 — a set is held BEFORE THE EYES (not beside a screen: a phone held upright, a press on it from across the room); the
+   *  screen behind it cannot be read, so 2026's L waits while it is there (e4ActOne `tvBusy`) */
+  get inFront(): boolean { return TAPE_IDS.some((t) => this.tvs[t].held && !this.tvs[t].beside); }
   /** Lamby's line is on the card in view */
   get carding(): boolean { return this.card.shown; }
   /** ⚑ S415 (UiB job 33 Part D; 26-22: "LambyVision closed … but its screen kept playing") — the stream is cut: a set that is
    *  playing stops with its picture (paused on the frame it was showing, by the story: ▶ goes on from there) */
   freezeAll(): void { for (const id of TAPE_IDS) if (this.tvs[id].playing) this.tvs[id].pause('story'); }
+  /** ⚑ S445 — a set left beside her screen goes back to its shelf, paused where it was, at the two moments it cannot stay: the
+   *  headset comes to her face (Join in VR: the set would stand over the session's glass, a window over a window) and the stream
+   *  opens (respite: nothing of the programme's stands beside her friends' stream) */
+  homeStays(): void {
+    for (const id of TAPE_IDS) { const tv = this.tvs[id]; if (tv.held && tv.spec.stays) tv.putBack(this.host.eye().getPosition(), 'story'); }
+  }
 
   /**
    * every frame. `voices` = each of the story's voices by name, as a short signature ('' when silent). A voice that ARRIVES
@@ -1790,12 +1818,14 @@ export class TeachingTvs {
     else if (!floor) releaseVoice('teaching-tv');
     setVoiceWanted(TAPE_IDS.some((id) => this.moments[id].stage === 'idle' && this.moments[id].dueFor > 0) ? 'teaching-tv' : null);
     // the story speaks: a set the visitor set playing pauses itself and keeps its place; a held set goes back to its place
+    // ⚑ S445 (UiB job 42 Part E item 2; his 28 Nov: HEDGE™ "closes by itself so it doesn't give me time") — except a set that
+    //   STAYS (2026: `stays`), beside her screen or before her eyes: it pauses (one voice at a time) and stays until she closes it
     const arrived = Object.keys(voices).some((k) => voices[k] !== '' && voices[k] !== (this.voicesWas[k] ?? ''));
     if (arrived && !this.momentRunning) {
       for (const id of TAPE_IDS) {
         const tv = this.tvs[id];
         if (tv.playing) tv.pause('story');
-        if (tv.held) tv.putBack(this.host.eye().getPosition(), 'story');
+        if (tv.held && !tv.spec.stays) tv.putBack(this.host.eye().getPosition(), 'story');
       }
     }
     this.voicesWas = { ...voices };

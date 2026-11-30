@@ -200,7 +200,8 @@ const AFTER = [
   ['a04-card-messages', 'e4Act1Messages', [['ff', HIT('l-next'), 90], ['wait', 1200]]],
   ['a05-dad-original', 'e4Act1Messages', [['ff', HIT('orig:dad'), 90], ['press', 'orig:dad'], ['wait', 1500]]],
   ['a06-card-mail', 'e4Act1Mail', [['ff', `${HIT('l-next')} && ${S}.cardNow === 'mail'`, 120], ['wait', 1200]]],
-  ['a07-mum-email', 'e4Act1Mail', [['ff', `${HIT('l-next')} && ${S}.cardNow === 'mail'`, 120], ['press', 'src:mail-mum'], ['wait', 1200]]],
+  // ⚑ S445 (UiB job 42 Part E item 1) — Mum's email page is retired: her link is on L's mail card, under Mum's line (a07: the card with it)
+  ['a07-mum-link', 'e4Act1Mail', [['ff', `${HIT('l-next')} && ${S}.cardNow === 'mail'`, 120], ['wait', 1200]]],
   ['a08-card-photos', 'e4Act1Photos', [['ff', `${HIT('l-next')} && ${S}.cardNow === 'photos'`, 120], ['wait', 1200]]],
   ['a08b-photos-reading', 'e4Act1Photos', [['ff', `${S}.reading?.app === 'photos'`, 60], ['until', `${S}.reading?.sweep > 0.45`, 8000], ['wait', 100]]],
   ['a09-card-end', 'e4Act1Photos', [['ff', `${HIT('l-next')} && ${S}.cardNow === 'photos'`, 120], ['press', 'l-next'], ['ff', `${HIT('l-next')} && ${S}.cardNow === 'lastnight'`, 60], ['press', 'l-next'], ['ff', `${S}.cardNow === 'end' && ${HIT('l-finish')}`, 60], ['wait', 1200]]],

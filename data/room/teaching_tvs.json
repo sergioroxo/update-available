@@ -18,6 +18,8 @@
   },
   "2026": {
    "era": "e4", "place": { "pos": [4.85, 1.14, -0.81], "yaw": 0 }, "style": "hedge", "seat": [4.6, 1.16, 0.7],
+   "offer": true, "besideScreen": "era3-device-monitor", "stays": true,
+   "_docS445": "⚑ S445 (UiB job 42 Part E items 2 and 3; his headset run of 28 Nov, point 39: HEDGE™ \"closes by itself so it doesn't give me time\"; LambyVision \"didn't appear at all as a suggestion\") — `offer`: 2026's moment is an OFFER, as 2016's (L's balloon at the catch-up's end, app.ts the 2026 set's `due` / `quiet`; teaching_tv.json lamby.call.e4); `besideScreen`: brought by that offer or by a press on the lit set, it stands beside her screen the way Mum's link brings it (S412's place, TeachingTv.takeBeside), stopped, ▶ hers; `stays`: brought, it STAYS until she closes it (⏻, a press on its body), beside the screen or, where there is no room beside it (a phone held upright), before her eyes: a voice of the story arriving pauses it (one voice at a time) and no longer sends it back to the shelf; while it is before her eyes L waits for her to set it down (the screen behind it cannot be read). It goes back only at the era's update, when her seat changes, when the headset comes to her face (Join in VR: it would stand over the session's glass) and when the stream opens (respite: nothing of the programme's stands beside it).",
    "_docPlace": "on e_shelfPlank (top y 1.14), facing the seat (south): Maya's shelf CRT (e_crtBody/e_crtBezel/e_crtScreen) is transformed into the set — her object kept, made an object of the time; the cream 2026 display on its arm (e26Display…) is gone from r4"
   }
  },

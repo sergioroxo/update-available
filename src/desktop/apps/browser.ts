@@ -73,6 +73,7 @@ import { OS as OS_WORDS } from './lScreen';
 import { MENU_H, APPS26, edgeRR, fillRR, type App26 } from './desk26';
 import { breathMark } from './brands26';
 import { OS26 } from '../theme/era4';
+import { dateLine } from './clock26';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
 type Surface = 'monitor' | 'laptop' | 'headset';
@@ -249,6 +250,10 @@ export class E4Browser {
   /** app.ts: bring the Lamby set off its shelf to the side of the monitor (Mum's link); and how the set is now */
   onHedge: (() => boolean) | null = null;
   tvNow: (() => TvNow & { arriving: boolean }) | null = null;
+  /** ⚑ S445 (UiB job 42 Part E item 3) — app.ts: LambyVision's one 2026 offer is still to be made, or is up (the catch-up's end rests) */
+  tvOffer: (() => boolean) | null = null;
+  /** ⚑ S445 — app.ts: she answered that offer Bring it (the act files it as hers) */
+  tvOfferBrought: (() => boolean) | null = null;
 
   private phase: 'dormant' | 'saver' | 'restoring' | 'open' | 'handed' | 'failed' = 'dormant';
   private saverT = 0;
@@ -868,7 +873,7 @@ export class E4Browser {
       }
       if (three) { layInActOne(a, ACT_ONE_ALL); layInActTwo(a); }
       else {
-        if (!two) choice = yield* actOne(a, { tvBusy: () => { const t = self.tvNow?.(); return !!t && (t.watching || t.arriving); } }, from);
+        if (!two) choice = yield* actOne(a, { tvBusy: () => { const t = self.tvNow?.(); return !!t && (t.watching || t.arriving || !!t.inFront); }, tvOffer: () => self.tvOffer?.() ?? false, offerBrought: () => self.tvOfferBrought?.() ?? false }, from);
         else layInActOne(a, ACT_ONE_ALL);
         self.actsDone = true;
         yield* actTwo(a, { bringConsole: () => self.onConsole?.() ?? false, consoleHeld: () => self.consoleHeld?.() ?? false }, choice, two ?? 5);
@@ -1482,7 +1487,7 @@ export class E4Browser {
     // the taskbar: the date, and L (T25: the guide is always one press away, and never over a felt thread)
     const ty = H - WIN.taskbar;
     px(ctx, 0, ty, W, WIN.taskbar, V3.bar); px(ctx, 0, ty, W, 1, V3.barEdge);
-    ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(V.oneScreen.taskbarDate, 8, ty + 5);
+    ctx.font = monoFor(10); ctx.fillStyle = V3.ink2; ctx.fillText(dateLine(), 8, ty + 5);   // ⚑ S445: her own time of day (clock26.ts)
     // ⚑ S401 (UiB job 29 D2) — MEMORY: what L keeps about her, on the taskbar beside the date, always in view while the
     //   session is open; its count goes up as things are filed ("Memory updated" in the chat is the same act) and it
     //   lights for a moment, silently. A press opens it over the browser's area. Not over a felt thread (Kettle's
@@ -1591,7 +1596,7 @@ export class E4Browser {
     if (pressable) this.hits.push({ x, y: 0, w, h: MENU_H, id: 'mem-open' });
   }
   /** ⚑ S401 (job 29 D2) — the taskbar's Memory item: a small mark, the word, the count; inverted while lit */
-  private drawMemoryItem(ctx: CanvasRenderingContext2D, ty: number, pressable: boolean, date = V.oneScreen.taskbarDate): void {
+  private drawMemoryItem(ctx: CanvasRenderingContext2D, ty: number, pressable: boolean, date = dateLine()): void {
     // ⚑ S410 (his 21 Nov "yes": the file items of 2003–2026 stop lighting too, as 97-6 did for 1997's tray) — it counts, quietly; it never lights
     const M = FILE_ITEM.e4, lit = false, n = String(this.fileWatch.count);
     ctx.font = monoFor(10);

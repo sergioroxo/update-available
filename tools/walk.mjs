@@ -173,6 +173,11 @@ const DOOR = flag('door', 'vr') === 'here' ? 'here' : 'vr';
  *  tape watched to its end, then its body to set it back by the door. `notnow`: Not now, and the set is never touched (it
  *  stays lit by the door; the walk proves 2016 runs whole without it). */
 const HEARTWOOD = flag('heartwood', 'bring') === 'notnow' ? 'notnow' : 'bring';
+/** ⚑ S445 (UiB job 42 Part E item 3) — `--hedge bring|notnow` (default: as --heartwood): L's one offer of Mum's course in 2026 (HEDGE™ on
+ *  LambyVision), made at the catch-up's end card unless she has reached the set herself. `bring`: Bring it, ▶ once the set stands
+ *  beside the screen (it arrives stopped), the tape watched to its end, then its body to set it back on her shelf (it stays beside
+ *  the screen until she closes it). `notnow`: Not now; the set stays lit on her shelf. */
+const HEDGE = flag('hedge', HEARTWOOD) === 'notnow' ? 'notnow' : 'bring';
 /** ⚑ S428 — when the walk began holding Lesson 2 back for Lamby's Heartwood offer (--heartwood bring) */
 const heartwoodHold = { since: null };
 /** ⚑ S438 — when the walk began letting the board rest after the training for the offer that had not come */
@@ -1018,6 +1023,8 @@ async function main() {
     // ⚑ S412 (UiB job 33 Part A) — 2026's one screen: the voice switch is a reader's choice; the stories, the page's back
     //   arrow and Mum's course (the Lamby set beside the screen, 123 s) are optional doors, proved by tools/s412-act1-probe.mjs.
     //   The walk follows L: either answer, the ✦ and its turning back, ✚ Add to L.
+    // ⚑ S445 (UiB job 42 Part E) — Mum's link is on L's mail card now (her email page is retired); still an optional door, proved by
+    //   tools/s445-probe.mjs (`--run offer`: the link and L's offer, both by her press). The walk meets the set through L's offer.
     if (st?.era === 'e4' && /^l-voice$|^story-\d$|^page-back$|^hedge-link$/.test(id)) return false;
     //   …and no bare press on the monitor's centre while the acts run: the screen publishes every control it has, so a
     //   last-resort press there only lands on whatever is under the centre (Mum's link, a story) — a choice, not the way on
@@ -1389,6 +1396,7 @@ async function main() {
   /** ⚑ S396 — each Lamby tape's furthest second while held, its length, whether it played to its end (the notes' `tape`) */
   const tvWatch = {};
   let heartwoodNoted = false;
+  let hedgeNoted = false;   // ⚑ S445 — 2026's offer of HEDGE™, noted once
   /** ⚑ S426e — the scroll check during Bea's news (see the loop) */
   const scrollCheck = { phase: 0, ups: 0, sawBeaFirst: false, newMessages: 0, keptPlace: false, back: false };
   const pressed = new Map();
@@ -1676,16 +1684,21 @@ async function main() {
       }
       // ⚑ S424 — 2016's offer has two answers (Bring it · Not now): `--heartwood` picks; a call (one answer) is answered yes
       const offer = s.tvSet.card && s.targets.some((t) => t.surface === 'tvcall' && t.id === 'lg-later@call');
-      const answer = offer && HEARTWOOD === 'notnow' ? 'lg-later@call' : 'lg-take@call';
+      const mine = s.era === 'e4' ? HEDGE : HEARTWOOD;   // ⚑ S445 — 2026's offer (HEDGE™) has its own answer
+      const answer = offer && mine === 'notnow' ? 'lg-later@call' : 'lg-take@call';
       const yes = s.tvSet.card ? s.targets.find((t) => t.surface === 'tvcall' && t.id === answer) : null;
-      if (yes && offer && !heartwoodNoted) {
+      if (yes && offer && s.era === 'e4' && !hedgeNoted) {
+        hedgeNoted = true;
+        note('hedge', { what: `L's offer of Mum's course (HEDGE™ on LambyVision) answered: ${HEDGE === 'notnow' ? 'Not now' : 'Bring it'} — met at the catch-up's end`, words: s.tvSet.words ?? null, era: s.era, beat: s.bstate?.beat ?? null });
+      }
+      if (yes && offer && s.era !== 'e4' && !heartwoodNoted) {
         heartwoodNoted = true;
         // ⚑ S438 — where it came: after step 2, or at the first rest after the training (it had not come)
         const where = (s.ledList || []).includes('records:e3-job:family') ? 'after the training, at the board\'s rest (it had not come after step 2)' : 'after step 2 (the Mentor\'s message read, the board at rest)';
         note('heartwood', { what: `Lambient's offer of Heartwood answered: ${HEARTWOOD === 'notnow' ? 'Not now' : 'Bring it'} — met ${where}`, where, words: s.tvSet.words ?? null, era: s.era });
       }
       // ⚑ S424 — 2016's set arrives beside the monitor STOPPED on its label (▶ lit): the walker presses ▶ once (bring)
-      const play = !s.tvSet.card && s.tvSet.held && !s.tvSet.playing && !s.tvSet.lifting && s.tvSet.state === 'leader' && HEARTWOOD === 'bring'
+      const play = !s.tvSet.card && s.tvSet.held && !s.tvSet.playing && !s.tvSet.lifting && s.tvSet.state === 'leader' && (s.era === 'e4' ? HEDGE : HEARTWOOD) === 'bring'
         ? s.targets.find((t) => t.surface === 'tvset' && t.id.startsWith('tv-play@')) : null;
       const body = !play && !s.tvSet.card && s.tvSet.held && !s.tvSet.playing && !s.tvSet.lifting
         ? s.targets.find((t) => t.surface === 'tvset' && t.id.startsWith('tv-body@')) : null;
@@ -2171,7 +2184,8 @@ async function main() {
     reviewBoot: formOfferProbe ? 1 : null,
     walkPolicy: GUIDED_WALK ? 'guided' : 'explore',
     door: DOOR,   // ⚑ S414 — Act III's door this walk took (--door vr|here)
-    heartwood: HEARTWOOD,   // ⚑ S424 — 2016's offer of Heartwood, as this walk answered it (--heartwood bring|notnow)
+    heartwood: HEARTWOOD,
+    hedge: HEDGE,   // ⚑ S445 — 2026's offer of Mum's course, as this walk answered it (--hedge bring|notnow)   // ⚑ S424 — 2016's offer of Heartwood, as this walk answered it (--heartwood bring|notnow)
     forward: FORWARD, kit: KIT,   // ⚑ S426 — her forward in the group (--forward yes|no) and the one kit choice (--kit down|approve)
     scrollCheck,   // ⚑ S426e — ▲ during Bea's news until her first line is drawn, then "▼ New messages" back to the bottom
     menuCheck,   // ⚑ S417 — 2026's Menu, opened once at beat 1's answers and closed

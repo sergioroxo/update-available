@@ -53,6 +53,7 @@ import { Desk26, drawWallpaper, drawMenuBar, drawDock, drawWindow, drawNote, aiW
   edgeRR, fit26, look26, glow, dockRect, appTile, TITLE_H, WIN_RADIUS, APPS26, type App26, type Tile26, type DockApp, type MenuBar26, type SeamApi } from './desk26';
 import { BRAND, WASH, breathMark, calmRing, softCursor, edgeGlow } from './brands26';
 import { drawLamby26, type Lamby26State } from './lambyAvatar26';
+import { dateLine } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 
 export interface Hit { x: number; y: number; w: number; h: number; id: string }
@@ -113,13 +114,18 @@ export interface LCard {
   head: string;
   /** the permission's line, the end card's line */
   line?: string;
-  lines?: { text: string; open?: string; soft?: string }[];
+  /** ⚑ S445 (Part E item 1) — `link`: a link card under the line (its height, and how it draws at x, y, w — hovered or not); the
+   *  whole card is the press `id` (Mum's course on the mail card: e4ActOne.ts `hedgeLink`) */
+  lines?: { text: string; open?: string; soft?: string; link?: CardLink }[];
   buttons?: { id: string; label: string }[];
   next?: boolean;
   back?: boolean;
   /** "2 of 4" */
   count?: string;
 }
+/** ⚑ S445 — a link card under a line of L's card: its press, its height, its drawing (returns the whole card and its button) */
+export interface CardLink { id: string; height: (ctx: CanvasRenderingContext2D, w: number) => number;
+  draw: (ctx: CanvasRenderingContext2D, x: number, y: number, w: number, on: boolean) => { hit: Rect; press: Rect } }
 /** ⚑ S440 (Part A item 2) — the guide's balloon, drawn in L's conversation: its words, its answers (lambyGuideDraw `guideButtons`) */
 export interface GuideCard { text: string; buttons: [string, string][] }
 
@@ -304,7 +310,11 @@ export class LScreen {
   full: ((ctx: CanvasRenderingContext2D, r: Rect, push: (h: Hit) => void) => boolean) | null = null;
   cover: ((ctx: CanvasRenderingContext2D, W: number, H: number, push: (h: Hit) => void) => boolean) | null = null;
   onPress: ((id: string) => void) | null = null;
-  date = S.date;
+  /** ⚑ S445 (UiB job 42 Part E item 4) — the menu bar's day and time: the day stays Fri 23 Oct, the time is her own time of day
+   *  (clock26.ts), read once a second and redrawn when the minute turns (`update`) */
+  get date(): string { return dateLine(); }
+  private clockShown = '';
+  private clockSec = 0;
 
   // ── the layout ─────────────────────────────────────────────────────────────
   get aiWidth(): number { return this.aiW; }
@@ -464,6 +474,10 @@ export class LScreen {
 
   // ── the clock ──────────────────────────────────────────────────────────────
   update(dt: number): void {
+    // ⚑ S445 — the device's clock read once a second; the menu bar redrawn only when its minute turns (one upload a minute)
+    const secWas = Math.floor(this.clockSec);
+    this.clockSec += dt;
+    if (Math.floor(this.clockSec) !== secWas || !this.clockShown) { const d = dateLine(); if (d !== this.clockShown) { this.clockShown = d; this.version++; } }
     const stepOf = (t: number): number => Math.floor(t * ANIM_HZ);
     const before = this.animClock;
     this.animClock += dt;
@@ -972,7 +986,7 @@ export class LScreen {
     let body = 0;
     const lines: { l: Line[]; soft: boolean }[] = [];
     if (c.line) { const l = wrapRich(ctx, c.line, inner, 12, lineF); lines.push({ l, soft: false }); body += l.length * st + 6; }
-    for (const ln of c.lines ?? []) { const l = wrapRich(ctx, ln.text, inner, 12, lineF); lines.push({ l, soft: !!ln.soft }); body += l.length * st + (ln.soft ? 24 : 0) + 8; }
+    for (const ln of c.lines ?? []) { const l = wrapRich(ctx, ln.text, inner, 12, lineF); lines.push({ l, soft: !!ln.soft }); body += l.length * st + (ln.soft ? 24 : 0) + (ln.link ? ln.link.height(ctx, inner + 2) + 4 : 0) + 8; }
     const head = c.kind === 'permission' ? 30 : 24;
     if (c.kind === 'present') {
       const tl = (c.lines ?? []).map((ln) => wrapRich(ctx, ln.text, inner - 96, 12, lineF));
@@ -1017,7 +1031,7 @@ export class LScreen {
       }
       return;
     }
-    const items = [...(c.line ? [{ text: c.line } as { text: string; open?: string; soft?: string }] : []), ...(c.lines ?? [])];
+    const items = [...(c.line ? [{ text: c.line } as { text: string; open?: string; soft?: string; link?: CardLink }] : []), ...(c.lines ?? [])];
     items.forEach((it, i) => {
       const lay = L.lines[i];
       const hgt = lay.l.length * st, block = hgt + (it.soft ? 24 : 0);
@@ -1036,6 +1050,13 @@ export class LScreen {
         const api: PageApi = { screen: this, control: (hh) => push(hh), anchor: (id, rr2) => this.anchor(id, rr2), pressable: true, hover: this.hover };
         this.drawOriginalTag(ctx, x + 12, yy, it.soft, api);
         yy += 20;
+      }
+      // ⚑ S445 — a link card under the line (Mum's course): the whole card is her press, its button drawn on it
+      if (it.link) {
+        yy += 4;
+        const k = it.link, r = k.draw(ctx, x + 12, yy, w - 24, this.hover === k.id);
+        push({ ...r.hit, id: k.id }); this.anchor(k.id, r.press);
+        yy += r.hit.h;
       }
       yy += c.line && i === 0 ? 6 : 8;
     });

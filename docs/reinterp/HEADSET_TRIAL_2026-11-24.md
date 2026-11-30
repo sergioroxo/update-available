@@ -303,3 +303,14 @@ Job 42 Part C's own list, with your six questions: `HEADSET_CHECKLIST_JOB42C_202
 | 42-D8 2026: the candles | — | in the stream's birthday lines, two viewers light a candle for you ("lit a candle for you", "me too. from the bus") and Rae's cake shows each new flame. Birthday, not money? |
 
 Job 42 Part D's own list, with your questions (and your Part C answers, built): `HEADSET_CHECKLIST_JOB42D_2026-11-29.md`.
+
+## Added by job 42 Part E (29 Nov): less on the way
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 42-E1 2026: Mum's link, on L's mail card | the record's `a1:hedge` ("mail: from Mum — the parents' course opened"), at your press | Mum's email page is gone. L's mail card ends "Mum sent you a course for parents." with a small link under it: HEDGE™, "a partner of Second Thoughts", and Watch. Is it readable in the headset? Is Mum still there enough without her page? |
+| 42-E2 2026: HEDGE™ stays | — | press Watch, then go on (Next, Next, Next): the course keeps playing beside the screen and L waits for it; when L speaks again the course pauses but stays. Only ⏻ (or a press on the set's body) puts it back. (On a phone held upright it comes before your eyes and L waits until you put it back.) Does it give you time? |
+| 42-E3 2026: L offers the course | the record's `a1:hedge` ("…offered — brought to the set at her yes"), or the guide's dismissal | if you did not press Watch: at "That's your week.", L's balloon in L's window: "Mum's course for parents, HEDGE™, is on the set on your shelf. Shall I bring it?" Bring it · Not now. Bring it brings the set beside the screen, stopped on its label ("HEDGE™ · a course for parents / Shared with you by Mum / a partner of Second Thoughts"); ▶ is yours. Does it read as a suggestion? |
+| 42-E4 2026: the clock is real | — | the menu bar shows your own time of day, "Fri 23 Oct · hh:mm"; the morning's messages and emails are stamped before it, in their order; the reply Second Thoughts sends Dad as you is stamped the minute it is sent. Is it right? |
+| 42-E5 2026: where HEDGE™ goes back by itself | — | only two places: when the headset comes to your face (Join in VR: it would stand over the session's glass) and when the stream opens. Is that all right? |
+| 42-E6 the popping (not changed) | — | in the session, the music drops when Shepherd starts a line and comes back up when the line ends. Is that the popping you heard? |

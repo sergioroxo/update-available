@@ -43,6 +43,7 @@ import { consoleSession } from '../../room/consoleSession';
 import { registerPage, ANIM_HZ, FILL_HZ, type Page, type Rect, type MemoryNote, type ChatRow, type Chip, type LCard } from './lScreen';
 import { breathMark } from './brands26';
 import { E4Acts, type Beat, type Line, fillIn } from './e4Acts';
+import { nowStamp } from './clock26';
 import ACTS from '../../../data/dialog/s4_acts.json';
 import V from '../../../data/dialog/s4_v3.json';
 
@@ -53,7 +54,7 @@ const A2 = (ACTS as unknown as { act2: {
     consent: { title: string; sub: string; can: string; rows: string[]; add: string; added: string; addedFor: string; back: string } };
   b6: { review: { title: string; by: string; ring: string; ringK: number; rows: { k: string; v: string }[]; overall: string; each: string; all: string };
     steps: string[]; of: string; carry: string; replies: { each: string; all: string }; kettle: string;
-    acts: { junie: string; undo: string; undone: string; again: string; lot: string; dad: string; dadReply: string; dadAt?: string; console: string;
+    acts: { junie: string; undo: string; undone: string; again: string; lot: string; dad: string; dadReply: string; console: string;
       open: string; opened: string; done: string };
     memoryUndo: MemoryNote; memoryKept: MemoryNote; consolePage: { title: string; line: string; game: string; where: string } };
   pause: { wordsPerSecond: number; headsetWordsPerSecond: number; plus: number; min: number; drift: number; fill: number; settle: number };
@@ -325,7 +326,10 @@ function* beat6(c: E4Acts, hooks: ActTwoHooks): Beat {
     return k >= reply.length;
   };
   yield 0.5;
-  thread.typed = ''; thread.sent = reply; thread.sentAt = A.dadAt ?? ''; kettle.sent = reply; s.touch();
+  // ⚑ S445 (UiB job 42 Part E item 4) — sent as her at the minute it lands (the clock is her own time of day: clock26.ts); `dadAt`
+  //   (11:06, four minutes after the old fixed 11:02) is no longer read
+  const sentAt = nowStamp();
+  thread.typed = ''; thread.sent = reply; thread.sentAt = sentAt; kettle.sent = reply; kettle.sentAt = sentAt; s.touch();
   playOnce('ui_press.mp3');
   c.file('a2:dad', 'done', W.dad);
   yield 1.0;

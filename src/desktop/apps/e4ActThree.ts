@@ -51,6 +51,7 @@ import { playOnce, playLoop, stopClip } from '../../audio/tapeAudio';
 import { setStudioLight } from '../../room/studioLight';
 import { registerPage, wrapRich, drawLine, personBubble, type Page, type Rect, type ChatRow } from './lScreen';
 import { E4Acts, type Beat, type Line, fillIn } from './e4Acts';
+import { earlier } from './clock26';
 import { ANIM_HZ } from './lScreen';
 import { HER_WORDS } from './e4ActTwo';
 import { ShepherdSession, type Door, type SessionChip, type Friend } from './shepherd';
@@ -126,7 +127,8 @@ export function drawJunie(ctx: CanvasRenderingContext2D, pr: Rect, page: Page, t
   const x = pr.x + 14, w = pr.w - 28, head = 45;
   // the thread, newest last; each item its height and how to draw it at y (returns where it ends)
   const items: { h: number; draw: (y: number) => void }[] = [];
-  const when = (t: string, yy: number): void => { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(t, x + w - 40, yy); };
+  // ⚑ S445 (Part E item 4) — her morning message at its distance before the minute her screen woke (clock26.ts)
+  const when = (t: string, yy: number): void => { ctx.font = monoFor(10); ctx.fillStyle = KETTLE.sub; ctx.fillText(earlier(t), x + w - 40, yy); };
   for (const m of JUNIE_EARLIER.msgs) items.push({ h: bubbleH(ctx, w - 60, m.text, 14) + 8, draw: (y) => { personBubble(ctx, x, y, w - 60, m.text, 14); when(m.when, y + 4); } });
   items.push({ h: bubbleH(ctx, w - 60, B10.junie.text, 14) + 10, draw: (y) => { personBubble(ctx, x, y, w - 60, B10.junie.text, 14); } });
   // her words, restored, and sent at last: her own bubble, the system's small line under it

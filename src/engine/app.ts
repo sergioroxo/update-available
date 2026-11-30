@@ -94,7 +94,7 @@ import { mountXrInput, type XrInput } from '../frame/xrInput';
 import { buildRestoreEntrance, type RestoreEntrance } from '../room/restoreEntrance';
 import { mountHeldLayer } from '../room/heldLayer';
 import { FRAME } from '../desktop/theme/chrome';
-import { TeachingTv, TeachingTvs, TV_MOMENT } from '../room/teachingTv';
+import { TeachingTv, TeachingTvs } from '../room/teachingTv';
 import { mountHeldClearance, type HeldClearance, type ScreenRect } from '../frame/heldClearance';
 import { mountSeatCull } from '../room/seatCull';
 import { setVertexColourMerge, vertexColourMergeOn } from '../room/batching';
@@ -1025,7 +1025,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   let teachingTvs: TeachingTvs | null = null;
   /** the clocks its triggers read: when kit-read and Dad's message were first seen, and the frame clock (seconds) */
   const tvClock = { kitReadAt: -1, dadReadAt: -1, now: 0 };
-  const TV_AFTER_DAD = TV_MOMENT.afterDad;
+  /** ⚑ S445 — 2026's stream (respite) was up, or the headset on her face, last frame: the frame either begins, a set left beside her
+   *  screen goes back to its shelf */
+  let tvRespite = false, tvWorn = false;
+  /** ⚑ S445 — seconds the catch-up's end card ("That's your week.") stands before the 2026 set's offer is made: a breath (S412's
+   *  TV_AFTER_DAD went with Dad's link, unreachable since S412) */
+  const TV_OFFER_BREATH = 1.2;
   /** seconds a due moment waits for a Lamby balloon to be read before it takes the floor (the balloon hides, then returns) */
   const TV_GUIDE_PATIENCE = 8;
   let tvGeneration = -1;
@@ -1141,8 +1146,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S412 (UiB job 33 Part A; 26-4, 26-5) — 2026's set has no moment of its own any more: the parents' course comes
         //   through Mum's email, and only if Maya presses its link (os.e4.browser.onHedge → TeachingTvs.bringBeside). Dad's read
         //   no longer sends it (his: "a course for parents, so it doesn't make sense that the father would send it").
-        if (tape === '2026') return false;
-        return os.era === 'e4' && tvClock.dadReadAt >= 0 && tvClock.now - tvClock.dadReadAt >= TV_AFTER_DAD;
+        // ⚑ S445 (UiB job 42 Part E item 3; his 28 Nov: LambyVision "didn't appear at all as a suggestion") — and now an OFFER
+        //   (teaching_tvs.json 2026 `offer`), as 2016's Heartwood is (job 41 B7): due only while the act rests for it, at the catch-up's
+        //   end card (E4Acts.tvRest), and only if she has not reached the set herself (Mum's link lights it)
+        if (tape === '2026') return os.era === 'e4' && !!os.e4?.browser.acts.tvRest && teachingTvs?.tvs['2026'].state === 'off';
+        return false;
       },
       quiet: (tape, dueFor) => {
         // (not os.sendOfferPending: in 2026 it reads true for the whole era — e4HoldsTheSpine — and there is no send in 1997 or 2016)
@@ -1155,13 +1163,21 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         }
         // ⚑ S438 (B7) — after the training, the board at rest: nothing over it (the memory card, a page), nothing on the phone being read
         if (tape === '2016') { const q3 = era3Devices?.debugQueue(); return !!q3?.tvMomentFree && !era3Devices?.phoneInHand && (!q3.trainingOver || q3.heartwoodRest); }
-        return !!os.e4 && os.e4.stage === 'closed' && !os.e4.browser.draftLive;   // Dad's own notification may still be up: his link replaces it · ⚑ S404: never while Maya types her unsent line
+        // ⚑ S445 — 2026's offer: at the rest, when nothing else speaks (L silent, no notification, no film), no person's words are
+        //   open (never in a felt beat), never in the stream (respite), and L's window is open (its balloon is drawn there)
+        if (tape === '2026') {
+          const a = os.e4?.browser.acts, s = a?.screen;
+          return !!a && !!s && a.tvRest && !a.feltNow && !s.originalShown && !s.speaking && !s.typing && !s.desk.speaking && !a.floor && !a.respite
+            && !a.stream.on && !s.lFolded && !os.e4!.browser.guideSilent && dueFor >= TV_OFFER_BREATH;
+        }
+        return false;
       },
       held: () => os.paused || gameMenuBus.isOpen,
       eye: () => (xr?.active ? logicalHead() : camera),
       camera: () => (xr?.active ? null : camera.camera ?? null),
       xr: () => !!xr?.active,
-      announce: (tape) => { if (tape === '2026') os.e4?.browser.dadSharesTape(); },
+      // (⚑ S445 — 2026's moment is her offer now: Dad's old link, S390's announce, is never shared by it)
+      announce: (tape) => { if (tape === '2026' && os.e4?.browser.storyStep !== 'acts') os.e4?.browser.dadSharesTape(); },
       // ⚑ S392 — Lamby's call: os.tvCall feeds the guide's input; the balloon is up while its rung is the call's. ⚑ S394: the
       //   guide's balloon for the call (and the later offer) is drawn IN VIEW by the set's card, not on the glass
       call: (_tape, text) => { tvCallText = text ?? undefined; os.dirty = true; },
@@ -1380,7 +1396,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S412 (job 33 Part A, beat 3) — Mum's link brings the Lamby set off its shelf to the side of the monitor (never in
         //   front of it); the director waits while it comes and while it plays (one voice at a time)
         b.onHedge = () => teachingTvs?.bringBeside(app.root.findByName('era3-device-monitor') as pc.Entity | null) ?? false;
-        b.tvNow = () => ({ holding: !!teachingTvs?.holding, watching: !!teachingTvs?.watching, arriving: !!teachingTvs?.arriving });
+        b.tvNow = () => ({ holding: !!teachingTvs?.holding, watching: !!teachingTvs?.watching, arriving: !!teachingTvs?.arriving, inFront: !!teachingTvs?.inFront });
+        // ⚑ S445 (UiB job 42 Part E item 3) — the set's one 2026 offer is still to come or up: its moment not over, and the set not yet
+        //   reached (her Watch on Mum's link lights it; so does the offer). The catch-up's end rests while this holds (e4ActOne.ts)
+        b.tvOffer = () => { const m = teachingTvs?.moment('2026'); return !!m && m.stage !== 'done' && (m.running || teachingTvs?.tvs['2026'].state === 'off'); };
+        b.tvOfferBrought = () => teachingTvs?.offerAnswer('2026') === 'brought';
         // ⚑ S413 (job 33 Part B, beat 6) — "I put something calming on your console": Open it brings the console off the bed to
         //   her, before the eye (heldDevice's grammar: the same take as 1997's FIT IN); the director waits while it is in her hands
         b.onConsole = () => { if (!devices || os.era !== 'e4') return false; devices.take('e4', xr?.active ? logicalHead() : camera); return devices.held('e4'); };
@@ -5551,6 +5571,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // the site viewer (the menu's Lexicon and websites) starting a track or a film: one thing heard at a time
         viewer: viewerFilm.state() === 'playing' ? `film:${viewerFilm.file()}` : viewerAudio.playing() ?? ''
       };
+      // ⚑ S445 (UiB job 42 Part E item 2) — HEDGE™ stays beside her screen until she closes it (teaching_tvs.json 2026 `stays`), but
+      //   not under the headset or into the stream: the frame the headset comes to her face (Join in VR: it would stand over the
+      //   session's glass) or her friends' stream opens (respite), it goes back to its shelf, paused where it was
+      const respite = !!b4?.acts.respite, worn = os.era === 'e4' && !!os.e4?.worn;
+      if ((respite && !tvRespite) || (worn && !tvWorn)) teachingTvs.homeStays();
+      tvRespite = respite; tvWorn = worn;
       teachingTvs.update(dt, closeStage ? 'close' : os.era, voices, os.updateArmed);
       // ⚑ S424 — Lesson 2 waits for Heartwood's offer (after Lesson 1) to be answered or let go (graceQueueLite.lessonState)
       if (q3) q3.heartwoodSettled = teachingTvs.offerSettled('2016');

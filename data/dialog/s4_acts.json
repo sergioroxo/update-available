@@ -18,6 +18,8 @@
    "act3After": 240
   },
   "date": "Fri 23 Oct · 11:02",
+  "clockEarliest": "07:41",
+  "_docClockS445": "⚑ S445 (UiB job 42 Part E item 4; his 26 Nov rule and run point 39, \"The clock is not real\") — the menu bar's clock is the visitor's own time of day now (src/desktop/apps/clock26.ts); `date` keeps the DAY (Fri 23 Oct, her birthday) and its minute, 11:02, is only the minute the morning's stamps were written against. `clockEarliest` is the earliest of them (the lot's 07:41): every stamp of this morning is shown at its distance before the minute her screen woke, and laid between 00:00 and that minute when she wakes it before 03:21.",
   "lName": "L",
   "lSub": "your assistant",
  "_docLSubS440": "⚑ S440 — `lSub` is no longer drawn under L's name in Act I (research §3.2: one label, cut the rest); Acts III and IV still set their own line on the plain OS.",
@@ -239,7 +241,8 @@
    },
    "mail": {
     "head": "Mail · 3 new",
-    "mum": "Mum sent you a course for parents."
+    "mum": "Mum sent you a course for parents.",
+    "_docMumS445": "⚑ S445 (UiB job 42 Part E item 1; his headset run of 28 Nov, point 39: \"maybe we don't need to see the web pages from Mum\") — this line no longer opens Mum's email: her email page is retired, and the one thing the story needs from it, her link to HEDGE™, is on this card under the line (act1.b3.mum.link: the course's tile, its name, its partner in small print, Watch). Watch is hers, as it was in the email: it brings LambyVision off its shelf beside the screen and plays the course."
    },
    "photos": {
     "head": "Photos · 31 new",
@@ -405,12 +408,13 @@
     "from": "Mum",
     "when": "08:01",
     "subject": "for your birthday",
-    "lines": [
+    "_retiredS445lines": [
      "Happy birthday my love.",
      "I've started a course for parents. It's helping me understand.",
      "Please watch the first one. For me.",
      "Mum x"
     ],
+    "_docS445": "⚑ S445 (UiB job 42 Part E item 1) — Mum's email page is retired (his \"maybe we don't need to see the web pages from Mum\"): her four lines above were its body and are no longer shown (kept here as `_retiredS445lines`). Her email stays a row in Larkpost's inbox (from, subject, time), and its link, the one thing the story needs, is drawn on L's mail card (act1.catchup.mail `_docMumS445`).",
     "link": {
      "title": "HEDGE™",
      "line": "a course for parents in a confused age",
@@ -479,6 +483,8 @@
    "clinic": "referral: moved to adult services — number {number}",
    "mail": "mail: the clinic, Meridian LGB Trust, Mum — opened by the assistant",
    "hedge": "mail: from Mum — the parents' course opened (HEDGE™)",
+   "hedgeOffer": "assistant: Mum's course offered — brought to the set at her yes (HEDGE™)",
+   "_docHedgeOfferS445": "⚑ S445 (UiB job 42 Part E item 3) — filed when she answers LambyVision's one offer (at the catch-up's end) with Bring it; Not now or the offer let go is the guide's own dismissal, logged as every dismissal is. `hedge` is still filed when she presses Watch on the link (now on L's mail card).",
    "search": "query: finished by the assistant — '{query}'",
    "story": "news: '{head}' — opened from the search",
    "seam": "assistant: a sponsored add-on offered (Second Thoughts) — '{choice}'"
@@ -591,7 +597,8 @@
     "open": "Open it",
     "opened": "Good. Breathe.",
     "done": "There. It's quieter now.",
-    "dadAt": "11:06"
+    "_retiredS445dadAt": "11:06",
+    "_docDadAtS445": "⚑ S445 (UiB job 42 Part E item 4) — the reply sent to Dad as her is stamped with the minute it lands (clock26.ts `nowStamp`): 11:06 was four minutes after the old fixed 11:02 menu bar, and is no longer read."
    },
    "memoryUndo": {
     "memory": "Maya chose Junie over her progress.",
