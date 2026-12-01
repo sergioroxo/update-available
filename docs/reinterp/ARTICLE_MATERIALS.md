@@ -297,7 +297,7 @@ OneDrive folder, §8):
 | `03_2026-11-30_before-job43_cloud30.jpg` | before 30 Nov | the cloud 30° up before job 43 |
 | `04_…_job43A_cloud30.jpg`, `05_…_cloud60.jpg`, `06_…_cloud_headset.jpg` | 30 Nov | job 43 Part A (live 30 Nov): the sources in rings overhead, little web |
 | `07_2026-11-30_two_versions_he_chose_from.html` / `.png` | 30 Nov | the two drawings he chose from ("Just the look" / "Real lines"); the .html is his own save of the drawing in the OneDrive folder |
-| S449's stills | to come | the network as built, beside fig3 |
+| `08_…_S449_headset_beside_fig3.jpg`, `09_…_computer_beside_fig3.jpg`, `10_…_computer_whole_ball_beside_fig3.jpg`, `11_…_phone_beside_fig3.jpg` | 1 Dec | S449 + S449b, the built network (walked at cd74e861 on job43/net; **not live yet**), each beside fig3: 08 the headset's two eyes at rest, 09 a computer where the camera takes him, 10 a computer zoomed out to the whole ball, 11 an upright phone. Real lines baked from the four Sources tabs (115 entries, 175 links); the people's dots never joined. Photo page [The Close's Network, Job 43](https://claude.ai/artifact/K4Pqt28RZRLcaBEPrCpGGW) |
 
 ## 6. Sources and archives outside the repo
 

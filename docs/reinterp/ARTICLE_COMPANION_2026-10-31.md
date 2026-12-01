@@ -1312,10 +1312,14 @@ research that aspect of the neterk in the end".
 - **30 Nov**, job 43 Part A (live 30 Nov): the cloud overhead, with the sources in rings by year, but almost no web. He went
   back to fig3 the same day.
 - **30 Nov**, the decision: S449 builds fig3's dense ball over the seat, with the S92 rule kept. Its lines are **real
-  relations, baked once at build time** from the sources checked on the four era websites' Sources tabs (127 by the builder's
-  count): each source to its year, to the label or panel that uses it, and across years where the same organisation recurs,
-  with the project's own documents linked to all four years. An `npm test` check is to refuse any node or line that is not a
-  cited source. **Building, not yet walked** when this was written; the result belongs here when it is.
+  relations, baked once at build time** from the sources on the four era websites' Sources tabs: each source to its year, to
+  the label or panel that uses it, and across years where the same organisation recurs, with the project's own documents
+  linked to all four years. An `npm test` check refuses any node or line that is not a cited source.
+- **1 Dec**, S449 + S449b **built and walked** at cd74e861 (job43/net), both doors; **not live yet**. Stills 08–11 in §5f.
+  *Counts (corrected 1 Dec):* the four Sources tabs carry **115 entries** (1997: 28 · 2003: 17 · 2016: 33 · 2026: 37) with
+  **175 links**, recounted by the orchestrator from `data/strings/era_sites_model.json`. An earlier "127 sources" counted
+  every block on the tabs (headings and notes too) and is withdrawn. The graph's own counts (dots and lines) are cited here
+  only once it is live.
 
 **For the article.**
 1. *Faking the cost, not the meaning.* His "fake it" was about resources at the ending. The answer kept the economy he asked
