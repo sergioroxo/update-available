@@ -1320,6 +1320,18 @@ research that aspect of the neterk in the end".
   **175 links**, recounted by the orchestrator from `data/strings/era_sites_model.json`. An earlier "127 sources" counted
   every block on the tabs (headings and notes too) and is withdrawn. The graph's own counts (dots and lines) are cited here
   only once it is live.
+- **1 Dec, rejected.** Shown S449's stills, he wrote: "it makes no sense visually.... Like why is this so convoluted and
+  all the names in the same place? … I didnt want a dense ball of real sources, I wanted a network above you, in a
+  aesthical way, that lets the users see the interconnections without looking like a nest … the text eelemnts … are all
+  smooshed togetther in the same saoce, so there is not flow". The build had passed every check (each label whole, nothing
+  over the machine, 49 probe runs); the orchestrator had relayed it as matching his July picture. None of those checks
+  asks whether the image is calm or can be followed. The push was withdrawn; it never went live.
+- **1 Dec, his choice.** Two calm 2D sketches from the same data (A: the years only; B: the sky draws itself year by year,
+  one name at a time). He chose: "B is closer, that draws year by year. The lexicon star, needs to be itself a separate star
+  that appears in the middle, that has a separte focus". Job 43 Part B2 rebuilds the sky from the same baked lines: the
+  four years left to right, the 12 cross-year links as curves, one line through all four years, the project's 32 lines cut
+  to 4, its file names off the sky, names one at a time, then the Lexicon alone in the middle with its own moment. Sketch:
+  `research/article-images-2026-11-30/close-network/12_…` (§5f).
 
 **For the article.**
 1. *Faking the cost, not the meaning.* His "fake it" was about resources at the ending. The answer kept the economy he asked
@@ -1333,6 +1345,10 @@ research that aspect of the neterk in the end".
    version at the decision point. The choice was his.
 4. *The research becomes the last image.* The ending turns the project's own bibliography into the thing the viewer sits
    under. That is the "narrative impact of this research" he asked to make visible.
+5. *True is not the same as readable.* S449 made every line true and every word legible, and the result was a nest he
+   rejected on sight (1 Dec). Truth of the data and calm of the image are separate tests; only his eye ran the second.
+   What fixed it was not fewer sources but time: the sky draws itself in order, so 30 years of sources arrive one at a
+   time instead of all at once.
 
 **Must not overclaim.** Fig3 (30 Jul) and every constellation before S449 show **procedural** lines: they illustrate the
 knowledge-graph idea; they are not a map of the sources. Say so wherever fig3 appears. The S449 graph's counts and its check
