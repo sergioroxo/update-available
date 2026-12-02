@@ -321,13 +321,13 @@ Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11
 
 | check | the Mac finds it by | what only your eye can judge |
 |---|---|---|
-| 43-A1 the Close: you land in Daniel's chair | the log's `close:` stages `turn` → `travel` → `line`; the plate's `head` line at `close:line` | at the end of 2026 one cut turns you to face the way you will cross (as before); you fly forward over the wall into Daniel's room; as you land, ONE cut (the same kind, no fade) turns you to face his desk: you sit in his chair over the middle of the seat, a little toward the screen, never on its arm (measured in the emulation: 4 cm in front of the middle; it was 18 cm toward the arm and 14 cm behind). Is the landing cut comfortable? |
+| 43-A1 the Close: you land in Daniel's chair — **superseded by S452 (2 Dec): one move, no cuts; see 43-W1** | the log's `close:` stages `turn` → `travel` → `line`; the plate's `head` line at `close:line` | at the end of 2026 one cut turns you to face the way you will cross (as before); you fly forward over the wall into Daniel's room; as you land, ONE cut (the same kind, no fade) turns you to face his desk: you sit in his chair over the middle of the seat, a little toward the screen, never on its arm (measured in the emulation: 4 cm in front of the middle; it was 18 cm toward the arm and 14 cm behind). Is the landing cut comfortable? |
 | 43-A2 his CRT stays on the desk | `close:line` | the CRT stands on the desk in front of you, dark, and the four lines appear on it there; it never moves to you; it goes with the room when the lights go. Can you read the four lines from the chair (about 1.0° tall, 53 cm away)? The small years and "Sent to Junie" (0.7°)? |
 | 43-A3 the card follows you | `close:message` | the first card hangs in front of you. Turn your head a little: it stays where it is. Turn more than about 30°: it glides back in front of you (no fade). |
 | 43-A4 the network above you | `close:descend` to `close:open`; draws per eye in the log | the labelled stars as a big cloud overhead: each year's sources in a ring 28–48° up (1997 on the left … 2026 on the right), the project's own documents at the top (the Lexicon lowest, the production script highest); at eye level only the panels and Daniel's machine. Look up and turn: does every label read (capitals 1.1°)? Is this the "huge cloud on top of you" you remembered? |
 | 43-A5 the Lexicon's star | — | aim at "The Lexicon — Multimedia Edition" in the cloud and press: the Lexicon opens. Aim between the labels: the ray names nothing. |
 
-On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read; during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
+On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read (**superseded by S452, 2 Dec: you land there, see 43-W1**); during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
 
 Job 43 Part A's own list, with your questions (and your job 42 D and E answers, built as S447): `HEADSET_CHECKLIST_JOB43A_2026-11-30.md`.
 
@@ -396,3 +396,20 @@ On the computer and the phone (no headset): the mouse (a tap on a phone) reveals
 Accepted by you on 2 Dec, not open (your "that's okay. Like none of the images can really showcase the reality of the space. So there is no need to over do this now. Like its not possible for everything to be visible on all screens. People need to move that is part of life"): the panels' words cut at the sky rest's lower edge; on a phone, empty floor under the CRT after the arrow; the CRT's smallest letters after the arrow under their floors (9.4 px on a 1280 × 720 computer, 5.8 px on a phone).
 
 Job 43 Part B2's own list, with your questions: `HEADSET_CHECKLIST_JOB43B2_2026-12-02.md`.
+
+## Added by S452 (2 Dec): the way into the Close as one move
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-W1 one move into the Close | the log's `close:` stages `lead` → `travel` → `line` (no `turn`); no cut in the comfort layer's count | about 2.5 s after "Your update has failed." you turn left from her desk and rise; as you come round you start to fly, through the doorway, and land in Daniel's chair already facing his desk. No fade, no cut, nothing turns after you land. About 36 s. |
+| 43-W2 the turn's pace | — | 180° in 24 s (8.8°/s at its fastest; his "24 seconds, to be sure"). Is it comfortable? Faster later? |
+| 43-W3 never backwards | — | you only move forward once you face the way you are going. |
+| 43-W4 his CRT as you come in | `close:line` | the CRT stands on his desk, dark, from the start of the move; its lines start as you land. |
+| 43-W5 draws | draws per eye in the log (40 in the emulation) | 72 through the flight. |
+| 43-W6 reduced motion | — | with Less motion on, the way in is as before: the quick turn and the jumps. |
+
+On the computer and the phone (no headset): the same move; you land where the CRT's lines read, and they start about 37 s sooner than before. After the cards the arrow takes you down to the CRT in about 5 s.
+
+Still there, for Part B4: in the headset, after you land, the CRT's lines go off in one frame as the lights go, and the room and the CRT go in one frame as the stars come down (S422, not changed by S452).
+
+Job 43 Part B3's own list, with your question: `HEADSET_CHECKLIST_JOB43B3_2026-12-02.md`.
