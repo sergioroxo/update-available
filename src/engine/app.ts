@@ -2299,7 +2299,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
      *  crossing starts, how far she rises first and how high the crossing bows; and what is done on landing. The Close's way gives
      *  none of these: it is S452d's curve exactly (CLOSE_WAY_*, the right turn over her bed, its dip and its delayed rise), and a
      *  seat's way has no dip and no bed (`closeWayPose`). */
-    seat?: boolean; landS?: number; crossFrom?: number; riseS?: number; downS?: number; rise?: number; arc?: number; onLand?: () => void }
+    seat?: boolean; landS?: number; crossFrom?: number; riseS?: number; downS?: number; rise?: number; arc?: number; onLand?: () => void;
+    /** ⚑ S453b — a headset's seat way: the head's turn within the seat at the press (degrees). The seat's own yaw turns by it in the
+     *  middle of the crossing and the seated head's anchor with it (xrComfort `setTwist`), so the eye sees no turn there, and the
+     *  EYE lands on the seat's facing, as the blink leaves it */
+    twist?: number }
   let camMove: CamMove | null = null;
   /** S72: monotonic id of the driven leg currently owning the camera — see
    *  startCamMove and the `__camPose` probe. Never resets; only ever compared. */
@@ -3383,7 +3387,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const SEAT_WAY = { rate: 8.8, minTurn: 2, speed: 0.42, settle: 3, riseS: 6, side: 80 };
   /** the share of a turn's seconds by which S423's trapezoid (`turnEase`) has turned `e` of it */
   const turnEaseAt = (e: number): number => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (turnEase(m) < e) lo = m; else hi = m; } return hi; };
-  let seatWayInfo: { node: string; seconds: number; turn: number; land: number; cross: number; dist: number } | null = null;
+  let seatWayInfo: { node: string; seconds: number; turn: number; land: number; landEye: number; headTurn: number; cross: number; dist: number } | null = null;
   function startSeatWay(nodeId: string): boolean {
     const node = movementNodes?.find(nodeId);
     if (!node) return false;
@@ -3393,28 +3397,41 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     const f = xr?.active ? logicalHead().forward : camera.forward;
     const look = Math.atan2(-f.x, -f.z) * pc.math.RAD_TO_DEG;
     const bearing = Math.atan2(camPos.x - to.x, camPos.z - to.z) * 180 / Math.PI;   // the facing that looks from here to there
-    const turn = ((bearing - look + 540) % 360) - 180;
-    const land = ((to.yaw - (camYaw + turn) + 540) % 360) - 180;
+    const wrap = (a: number): number => ((a % 360) + 540) % 360 - 180;
+    const turn = wrap(bearing - look);
+    // ⚑ S453b (the coordinator's review of S453: in a headset the flight landed the RIG on the seat's facing, so a head turned back
+    //   to the marker landed facing away from the desk; the blink lands the EYE there) — every turn is the EYE's: `landEye` is the
+    //   turn from the way's bearing to the seat's facing. On a screen the eye is the camera (`headTurn` 0). In a headset the seat's
+    //   pose still lands exactly on the seat (its lean, its facing for Recentre): in the middle of the crossing, a metre from either
+    //   seat, where the eye leans nothing, the seat's yaw turns by the head's turn within the seat and the head's anchor with it
+    //   (`twist`, `wayTwistK`, xrComfort `setTwist`), so the eye sees no turn there; the eye's own landing turn is `landEye`, and the
+    //   eye lands where the blink leaves it.
+    //   (Under the gyro the rig still lands on the seat's facing with the device's look on top, as the blink leaves it: there
+    //   `land` is the rig's turn, as on any screen; with no gyro the camera's facing is the eye's.)
+    const headTurn = xr?.active ? wrap(look - camYaw) : 0;
+    const landEye = xr?.active ? wrap(to.yaw - (look + turn)) : wrap(to.yaw - (camYaw + turn));
+    const land = landEye;   // the seat's yaw: + `twist` (headTurn) mid-crossing, so it lands on to.yaw
     const turnS = Math.max(SEAT_WAY.minTurn, Math.abs(turn) / (1 - TURN_RAMP) / SEAT_WAY.rate);
-    const landS = Math.max(SEAT_WAY.minTurn, Math.abs(land) / (1 - TURN_RAMP) / SEAT_WAY.rate);
+    const landS = Math.max(SEAT_WAY.minTurn, Math.abs(landEye) / (1 - TURN_RAMP) / SEAT_WAY.rate);
     const crossFrom = turnS / 2;
     const cross = Math.ceil(1.875 * dist / SEAT_WAY.speed * 10) / 10;
     // the landing's turn begins only once the crossing is past its crest, and the crossing ends `settle` s before the landing; and a
     //   landing turn of more than SEAT_WAY.side° (a head turned back to the marker in a headset: the seat's facing comes round
     //   ~180° under it) passes SEAT_WAY.side° off the way only once the crossing has stopped, so the room never flows backwards
-    const sideAt = Math.abs(land) > SEAT_WAY.side ? turnEaseAt(SEAT_WAY.side / Math.abs(land)) : 1;
+    const sideAt = Math.abs(landEye) > SEAT_WAY.side ? turnEaseAt(SEAT_WAY.side / Math.abs(landEye)) : 1;
     const seconds = Math.ceil(Math.max(turnS + landS, crossFrom + cross + SEAT_WAY.settle, crossFrom + cross / 2 + landS,
       crossFrom + cross + landS * (1 - sideAt)) * 10) / 10;
     const riseS = Math.max(crossFrom, SEAT_WAY.riseS);
     const way: CloseWay = { from: { x: camPos.x, y: camPos.y, z: camPos.z }, to: { x: to.x, y: to.y, z: to.z },
       yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: to.pitch, cross, seconds,
-      seat: true, turnS, landS, crossFrom, riseS, downS: Math.max(landS, SEAT_WAY.riseS), onLand: () => { takeSeat(nodeId); commitLookOffset(); } };
+      seat: true, turnS, landS, crossFrom, riseS, downS: Math.max(landS, SEAT_WAY.riseS), onLand: () => { takeSeat(nodeId); commitLookOffset(); },
+      twist: Math.abs(headTurn) > 0.5 ? headTurn : undefined };
     const end = closeWayPose(way, seconds);
     camMove = { fx: camPos.x, fy: camPos.y, fz: camPos.z, fp: camPitch, fyaw: camYaw, tx: end.x, ty: end.y, tz: end.z, tp: end.pitch, tyaw: end.yaw,
       vx: 0, vy: 0, vz: 0, arc: false, t: 0, dur: seconds, conducted: true, way };
     camMoveSeq++;
     tween = null;
-    seatWayInfo = { node: nodeId, seconds, turn: +turn.toFixed(2), land: +land.toFixed(2), cross, dist: +dist.toFixed(3) };
+    seatWayInfo = { node: nodeId, seconds, turn: +turn.toFixed(2), land: +land.toFixed(2), landEye: +landEye.toFixed(2), headTurn: +headTurn.toFixed(2), cross, dist: +dist.toFixed(3) };
     return true;
   }
   if (debugOn) {
@@ -5186,12 +5203,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S348 — while an era change flies in a headset, the comfort layer follows the flight (no re-forming)
       // ⚑ S452 — and the Close's way in (one curve, `closeWayPose`): followed with the eye's lean blended between the two seats,
       //   so it changes along the way instead of in one 4 cm step a few cm off each seat
-      xrComfort.setFollow((!!relocLeg || !!camMove?.fly || !!camMove?.way) && !!xr?.active, !!camMove?.way);   // S359 / H23: the Close's way in too
+      xrComfort.setFollow((!!relocLeg || !!camMove?.fly || !!camMove?.way) && !!xr?.active, !!camMove?.way, camMove?.way?.twist ? { from: camMove.way.from, to: camMove.way.to } : null);   // S359 / H23: the Close's way in too · S453b: a twisting seat way leans only near its two seats
       if (camMove?.way) {
         // ⚑ S452 — the way into the Close: the same curve in every look; in a headset the comfort layer follows it (above)
         camMove.t += dt;
         const p = closeWayPose(camMove.way, Math.min(camMove.t, camMove.dur));
         camPos.set(p.x, p.y, p.z); camPitch = p.pitch; camYaw = p.yaw;
+        // ⚑ S453b — a headset's seat way: the head's anchor turns with the landing, so the eye lands on the seat's facing
+        if (camMove.way.twist && xr?.active) xrComfort.setTwist(camMove.way.twist * wayTwistK(camMove.way, Math.min(camMove.t, camMove.dur)));
         if (camMove.t >= camMove.dur) { const landed = camMove.way.onLand; camMove = null; landed?.(); }   // S453: a seat's way lands
       } else if (camMove && xr?.active && !camMove.fly) {
         camMove.t += dt;
@@ -6406,6 +6425,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   let closeWayInfo: { seconds: number; turn: number; land: number; cross: number } | null = null;
   const smoother = (k: number): number => { const c = Math.max(0, Math.min(1, k)); return c * c * c * (c * (c * 6 - 15) + 10); };
   /** ⚑ S452 — the way in's pose `t` seconds after it began */
+  /** ⚑ S453b — how far a headset seat way's twist has come at `t` (0 … 1): over the middle half of the crossing (its place, h 0.25 …
+   *  0.75), where the eye is 1.1 m or more from either of its seats and the seat's lean is nothing (xrComfort `setFollow`'s `ends`),
+   *  so turning the seat's yaw under the head's anchor moves the eye nowhere */
+  function wayTwistK(w: CloseWay, t: number): number {
+    if (!w.twist) return 0;
+    const h = smoother((t - (w.crossFrom ?? CLOSE_WAY_CROSS_FROM)) / w.cross);
+    return smoother((h - 0.25) / 0.5);
+  }
   function closeWayPose(w: CloseWay, t: number): { x: number; y: number; z: number; pitch: number; yaw: number } {
     if (w.seat) {
       // ⚑ S453 — a floor marker's way: its own seconds, its own rise and bow; no dip, no bed (those are the Close's alone)
@@ -6417,7 +6444,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       const lift = rise * (smoother(t / riseS) - smoother((t - (w.seconds - downS)) / downS));
       return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
         y: w.from.y + (w.to.y - w.from.y) * h + arc * h * (1 - h) + lift,
-        yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 };
+        yaw: w.yaw0 + w.turn * e1 + w.land * e2 + (w.twist ?? 0) * wayTwistK(w, t), pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 };
     }
     // (⚑ S452c — the crossing still starts from rest when she has turned 90°: half the turn's seconds, CLOSE_WAY_CROSS_FROM at 24 s)
     const crossFrom = CLOSE_WAY_CROSS_FROM * w.turnS / CLOSE_WAY_TURN_SECONDS;
