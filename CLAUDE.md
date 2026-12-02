@@ -20,6 +20,12 @@ Plan of record: `docs/REINTERP_RESTRUCTURE_R28_2026-07-10.md`.
    no beat is triggered by a look: where the story needs them to see something, the piece TAKES them there (a
    scripted send, a conducted turn, a device brought to the eye), as a sequence of actions. Looking around stays
    free; it is never required. (Cadence study §9, docs/reinterp/CADENCE_STUDY_2026-10-10.md.)
+   ⚑ **REVISED 2026-12-02 (Sérgio): "I still dont want any fades, not jump cuts" … "should be everywhere."** This
+   replaces "blink cut" and "never smooth travel" above, and the "No locomotion ever" line below. Every scripted move
+   between views is motion, a flight or a turn: never a fade, a dissolve, a cover or a cut. This holds in every look
+   (headset, computer, phone) and under reduced motion. (Era changes have flown in the headset since his 9 Nov
+   ruling.) Plan: docs/reinterp/UIB_JOB_43_2026-11-28.md Part B4. His 15 Nov "no FADES" note was about the TVs, not a
+   rule against turns.
 2. **Guidance (revised by Sérgio, 2026-10-15):** "We need to reinstate Lamby as the connection point of the correction and forcing you to do stuff."
    Lamby is ONE guide with four era skins, from 1997: just-in-time hints when
    the visitor stalls, a balloon with Yes/No, a pointer and an offer to take
