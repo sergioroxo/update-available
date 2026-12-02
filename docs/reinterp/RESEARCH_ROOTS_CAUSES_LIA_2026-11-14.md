@@ -11,6 +11,14 @@ gay or lesbian, as the programmes taught it, broken up by commercials. Widened t
 *Archive: `~/Pc_Simulation/Sources/Boy Erased/` (Smithsonian NMAH.AC.1428). Earlier readings, not redone here:
 `SOURCES_LIA_COLLECTION_2026-09-28.md` and `RESEARCH_CONLEY_LIA_2026-11-10.md`.*
 
+*The files with the computer analogy (§2B B9; ARTICLE_COMPANION §7v). Paths added on 2 Dec 2026 at Sérgio's ask:*
+- B2 F12, the five Exodus booklets. PR-02 *Are People Born Gay?* is PDF pp. 1–12; the floppy disc is on PDF p. 11
+  (printed p. 19). File: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B002-F012.pdf`; its text: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B002-F012.md`.
+- B13 F1, the *Steps Out* class manual (c. 1994). The same paragraph, printed p. 27 by the OCR (not yet checked on the
+  page image). File: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B013-F001.pdf`; its text: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B013-F001.md`.
+- B2 F13, *Helping People Step out of Homosexuality* (1995). "Our mind works like a computer", PDF pp. 139, 140 and 143.
+  File: `~/Pc_Simulation/Sources/Boy Erased/Nov additions/NMAH-AC1428-B002-F013.pdf`; its text: `~/Pc_Simulation/Sources/Boy Erased/Nov additions/ocr/NMAH-AC1428-B002-F013.txt`.
+
 *Page references. "PDF p." = the page of the scan. "printed p." = the booklet's own page number. Many scans hold two
 printed pages per PDF page.*
 
@@ -312,7 +320,7 @@ piece anywhere in this file. Organisations are named only as the source of a doc
 **B9. The floppy disc.**
 1. *Claim.* A straight woman files each experience of femininity in her "woman" folder. A lesbian has no folder, so the
    affirmation is lost.
-2. *Where.* Smid PR-02, PDF p. 11 (printed 19). © 1993.
+2. *Where.* Smid PR-02, PDF p. 11 (printed 19). © 1993. File: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B002-F012.pdf`.
 3. *Quote.* "she has no file to put it in".
 4. *How it is told.* A "computer analogy" in a 1993 booklet. This is the closest thing in the archive to the piece's own
    language.

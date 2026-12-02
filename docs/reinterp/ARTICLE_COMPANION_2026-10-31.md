@@ -1082,10 +1082,13 @@ the research document."*
    p. 19 (PDF p. 11). It opens "To use a computer analogy". A heterosexual woman has "a floppy disc that is titled
    'woman'", so her experiences of being female can be stored "in that file". The lesbian "has no file to put it in",
    so the experiences that "should affirm her get lost".
+   File: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B002-F012.pdf` (PR-02 is PDF pp. 1–12).
 2. **The same paragraph, taught in class.** Love in Action's *Steps Out* class manual (c. 1994; Box 13 Folder 1) repeats
    it word for word: printed p. 27 by the OCR's page footer (not yet checked on the page image).
+   File: `~/Pc_Simulation/Sources/Boy Erased/New/NMAH-AC1428-B013-F001.pdf`.
 3. **The mind as a computer, to be overwritten.** Love in Action's founding handbook, *Helping People Step Out of
-   Homosexuality* (revised edition © 1995; Box 2 Folder 13):
+   Homosexuality* (revised edition © 1995; Box 2 Folder 13). File:
+   `~/Pc_Simulation/Sources/Boy Erased/Nov additions/NMAH-AC1428-B002-F013.pdf`.
    - PDF p. 139 (printed 131): "In the computer industry the saying is: garbage in/garbage out";
    - PDF p. 140 (printed 132): the student adds "mountains of material to your memory tapes", and "this bulk of the
      material" will eject the old desires;
