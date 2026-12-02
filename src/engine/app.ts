@@ -2273,7 +2273,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** ⚑ S452 — the way into the Close's plan (see `closeWayPose`): from her seat to the landing, the turn from her desk and the landing's
    *  turn (degrees, signed), the pitch at each end, the crossing's seconds and the whole move's */
   interface CloseWay { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number };
-    yaw0: number; turn: number; land: number; pitch0: number; pitch1: number; cross: number; seconds: number }
+    yaw0: number; turn: number; land: number; pitch0: number; pitch1: number; cross: number; seconds: number;
+    /** ⚑ S452c — the turn from her desk's seconds: CLOSE_WAY_TURN_SECONDS for 180°, longer for a turn of more (a screen's landing can
+     *  put the way's bearing a degree or two past 180° turning right), so its crest stays 8.8 °/s */
+    turnS: number }
   let camMove: CamMove | null = null;
   /** S72: monotonic id of the driven leg currently owning the camera — see
    *  startCamMove and the `__camPose` probe. Never resets; only ever compared. */
@@ -2822,7 +2825,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
                         via?: { x: number; y: number; z: number },
                         yawTurn?: number): void {
     // shortest signed rotation — unless the leg says which way round (S163 / C-01:
-    // the Close's sweep turns LEFT the long way so the building is seen)
+    // the Close's sweep turns LEFT the long way so the building is seen; ⚑ S452c: that sweep is reduced motion's alone now, and the
+    // way out of her room at the normal setting turns RIGHT, his 2 Dec "Yes, turn right" — `startCloseWay`)
     // ⚑ S268 — in a headset the move is ONE cut under the pixel dissolve (xrComfort), never a 2 s glide: a glide's
     //   mid-path pose was what the dissolve committed, and the remainder re-formed the room a second time
     // ⚑ S348 / UiB job 7 (his 9 Nov final word: "the version of the desktop where you fly over and you see the objects
@@ -6098,6 +6102,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *             second half — 210° in CLOSE_SWEEP_SECONDS, at the law's peak.
    *             ⚑ W1-G1 (2026-10-08) — NO LONGER: the crossing keeps her bearing (see `advanceClose`).
    *             ⚑ S452 (2 Dec) — at the normal motion setting she turns as she rises and flies forward (`closeWayPose`).
+   *             ⚑ S452c (2 Dec) — and that turn goes RIGHT, over her bed: his "Why is it turning to the wall on the left side
+   *             instead of looking to the right side where there is the bed... like wouldnt that me more pleasing than to be forced
+   *             to look at a wall?", and to "turn right, over her bed?": "Yes, turn right" (`startCloseWay`).
    *             CLOSE_MORPH_LEAD seconds before she lands, night falls (the
    *             `close` rig), the score comes in, and the constellation opens out
    *             of the ceiling over Daniel's seat: the room dissolves under it
@@ -6222,8 +6229,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * landing (`closeWayPose`), the same in every look; in a headset the comfort layer follows it (`xrComfort.setFollow`) as it
    * follows the era changes' flights: no snap, no breath, no dissolve, no cut on landing.
    *   · THE TURN FROM HER DESK — 180° in CLOSE_WAY_TURN_SECONDS (24 s, the 2016 → 2026 headset facing's pace,
-   *     E3E4_FACING_TURN_SECONDS), LEFT (through her room, as S415 turned her), on S423's trapezoid (`turnEase`): 180 / 0.85 / 24 =
-   *     8.8 °/s at the crest, inside the 9.1 law. It was 32 s in place on a screen and one snap and a 1.6 s breath in a headset.
+   *     E3E4_FACING_TURN_SECONDS), RIGHT, on S423's trapezoid (`turnEase`): 180 / 0.85 / 24 = 8.8 °/s at the crest, inside the 9.1
+   *     law. It was 32 s in place on a screen and one snap and a 1.6 s breath in a headset. ⚑ S452c — right, over her bed, her
+   *     posters and calendar, then the doorway (it went LEFT, past the plain wall by her door, as S415 had turned her): his 2 Dec, on
+   *     B3's contact sheet, "Why is it turning to the wall on the left side instead of looking to the right side where there is the
+   *     bed... like wouldnt that me more pleasing than to be forced to look at a wall?", and to "turn right, over her bed?": "Yes,
+   *     turn right". The view tips down over the bed (CLOSE_WAY_DIP). The crossing has no sideways bow (it is straight seen from
+   *     above, bowed only upward): nothing in it changes side with the turn.
    *   · SHE RISES FIRST — as in 2016 → 2026 (T97·16-21, "start turning as you rise"): for CLOSE_WAY_CROSS_FROM (12 s) she only rises
    *     (CLOSE_WAY_RISE) and turns; the crossing starts when the facing has come half way round (90° from the way) and from rest
    *     (smootherstep), so there is no step of travel while she still faces back along it: the room never flows backwards (S415,
@@ -6245,18 +6257,38 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const CLOSE_WAY_SETTLE = 3;
   const CLOSE_WAY_RISE = 0.45;
   const CLOSE_WAY_ARC = 1.4;
+  /**
+   * ⚑ S452c — THE BED IS SEEN. Turning right (his "Yes, turn right", over her bed), the view passes her bed while it rises first:
+   * from 1.61 m her bed's top (0.50 m) lies 33–58° below the level, under a computer's 42° frame (s452-probe's view measure, the
+   * turn alone: 0 s of the bed on the computer, the plain wall above it filling the view's middle for 8 s). So the view tips down
+   * as it comes round to the bed and back up as it comes round to the doorway: CLOSE_WAY_DIP° at most, down from CLOSE_WAY_DIP_FROM
+   * to CLOSE_WAY_DIP_LOW s (a half cosine), up from there to the turn's end. Measured against the turn at every moment
+   * (tools/s452-probe.mjs `turn`): the pitch is never faster than the yaw (its fastest 2.8 °/s down, at the turn's crest of 8.8;
+   * it comes to rest with the turn), and the view's own turn stays inside the 9.1 law. A deeper dip, or one that ends sooner,
+   * breaks one or the other. In a headset it is the browser camera's alone: the world is never tilted (the head looks
+   * where it looks; the eye's own 52° below shows the bed).
+   */
+  const CLOSE_WAY_DIP = 16, CLOSE_WAY_DIP_FROM = 2, CLOSE_WAY_DIP_LOW = 11;
+  /** the dip at `t`; it comes to rest with the turn (`to`: the turn's seconds) */
+  const wayDip = (t: number, to: number): number => {
+    if (t <= CLOSE_WAY_DIP_FROM || t >= to) return 0;
+    const u = t <= CLOSE_WAY_DIP_LOW ? (t - CLOSE_WAY_DIP_FROM) / (CLOSE_WAY_DIP_LOW - CLOSE_WAY_DIP_FROM) : 1 + (t - CLOSE_WAY_DIP_LOW) / (to - CLOSE_WAY_DIP_LOW);
+    return -CLOSE_WAY_DIP * (1 - Math.cos(Math.PI * u)) / 2;
+  };
   /** ⚑ S452 — the last way in's plan, for the probes (?debug=1 `__closeState().way`) */
   let closeWayInfo: { seconds: number; turn: number; land: number; cross: number } | null = null;
   const smoother = (k: number): number => { const c = Math.max(0, Math.min(1, k)); return c * c * c * (c * (c * 6 - 15) + 10); };
   /** ⚑ S452 — the way in's pose `t` seconds after it began */
   function closeWayPose(w: CloseWay, t: number): { x: number; y: number; z: number; pitch: number; yaw: number } {
-    const e1 = turnEase(t / CLOSE_WAY_TURN_SECONDS);
+    // (⚑ S452c — the crossing still starts from rest when she has turned 90°: half the turn's seconds, CLOSE_WAY_CROSS_FROM at 24 s)
+    const crossFrom = CLOSE_WAY_CROSS_FROM * w.turnS / CLOSE_WAY_TURN_SECONDS;
+    const e1 = turnEase(t / w.turnS);
     const e2 = turnEase((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS);
-    const h = smoother((t - CLOSE_WAY_CROSS_FROM) / w.cross);
-    const lift = CLOSE_WAY_RISE * (smoother(t / CLOSE_WAY_CROSS_FROM) - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
+    const h = smoother((t - crossFrom) / w.cross);
+    const lift = CLOSE_WAY_RISE * (smoother(t / crossFrom) - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
     return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
       y: w.from.y + (w.to.y - w.from.y) * h + CLOSE_WAY_ARC * h * (1 - h) + lift,
-      yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 };
+      yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 + wayDip(t, w.turnS) };
   }
   /** ⚑ S452 — begin the way in from where the eye is; returns its seconds */
   function startCloseWay(): number {
@@ -6264,12 +6296,16 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     const to = inXr ? { x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: CLOSE_SEAT_YAW } : lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
     const bearing = Math.atan2(camPos.x - to.x, camPos.z - to.z) * 180 / Math.PI;   // the facing that looks from her seat to the landing
     let turn = ((bearing - camYaw + 540) % 360) - 180;
-    if (turn < -150) turn += 360;   // round to the LEFT, through her room (S415's way), on whichever side of 180° the landing puts it
+    // ⚑ S452c (his 2 Dec, on B3's contact sheet: "Why is it turning to the wall on the left side instead of looking to the right side
+    //   where there is the bed... like wouldnt that me more pleasing than to be forced to look at a wall?"; to "turn right, over her
+    //   bed?": "Yes, turn right") — round to the RIGHT, over her bed, on whichever side of 180° the landing puts it
+    if (turn > 150) turn -= 360;
     const land = ((to.yaw - (camYaw + turn) + 540) % 360) - 180;
+    const turnS = CLOSE_WAY_TURN_SECONDS * Math.max(1, Math.abs(turn) / 180);   // S452c: the crest stays 8.8 °/s
     const cross = Math.max(CLOSE_WAY_CROSS_SECONDS, Math.ceil(1.875 * Math.hypot(to.x - camPos.x, to.z - camPos.z) / 0.42 * 10) / 10);
-    const seconds = Math.max(CLOSE_WAY_TURN_SECONDS + CLOSE_WAY_LAND_SECONDS, CLOSE_WAY_CROSS_FROM + cross + CLOSE_WAY_SETTLE);
+    const seconds = Math.max(turnS + CLOSE_WAY_LAND_SECONDS, CLOSE_WAY_CROSS_FROM * turnS / CLOSE_WAY_TURN_SECONDS + cross + CLOSE_WAY_SETTLE);
     const way: CloseWay = { from: { x: camPos.x, y: camPos.y, z: camPos.z }, to: { x: to.x, y: to.y, z: to.z },
-      yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: inXr ? 0 : to.pitch, cross, seconds };
+      yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: inXr ? 0 : to.pitch, cross, seconds, turnS };
     const end = closeWayPose(way, seconds);
     camMove = { fx: camPos.x, fy: camPos.y, fz: camPos.z, fp: camPitch, fyaw: camYaw, tx: end.x, ty: end.y, tz: end.z, tp: end.pitch, tyaw: end.yaw,
       vx: 0, vy: 0, vz: 0, arc: false, t: 0, dur: seconds, conducted: true, way };
@@ -6409,7 +6445,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         return;
       }
       if (closeFromActs && Math.hypot(dx, dz) > 0.5) {
-        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°). ⚑ S452 — under
+        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°; ⚑ S452c: a cut, so
+        //   no way round is seen — the normal setting's turn goes right, his "Yes, turn right", `startCloseWay`). ⚑ S452 — under
         //   reduced motion only now, as it was (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
         //   sense."): on a screen the reduced-motion cut under its cover (CLOSE_TURN_REDUCED); in a headset startCamMove makes it one
         //   snap to the same facing, then the breath (S415 called that "no conducted turn", his rule; his 2 Dec: "I didn't say that

@@ -167,6 +167,66 @@ if (XR) {
   await wait(1500);
 }
 report.reducedOnPage = await page.evaluate(() => document.documentElement.dataset.reducedMotion ?? null);
+// ⚑ S452c — WHAT THE WAY OUT OF HER ROOM SHOWS (his "Yes, turn right", over her bed): per sample while the eye is in her room, how
+//   much of her bed's top is in the view (a 6 × 6 grid on it: the share of its points inside the view's frustum — the page's camera,
+//   or the headset's left eye: 52° out, 42° in, 47° up, 52° down), and how much of the view's middle (a 5 × 5 grid of rays over its
+//   central 60 %) meets only a plain surface of her room (a wall, the floor, the rug, the ceiling) before any of its things or the
+//   doorway. Things: every prop of her room but its shell, as the union of its meshes' own bounds (2026's room as it stands).
+await page.evaluate(() => {
+  const app = window.__app, V = app.root.getPosition().constructor;
+  const SHELL = new Set(['e_floor', 'e_ceil', 'e_wallDesk', 'e_wallL', 'e_wallR', 'e_rug', 'floor', 'ceiling', 'wallNorth', 'e1doorFront', 'e1doorBack', 'e1doorLintel', 'e1doorCap']);
+  const BED = new Set(['e_bed', 'e_console', 'e_throw', 'e_pillow2', 'e_cushion']);
+  let boxes = null, bedTop = null;
+  const read = () => {
+    boxes = [];
+    for (const id of Object.keys(window.__roomAppearance())) {
+      if (SHELL.has(id)) continue;
+      const e = app.root.findByName(id); if (!e || !e.enabled) continue;
+      const sc = e.getLocalScale(); if (sc.x < 1e-4 || sc.y < 1e-4 || sc.z < 1e-4) continue;
+      let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9], n = 0;
+      e.forEach((c) => { for (const mi of c.render?.meshInstances ?? []) { const lo = mi.aabb.getMin(), hi = mi.aabb.getMax(); if (hi.x - lo.x > 8) continue;
+        mn = [Math.min(mn[0], lo.x), Math.min(mn[1], lo.y), Math.min(mn[2], lo.z)]; mx = [Math.max(mx[0], hi.x), Math.max(mx[1], hi.y), Math.max(mx[2], hi.z)]; n++; } });
+      if (!n || mx[0] < 2.1 || mn[0] > 5.8 || mn[2] > 2.5 || mx[2] < -1.1) continue;
+      boxes.push({ name: BED.has(id) ? 'bed' : id, id, min: mn, max: mx });
+    }
+    const bed = boxes.find((b) => b.id === 'e_bed'); bedTop = bed ? { x0: bed.min[0], x1: bed.max[0], z0: bed.min[2], z1: bed.max[2], y: bed.max[1] } : null;
+  };
+  const ROOM = { min: [2.13, 0, -1.02], max: [5.68, 2.68, 2.42] }, DOOR = { x: 2.13, z0: -0.12, z1: 2.42, y1: 2.14 };
+  const slab = (o, d, b) => { let t0 = 0, t1 = 1e9; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) { if (o[i] < b.min[i] || o[i] > b.max[i]) return null; continue; }
+    let a = (b.min[i] - o[i]) / d[i], c = (b.max[i] - o[i]) / d[i]; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) return null; } return t0; };
+  const exitRoom = (o, d) => { let t = 1e9; for (let i = 0; i < 3; i++) { if (Math.abs(d[i]) < 1e-9) continue; const w = d[i] > 0 ? ROOM.max[i] : ROOM.min[i]; const tt = (w - o[i]) / d[i]; if (tt > 0) t = Math.min(t, tt); } return t; };
+  window.__s452cView = () => {
+    if (!boxes) read();
+    const xr = !!app.xr?.active, c = window.__xrComfort, head = app.root.findByName('camera');
+    const hp = head.getPosition().clone();
+    const L = (v) => (xr ? c.logicalPoint(v) : v);
+    const eye = L(hp.clone()), fwd = L(hp.clone().add(head.forward)).sub(eye), right = L(hp.clone().add(head.right)).sub(eye), up = L(hp.clone().add(head.up)).sub(eye);
+    if (eye.x < ROOM.min[0] + 0.05) return null;   // out of her room
+    // the view's frustum, as angles: across (− left) and up
+    const rad = Math.PI / 180;
+    let FOV;
+    if (xr) FOV = { l: 52, r: 42, d: 52, u: 47 };
+    else { const cam = head.camera, rc = app.graphicsDevice.canvas.getBoundingClientRect(), v = cam.fov / 2, h = Math.atan(Math.tan(v * rad) * rc.width / rc.height) / rad; FOV = { l: h, r: h, d: v, u: v }; }
+    const inView = (p) => { const d = p.clone().sub(eye), z = d.dot(fwd); if (z <= 0.05) return false; const a = Math.atan2(d.dot(right), z) / rad, b = Math.atan2(d.dot(up), z) / rad; return a >= -FOV.l && a <= FOV.r && b >= -FOV.d && b <= FOV.u; };
+    let bed = 0, bedCentre = false;
+    if (bedTop) { let n = 0; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const p = new V(bedTop.x0 + (bedTop.x1 - bedTop.x0) * (i + 0.5) / 6, bedTop.y, bedTop.z0 + (bedTop.z1 - bedTop.z0) * (j + 0.5) / 6); if (inView(p)) n++; } bed = n / 36;
+      bedCentre = inView(new V((bedTop.x0 + bedTop.x1) / 2, bedTop.y, (bedTop.z0 + bedTop.z1) / 2)); }
+    // the view's middle: 5 × 5 rays over the central 60 % of each angle range
+    const hits = {}; let plain = 0;
+    const o = [eye.x, eye.y, eye.z];
+    for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+      const a = (-FOV.l + (FOV.l + FOV.r) * (0.2 + 0.6 * (i / 4))) * rad, b = (-FOV.d + (FOV.d + FOV.u) * (0.2 + 0.6 * (j / 4))) * rad;
+      const dv = fwd.clone().add(right.clone().mulScalar(Math.tan(a))).add(up.clone().mulScalar(Math.tan(b))).normalize(), d = [dv.x, dv.y, dv.z];
+      const tw = exitRoom(o, d);
+      let best = tw, what = 'wall';
+      const pw = [o[0] + d[0] * tw, o[1] + d[1] * tw, o[2] + d[2] * tw];
+      if (Math.abs(pw[0] - DOOR.x) < 1e-3 && pw[2] > DOOR.z0 && pw[2] < DOOR.z1 && pw[1] < DOOR.y1) what = 'doorway';
+      for (const bx of boxes) { const t = slab(o, d, bx); if (t !== null && t < best) { best = t; what = bx.name; } }
+      hits[what] = (hits[what] ?? 0) + 1; if (what === 'wall') plain++;
+    }
+    return { bed: +bed.toFixed(3), bedCentre, wall: plain / 25, hits };
+  };
+});
 
 // ── page-side: one sample of the eye, the curve and the flags ──
 const SAMPLE = () => {
@@ -184,7 +244,8 @@ const SAMPLE = () => {
     xrBusy: !!cp.xrBusy, xrFollow: !!cp.xrFollow,
     eye: [r(eye.x), r(eye.y), r(eye.z)], eyeYaw: r(Math.atan2(-f.x, -f.z) * 180 / Math.PI, 3), eyePitch: r(Math.asin(Math.max(-1, Math.min(1, f.y / (f.length() || 1)))) * 180 / Math.PI, 3),
     cuts: xs ? xs.cuts : null, xrElapsed: xs ? r(xs.elapsed, 2) : null, lean: xs ? r(xs.lean, 4) : null, draws,
-    arrow: !!window.__closeArrow?.shown, atCrt: !!window.__closeArrow?.atCrt, way: st.way ?? null };
+    arrow: !!window.__closeArrow?.shown, atCrt: !!window.__closeArrow?.atCrt, way: st.way ?? null,
+    view: (st.stage === 'lead' || st.stage === 'travel' || st.stage === 'turn') && window.__s452cView ? window.__s452cView() : null };
 };
 const raf = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 let frameNo = 0;
@@ -235,7 +296,7 @@ try {
     const s = await stepAndSample();
     if (VIDEO) {
       if (linesAt === null && s.stage === 'line' && s.shown === 4 && s.drawn) linesAt = t;
-      if (linesAt !== null && t - linesAt >= 2) break;
+      if (linesAt !== null && t - linesAt >= 3) break;   // S452c: 3 s, so a frame a second gives 50 from the lead
       if (s.stage === 'lookUp') break;
       if (k % 150 === 0) console.log(`  video ${t.toFixed(1)} s · ${s.stage} · frame ${frameNo}`);
     } else if (s.stage === 'message') break;
@@ -291,7 +352,11 @@ try {
   const fwd = (s) => { const y = s.yaw * Math.PI / 180, p = s.pitch * Math.PI / 180; return [-Math.sin(y) * Math.cos(p), Math.sin(p), -Math.cos(y) * Math.cos(p)]; };
   const angRate = (a, b) => { let peak = 0, where = null; for (let k = Math.max(1, a); k <= b && k < trace.length; k++) { const dt = trace[k].t - trace[k - 1].t; if (dt <= 0) continue; const u = fwd(trace[k]), v = fwd(trace[k - 1]); const d = Math.acos(Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2]))) * 180 / Math.PI / dt; if (d > peak) { peak = d; where = { t: trace[k].t, stage: trace[k].stage }; } } return { peak: +peak.toFixed(2), where }; };
   report.turn = { sample: `${DT * 1000} ms of the app's own clock a step`, wayIn: rate(iA, iC, 'yaw'), fromHerSeat: rate(iA, iL, 'yaw'), landingTurn: rate(iL, iC, 'yaw'),
-    viewWayIn: angRate(iA, iC), totalTurned: (() => { let s = 0; for (let k = iA + 1; k <= iC && k < trace.length; k++) s += Math.abs(wrap(trace[k].yaw - trace[k - 1].yaw)); return +s.toFixed(1); })() };
+    viewWayIn: angRate(iA, iC),
+    // ⚑ S452c — the pitch (the dip over her bed): its fastest, and the steps in which it moved faster than the yaw
+    pitchWayIn: rate(iA, iC, 'pitch'),
+    pitchOverYaw: (() => { let n = 0; for (let k = Math.max(1, iA); k <= iC && k < trace.length; k++) { const dp = Math.abs(trace[k].pitch - trace[k - 1].pitch), dy = Math.abs(wrap(trace[k].yaw - trace[k - 1].yaw)); if (dp > 0.01 && dp > dy + 0.005) n++; } return n; })(),
+    lowestPitch: Math.min(...trace.slice(iA, iC + 1).map((s) => s.pitch)), totalTurned: (() => { let s = 0; for (let k = iA + 1; k <= iC && k < trace.length; k++) s += Math.abs(wrap(trace[k].yaw - trace[k - 1].yaw)); return +s.toFixed(1); })() };
   // backwards: the horizontal velocity against the horizontal facing
   const P0 = trace[iA]?.cam, P1 = trace[iC]?.cam;
   const bearing = P0 && P1 ? Math.atan2(P0[0] - P1[0], P0[2] - P1[2]) * 180 / Math.PI : 0;   // the facing (yaw) that looks from her seat to his
@@ -309,6 +374,19 @@ try {
     if (vh > maxSpeed) { maxSpeed = vh; maxSpeedAt = { t: b.t, off: +off.toFixed(1) }; }
     const v3 = Math.hypot(vx, (b.cam[1] - a.cam[1]) / dt, vz);
     series.push({ t: +(b.t - leadEnd.t).toFixed(2), stage: b.stage, speedH: +vh.toFixed(3), speed3: +v3.toFixed(3), along: +along.toFixed(3), offDeg: +off.toFixed(1), y: b.cam[1] });
+  }
+  // ⚑ S452c — her bed in view and plain wall filling the view's middle, over the way (lead's end → landing), in seconds of the app clock
+  {
+    const way = trace.slice(iA, iL + 1).filter((s) => s.view);
+    const dtOf = (k) => (k > 0 ? way[k].t - way[k - 1].t : 0);
+    let bedAny = 0, bedQuarter = 0, bedCentre = 0, wall90 = 0, wallAll = 0; const wallAt = [];
+    way.forEach((s, k) => { const dt = dtOf(k); if (s.view.bed > 0) bedAny += dt; if (s.view.bed >= 0.25) bedQuarter += dt; if (s.view.bedCentre) bedCentre += dt;
+      if (s.view.wall >= 0.9) { wall90 += dt; wallAt.push(+(s.t - leadEnd.t).toFixed(1)); } if (s.view.wall >= 1) wallAll += dt; });
+    report.view = { definition: 'bed: share of a 6×6 grid on her bed top inside the view frustum; wall: share of 5×5 rays over the view\'s central 60% that meet only a plain wall, floor or ceiling of her room first',
+      seconds: { bedAnyPart: +bedAny.toFixed(1), bedQuarterOrMore: +bedQuarter.toFixed(1), bedCentre: +bedCentre.toFixed(1), plainWall90: +wall90.toFixed(1), plainWallAll: +wallAll.toFixed(1) },
+      wallFrom: wallAt.length ? [wallAt[0], wallAt[wallAt.length - 1]] : null,
+      perSecond: way.filter((s, k) => k === 0 || Math.floor(s.t - leadEnd.t) !== Math.floor(way[k - 1].t - leadEnd.t)).map((s) => [+(s.t - leadEnd.t).toFixed(1), s.view.bed, s.view.wall, s.view.hits]) };
+    console.log(`view ${JSON.stringify(report.view.seconds)}`);
   }
   report.backwards = { definition: 'the camera\'s horizontal velocity has a component against its own horizontal facing (v·f < 0); off: the facing\'s angle from the way\'s bearing (her seat → his)',
     bearingYaw: +bearing.toFixed(2), maxBackwardsMps: +back.toFixed(4), backAt, maxSpeedWhileOff90: +speedOff90.toFixed(4), off90At, maxSpeedWhileOff45: +speedOff45.toFixed(4),
