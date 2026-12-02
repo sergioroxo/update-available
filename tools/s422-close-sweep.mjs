@@ -58,6 +58,8 @@ await Promise.all(MODES.map(async (mode) => {
         cardAt = Date.now() + 99999;
       }
     }
+    // ⚑ S451 — a screen's Close rests on the sky: its arrow (a real press) takes the eye down to the machine first
+    if (mode !== 'headset' && !st.ended && st.c?.atSky) { const ar = await page.evaluate(() => (window.__closeArrow?.shown ? window.__closeArrow.rect : null)); if (ar) await page.mouse.click(Math.round(ar.x + ar.w / 2), Math.round(ar.y + ar.h / 2)); }
     if (st.ended && !pressedMachine) {
       pressedMachine = true;
       if (mode === 'headset') await page.evaluate(() => { const ss = [...(window.__siteViewer ? [1] : [])]; window.__siteViewer.open('machine'); });

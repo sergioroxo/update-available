@@ -45,6 +45,14 @@ const PART_IDS = ['crtBody', 'crtBezelTop', 'crtBezelBottom', 'crtBezelLeft', 'c
  *  world metre, so the Close's 28 px floor at 698 px/m (S146, ≈ 4 cm of letter) is 32 px here: nothing under it */
 const GW = 800, GH = 600;
 const MIN_PX = 32;
+/** ⚑ S451 — the glass's words larger by this on a phone (pointCloud.ts, cluster.json `machinePanel.phoneTextScale`): the same
+ *  five parts in the same places (his 2 Dec: the full glass, as the old rest showed it), its smaller words a little larger */
+let textK = 1;
+export function setCrtTextScale(k: number): void { textK = k; }
+/** ⚑ S451 — the glass's face and its font sizes now (canvas px of its 800 × 600), smallest first: for the probes' capitals */
+export function crtTextSizes(): { face: string; px: number[]; glassPx: [number, number] } {
+  return { face: FACE, px: [Math.round(MIN_PX * textK), Math.round(36 * textK), 44, 45], glassPx: [GW, GH] };
+}
 
 /** a box's six faces: their normals, corners and fixed low-poly shade (the far machine's own table, S174 / R4-14) */
 const BOX_FACES: { n: number[]; v: number[][]; shade: number }[] = [
@@ -130,7 +138,8 @@ export function drawCrtGlass(c: CanvasRenderingContext2D): GlassRect {
   const pad = 48, x = pad, w = GW - pad * 2;
   c.textBaseline = 'middle'; c.textAlign = 'left';
   // the header line: the mark, and the span the machine was running
-  c.font = `${MIN_PX}px ${FACE}`; c.fillStyle = ERA1.silver;
+  const minPx = Math.round(MIN_PX * textK), keptPx = Math.round(36 * textK), keptStep = Math.round(46 * textK), hintStep = Math.round(38 * textK);
+  c.font = `${minPx}px ${FACE}`; c.fillStyle = ERA1.silver;
   c.fillText(card.mark, x, 58);
   const yw = c.measureText(card.years).width;
   c.fillText(card.years, x + w - yw, 58);
@@ -140,19 +149,20 @@ export function drawCrtGlass(c: CanvasRenderingContext2D): GlassRect {
   for (; tp > 44; tp -= 2) { c.font = `${tp}px ${FACE}`; if (c.measureText(card.title).width <= w) break; }
   c.fillStyle = ERA1.white; c.fillText(card.title, x, 166);
   // the one sentence that is true of the piece and false of every apparatus in it
-  c.font = `36px ${FACE}`; c.fillStyle = ERA1.silver;
+  c.font = `${keptPx}px ${FACE}`; c.fillStyle = ERA1.silver;
   const kept = wrap(c, card.kept, w);
-  kept.forEach((l, i) => c.fillText(l, x, 246 + i * 46));
+  kept.forEach((l, i) => c.fillText(l, x, 246 + i * keptStep));
   // the way in: the Open button bottom right, the hint beside it (or above it, across the glass, if it will not fit)
   const btn: GlassRect = { x: GW - pad - 236, y: GH - pad - 80, w: 236, h: 80 };
   bevelButton(c, btn, M.panelButton);
-  c.font = `${MIN_PX}px ${FACE}`; c.fillStyle = ERA1.tooltip;
+  c.font = `${minPx}px ${FACE}`; c.fillStyle = ERA1.tooltip;
   let rows = wrap(c, M.panelHint, btn.x - x - 24);
-  if (rows.length <= 2) {
-    rows.forEach((l, i) => c.fillText(l, x, Math.round(btn.y + btn.h / 2 + (i - (rows.length - 1) / 2) * 38)));
+  // (a phone's larger words: three rows beside the button, so the hint never meets the sentence above)
+  if (rows.length <= (textK > 1 ? 3 : 2)) {
+    rows.forEach((l, i) => c.fillText(l, x, Math.round(btn.y + btn.h / 2 + (i - (rows.length - 1) / 2) * hintStep)));
   } else {
     rows = wrap(c, M.panelHint, w);
-    rows.forEach((l, i) => c.fillText(l, x, Math.round(btn.y - 30 - (rows.length - 1 - i) * 38)));
+    rows.forEach((l, i) => c.fillText(l, x, Math.round(btn.y - 30 - (rows.length - 1 - i) * hintStep)));
   }
   // the curve: the rim darker where the glass bends away, one soft highlight up and to the left, the scan lines
   const rim = c.createRadialGradient(cx, cy, Math.min(GW, GH) * 0.42, cx, cy, Math.max(GW, GH) * 0.66);
@@ -182,12 +192,24 @@ function bevelButton(c: CanvasRenderingContext2D, r: GlassRect, label: string): 
 export interface CloseCrt {
   /** the CRT, origin at its glass centre, facing +Z (its front toward the seat); the caller poses and scales it */
   readonly entity: pc.Entity;
-  /** the front of the case in the CRT's own metres: its half-width, half-height and its z (the bezel's face) */
+  /** ⚑ S451 — the glass's own frame in the CRT's metres (its centre is the origin): its normal and its up. Upright (0, 0, 1) and
+   *  (0, 1, 0); tilted back by `tiltDeg`, (0, sin, cos) and (0, cos, −sin). `front`, `button` and `extent` are in this frame */
+  readonly glassFrame: { n: number[]; u: number[] };
+  /** the front of the case in the glass's frame: its half-width, half-height and its z (the bezel's face) */
   readonly front: { hw: number; hh: number; z: number };
-  /** the Open button on the glass, in the CRT's own metres (x right, y up from the glass centre) and half-sizes */
+  /** the Open button on the glass, in the glass's frame (x right, y up from the glass centre) and half-sizes */
   readonly button: { x: number; y: number; hw: number; hh: number };
-  /** the case's extent in its own metres (min/max), for the checks */
+  /** ⚑ S451 — the Open button's rect on the glass's canvas (px of its 800 × 600), for the probes */
+  readonly buttonPx: GlassRect;
+  /** the whole machine's extent in the glass's frame (min/max: x right, y up, z toward the seat), for the sight-line */
   readonly extent: { min: number[]; max: number[] };
+  /** ⚑ S451 — every corner of the machine (case, tube, neck, foot) in its own metres, for the framing that keeps it whole */
+  readonly points: number[][];
+  /** ⚑ S451 — the case's top face, its middle and its normal (its own metres, leaning with the case): the CRT view keeps it in sight */
+  readonly caseTop: { c: number[]; n: number[] };
+  /** ⚑ S451 — how the tilted case sits on its foot (its own metres): the case's lowest point over the foot's top, and anywhere
+   *  over the table (the foot's underside); the neck's top inside the case. All ≥ 0 / true when it stands as a monitor stands */
+  readonly fit: { overFoot: number; overTable: number; neckInCase: boolean };
   /** fade with the panels: 0 gone, 1 there (opaque once it is fully there) */
   setFade(k: number): void;
   /** draw the glass again (the faces are vendored files: once they have loaded) */
@@ -200,24 +222,88 @@ const CASE_LIGHT = 0.72;
 
 /** ⚑ S401 (UiB job 29 D3) — `drawGlass` lets the same monitor carry another face: at the end of 2026 it stands on Daniel's
  *  desk with his line and Caleb's answer (src/room/danielLine.ts) before it stands in the row with this one */
-export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingContext2D) => GlassRect = drawCrtGlass): CloseCrt {
+export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingContext2D) => GlassRect = drawCrtGlass,
+  opts: { tiltDeg?: number } = {}): CloseCrt {
   const entity = new pc.Entity('close-crt');
   type Prop = { id: string; pos: number[]; size: number[]; color?: string };
   const props = (layout.props as Prop[]).filter((p) => PART_IDS.includes(p.id));
   const b: Buf = { pos: [], nrm: [], col: [], idx: [] };
+  /**
+   * ⚑ S451 — TILTED BACK ON ITS BASE (his 2 Dec: "if needed you tilt it backwards so the lower part comes closer that way the
+   * screen will not be smaller"): the case, its glass, its bezels, its button and its light and the tube lean back by `tiltDeg`
+   * about the glass's centre (the glass's bottom toward the seat, its top away), as a monitor leans on its tilt-and-swivel foot;
+   * the foot and the neck stay level, moved together to stand under the case's own middle (the point over the neck where the
+   * upright case met it), so the glass's centre stays where cluster.json puts it. The neck is made 6 cm taller, into the case,
+   * and 6 cm shallower, so it meets the leaning underside with no gap and never shows through the bezel. Upright (0) it is
+   * the room's CRT exactly as before (Daniel's desk at the end of 2026 builds it so).
+   */
+  const tilt = (opts.tiltDeg ?? 0) * Math.PI / 180, tc = Math.cos(tilt), ts = Math.sin(tilt);
+  const neck = props.find((p) => p.id === 'crtNeck'), foot = props.find((p) => p.id === 'crtFoot');
+  const pivot = neck ? [neck.pos[0], neck.pos[1] + neck.size[1] / 2 - GLASS.y, neck.pos[2]] : [0, -0.22, -0.06];
+  const rot = (v: number[]): number[] => [v[0], v[1] * tc + v[2] * ts, -v[1] * ts + v[2] * tc];
+  const rp = rot(pivot), move = [rp[0] - pivot[0], rp[1] - pivot[1], rp[2] - pivot[2]];
+  const NECK_IN = tilt ? 0.06 : 0, NECK_SHALLOW = tilt ? 0.06 : 0;
+  const level = new Set(['crtNeck', 'crtFoot']);
   for (const p of props) {
-    const at = [p.pos[0], p.pos[1] - GLASS.y, p.pos[2]];
+    let at = [p.pos[0], p.pos[1] - GLASS.y, p.pos[2]], size = p.size;
+    if (p.id === 'crtNeck') { at = [at[0], at[1] + NECK_IN / 2, at[2]]; size = [size[0], size[1] + NECK_IN, size[2] - NECK_SHALLOW]; }
+    const from = b.pos.length;
     if (p.id === 'crtPowerLed') {
       // the green light is lit: its colour divided by the case's light, so the material's ×CASE_LIGHT gives it back
       const g = new pc.Color().fromString(ERA1.ok);
-      box(b, at, p.size, new pc.Color(g.r / CASE_LIGHT, Math.min(1, g.g / CASE_LIGHT), g.b / CASE_LIGHT), 1 / 0.92);
-    } else box(b, at, p.size, new pc.Color().fromString(p.color ?? CRT_PLASTIC.body));
+      box(b, at, size, new pc.Color(g.r / CASE_LIGHT, Math.min(1, g.g / CASE_LIGHT), g.b / CASE_LIGHT), 1 / 0.92);
+    } else box(b, at, size, new pc.Color().fromString(p.color ?? CRT_PLASTIC.body));
+    if (!tilt) continue;
+    for (let k = from; k < b.pos.length; k += 3) {
+      if (level.has(p.id)) { b.pos[k] += move[0]; b.pos[k + 1] += move[1]; b.pos[k + 2] += move[2]; continue; }
+      const q = rot([b.pos[k], b.pos[k + 1], b.pos[k + 2]]), n = rot([b.nrm[k], b.nrm[k + 1], b.nrm[k + 2]]);
+      b.pos[k] = q[0]; b.pos[k + 1] = q[1]; b.pos[k + 2] = q[2];
+      b.nrm[k] = n[0]; b.nrm[k + 1] = n[1]; b.nrm[k + 2] = n[2];
+    }
   }
+  const caseEnd = b.pos.length;
   // the tube's housing behind the case: from just inside the case's back to a smaller plate, a little lower
   const body = props.find((p) => p.id === 'crtBody');
   const bz = body ? body.pos[2] - body.size[2] / 2 : -0.19;
   const bw = body ? body.size[0] : 0.54, bh = body ? body.size[1] : 0.44;
   frustum(b, bw * 0.9, bh * 0.88, bz + 0.002, bw * 0.56, bh * 0.52, bz - 0.21, -0.03, new pc.Color().fromString(CRT_PLASTIC.body));
+  if (tilt) for (let k = caseEnd; k < b.pos.length; k += 3) {
+    const q = rot([b.pos[k], b.pos[k + 1], b.pos[k + 2]]), n = rot([b.nrm[k], b.nrm[k + 1], b.nrm[k + 2]]);
+    b.pos[k] = q[0]; b.pos[k + 1] = q[1]; b.pos[k + 2] = q[2];
+    b.nrm[k] = n[0]; b.nrm[k + 1] = n[1]; b.nrm[k + 2] = n[2];
+  }
+  // how it stands (its own metres): the case's lowest point over the foot's top and over the table; the neck's top in the case
+  const glassFrame = { n: [0, ts, tc], u: [0, tc, -ts] };
+  const footTop = foot ? foot.pos[1] + foot.size[1] / 2 - GLASS.y + move[1] : -0.29, footBot = footTop - (foot?.size[1] ?? 0.05);
+  const fz0 = (foot ? foot.pos[2] - foot.size[2] / 2 : -0.21) + move[2], fz1 = fz0 + (foot?.size[2] ?? 0.3);
+  const fx = (foot?.size[0] ?? 0.3) / 2;
+  let overFoot = Infinity, overTable = Infinity;
+  // (every face of the case and the tube, sampled 9 × 9 across: a face can pass over the foot with all four corners beside it)
+  const caseQuads: number[] = [];
+  {
+    let at = 0;
+    for (const p of props) { if (!level.has(p.id)) for (let k = at; k < at + 24 * 3; k += 12) caseQuads.push(k); at += 24 * 3; }
+    for (let k = caseEnd; k < b.pos.length; k += 12) caseQuads.push(k);
+  }
+  for (const k of caseQuads) {
+    const c4 = [0, 1, 2, 3].map((j) => [b.pos[k + j * 3], b.pos[k + j * 3 + 1], b.pos[k + j * 3 + 2]]);
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+      const a = i / 8, e = j / 8, q = [0, 1, 2].map((t) => (1 - a) * (1 - e) * c4[0][t] + a * (1 - e) * c4[1][t] + a * e * c4[2][t] + (1 - a) * e * c4[3][t]);
+      overTable = Math.min(overTable, q[1] - footBot);
+      if (Math.abs(q[0]) <= fx && q[2] >= fz0 && q[2] <= fz1) overFoot = Math.min(overFoot, q[1] - footTop);
+    }
+  }
+  // the neck's top corners: inside the case (behind the bezel's face, above the case's underside, under its top)
+  const bodyLo = body ? -body.size[1] / 2 + (body.pos[1] - GLASS.y) : -0.22, faceZ = (props.find((p) => p.id === 'crtBezelTop')?.pos[2] ?? -0.005) + 0.025;
+  let neckInCase = true;
+  if (neck) {
+    const nTop = neck.pos[1] + neck.size[1] / 2 + NECK_IN - GLASS.y, nd = (neck.size[2] - NECK_SHALLOW) / 2, nw = neck.size[0] / 2;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+      const w = [neck.pos[0] + sx * nw + move[0], nTop + move[1], neck.pos[2] + sz * nd + move[2]];
+      const yy = w[1] * tc - w[2] * ts, zz = w[1] * ts + w[2] * tc;   // in the glass's frame
+      if (!(zz <= faceZ + 1e-4 && yy >= bodyLo - 1e-4)) neckInCase = false;
+    }
+  }
   const mesh = new pc.Mesh(app.graphicsDevice);
   mesh.setPositions(b.pos);
   mesh.setNormals(b.nrm);
@@ -244,24 +330,38 @@ export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingCon
   const tex = makeScreenTexture(app, canvas, 'screen');
   const glass = makeScreenEntity('close-crt-glass', tex, GLASS.w, GLASS.h);
   glass.setLocalPosition(0, 0, 0);
-  glass.setLocalEulerAngles(90, 0, 0);   // faces +Z, as the room's desktop screen does
+  glass.setLocalEulerAngles(90 - (opts.tiltDeg ?? 0), 0, 0);   // faces +Z, as the room's desktop screen does (S451: leaning back by the tilt)
   entity.addChild(glass);
   const glassMat = glass.render!.material as pc.StandardMaterial;
 
-  const lo = mesh.aabb.getMin(), hi = mesh.aabb.getMax();
-  const bezelFront = (props.find((p) => p.id === 'crtBezelTop')?.pos[2] ?? -0.005) + 0.025;
+  // the extent in the glass's frame (upright: the mesh's own box, as before)
+  const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+  const points: number[][] = [];
+  for (let k = 0; k < b.pos.length; k += 3) {
+    const x = b.pos[k], y = b.pos[k + 1], z = b.pos[k + 2];
+    points.push([x, y, z]);
+    const f = [x, y * glassFrame.u[1] + z * glassFrame.u[2], y * glassFrame.n[1] + z * glassFrame.n[2]];
+    for (let a = 0; a < 3; a++) { lo[a] = Math.min(lo[a], f[a]); hi[a] = Math.max(hi[a], f[a]); }
+  }
+  const bezelFront = faceZ;
+  const caseTop = { c: rot([0, body ? body.pos[1] + body.size[1] / 2 - GLASS.y : 0.22, body ? body.pos[2] : -0.1]), n: rot([0, 1, 0]) };
   const toLocal = (r: GlassRect) => ({
     x: ((r.x + r.w / 2) / GW - 0.5) * GLASS.w, y: (0.5 - (r.y + r.h / 2) / GH) * GLASS.h,
     hw: (r.w / GW) * GLASS.w / 2, hh: (r.h / GH) * GLASS.h / 2
   });
-  let button = toLocal(btn);
+  let button = toLocal(btn), btnPx = btn;
   let blending: boolean | null = null;
 
   return {
     entity,
     front: { hw: bw / 2, hh: bh / 2, z: bezelFront },
+    glassFrame,
     get button() { return button; },
-    extent: { min: [lo.x, lo.y, lo.z], max: [hi.x, hi.y, hi.z] },
+    get buttonPx() { return btnPx; },
+    extent: { min: lo, max: hi },
+    points,
+    caseTop,
+    fit: { overFoot: +overFoot.toFixed(4), overTable: +overTable.toFixed(4), neckInCase },
     setFade(k: number): void {
       const f = Math.max(0, Math.min(1, k));
       entity.enabled = f > 0.001;
@@ -279,7 +379,8 @@ export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingCon
     },
     redraw(): void {
       if (!ctx) return;
-      button = toLocal(drawGlass(ctx));
+      btnPx = drawGlass(ctx);
+      button = toLocal(btnPx);
       tex.upload();
     }
   };

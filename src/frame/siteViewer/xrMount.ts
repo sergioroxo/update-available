@@ -65,7 +65,7 @@ export function mountSiteViewerXr(app: pc.Application, head: pc.Entity, opts: {
   /** the 'XR Frame' layer id (xrFrame.layerId) */
   layerId: number;
   suspendMenu: (on: boolean) => void;
-  note: (text: string | null, seconds?: number) => void;
+  note: (text: string | null, seconds?: number, aboveDeg?: number) => void;
   /** ⚑ S381 — per page: the Lexicon and the machine's page are not "the website" */
   minimisedNote: string | ((view: string) => string);
   /** ⚑ S376 — said once as the window comes: how to close it (the red button, B / Y, a press outside) */
@@ -183,7 +183,10 @@ export function mountSiteViewerXr(app: pc.Application, head: pc.Entity, opts: {
     plane.enabled = true;
     dirty = true; draw();
     // ⚑ S381 (his headset: "To close the website…" while the Lexicon was open) — the note names the window that is open
-    if (opts.closeNote) opts.note(typeof opts.closeNote === 'function' ? opts.closeNote(String(core.view)) : opts.closeNote, 7);
+    // ⚑ S449 — …and it hangs just above the window's top edge (where the window comes to rest: DIST ahead, its top PLANE_H / 2 − DROP
+    //   over the eye line), not at the helper's place under the eyes, which at the Close is Daniel's CRT (his 24 Nov rule)
+    if (opts.closeNote) opts.note(typeof opts.closeNote === 'function' ? opts.closeNote(String(core.view)) : opts.closeNote, 7,
+      Math.atan2(PLANE_H / 2 - DROP, DIST) * 180 / Math.PI);
   }
   function close(): void {
     if (!open && !minimised) return;

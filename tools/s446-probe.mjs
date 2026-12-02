@@ -516,6 +516,9 @@ try {
   for (let i = 0; i < 900; i++) {
     const e = await page.evaluate(() => !!window.__closeMachine?.ended);
     if (e) break;
+    // ⚑ S451 (his "Yes, with an arrow", 2 Dec) — on a screen the Close rests on the sky: its arrow takes the eye down to the CRT
+    const ar = XR ? null : await page.evaluate(() => (window.__closeArrow?.shown ? window.__closeArrow.rect : null));
+    if (ar) { const x = Math.round(ar.x + ar.w / 2), y = Math.round(ar.y + ar.h / 2); if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y); report.arrowPressed = true; }
     await ff(0.2);
   }
   await ff(0.5); await wait(800);

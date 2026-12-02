@@ -21,6 +21,7 @@ import { PRAYER_AT, PRAYER_LEN } from '../desktop/apps/kit';
 import type { GameKey } from '../games/types';
 import lexStrings from '../../data/strings/lexicon.json';
 import closeMessage from '../../data/strings/close_message.json';
+import closeSkyStrings from '../../data/strings/close_sky.json';
 import * as pc from 'playcanvas';
 import { DesktopOS } from '../desktop/os';
 import { WitnessCanvas } from '../witness/intake';
@@ -1569,7 +1570,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     });
     // ⚑ S291 — the era websites, in the headset: a window that comes to the visitor (frame/siteViewer/xrMount.ts)
     siteViewerXr = mountSiteViewerXr(app, camera, {
-      layerId: xrFrame.layerId, suspendMenu: (on) => xrFrame?.suspend(on), note: (t, sec) => xrFrame?.notice(t, sec), minimisedNote: (v) => xrWindowNote(v, 'Minimised'),
+      layerId: xrFrame.layerId, suspendMenu: (on) => xrFrame?.suspend(on), note: (t, sec, above) => xrFrame?.notice(t, sec, above), minimisedNote: (v) => xrWindowNote(v, 'Minimised'),
       closeNote: (v) => xrWindowNote(v, 'Close')
     });
     siteViewerBus.xrActive = () => !!xr?.active;
@@ -1757,6 +1758,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         hintNow: () => xrFrame?.hintNow() ?? null,   // S432: the same, by the frame's own name (tools/trial-watch.mjs reads it)
         noticeNow: () => xrFrame?.noticeNow() ?? null,   // S432: read-only, the notice holding the plate
         hintShown: () => xrFrame?.hintShown() ?? null,   // S394 fix: the plate's corners while it is up
+        cardShown: () => xrFrame?.cardShown() ?? null,   // S450d: the Close card's corners while it is up, for the probes
         notice: (t: string, sec = 9) => xrFrame?.notice(t, sec),   // S394 fix: a notice, for the probes
         hit: (p0: number[], p1: number[]) => xrFrame?.debugHit({ p0: new pc.Vec3(p0[0], p0[1], p0[2]), p1: new pc.Vec3(p1[0], p1[1], p1[2]) })
       };
@@ -4126,7 +4128,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** the interaction resolution — everything that used to run on pointerdown */
   function resolveTap(e: PointerEvent): void {
     const ray = screenRay(e);
-    if (ray) resolveTapRay(ray);
+    tapFromTouch = e.pointerType === 'touch';   // S451: a phone's tap points in the Close's sky
+    try { if (ray) resolveTapRay(ray); } finally { tapFromTouch = false; }
   }
   /** ⚑ S147 — one resolution for every press: the mouse's tap (above) and the
    *  controller's select (xrInput.ts) both arrive here as a ray. */
@@ -4255,6 +4258,19 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         const pi = cloud.panelAt(ray.p0, ray.p1);
         // ⚑ S378 — the computer's panel: the machine's page (its restart, the rooms, the receipt, the dossier, the Lexicon)
         if (pi !== null && pi === cloud.machinePanel) { siteViewerBus.open('machine'); return; }
+        // ⚑ S451 (UiB job 43 B2 point 9) — ON A PHONE A TAP POINTS (its gyro is a look, and pointing never selects): the first tap on a
+        //   thing in the sky reveals it; a second tap on the same revealed thing is the press it always was (a year's site, the
+        //   Lexicon); a second tap on a star or the title, or a tap on the empty sky, brings the calm sky back. A panel's tap is a press
+        if (tapFromTouch && pi === null && cloud.panelSourcesAt(ray.p0, ray.p1) === null) {
+          const t = cloud.pick(ray.p0, ray.p1, pickDegAt(PICK_TAP_PX));
+          const was = cloud.pointed;
+          if (!t) { cloud.point(null); return; }
+          if (!was || t.kind !== was.kind || t.year !== was.year || t.node !== was.node) { cloud.point(t); return; }
+          if (t.kind === 'lex') { siteViewerBus.open('lexicon'); return; }
+          if (t.kind === 'year') { siteViewerBus.open(ERA_TARGET[t.year + 1] ?? 'hub'); return; }
+          cloud.point(null);
+          return;
+        }
         // ⚑ S209 / P7-47 — the Lexicon's star opens the encyclopedia. ⚑ W1-G2 — but a star hung over a panel's face
         //   must not take the press meant for the panel; the star answers only in the open sky.
         //   ⚑ S378 — it opens in the site viewer now (the one Lexicon, as from the machine's page and the menu), where
@@ -4473,6 +4489,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   }
   /** the mouse's last resting place over the canvas (null once it leaves) */
   let hoverPointer: { x: number; y: number } | null = null;
+  /** ⚑ S451 — the pointer hovering is a mouse (or a pen): only a mouse points by hovering; a finger points by its taps */
+  let hoverMouse = false;
+  /** ⚑ S451 — the press being resolved came from a finger (a phone's tap points; `resolveTap`) */
+  let tapFromTouch = false;
   /** the aim's ray this frame: the headset's, the gyro's centre, or the mouse's */
   function aimRay(): Ray | null {
     const xrRay = xrInput?.ray();
@@ -4713,6 +4733,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // hover feedback follows the ray like everything else now — off the
     // monitor plane `toDesktop()` simply returns null (S80: no yaw gate).
     hoverPointer = { x: e.clientX, y: e.clientY };   // S152: the sentence line reads it each frame
+    hoverMouse = e.pointerType === 'mouse' || e.pointerType === 'pen';   // S451
     if (restoreEntrance?.blocking) { const ray = screenRay(e); if (ray) restoreEntrance.hover(ray); return; }
     const p = toDesktop(e);
     era3Devices?.hoverMonitor(screenRay(e));   // ⚑ S440 — 2026's monitor shows what can be pressed under the mouse
@@ -5226,6 +5247,46 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   does not drag — the law that the piece takes the viewer there.)
       if (xr?.active) cloud?.holdDrift(0.5);
       plainCutEra = (cluster?.era ?? os.era) === 'e4';   // S359 / H20
+      // ⚑ S449 — the frame's planes over the sky in the headset (a window open, its close note over the window's top edge): the cloud's
+      //   labels behind them fold while they are up, so no word stands under the note or is cut at the window's edge (in the room's
+      //   own coordinates: the planes are the head's). Corners in outline order: (−,−), (+,−), (−,+), (+,+) of the plane's x and z
+      // ⚑ S450 — built only while a plate is up (no allocation in the frames between)
+      // (⚑ S450e — the Close's cards are not plates: while one is up every word of the sky steps aside, pointCloud `setCardDim`)
+      const plateUp = !!(cloud?.visible && xr?.active && (xrFrame?.hintShown() || siteViewerXr?.isOpen));
+      if (cloud?.visible && xr?.active && !plateUp) cloud.setNoteShield(NO_PLATES);
+      if (plateUp && cloud) {
+        const quads: { c: pc.Vec3; r: pc.Vec3; u: pc.Vec3; n: pc.Vec3; hw: number; hh: number }[] = [];
+        const shieldOf = (corners: number[][]): void => {
+          const P = corners.map((q) => xrComfort.logicalPoint(new pc.Vec3(q[0], q[1], q[2])));
+          const c = P[0].clone().add(P[1]).add(P[2]).add(P[3]).mulScalar(0.25);
+          const r = P[1].clone().sub(P[0]), u = P[0].clone().sub(P[2]);
+          const hw = r.length() / 2, hh = u.length() / 2;
+          r.normalize(); u.normalize();
+          quads.push({ c, r, u, n: new pc.Vec3().cross(r, u).normalize(), hw, hh });
+        };
+        const h = xrFrame?.hintShown();
+        if (h) shieldOf(h.corners);
+        const win = siteViewerXr?.isOpen ? app.root.findByName('xr-frame-site') : null;
+        if (win instanceof pc.Entity && win.enabled) {
+          const m = win.getWorldTransform().data;
+          shieldOf([[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].map(([a, b]) => [m[12] + a * m[0] + b * m[8], m[13] + a * m[1] + b * m[9], m[14] + a * m[2] + b * m[10]]));
+        }
+        cloud.setNoteShield(quads);
+      }
+      // ⚑ S451 (UiB job 43 B2 point 9; his "Yes, build it" to sketch 16) — POINTING REVEALS, IT NEVER SELECTS: on a computer the mouse
+      //   hovering, in a headset the controller's ray (never the gaze: xrInput refuses gaze sources), each frame; a phone points by its
+      //   taps (resolveTapRay), never by the gyro's centre. Nothing here moves the camera; a window or the menu up points at nothing
+      closeArrowTick();   // S451: the arrow down to the machine, only at the sky's rest
+      if (cloud?.visible) {
+        const covered = siteViewerBus.isOpen || gameMenuBus.isOpen;
+        if (xr?.active) {
+          const r = covered ? null : aimRay();
+          cloud.point(r ? cloud.pick(r.p0, r.p1, PICK_XR_DEG) : null);
+        } else if (hoverMouse) {
+          const r = covered || !hoverPointer || drag ? null : screenRay({ clientX: hoverPointer.x, clientY: hoverPointer.y } as MouseEvent);
+          cloud.point(r ? cloud.pick(r.p0, r.p1, pickDegAt(PICK_HOVER_PX)) : null);
+        }
+      }
       cloud?.update(dt);
       // ⚑ S101 — the room goes once the sky is on its way (see `enterClose`).
       if (closeRoomPending && cloud && cloud.open >= 0.45) {
@@ -6027,6 +6088,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    */
   /** ⚑ S422 — `descend`: the stars come down from the ceiling and settle round him (C-2), before the cards */
   type CloseStage = 'lead' | 'turn' | 'travel' | 'line' | 'lookUp' | 'hold' | 'descend' | 'message' | 'open' | 'settled' | null;
+  /** ⚑ S451 — how near a star the pointer must come to point at it: a mouse's 12 px, a finger's 24 px (on the screen, as degrees of
+   *  the camera's view), a controller's ray 1.6° (its hand shakes a little) */
+  const PICK_HOVER_PX = 12, PICK_TAP_PX = 24, PICK_XR_DEG = 1.6;
+  const pickDegAt = (px: number): number => px * (camera.camera?.fov ?? 42) / Math.max(1, canvasEl.clientHeight);
+  /** ⚑ S450 — no frame plate up in the headset (pointCloud `setNoteShield`): one shared empty list */
+  const NO_PLATES: { c: pc.Vec3; r: pc.Vec3; u: pc.Vec3; n: pc.Vec3; hw: number; hh: number }[] = [];
   /** ⚑ S209 / P7-48 — THE CLOSE'S MESSAGE (data/strings/close_message.json): with the eyes on the stars and before
    *  the panels open, a few plain cards in the frame's voice — what SOGICE is, that it persists, that the law did not
    *  come, and his last line. Each holds CLOSE_CARD_SECONDS or until a press; the frame never plays. */
@@ -6075,7 +6142,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(null);
     closeCard = -1;
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: false, i: -1 };
-    cloud?.setCardDim(false);
+    // ⚑ S450e — the sky's words come back as the card goes: at once in a headset (its card is taken down at once); on a screen when
+    //   the page's card has faded out (its 0.6 s), so no word shows through it on the way
+    cloud?.setCardDim(false, xr?.active ? 0 : 600);
     // ⚑ S361 / H50 (his order) — only now, the messages read, do the panels appear
     openClosePanels();
   }
@@ -6141,7 +6210,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const CLOSE_XR_NIGHT_SECONDS = 2;
   /** ⚑ S446 (UiB job 43 Part A, his run of 28 Nov, point 41: "the network mesh should be on top of me") — on a screen the gaze
    *  comes down with the stars to the CLOUD OVERHEAD now (its labels 28–73° up: cluster.json pointCloud `labels`), 24 → 40 */
-  const CLOSE_STARS_READ_PITCH = 40;
+  // ⚑ S449 (UiB job 43, the Close's network as fig3) — no longer a number here: the ball hangs in front of him over the panels' row
+  //   (data/room/close_graph.json), and on a screen the gaze comes down with the stars to ITS labels' middle (`cloud.gazePitch`,
+  //   ~29° up with capitals of 1.1°, ~36° on an upright phone, whose labels are larger). S446's 40° is in git at 81eeaad1.
   /** ⚑ S446 — Room 1's own facing (the desk ahead): on landing a headset cuts to it (S446b) and every screen turns to it */
   const CLOSE_SEAT_YAW = 0;
   /** ⚑ S446 — the screens' turn to the CRT on the desk takes at least this long (s); 90° under the 9.1 °/s law is ~15.3 s */
@@ -6179,7 +6250,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   gaze comes down from the labels to them, at the seat's own facing; in a headset nothing moves
     cloud.showPanels(true);
     roomBed.set(CLOSE_SONG, 4);   // (already playing since the flight; a review that skipped it starts it here)
-    if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: closeArcYaw }, CLOSE_PANELS_SECONDS, true);
+    // ⚑ S451 (his "Yes, with an arrow", 2 Dec: option B) — on a screen the view RESTS ON THE SKY after the last card (the title, the
+    //   four years, the Lexicon in frame; pointing reveals there); a small arrow at the bottom takes him down to Daniel's CRT
+    if (!xr?.active) {
+      const dp = Math.abs(camPitch - cloud.gazePitch), dy = Math.abs(((camYaw - closeArcYaw + 540) % 360) - 180);
+      if (dp > 0.2 || dy > 0.2) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: cloud.gazePitch, yaw: closeArcYaw }, Math.max(2, 0.21 * Math.max(dp, dy)), true);
+    }
+    void CLOSE_PANELS_SECONDS;
   }
 
   /**
@@ -6313,11 +6390,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S422 (C-10, C-2) — the room is dark: it goes, whole, and the stars come down round him
       closeStage = 'descend'; closeHoldT = 0;
       beginStarsDown();
-      if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: CLOSE_STARS_READ_PITCH, yaw: closeArcYaw }, P_OPEN_SECONDS, true);
+      if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: cloud.gazePitch, yaw: closeArcYaw }, P_OPEN_SECONDS, true);
       return;
     }
     if (closeStage === 'descend') {
       // ⚑ S209 / P7-48 — the message, with the stars round him; its last card opens the panels (nextCloseCard)
+      // (⚑ S451 — as before S450: the sky is simply there as the stars come down, and the cards wait for nothing; pointing reveals)
       if (closeMessage.cards.length) { closeStage = 'message'; showCloseCard(0); return; }
       openClosePanels();
       return;
@@ -6330,10 +6408,112 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   (the four rooms, Start again, the Receipt, the dossier, the Lexicon) in the site viewer. Until S378 the eye was
       //   flown to the card on Daniel's far glass. The destination is authored; no look is needed to reach it
       //   (CLAUDE.md R28-1, his 2026-10-10 rule).
-      conductToMachinePanel();
+      // ⚑ S451 — on a screen the eye stays on the sky now: the arrow takes him down (`goDownToCrt`); in a headset the CRT is in view
+      if (xr?.active) conductToMachinePanel(); else { closeAtSky = true; closeAtCrt = false; }
       roomBed.set(CLOSE_SONG, 2.5);
     }
   }
+
+  /**
+   * ⚑ S451 (UiB job 43 B2; his "Yes, with an arrow", 2 Dec: option B, an arrow instead of Lamby) — THE WAY DOWN TO THE MACHINE.
+   * On a screen the Close ends on the sky; a small down arrow at the bottom centre (quiet frame furniture: no pulse, no voice, no
+   * timer, never set off by a look) takes him, on one click or one tap, down to Daniel's CRT — close enough to read its glass, by
+   * the camera's own move at the comfort law's pace (≤ 9.1 °/s at the crest: 0.21 s a degree). It shows only at the sky's rest,
+   * never while a card is up, never at the CRT; from the CRT the sky is a drag up, and nothing brings the camera back by itself.
+   */
+  let closeAtSky = false, closeAtCrt = false;
+  const closeArrowEl = document.createElement('button');
+  closeArrowEl.type = 'button';
+  closeArrowEl.dataset.closeArrow = '1';
+  closeArrowEl.setAttribute('aria-label', closeSkyStrings.arrowDown);
+  closeArrowEl.title = closeSkyStrings.arrowDown;
+  closeArrowEl.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>';
+  Object.assign(closeArrowEl.style, {
+    position: 'fixed', left: '50%', bottom: 'max(18px, 3.5vh)', transform: 'translateX(-50%)', zIndex: '11',
+    width: '48px', height: '48px', padding: '0', margin: '0', display: 'none', alignItems: 'center', justifyContent: 'center',
+    background: FRAME.card, color: FRAME.dim, border: `1px solid ${FRAME.edge}`, borderRadius: '0', cursor: 'pointer'
+  } as CSSStyleDeclaration);
+  closeArrowEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  closeArrowEl.addEventListener('click', (e) => { e.stopPropagation(); goDownToCrt(); });
+  document.body.appendChild(closeArrowEl);
+  let closeArrowShown = false;
+  function closeArrowTick(): void {
+    const show = closeAtSky && !xr?.active && !camMove && closeStage === null && !!cloud?.visible && !siteViewerBus.isOpen && !gameMenuBus.isOpen;
+    if (show !== closeArrowShown) { closeArrowShown = show; closeArrowEl.style.display = show ? 'flex' : 'none'; }
+  }
+  function goDownToCrt(): void {
+    if (!cloud || xr?.active || !closeAtSky || camMove) return;
+    const pts = cloud.crtPoints();
+    if (!pts.length) return;
+    closeAtSky = false; closeAtCrt = true;
+    closeArrowTick();
+    // ⚑ S451 (his 2 Dec: "I prefer the Right one") — THE WHOLE MONITOR IN FRAME: case, glass, tube and foot, no edge of the
+    //   screen across it. The camera is taken along the line from the seat's eye to the machine's middle, only as close as keeps
+    //   every corner of it inside `CRT_VIEW.fill` of the view's width and height, and turned so the machine stands in the middle
+    //   of the view. (The CRT leans back on its foot, its glass's bottom toward the seat: closeCrt.ts, cluster.json `tiltDeg`.)
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mz = (z0 + z1) / 2;
+    const ex = EYE.x - mx, ey = EYE.y - my, ez = EYE.z - mz, dist = Math.hypot(ex, ey, ez) || 1, eh = Math.hypot(ex, ez) || 1;
+    const tv = Math.tan(((camera.camera?.fov ?? 42) * Math.PI) / 360), aspect = canvasEl.clientWidth / Math.max(1, canvasEl.clientHeight);
+    const D2R = Math.PI / 180;
+    // the view from P at yaw / pitch: every corner's place on the view plane (x right, y up, at a distance of 1)
+    const spread = (P: number[], yaw: number, pitch: number): { X0: number; X1: number; Y0: number; Y1: number } | null => {
+      const ry = yaw * D2R, rp = pitch * D2R;
+      const f = [-Math.sin(ry) * Math.cos(rp), Math.sin(rp), -Math.cos(ry) * Math.cos(rp)], r = [Math.cos(ry), 0, -Math.sin(ry)];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity;
+      for (const q of pts) {
+        const d = [q.x - P[0], q.y - P[1], q.z - P[2]], z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+        if (z <= 0.05) return null;
+        const X = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z, Y = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z;
+        X0 = Math.min(X0, X); X1 = Math.max(X1, X); Y0 = Math.min(Y0, Y); Y1 = Math.max(Y1, Y);
+      }
+      return { X0, X1, Y0, Y1 };
+    };
+    // from P: looking at the machine's middle, then turned so its outline's middle is the view's middle (twice: near enough)
+    const aimFrom = (P: number[]): { yaw: number; pitch: number; ok: boolean } => {
+      const dx = mx - P[0], dy = my - P[1], dz = mz - P[2];
+      let yaw = Math.atan2(-dx, -dz) / D2R, pitch = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
+      for (let k = 0; k < 3; k++) {
+        const sp = spread(P, yaw, pitch);
+        if (!sp) return { yaw, pitch, ok: false };
+        yaw -= Math.atan((sp.X0 + sp.X1) / 2) / D2R;
+        pitch += Math.atan((sp.Y0 + sp.Y1) / 2) / D2R;
+      }
+      const sp = spread(P, yaw, pitch);
+      const ok = !!sp && Math.max(-sp.X0, sp.X1) <= CRT_VIEW.fill * tv * aspect && Math.max(-sp.Y0, sp.Y1) <= CRT_VIEW.fill * tv;
+      return { yaw, pitch, ok };
+    };
+    // the line out of the machine's middle at elevation `el` (toward the seat): the nearest place on it that keeps it whole (from
+    //   the eye's distance it is whole; to the millimetre)
+    const nearest = (el: number): number[] => {
+      const o = [ex / eh * Math.cos(el), Math.sin(el), ez / eh * Math.cos(el)];
+      const at = (s: number): number[] => [mx + o[0] * s, my + o[1] * s, mz + o[2] * s];
+      let lo = 0.2, hi = dist;
+      for (let k = 0; k < 28; k++) { const mid = (lo + hi) / 2; if (aimFrom(at(mid)).ok) hi = mid; else lo = mid; }
+      return at(hi);
+    };
+    // ⚑ S451 (his 15°, 2 Dec: "A little") — and high enough that the case's top shows: the line from the seat's eye, lifted a degree
+    //   at a time until the top face stands at least `CRT_VIEW.topDeg` toward the camera (met at the eye's own line, close enough
+    //   to read, it is seen from under its own plane and the monitor reads as a cut-out)
+    const top = cloud.crtTop();
+    const topSeen = (P: number[]): number => {
+      if (!top) return 90;
+      const d = [P[0] - top.c.x, P[1] - top.c.y, P[2] - top.c.z], l = Math.hypot(d[0], d[1], d[2]) || 1;
+      return Math.asin((d[0] * top.n.x + d[1] * top.n.y + d[2] * top.n.z) / l) / D2R;
+    };
+    const el0 = Math.atan2(ey, eh);
+    let P = nearest(el0);
+    for (let k = 1; k <= 40 && topSeen(P) < CRT_VIEW.topDeg; k++) P = nearest(el0 + k * D2R);
+    const aim = aimFrom(P);
+    const dyaw = Math.abs(((aim.yaw - camYaw + 540) % 360) - 180);
+    const dur = Math.max(6, Math.min(30, 0.21 * Math.max(dyaw, Math.abs(aim.pitch - camPitch))));
+    cloud.holdDrift(dur + 3);
+    startCamMove({ x: P[0], y: P[1], z: P[2], pitch: aim.pitch, yaw: aim.yaw }, dur, true);
+  }
+  /** the CRT view: every corner of the monitor at most this share of the view's half-width and half-height from its middle */
+  const CRT_VIEW = { fill: 0.92, topDeg: 10 };
 
   /**
    * ⚑ S378 — THE GAZE TO THE COMPUTER'S PANEL: a conducted turn from wherever the eye is to the panel's centre, at the
@@ -6373,6 +6553,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; cloud.setCardDim(false); }
     closeStage = null;
     closeMorphBegun = false;
+    closeAtSky = false; closeAtCrt = false; closeArrowTick();   // S451
     skyLerp = null;
     camMove = null;
     for (const id of CLOSE_ROOM_ENTITIES) {
@@ -6604,7 +6785,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     (window as { __closeMachine?: unknown }).__closeMachine = {
       get endingShowing(): boolean { return !!cloud?.visible && closeStage === null && siteViewerBus.view === 'machine'; },
       /** the Close has played and the eye has been taken to the computer's panel (the turn done) */
-      get ended(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove; },
+      get ended(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove && (!!xr?.active || closeAtCrt); },
+      /** ⚑ S451 — a screen's Close resting on the sky (the arrow shows; the CRT is a press of it away) */
+      get atSky(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && closeAtSky; },
       get view(): string | null { return siteViewerBus.view; },
       get panel(): number { return cloud?.machinePanel ?? -1; }
     };
@@ -6736,10 +6919,26 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (debugOn) (window as { __enterClose?: () => void }).__enterClose = () => enterClose();
     // ⚑ S448 — ?debug=1 only: the menu's bus, so a probe can ask the headset map's own jump (tools/s448-probe.mjs)
     if (debugOn) (window as { __gameMenuBus?: unknown }).__gameMenuBus = gameMenuBus;
+    if (debugOn) Object.defineProperty(window, '__closeGaze', { configurable: true, get: () => (cloud ? { pitch: cloud.gazePitch } : null) });   // S449
+    // ⚑ S451 — ?debug=1 only (read-only): what a pointer at (x, y) on the screen would point at in the sky, whether a panel is under it,
+    //   and whether the page shows the canvas there — so a probe can find an empty piece of sky to tap
+    if (debugOn) (window as { __closePick?: (x: number, y: number) => unknown }).__closePick = (x: number, y: number) => {
+      const r = screenRay({ clientX: x, clientY: y } as MouseEvent);
+      if (!r || !cloud) return null;
+      return { target: cloud.pick(r.p0, r.p1, pickDegAt(PICK_TAP_PX)), panel: cloud.panelAt(r.p0, r.p1) !== null, canvas: document.elementFromPoint(x, y) === canvasEl };
+    };
+    // ⚑ S451 — ?debug=1 only (read-only, and one press as a probe's aid): the arrow down to the machine — whether it shows, and where
+    //   (the page's own rect, CSS px: what a real click or tap aims at)
+    if (debugOn) (window as { __closeArrow?: unknown }).__closeArrow = {
+      get shown(): boolean { return closeArrowShown; },
+      get rect(): { x: number; y: number; w: number; h: number } | null { if (!closeArrowShown) return null; const r = closeArrowEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; },
+      get atCrt(): boolean { return closeAtCrt; }
+    };
     if (debugOn) (window as { __closeState?: () => unknown }).__closeState = () => ({ stage: closeStage, card: closeCard,
+      sky: cloud ? { pointed: cloud.pointed } : null,   // S451: what is pointed in the sky (null: the calm sky)
       panels: !!cloud?.panelsShown, stars: !!cloud?.visible, open: cloud?.open ?? 0, arcYaw: closeArcYaw,
       // ⚑ S378 — the end of the Close: the gaze taken to the computer's panel (`ended`), and the page open (`page`)
-      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
+      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove && (!!xr?.active || closeAtCrt), atSky: closeAtSky, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
       rig: closeMorphBegun, glitching: !!cluster?.busy });
     mountDebugPanel(os, {
       app,

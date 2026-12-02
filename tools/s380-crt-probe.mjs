@@ -66,6 +66,8 @@ async function run(mode) {
   while (Date.now() - t0 < 420000) {
     const st = await page.evaluate(() => window.__closeState());
     if (st.ended) break;
+    // ⚑ S451 — a screen's Close rests on the sky: its arrow takes the eye down to the CRT
+    if (!xr && st.atSky) { const ar = await page.evaluate(() => (window.__closeArrow?.shown ? window.__closeArrow.rect : null)); if (ar) { await page.mouse.click(Math.round(ar.x + ar.w / 2), Math.round(ar.y + ar.h / 2)); await wait(900); continue; } }
     if (st.stage === 'message' && st.card !== pressed) { await wait(1500); await page.mouse.click(VW / 2, VH / 2); pressed = st.card; await wait(900); continue; }
     await wait(1200);
   }

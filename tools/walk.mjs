@@ -625,6 +625,11 @@ async function main() {
 
   /** ⚑ a real press: down, hold, up — the piece resolves the tap on RELEASE */
   const doPress = async (pt, settle = 1200) => {
+    // ⚑ S450 — a point given as {x, y} (the site viewer's and the Lexicon's targets) is pressed as one; a point that did not resolve
+    //   (NaN: a surface projected while it is switched off) is no press at all
+    const P = Array.isArray(pt) ? pt : pt && typeof pt === 'object' ? [pt.x, pt.y] : null;
+    if (!P || !Number.isFinite(P[0]) || !Number.isFinite(P[1])) { note('press-skip', { what: 'a press point that did not resolve: ' + JSON.stringify(pt) }); return; }
+    pt = P;
     await page.mouse.move(pt[0], pt[1]);
     await page.mouse.down();
     await wait(70);
@@ -692,7 +697,7 @@ async function main() {
     const after = await probe();
     note('press', {
       target: t.id, surface: t.surface, logical: t.logical,
-      page: [Math.round(t.pt[0]), Math.round(t.pt[1])],
+      page: Array.isArray(t.pt) ? [Math.round(t.pt[0]), Math.round(t.pt[1])] : t.pt && typeof t.pt === "object" ? [Math.round(t.pt.x), Math.round(t.pt.y)] : null,
       era: after.era, phase: after.phase, spine: after.spine, qMode: after.qMode, busy: after.busy,
       ledgerDelta: after.ledCount - before.ledCount,
       ledgerNew: ledgerNew(before, after),
@@ -921,7 +926,8 @@ async function main() {
      */
     // ⚑ S378 — the glass takes no press now and the Restart page is in the site viewer, but the rule stands: never sweep
     //   in the Close (its panels and the machine's page publish every control they have)
-    const closeOn = await page.evaluate(() => !!(window.__closeMachine && window.__closeMachine.ended) || !!(window.__closeMonitor && window.__closeMonitor.on));
+    // ⚑ S451 — nor while a screen's Close rests on the sky (its arrow, the panels and the machine's page publish what they have)
+    const closeOn = await page.evaluate(() => !!(window.__closeMachine && (window.__closeMachine.ended || window.__closeMachine.atSky)) || !!(window.__closeMonitor && window.__closeMonitor.on));
     if (closeOn) { note('sweep-skip', { what: 'the Close: the computer\'s panel and its page publish every control, nothing to sweep' }); return before; }
     const pts = await page.evaluate(({ VW, VH }) => {
       const root = window.__app.root;
@@ -1496,6 +1502,18 @@ async function main() {
         await page.mouse.move(VIEW.width / 2, VIEW.height * 0.7); await page.mouse.down(); await wait(70); await page.mouse.up();
         note('press', { target: 'close-card:' + card, era: s.era, phase: s.phase, what: 'the Close\'s card ' + (card + 1) + ' — a press anywhere turns it' });
         await wait(900); s = await probe(); continue;
+      }
+    }
+    // ⚑ S451 (his "Yes, with an arrow", 2 Dec) — on a screen the Close rests on the sky: its arrow at the bottom takes the eye down to
+    //   Daniel's CRT, where the Restart page is pressed. The walk presses the arrow as a visitor does (a real press at its own rect)
+    {
+      const arrow = await page.evaluate(() => (window.__closeArrow && window.__closeArrow.shown ? window.__closeArrow.rect : null)).catch(() => null);
+      if (arrow) {
+        const ax = arrow.x + arrow.w / 2, ay = arrow.y + arrow.h / 2;
+        await page.mouse.move(ax, ay); await page.mouse.down(); await wait(70); await page.mouse.up();
+        note('press', { target: 'close-arrow', era: s.era, phase: s.phase, page: [Math.round(ax), Math.round(ay)], what: 'the Close\'s arrow down to the machine (the sky\'s rest → Daniel\'s CRT)' });
+        for (let k = 0; k < 40; k++) { if (await page.evaluate(() => !!window.__closeMachine?.ended).catch(() => false)) break; await wait(500); }
+        s = await probe(); continue;
       }
     }
     if (ONE_ERA && s.era !== startEraSeen) { note('era-done', { era: s.era, phase: s.phase, what: 'arrived in ' + s.era + ' from ' + startEraSeen + ' — one era walked' }); break; }
@@ -2286,7 +2304,7 @@ async function main() {
     '| # | control | surface | on surface | on screen | era | phase | filed |',
     '|---|---|---|---|---|---|---|---|',
     ...presses.map((p) => '| ' + p.step + ' | `' + p.target + '` | ' + (p.surface || '') + ' | ' +
-      (p.logical ? p.logical.join(', ') : '—') + ' | ' + (p.page ? p.page.join(', ') : '—') + ' | ' +
+      (Array.isArray(p.logical) ? p.logical.join(', ') : p.logical ? JSON.stringify(p.logical) : '—') + ' | ' + (Array.isArray(p.page) ? p.page.join(', ') : '—') + ' | ' +
       (p.era || '') + ' | ' + (p.phase || '') + ' | ' +
       ((p.ledgerNew && p.ledgerNew.length)
         ? '`' + p.ledgerNew.join('` `') + '`'

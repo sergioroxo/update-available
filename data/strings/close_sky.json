@@ -1,0 +1,11 @@
+{
+  "_doc": "⚑ S450 (UiB job 43 Part B2; his sketch B of 1 Dec) — the Close's sky names each year under its constellation, and these four stay once the drawing is done. Claude's words (the years as the piece's own rooms name them); his edit wins. Read by src/room/closeSky.ts. The eleven names that show one at a time above the years are his labels in close_network.json (by index, cluster.json pointCloud.sky.names), never written here.",
+  "arrowDown": "Down to the machine",
+  "_docArrowDown": "⚑ S451 (his \"Yes, with an arrow\", 2 Dec) — the name of the small down arrow at the bottom of the Close's sky on a computer and a phone (its tooltip and its accessible name; nothing is written on the arrow itself): one press takes him down to Daniel's CRT. Claude's words; his edit wins.",
+  "years": {
+    "1997": "1997",
+    "2003": "2003",
+    "2016": "2016",
+    "2026": "2026"
+  }
+}

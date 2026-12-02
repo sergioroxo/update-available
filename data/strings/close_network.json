@@ -79,10 +79,6 @@
    "era": 3
   },
   {
-   "text": "youth therapy project 3/2016",
-   "era": 3
-  },
-  {
    "text": "butch/FTM borderland (Halberstam/Hale)",
    "era": 3
   },
@@ -115,9 +111,10 @@
    "src": "Turban, Loo, Almazan and Keuroghlian, LGBT Health (2021); MacKinnon et al., Bulletin of Applied Transgender Studies (2022)"
   },
   {
-   "text": "SPLC detrans reporting",
+   "text": "SPLC on detransition stories",
    "era": 4,
    "_doc": "⚑ S209i / ERA26-07 — verified in docs/research/E4_SOURCES_ai_2026-08-06.md line 73 (SPLC Hatewatch, 'Detransition narratives').",
+   "_docS450": "⚑ 1 Dec 2026, S450: reworded at his yes (was 'SPLC detrans reporting')",
    "note": "The SPLC's Hatewatch reported how stories of detransition are used against trans people, and described detrans.ai as built on “reductive, anti-trans ideas and debunked pseudoscience”.",
    "src": "SPLC Hatewatch, “Detransition narratives”"
   }

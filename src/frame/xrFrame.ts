@@ -92,7 +92,7 @@ export interface XrFrame {
   /** ⚑ S359 / H51 — the grip icon beside a holdable thing the ray is on (null: none). `extent` = its half-size, m. */
   setGrip(at: pc.Vec3 | null, extent?: number): void;
   /** S270g — a line that wins over the helper's for `seconds` (the table match, its result) */
-  notice(text: string | null, seconds?: number): void;
+  notice(text: string | null, seconds?: number, aboveDeg?: number): void;
   /** ⚑ S394 fix (his: "in Headset the white bar is in front of the buttons") — something is held before the eyes (a Lamby set,
    *  a game, a phone, the visor): the helper's plate and any notice stay down, and a notice keeps the time it had left */
   setHeld(on: boolean): void;
@@ -107,6 +107,9 @@ export interface XrFrame {
    *  helper's plate holds two lines and was redrawn by the helper every frame, so in the headset the cards never
    *  showed ("where are the message parts?"). */
   setCard(card: { text: string; by?: string; foot?: string } | null): void;
+  /** ⚑ S450d — the Close's card is up, and where its plate hangs (its four corners, as `hintShown`'s): the sky's words behind it
+   *  step aside while it is up, so no word is cut at its edge */
+  cardShown(): { corners: number[][] } | null;
   /** ⚑ S209 / A22 — a select on the ≡ Menu tab opens the menu (true if the tab took it) */
   pressTab(ray: Ray): boolean;
   /** S270f — does this fingertip segment touch the tab (menu closed) or the menu plane (open)? */
@@ -377,7 +380,22 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
    * It moves by the same lift now, so it keeps its place under the monitor; never lower than 0.5 m under the eye (≈ 40° down at
    * 0.6 m), so a very low table cannot take it out of a headset's view.
    */
-  const hangHint = (): void => hang(hintPlane, HINT_DIST, Math.min(0.5, HINT_DROP - (opts.deskLift?.() ?? 0)));
+  /**
+   * ⚑ S449 (UiB job 43; the coordinator's ask, his 24 Nov rule: no plate over a screen) — A NOTICE THAT BELONGS TO A WINDOW HANGS OVER
+   * IT. The site viewer's "To close this window: …" (gameMenu.json `xrWindowClose`) hung at the helper's place, 33° under the eyes —
+   * at the Close that is Daniel's CRT, and the plate hid its "Press anywhere on this screen to open the machine's page" and its Open
+   * button for 7 s after every window opened (measured from the seat: the plate's rect 31–36° down, the CRT's glass 22–37° down, in
+   * both eyes). A notice sent with `aboveDeg` (the window's top edge, degrees above the eye line) now hangs just above that edge
+   * (NOTICE_GAP_DEG clear of it, at the plate's own distance, square to the head's facing) until it ends; the room under it is the
+   * room's to keep clear (the Close folds the labels behind it: pointCloud `setNoteShield`).
+   */
+  const NOTICE_GAP_DEG = 1;
+  let hintAboveDeg: number | null = null, settingNotice = false;
+  const hangHint = (): void => {
+    if (hintAboveDeg === null) { hang(hintPlane, HINT_DIST, Math.min(0.5, HINT_DROP - (opts.deskLift?.() ?? 0))); return; }
+    const half = Math.atan2(HINT_H / 2, HINT_DIST) * 180 / Math.PI, up = (hintAboveDeg + NOTICE_GAP_DEG + half) * Math.PI / 180;
+    hang(hintPlane, HINT_DIST * Math.cos(up), -HINT_DIST * Math.sin(up));
+  };
 
   /** where a ray meets a stood-up plane, as canvas px — or null */
   const planeHit = (e: pc.Entity, ray: Ray, w: number, h: number, cw: number, ch: number): { x: number; y: number } | null => {
@@ -665,12 +683,22 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       const at = (u: number, v: number): number[] => [m[12] + u * m[0] + v * m[8], m[13] + u * m[1] + v * m[9], m[14] + u * m[2] + v * m[10]];
       return { text: hint, corners: [at(-0.5, -0.5), at(0.5, -0.5), at(-0.5, 0.5), at(0.5, 0.5)] };
     },
-    notice(text: string | null, seconds = 6): void {
+    notice(text: string | null, seconds = 6, aboveDeg?: number): void {
       noticeUntil = text ? performance.now() + seconds * 1000 : 0;
+      // S449: a window's notice hangs over the window (the place is taken now, before the plate is hung below)
+      //   (a notice withdrawn — its window closed — leaves `hint` as it was, so the plate is taken down below, not left standing)
+      const above = text && aboveDeg !== undefined ? aboveDeg : null;
+      if (above !== hintAboveDeg) { hintAboveDeg = above; if (text) hint = null; }
       // ⚑ S432 — sent while something is held, its clock stands from NOW (it was from when the thing was taken up, so a notice sent a
       //   minute into a game came back with a minute more than its own time when the game was put down)
       if (held) heldSince = performance.now();
-      noticeText = null; this.setHint(text); noticeText = text;
+      noticeText = null; settingNotice = true; this.setHint(text); settingNotice = false; noticeText = text;
+    },
+    cardShown(): { corners: number[][] } | null {
+      if (!cardPlane.enabled || !cardKey) return null;
+      const m = cardPlane.getWorldTransform().data;
+      const at = (u: number, v: number): number[] => [m[12] + u * m[0] + v * m[8], m[13] + u * m[1] + v * m[9], m[14] + u * m[2] + v * m[10]];
+      return { corners: [at(-0.5, -0.5), at(0.5, -0.5), at(-0.5, 0.5), at(0.5, 0.5)] };
     },
     setCard(card: { text: string; by?: string; foot?: string } | null): void {
       const key = card ? `${card.text}|${card.by ?? ''}|${card.foot ?? ''}` : null;
@@ -687,7 +715,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     },
     setHint(text: string | null): void {
       if (noticeText && (held || performance.now() < noticeUntil)) text = noticeText;   // S394 fix: held, a notice's clock stands
-      else noticeText = null;
+      else { noticeText = null; if (hintAboveDeg !== null && !settingNotice && text !== hint) hintAboveDeg = null; }   // S449: back to its own place
       if (text === hint) return;
       hint = text;
       if (hint && !open && !held) { hangHint(); hintPlane.enabled = true; }

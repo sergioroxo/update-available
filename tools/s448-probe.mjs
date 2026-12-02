@@ -500,6 +500,20 @@ try {
   }
 
   if (RUN.has('lexicon')) {
+    // ⚑ S451 (his option B) — on a screen the Close now rests on the sky after the cards, the panels and the CRT under the frame:
+    //   the arrow first takes him down to the machine, so the Lexicon's window stands over the CRT as a visitor's would
+    if (!XR) {
+      const ar = await page.evaluate(() => (window.__closeArrow?.shown ? window.__closeArrow.rect : null));
+      if (ar) {
+        const ax = Math.round(ar.x + ar.w / 2), ay = Math.round(ar.y + ar.h / 2);
+        // (this probe hides the page's own furniture for its stills: the arrow is shown for the press, as a visitor sees it)
+        await page.evaluate(() => document.querySelector('[data-close-arrow]')?.style.setProperty('visibility', 'visible', 'important'));
+        if (PHONE) await page.touchscreen.tap(ax, ay); else await page.mouse.click(ax, ay);
+        await page.evaluate(() => document.querySelector('[data-close-arrow]')?.style.removeProperty('visibility'));
+        for (let i = 0; i < 80 && !(await page.evaluate(() => !!window.__closeMachine?.ended)); i++) await wait(500);
+        await wait(800);
+      }
+    }
     // (a) the Lexicon at the Close carries the machine's toolbar; its first tab opens the machine's page
     await openSite('lexicon');
     const tab = await core('centerOf', 'view:machine');
