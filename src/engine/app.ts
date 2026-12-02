@@ -1189,7 +1189,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       callLine: (tape) => (tape === '2016' && era3Devices?.debugQueue().trainingOver ? TV_WORDS.lamby.call.e3Later : undefined),
       // ⚑ S425 — on a computer, 2016's set brought beside the monitor turns the look (as little as it takes) so the set can stand
       //   large enough to read at the monitor's left, the monitor whole; it gives the look back when she puts the set back. A free
-      //   move (her drag takes it at any time); never in a headset (no conducted turns there), never under the gyro
+      //   move (her drag takes it at any time); in a headset, for now, none (the "no conducted turns there" reason was withdrawn by
+      //   his 2 Dec: "I didn't say that as rule"; whether the headset's other moves change waits on his answer, BUILD_LOG S357jk),
+      //   never under the gyro
       // ⚑ S435 (UiB job 40 Part C, item 3) — on a phone or a tablet (`how`): the VIEW is taken to this facing by the browser's own
       //   conducted turn (smoothstep, `how.seconds` at the comfort law's pace; under reduced motion startCamMove's covered cut), drag
       //   riding on top as for every conducted move; under the gyro the rig turns by the yaw between the view and this facing, so the
@@ -1432,8 +1434,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         b.onFace = (s) => {
           if (scriptedBusy() || os.e4?.stage !== 'closed') return false;
           if (s === 'headset') {
-            // ⚑ S413 (job 33; memory headset-no-fades-bring-it-close) — no conducted turn in the headset: the device glows on the
-            //   desk in front of the seat and the guide offers to put it on (its `headset` step); on a screen the camera still turns
+            // ⚑ S413 (job 33) — in a headset, for now, nothing turns the head here: the device glows on the desk in front of the
+            //   seat and the guide offers to put it on (its `headset` step); on a screen the camera still turns. (S413 cited a
+            //   "no conducted turn in the headset" rule; his 2 Dec: "I didn't say that as rule" — whether this changes waits on his
+            //   answer, BUILD_LOG S357jk)
             if (xr?.active) return true;
             const v = app.root.findByName('era4-visor') as pc.Entity | null;
             if (!v) return true;
@@ -2263,7 +2267,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     t: number; dur: number; conducted: boolean;
     /** ⚑ S348 — an era change's leg flown in a headset or under reduced motion: the flight's constant-speed profile,
      *  and the facing from the whole flight's slow turn (flightYaw), never the leg's own */
-    fly?: boolean; }
+    fly?: boolean;
+    /** ⚑ S452 — the way into the Close: one curve owns the pose (`closeWayPose`), the same in every look */
+    way?: CloseWay; }
+  /** ⚑ S452 — the way into the Close's plan (see `closeWayPose`): from her seat to the landing, the turn from her desk and the landing's
+   *  turn (degrees, signed), the pitch at each end, the crossing's seconds and the whole move's */
+  interface CloseWay { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number };
+    yaw0: number; turn: number; land: number; pitch0: number; pitch1: number; cross: number; seconds: number }
   let camMove: CamMove | null = null;
   /** S72: monotonic id of the driven leg currently owning the camera — see
    *  startCamMove and the `__camPose` probe. Never resets; only ever compared. */
@@ -2825,6 +2835,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   Maya's desk up over the partition to Daniel's seat) flies too, on its own arc, the facing held (yawTurn 0)
     // ⚑ S415 — and the turn to the room from 2026's acts: in a headset it is one snap of the facing under the world's follow
     //   (the turn's own leg, ~0 s), so the room is never re-formed under a captured view (that capture drew 90 calls at once)
+    // ⚑ S452 — since his 2 Dec decision these legs are the Close's way in UNDER REDUCED MOTION only (his: "We can keep the jumps
+    //   for the Less-motion setting, because there it makes sense."); at the normal setting the way in is one curve that does
+    //   not pass through here (`startCloseWay`). The `line` leg is also a review route's turn to the desk (a flight, never a cut,
+    //   at the normal setting: its seconds are given). The arcs of the flight above stay as they were.
     const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || ((closeStage === 'turn' || closeStage === 'line') && !!xr?.active);   // S446b: and the headset's landing cut   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
     const fly = (!!relocLeg || closeIn) && (!!xr?.active || reducedMotion());
     if (fly) { if (!closeIn) via = undefined; }   // era legs fly straight; the Close's way in keeps its arc
@@ -5064,8 +5078,16 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // the arc resolves.
       if (relocLeg) flightT += dt;
       // ⚑ S348 — while an era change flies in a headset, the comfort layer follows the flight (no re-forming)
-      xrComfort.setFollow((!!relocLeg || !!camMove?.fly) && !!xr?.active);   // S359 / H23: the Close's way in too
-      if (camMove && xr?.active && !camMove.fly) {
+      // ⚑ S452 — and the Close's way in (one curve, `closeWayPose`): followed with the eye's lean blended between the two seats,
+      //   so it changes along the way instead of in one 4 cm step a few cm off each seat
+      xrComfort.setFollow((!!relocLeg || !!camMove?.fly || !!camMove?.way) && !!xr?.active, !!camMove?.way);   // S359 / H23: the Close's way in too
+      if (camMove?.way) {
+        // ⚑ S452 — the way into the Close: the same curve in every look; in a headset the comfort layer follows it (above)
+        camMove.t += dt;
+        const p = closeWayPose(camMove.way, Math.min(camMove.t, camMove.dur));
+        camPos.set(p.x, p.y, p.z); camPitch = p.pitch; camYaw = p.yaw;
+        if (camMove.t >= camMove.dur) camMove = null;
+      } else if (camMove && xr?.active && !camMove.fly) {
         camMove.t += dt;
         camPos.set(camMove.tx, camMove.ty, camMove.tz); camPitch = camMove.tp; camYaw = camMove.tyaw;
         if (camMove.t >= camMove.dur) camMove = null;
@@ -5151,8 +5173,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       } else if (closeStage === 'lead' || closeStage === 'hold' || closeStage === 'settled' || (closeStage === 'turn' && !camMove && !!xr?.active)
         || (!!xr?.active && !camMove && (closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open'))) {
         closeHoldT += dt;
-        // ⚑ S415 — in a headset the turn is one snap (no conducted turn, no cover); the room is given a breath to be seen before
-        //   the crossing flies
+        // ⚑ S415 — in a headset the turn was one snap (no cover); the room was given a breath to be seen before the crossing flew.
+        //   (S415 gave "no conducted turn" as his headset rule; his 2 Dec: "I didn't say that as rule".) ⚑ S452 — since his 2 Dec
+        //   decision that snap and breath are reduced motion's only ("We can keep the jumps for the Less-motion setting, because
+        //   there it makes sense."): at the normal setting the head is turned through the 24 s way in (`closeWayPose`)
         // ⚑ S422 — and in a headset the lights going (`lookUp`), the stars coming down (`descend`) and the panels coming up
         //   (`open`) run on their own clocks: nothing moves the seat. On a screen `hold` is the lights' whole crossfade (the
         //   room goes only when it is dark)
@@ -6073,6 +6097,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *             way she is travelling) so Rooms 1 and 2 are ahead of her for the
    *             second half — 210° in CLOSE_SWEEP_SECONDS, at the law's peak.
    *             ⚑ W1-G1 (2026-10-08) — NO LONGER: the crossing keeps her bearing (see `advanceClose`).
+   *             ⚑ S452 (2 Dec) — at the normal motion setting she turns as she rises and flies forward (`closeWayPose`).
    *             CLOSE_MORPH_LEAD seconds before she lands, night falls (the
    *             `close` rig), the score comes in, and the constellation opens out
    *             of the ceiling over Daniel's seat: the room dissolves under it
@@ -6163,23 +6188,96 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /**
    * ⚑ S415 (UiB job 33 Part D; 26-22, his: "we should not be flowing backwards we should rotate so we can see the room … it doesn't
    * need to morph") — 2026's END COMES FROM THE ACTS NOW: the stream, the shutdown and "coming soon" have played on her monitor,
-   * and the update's own report is on it ("Your update has failed."). So the Close's way in from there is:
+   * and the update's own report is on it ("Your update has failed."). So the Close's way in from there was:
    *   lead  · CLOSE_LEAD_ACTS_SECONDS on the report (the screens are already dark: nothing is left to die);
-   *   turn  · she is turned from the desk to face the room she will cross — on a screen a conducted turn in place
-   *           (CLOSE_TURN_SECONDS: 180° under the 9.1 °/s law at smoothstep's 1.5× crest, with margin); in a headset no conducted turn
-   *           (memory headset-no-fades-bring-it-close): ONE snap to that same facing (a blink cut: the world follows the seat
-   *           in one frame, with no cover and no captured view — the view morph's capture of the whole building drew 90 calls);
+   *   turn  · she is turned from the desk to face the room she will cross — on a screen a conducted turn in place (32 s:
+   *           180° under the 9.1 °/s law at smoothstep's 1.5× crest, with margin); in a headset ONE snap to that same facing
+   *           (a blink cut: the world follows the seat in one frame, with no cover and no captured view — the view morph's
+   *           capture of the whole building drew 90 calls) and a breath. S415 gave "no conducted turn in the headset" as his
+   *           rule (memory headset-no-fades-bring-it-close); his 2 Dec: "I didn't say that as rule. It was very specific to a
+   *           situation." — his 15 Nov "no FADES" note was about the TVs (job 26 B);
    *   travel · the crossing to Daniel's seat, FORWARD (she faces where she is going: never flowing backwards), and with no
    *           morph (no glitch sweep through the building); then his line, the stars and the cards as today.
+   * ⚑ S452 — at the normal motion setting the turn and the travel are now ONE move in every look (below, `closeWayPose`); this
+   * way in is reduced motion's alone (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+   * sense."), unchanged: on a screen the turn is the reduced-motion cut (CLOSE_TURN_REDUCED, under the view morph), in a
+   * headset the snap and the breath (CLOSE_TURN_XR_HOLD); the flight; the landing's cut. (The 32 s turn in place,
+   * CLOSE_TURN_SECONDS, is in git at 59760ac2.)
    * The old way in (the glitch on the glass, 14.5 s of dying screens, the backwards glide with the building glitching) is
-   * kept for any other route that still reaches it.
+   * kept, under reduced motion, for any other route that still reaches it; at the normal setting that route takes the one
+   * move too (its 14.5 s lead and its glitch sweep kept).
    */
   const CLOSE_LEAD_ACTS_SECONDS = 2.5;
-  const CLOSE_TURN_SECONDS = 32;
-  /** ⚑ S415 — in a headset, after the snap to the room's facing: a breath to see the room before the crossing flies */
+  /** ⚑ S415 — in a headset under reduced motion (S452), after the snap to the room's facing: a breath to see the room before the
+   *  crossing flies */
   const CLOSE_TURN_XR_HOLD = 1.6;
   /** ⚑ S415 — under reduced motion the turn is the piece's reduced-motion cut (covered by the view morph): this long, not 32 s */
   const CLOSE_TURN_REDUCED = 2.4;   // 180° at smoothstep's 1.5× crest: 8.4 °/s (30 s measured 9.5 at a 250 ms sample)
+  /**
+   * ⚑ S452 (UiB job 43 Part B3; his 2 Dec: "YEs i agree to do the turn should be faster so it makes sense to use the motion to
+   * start flying", and on the proposal: "I still dont want any fades, not jump cuts. lets just make the leving maya desk at 24
+   * seconds, to be sure. We can check later if we need to acelerate it.") — THE WAY INTO THE CLOSE IS ONE MOVE, in every look
+   * (computer, phone, headset) at the normal motion setting: after the lead she turns from her desk toward the room and starts to
+   * fly as she comes round, and she lands at Daniel's seat already facing his desk. One curve owns the camera from her seat to the
+   * landing (`closeWayPose`), the same in every look; in a headset the comfort layer follows it (`xrComfort.setFollow`) as it
+   * follows the era changes' flights: no snap, no breath, no dissolve, no cut on landing.
+   *   · THE TURN FROM HER DESK — 180° in CLOSE_WAY_TURN_SECONDS (24 s, the 2016 → 2026 headset facing's pace,
+   *     E3E4_FACING_TURN_SECONDS), LEFT (through her room, as S415 turned her), on S423's trapezoid (`turnEase`): 180 / 0.85 / 24 =
+   *     8.8 °/s at the crest, inside the 9.1 law. It was 32 s in place on a screen and one snap and a 1.6 s breath in a headset.
+   *   · SHE RISES FIRST — as in 2016 → 2026 (T97·16-21, "start turning as you rise"): for CLOSE_WAY_CROSS_FROM (12 s) she only rises
+   *     (CLOSE_WAY_RISE) and turns; the crossing starts when the facing has come half way round (90° from the way) and from rest
+   *     (smootherstep), so there is no step of travel while she still faces back along it: the room never flows backwards (S415,
+   *     his 26-22). At the crossing's crest she faces within ~3° of where she goes.
+   *   · THE CROSSING — the straight line (seen from above) from her seat to the landing, over its seconds (the comfort law's
+   *     0.43 m/s at smootherstep's 1.875× crest: 21 s for her desk's 4.6 m), bowed up over the open partition (CLOSE_WAY_ARC) on
+   *     top of the rise: higher than S415's flight at every point of the way, ~1.96 m at its top, under the ceiling's 2.68.
+   *   · THE LANDING — the flight comes round over its last CLOSE_WAY_LAND_SECONDS (~90°: 90 / 0.85 / 12 = 8.8 °/s) and sets the rise
+   *     down in the same seconds, so she lands facing his desk: on a screen at the lines' reading place (danielLine.ts
+   *     `lineReadPose`), in a headset at his seat facing his desk (where the seat's lean puts the eye over the chair's middle,
+   *     S436). Nothing turns after it (it was a ~15 s turn on a screen and one cut in a headset: checklist 43A Q3); the crossing
+   *     ends CLOSE_WAY_SETTLE s before the landing, so the last of the turn is made at rest. His monitor stands on his desk, dark,
+   *     from the move's first frame (`advanceClose`), so she comes in toward it; its lines begin on landing, as before.
+   */
+  const CLOSE_WAY_TURN_SECONDS = E3E4_FACING_TURN_SECONDS;
+  const CLOSE_WAY_CROSS_FROM = 12;
+  const CLOSE_WAY_CROSS_SECONDS = 21;
+  const CLOSE_WAY_LAND_SECONDS = 12;
+  const CLOSE_WAY_SETTLE = 3;
+  const CLOSE_WAY_RISE = 0.45;
+  const CLOSE_WAY_ARC = 1.4;
+  /** ⚑ S452 — the last way in's plan, for the probes (?debug=1 `__closeState().way`) */
+  let closeWayInfo: { seconds: number; turn: number; land: number; cross: number } | null = null;
+  const smoother = (k: number): number => { const c = Math.max(0, Math.min(1, k)); return c * c * c * (c * (c * 6 - 15) + 10); };
+  /** ⚑ S452 — the way in's pose `t` seconds after it began */
+  function closeWayPose(w: CloseWay, t: number): { x: number; y: number; z: number; pitch: number; yaw: number } {
+    const e1 = turnEase(t / CLOSE_WAY_TURN_SECONDS);
+    const e2 = turnEase((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS);
+    const h = smoother((t - CLOSE_WAY_CROSS_FROM) / w.cross);
+    const lift = CLOSE_WAY_RISE * (smoother(t / CLOSE_WAY_CROSS_FROM) - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
+    return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
+      y: w.from.y + (w.to.y - w.from.y) * h + CLOSE_WAY_ARC * h * (1 - h) + lift,
+      yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 };
+  }
+  /** ⚑ S452 — begin the way in from where the eye is; returns its seconds */
+  function startCloseWay(): number {
+    const inXr = !!xr?.active;
+    const to = inXr ? { x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: CLOSE_SEAT_YAW } : lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
+    const bearing = Math.atan2(camPos.x - to.x, camPos.z - to.z) * 180 / Math.PI;   // the facing that looks from her seat to the landing
+    let turn = ((bearing - camYaw + 540) % 360) - 180;
+    if (turn < -150) turn += 360;   // round to the LEFT, through her room (S415's way), on whichever side of 180° the landing puts it
+    const land = ((to.yaw - (camYaw + turn) + 540) % 360) - 180;
+    const cross = Math.max(CLOSE_WAY_CROSS_SECONDS, Math.ceil(1.875 * Math.hypot(to.x - camPos.x, to.z - camPos.z) / 0.42 * 10) / 10);
+    const seconds = Math.max(CLOSE_WAY_TURN_SECONDS + CLOSE_WAY_LAND_SECONDS, CLOSE_WAY_CROSS_FROM + cross + CLOSE_WAY_SETTLE);
+    const way: CloseWay = { from: { x: camPos.x, y: camPos.y, z: camPos.z }, to: { x: to.x, y: to.y, z: to.z },
+      yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: inXr ? 0 : to.pitch, cross, seconds };
+    const end = closeWayPose(way, seconds);
+    camMove = { fx: camPos.x, fy: camPos.y, fz: camPos.z, fp: camPitch, fyaw: camYaw, tx: end.x, ty: end.y, tz: end.z, tp: end.pitch, tyaw: end.yaw,
+      vx: 0, vy: 0, vz: 0, arc: false, t: 0, dur: seconds, conducted: true, way };
+    camMoveSeq++;
+    tween = null;
+    closeWayInfo = { seconds, turn: +turn.toFixed(2), land: +land.toFixed(2), cross };
+    return seconds;
+  }
   let closeLeadNow = 14.5;
   /** the Close was entered from 2026's acts (S415): turn, then cross forward, with no morph */
   let closeFromActs = false;
@@ -6297,15 +6395,31 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   wherever the look has got to (startCamMove reads camPos/camYaw)
       const dx = camPos.x - EYE.x, dz = camPos.z - EYE.z;
       roomBed.set(CLOSE_SONG, 4.0);   // S361: the song, from the first move to the last card (was the building's own sound)
+      if (Math.hypot(dx, dz) > 0.5 && !reducedMotion()) {
+        // ⚑ S452 (his 2 Dec) — at the normal motion setting, in every look and from any route that starts away from his seat: the
+        //   turn and the flight are ONE move (`closeWayPose`), and she lands facing his desk. A route not from the acts keeps its
+        //   glitch rolling through the building ahead of her (S361), over the move's own seconds.
+        closeStage = 'travel'; closeHoldT = 0;
+        const seconds = startCloseWay();
+        if (!closeFromActs) cluster.glitchSweep({ x: camPos.x, z: camPos.z }, { x: EYE.x, z: EYE.z }, seconds);
+        // …and his monitor stands on his desk from the move's first frame, dark (its lines wait for the landing: `line` begins it
+        //   again there, so its clock starts as before). S401 put it there on landing, out of view while the eyes still faced the
+        //   crossing; landing facing it, it appeared in front of her in one frame (s452-probe: a step of 22 in the frame's mean)
+        danielLine?.begin(!!cluster && foldedPos('crtBody', { e1: 0, e2: 1, e3: 2, e4: 3 }[cluster.era]) !== null);
+        return;
+      }
       if (closeFromActs && Math.hypot(dx, dz) > 0.5) {
-        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°): on a
-        //   screen a slow turn in place; in a headset startCamMove makes it one cut to the same facing (no conducted turn)
+        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°). ⚑ S452 — under
+        //   reduced motion only now, as it was (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+        //   sense."): on a screen the reduced-motion cut under its cover (CLOSE_TURN_REDUCED); in a headset startCamMove makes it one
+        //   snap to the same facing, then the breath (S415 called that "no conducted turn", his rule; his 2 Dec: "I didn't say that
+        //   as rule")
         closeStage = 'turn'; closeHoldT = 0;
         const ahead = Math.atan2(dx, dz) * 180 / Math.PI;   // the bearing from her seat toward Daniel's
         // (⚑ S446b — in every look the crossing faces where it goes; a headset turns to Daniel's desk in one cut on landing, `line`.
         //   S446's sideways glide with the desk ahead, c4af56b7, is kept in git for his choice: ONE VERSION in the build)
         const dyaw = ((ahead - camYaw + 540) % 360) - 180;
-        startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : reducedMotion() ? CLOSE_TURN_REDUCED : CLOSE_TURN_SECONDS, true, undefined, dyaw === -180 ? 180 : dyaw);
+        startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : CLOSE_TURN_REDUCED, true, undefined, dyaw === -180 ? 180 : dyaw);
         return;
       }
       // ⚑ S446 — any other way in still crosses to Daniel's seat (`turn` below starts the crossing when the eye is away from it;
@@ -6323,11 +6437,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // the bezier control point sits over the partition between the rooms,
         // raised: the path bows up-and-over, the same stroke every relocation in
         // the piece takes.
-        // ⚑ W1-G1 (walkthrough 1, 2026-10-08: "remove the rotation at the Close") — and it does NOT turn. S163 turned
-        //   her 210° LEFT the long way so the building would face her; a colleague, first time through, was spun
-        //   round. The eyes keep their bearing for the whole crossing (yawTurn 0) and the flight is only the rise
-        //   over the partition and the glide west. The one quarter-turn that remains, to face Daniel's machine,
-        //   is split across the eyes rising to the stars and the gaze coming down (`lookUp`, `open`), never a spin.
+        // ⚑ W1-G1 (walkthrough 1, 2026-10-08) — and it does NOT turn. The record of W1-G1 holds only his five words,
+        //   "Remove the rotation at the Close.", said when the Close turned her 210° LEFT the long way round "so the building
+        //   is seen" (S163, C-01). (This comment once added that a colleague, first time through, was spun round: that was the
+        //   S219 agent's gloss, not his words. His 2 Dec on it: "I believe the that 8 Oct was related to something else,
+        //   probably that you rotated the camera turned to the wall and instead the room. Or something else.") The eyes keep
+        //   their bearing for the whole crossing (yawTurn 0) and the flight is only the rise over the partition and the glide
+        //   west. ⚑ S452 — this crossing is reduced motion's alone now (above); at the normal setting she turns as she rises
+        //   and comes round to his desk as she lands (`closeWayPose`).
         startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw },
           CLOSE_SWEEP_SECONDS, true, { x: (camPos.x + EYE.x) / 2, y: 2.15, z: EYE.z }, 0);
         return;
@@ -6346,16 +6463,23 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S446 — the CRT stays on the desk; on a screen the CAMERA goes to it: it turns from the crossing's facing to the desk and
         //   leans in along its line of sight until the lines read (danielLine.ts `lineReadPose`), at the comfort law's pace (≤ 9.1 °/s
         //   at the smoothstep's 1.5× crest); the lines begin once it has landed (the `line` stage's tick waits on `camMove`).
-        // ⚑ S446b — in a headset ONE CUT on landing faces Daniel's desk: the same blink as the snap at Maya's seat (the world
-        //   follows the seat in one frame: no fade, no conducted turn, no re-formed room; `closeIn` below), so his body is square
-        //   on the chair and the seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing)
+        // ⚑ S446b — in a headset ONE CUT on landing faced Daniel's desk: the same blink as the snap at Maya's seat (the world
+        //   follows the seat in one frame: no fade, no re-formed room; `closeIn` above), so his body is square on the chair and the
+        //   seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing). S446b called that "no
+        //   conducted turn", his rule; his 2 Dec: "I didn't say that as rule".
+        // ⚑ S452 — at the normal motion setting the way in has already landed here facing his desk (`closeWayPose`: on a screen at
+        //   `lineReadPose`, in a headset at his seat's facing), so nothing moves and the lines begin at once. What remains is reduced
+        //   motion's way in, as it was (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+        //   sense."): a screen's turn to the CRT (its reduced-motion cut) and the headset's one cut; and a review route that reaches
+        //   the line facing elsewhere, at the normal setting: a turn at the comfort law's pace, flown (a headset's world follows it).
         if (xr?.active) {
           const land = ((CLOSE_SEAT_YAW - camYaw + 540) % 360) - 180;
-          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, 0.001, true, undefined, land);
+          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, reducedMotion() ? 0.001 : Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.abs(land) / 9.1 + 0.5), true, undefined, land);
         } else {
           const to = lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
           const turn = Math.abs(((to.yaw - camYaw + 540) % 360) - 180), tilt = Math.abs(to.pitch - camPitch);
-          startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);
+          const gap = Math.hypot(to.x - camPos.x, to.y - camPos.y, to.z - camPos.z);
+          if (turn > 0.05 || tilt > 0.05 || gap > 0.002) startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);
         }
         return;
       }
@@ -6418,7 +6542,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * ⚑ S451 (UiB job 43 B2; his "Yes, with an arrow", 2 Dec: option B, an arrow instead of Lamby) — THE WAY DOWN TO THE MACHINE.
    * On a screen the Close ends on the sky; a small down arrow at the bottom centre (quiet frame furniture: no pulse, no voice, no
    * timer, never set off by a look) takes him, on one click or one tap, down to Daniel's CRT — close enough to read its glass, by
-   * the camera's own move at the comfort law's pace (≤ 9.1 °/s at the crest: 0.21 s a degree). It shows only at the sky's rest,
+   * the camera's own move (⚑ S452: in about 5 s, his decision of 2 Dec; it was the comfort law's pace, ≤ 9.1 °/s at the crest:
+   * 0.21 s a degree). It shows only at the sky's rest,
    * never while a card is up, never at the CRT; from the CRT the sky is a drag up, and nothing brings the camera back by itself.
    */
   let closeAtSky = false, closeAtCrt = false;
@@ -6508,7 +6633,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     for (let k = 1; k <= 40 && topSeen(P) < CRT_VIEW.topDeg; k++) P = nearest(el0 + k * D2R);
     const aim = aimFrom(P);
     const dyaw = Math.abs(((aim.yaw - camYaw + 540) % 360) - 180);
-    const dur = Math.max(6, Math.min(30, 0.21 * Math.max(dyaw, Math.abs(aim.pitch - camPitch))));
+    // ⚑ S452 (UiB job 43 B3 point 4, his decision of 2 Dec) — about 5 s down from the sky's rest (it was ~15–17 s at the comfort
+    //   law's 0.21 s a degree): 16.2° of the turn a second on average, so the rest's ~73–84° takes 5 s (~22–24 °/s at the
+    //   smoothstep's crest); from wherever a drag has left the eye, the same pace
+    const dur = Math.max(5, Math.max(dyaw, Math.abs(aim.pitch - camPitch)) / 16.2);
     cloud.holdDrift(dur + 3);
     startCamMove({ x: P[0], y: P[1], z: P[2], pitch: aim.pitch, yaw: aim.yaw }, dur, true);
   }
@@ -6939,7 +7067,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       panels: !!cloud?.panelsShown, stars: !!cloud?.visible, open: cloud?.open ?? 0, arcYaw: closeArcYaw,
       // ⚑ S378 — the end of the Close: the gaze taken to the computer's panel (`ended`), and the page open (`page`)
       ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove && (!!xr?.active || closeAtCrt), atSky: closeAtSky, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
-      rig: closeMorphBegun, glitching: !!cluster?.busy });
+      rig: closeMorphBegun, glitching: !!cluster?.busy, way: closeWayInfo });   // S452: the last way in's plan (seconds, turn, landing)
     mountDebugPanel(os, {
       app,
       // S58: route through the REAL transition path (os.onEraShift), not

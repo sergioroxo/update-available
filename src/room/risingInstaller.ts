@@ -7,8 +7,9 @@
  * screen was a postage stamp (214420), then black (the restart, 214424). His 21 Nov answer to 97-20 keeps this one
  * installer moment (and drops 2003's second "finishing installation"), so it has to be read.
  *
- * So the installer comes up with him, the held device's grammar (src/room/heldDevice.ts; memory
- * headset-no-fades-bring-it-close): while the install screen is up, the monitor's OWN picture (the same texture, so no
+ * So the installer comes up with him, the held device's grammar (src/room/heldDevice.ts; the TVs' grammar he asked for, job 26 B:
+ * the memory headset-no-fades-bring-it-close read it as a headset rule, and his 2 Dec: "I didn't say that as rule"): while the
+ * install screen is up, the monitor's OWN picture (the same texture, so no
  * second upload and nothing drawn twice) hangs before the eye, a little low, so the room ageing above and around it
  * stays in view. It goes when the screen does (the restart's black): a cut, never a fade.
  *  · Headset: hung at the facing the visitor had when the flight began, fixed to the moving seat (the rig), as a

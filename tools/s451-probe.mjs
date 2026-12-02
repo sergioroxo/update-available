@@ -9,7 +9,9 @@
  * leads in (0.1 s a step) and runs on the engine's own clock from the cards on.
  *   TIMING · the Close's stages from `__enterClose` to its first card, in seconds of the fiction (`--timing-only` writes just that,
  *            so the same run can be made on the build before S450 — 81eeaad1 — and passed back as `--baseline`): no `draw` stage, and
- *            the cards come when they came before S450 (each stage's start within 0.15 s).
+ *            the cards come when they came before S450 (each stage's start within 0.15 s). ⚑ S452: the way in is one move now (his
+ *            2 Dec), so the lead and every gap after the lines are compared with the baseline, the way in with its own seconds and the
+ *            lines with their 13.4 s (no camera move in them); under reduced motion every stage's start as before.
  *   CARD-WORDS · while a card is up no word of the sky shows, and pointing reveals nothing (S450e).
  *   REST · the view the Close leaves the visitor on after the last card, unmoved (a still); then THE SKY REACHED WITH REAL INPUT: on a
  *            computer a mouse drag, on a phone a finger's drag, in a headset the head at rest — and how far (degrees, px).
@@ -336,27 +338,48 @@ try {
   // ── TIMING: the Close's stages, from its start to the first card, in seconds of the fiction (0.1 s a step) ──
   await page.evaluate(() => { window.__app.timeScale = 0; });
   await page.evaluate(() => window.__enterClose());
-  const timing = await page.evaluate(() => {
-    const a = window.__app, out = []; let last = null;
+  const timed = await page.evaluate(() => {
+    const a = window.__app, out = []; let last = null, lineSteps = 0, lineMoved = 0;
     for (let i = 0; i < 6000; i++) {
       const s = window.__closeState().stage;
       if (s !== last) { out.push({ stage: s, t: +(i * 0.1).toFixed(1) }); last = s; }
+      if (s === 'line') { lineSteps++; if (window.__camPose().driven) lineMoved++; }
       if (s === 'message') break;
       a.update(0.1);
     }
-    return out;
+    return { out, lineSteps, lineMoved, way: window.__closeState().way ?? null, reduced: document.documentElement.dataset.reducedMotion === '1' };
   });
+  const timing = timed.out;
   report.timing = timing;
-  console.log('timing', JSON.stringify(timing));
+  report.timingLine = { steps: timed.lineSteps, cameraMovingSteps: timed.lineMoved, way: timed.way };
+  console.log('timing', JSON.stringify(timing), JSON.stringify(report.timingLine));
   if (has('timing-only')) { save(); throw Object.assign(new Error('timing-only'), { quiet: true }); }
   const base = flag('baseline', '');
   if (base && fs.existsSync(base)) {
+    // ⚑ S452 (UiB job 43 B3; his 2 Dec: "I still dont want any fades, not jump cuts. lets just make the leving maya desk at 24 seconds")
+    //   — the way in is ONE move now, in every look at the normal motion setting: `travel` lasts the way's own seconds (36 s, the page's
+    //   `__closeState().way`; it was 26 s of crossing), it lands facing the CRT, so `line` holds no camera move and lasts the lines' own
+    //   time, 13.4 s (`--line-seconds`: the headset's `line` at 81eeaad1, 40.6 → 54.0, where the camera never moved; on a screen it was
+    //   28.7 s with the 15.3 s turn to the CRT, gone). The lead and every gap after the lines are as at 81eeaad1 (within 0.15 s). So in
+    //   every look the later stages begin earlier, by design; under reduced motion (unchanged, his "We can keep the jumps for the
+    //   Less-motion setting") pass the baseline of that setting and every stage is compared as before.
     const B = JSON.parse(fs.readFileSync(base, 'utf8')).timing ?? [];
-    const diffs = B.map((b) => { const m = timing.find((x) => x.stage === b.stage); return { stage: b.stage, before: b.t, now: m?.t ?? null, d: m ? +(m.t - b.t).toFixed(1) : null }; });
-    report.timingVs = diffs;
-    check('TIMING', 'the Close as before S450: no `draw` stage, and each stage (the cards too) starts when it did at 81eeaad1 (within 0.15 s)',
-      !timing.some((x) => x.stage === 'draw') && diffs.every((x) => x.d !== null && Math.abs(x.d) <= 0.15),
-      diffs.map((x) => `${x.stage} ${x.before}→${x.now} s`).join(' · '));
+    const tOf = (L, s) => L.find((x) => x.stage === s)?.t ?? null;
+    const gap = (L, s0, s1) => (tOf(L, s0) !== null && tOf(L, s1) !== null ? +(tOf(L, s1) - tOf(L, s0)).toFixed(1) : null);
+    const LINE_SECONDS = Number(flag('line-seconds', '13.4'));
+    const rows = timed.way && !timed.reduced ? [
+      { what: 'the lead (lead → travel)', before: gap(B, 'lead', 'travel'), now: gap(timing, 'lead', 'travel'), want: gap(B, 'lead', 'travel') },
+      { what: 'the way in (travel → line)', before: gap(B, 'travel', 'line'), now: gap(timing, 'travel', 'line'), want: timed.way.seconds },
+      { what: 'the lines (line → lookUp)', before: gap(B, 'line', 'lookUp'), now: gap(timing, 'line', 'lookUp'), want: LINE_SECONDS },
+      ...[['lookUp', 'hold'], ['hold', 'descend'], ['descend', 'message']].map(([s0, s1]) => ({ what: `${s0} → ${s1}`, before: gap(B, s0, s1), now: gap(timing, s0, s1), want: gap(B, s0, s1) }))
+    ] : B.map((b) => ({ what: `${b.stage} starts`, before: b.t, now: tOf(timing, b.stage), want: b.t }));
+    report.timingVs = rows;
+    const ok = !timing.some((x) => x.stage === 'draw') && rows.every((x) => x.now !== null && x.want !== null && Math.abs(x.now - x.want) <= 0.15)
+      && (!timed.way || timed.reduced || timed.lineMoved === 0);
+    check('TIMING', timed.way && !timed.reduced
+      ? 'the Close since S452: no `draw` stage; the lead and each gap after the lines as at 81eeaad1, the way in its own seconds, the lines 13.4 s with no camera move (within 0.15 s)'
+      : 'the Close as before S450: no `draw` stage, and each stage (the cards too) starts when it did at the baseline (within 0.15 s)', ok,
+      rows.map((x) => `${x.what} ${x.before}→${x.now} s (want ${x.want})`).join(' · ') + (timed.way ? ` · camera moving in line: ${timed.lineMoved} of ${timed.lineSteps} steps` : ''));
   } else check('TIMING', 'no `draw` stage: the cards wait for no drawing', !timing.some((x) => x.stage === 'draw') && timing.some((x) => x.stage === 'message'), timing.map((x) => `${x.stage} ${x.t}`).join(' · '));
 
   // ── the cards: no word of the sky shows while one is up, and pointing reveals nothing ──

@@ -17,6 +17,8 @@
  *   · beat 12's flash rate: the monitor's mean luminance and the room light's level sampled every frame through the shutdown,
  *     counted as changes per second and as luminance reversals over 10% in any one second;
  *   · the turn into the Close: on a screen the camera's yaw per second (≤ 9.1 °/s at the crest); in a headset, one cut;
+ *     ⚑ S452: at the normal setting one move in every look (the yaw per second over the whole way in, ≤ 9.1 at the crest);
+ *     under --reduced as before;
  *   · the clips heard, console errors.
  */
 import fs from 'node:fs';
@@ -182,15 +184,25 @@ for (const mode of MODES) for (const door of DOORS) {
   await until((s) => !!s.junie, 10000, 'junie'); await wait(700); await shot('B13a-junie');
   await until((s) => s.lWords !== null && s.lWords.length > 30, 20000, 'L'); await wait(900); await shot('B13b-l');
   await until((s) => !!s.title, 20000, 'title'); mark('13-title'); await wait(700); await shot('B13');
-  // ── into the Close: the turn (a turn on a screen, one cut in a headset), the crossing, his line, the first card ──
-  await until((s) => s.close === 'turn', 30000, 'turn'); mark('close-turn');
+  // ── into the Close: the way in, his line, the first card. ⚑ S452 (his 2 Dec) — at the normal motion setting the turn and the
+  //    crossing are ONE move in every look (`travel`, 36 s: the turn from her desk in its first 24 s, the landing's in its last
+  //    12 s); under --reduced, as before: the reduced-motion turn (`turn`: a cut on a screen, one snap in a headset), then `travel`.
+  //    The yaw is sampled over the whole way in (both stages) ──
+  await until((s) => s.close === 'turn' || s.close === 'travel', 30000, 'turn'); mark('close-turn');
   const yaws = [];
   const tTurn = Date.now();
-  while (Date.now() - tTurn < 34000) { const st = await state(); if (st.pose) yaws.push({ t: Date.now(), yaw: st.pose.yaw, close: st.close }); if (st.close !== 'turn' && st.close !== 'lead') break; await wait(250); if (yaws.length === 40) await shot('B13c-turn'); }
+  let travelShot = false;
+  while (Date.now() - tTurn < 90000) {
+    const st = await state(); if (st.pose) yaws.push({ t: Date.now(), yaw: st.pose.yaw, close: st.close });
+    if (st.close !== 'turn' && st.close !== 'lead' && st.close !== 'travel') break;
+    if (st.close === 'travel' && !rep.moments['close-travel']) mark('close-travel');
+    await wait(250); if (yaws.length === 40) await shot('B13c-turn'); if (yaws.length === 88) { await shot('B13d-travel'); travelShot = true; }
+  }
   let maxRate = 0; for (let i = 1; i < yaws.length; i++) { const dt = (yaws[i].t - yaws[i - 1].t) / 1000; let d = Math.abs(yaws[i].yaw - yaws[i - 1].yaw); if (d > 180) d = 360 - d; if (dt > 0) maxRate = Math.max(maxRate, d / dt); }
   rep.turn = { samples: yaws.length, from: yaws[0]?.yaw, to: yaws[yaws.length - 1]?.yaw, maxDegPerSecond: +maxRate.toFixed(1), seconds: yaws.length ? +((yaws[yaws.length - 1].t - yaws[0].t) / 1000).toFixed(1) : 0 };
   console.log(`  turn: ${JSON.stringify(rep.turn)}`);
-  await until((s) => s.close === 'travel', 40000, 'travel'); mark('close-travel'); await wait(9000); await shot('B13d-travel');
+  if (!rep.moments['close-travel']) { await until((s) => s.close === 'travel', 40000, 'travel'); mark('close-travel'); }
+  if (!travelShot) { await wait(9000); await shot('B13d-travel'); }
   await until((s) => s.close === 'line', 40000, 'line'); mark('close-line'); await wait(5000); await shot('B13e-line');
   await until((s) => s.card === 0, 120000, 'first card'); mark('close-first-card'); await wait(800); await shot('B13f-firstcard');
   rep.beats = await page.evaluate(() => ({ acts: window.__os.e4.browser.acts.beatLog, close: window.__closeLog }));

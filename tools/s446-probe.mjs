@@ -228,7 +228,7 @@ const SAMPLE = () => {
   const g = crt ? crt.getPosition() : null;
   return { stage: st.stage, card: st.card, phase: dl?.phase ?? null, shown: dl?.shown ?? null, drawn: dl?.drawn ?? null,
     eye: [eye.x, eye.y, eye.z].map((v) => +v.toFixed(4)), yaw: +(Math.atan2(-d.x, -d.z) * 180 / Math.PI).toFixed(2), pitch: +(Math.asin(Math.max(-1, Math.min(1, d.y / (d.length() || 1)))) * 180 / Math.PI).toFixed(2),
-    camYaw: +cp.yaw.toFixed(2), camPitch: +cp.pitch.toFixed(2), cam: [cp.x, cp.y, cp.z].map((v) => +v.toFixed(4)), driven: cp.driven,
+    camYaw: +cp.yaw.toFixed(2), camPitch: +cp.pitch.toFixed(2), cam: [cp.x, cp.y, cp.z].map((v) => +v.toFixed(4)), driven: cp.driven, camT: +cp.t.toFixed(4),
     crt: crt && crt.enabled ? { at: [g.x, g.y, g.z].map((v) => +v.toFixed(4)), yaw: +crt.getEulerAngles().y.toFixed(2), body: !!crt.findByName('close-crt-body')?.enabled } : null,
     lean: xr ? c.status().lean : null, reform: xr ? { cuts: c.status().cuts, elapsed: +c.status().elapsed.toFixed(2), following: c.following } : null };
 };
@@ -418,27 +418,36 @@ try {
   check('A1', `the eye over the middle of Daniel's chair at the lines (${LOOK})`, null, report.arrival.eyeAtLines);
   check('A2', 'Daniel\'s CRT does not move from the landing to the stars', report.arrival.crtMovedCm !== null && report.arrival.crtMovedCm < 0.5, `${report.arrival.crtMovedCm} cm · on the desk at first: ${report.arrival.crtOnDeskFirst}`);
   if (XR) {
-    // ⚑ S446b — the headset's way in: one cut at her seat (to face the way she crosses), the flight forward with nothing turning,
-    //   one cut on landing (to face Daniel's desk), nothing after it
+    // ⚑ S446b — the headset's way in was: one cut at her seat (to face the way she crosses), the flight forward with nothing
+    //   turning, one cut on landing (to face Daniel's desk), nothing after it.
+    // ⚑ S452 (UiB job 43 B3; his 2 Dec: "I still dont want any fades, not jump cuts. lets just make the leving maya desk at 24
+    //   seconds") — at the normal motion setting it is ONE move now: the facing turns through the flight (180° in 24 s from her
+    //   desk, the landing's quarter-turn in its last 12 s; ≤ 9.1 °/s), the comfort layer follows it, and nothing turns after the
+    //   landing. A cut: one 0.1 s step of the facing over 2° (20 °/s, more than twice the comfort law's crest). The flight's
+    //   rate is the curve's own facing (`camYaw`) over the move's own clock (`camT`): this run's 0.1 s steps share the page with
+    //   its own frames (a step can hold 0.1 s and a frame), and the head mapped into the room follows the seat a frame late, so
+    //   one step of the head can carry two of the curve's (1.77° = 2 × 0.88, then 0.14)
     const iTurn = trace.findIndex((q) => q.stage === 'turn' || q.stage === 'travel');
     const seg = iTurn >= 0 ? trace.slice(Math.max(0, iTurn - 1), iUp > 0 ? iUp : undefined) : [];
     const cuts = [];
     let travelTurn = 0;
     for (let k = 1; k < seg.length; k++) {
       const d = wrap(seg[k].yaw - seg[k - 1].yaw);
-      if (seg[k].stage === 'travel' && seg[k - 1].stage === 'travel') travelTurn = Math.max(travelTurn, Math.abs(d));
-      if (Math.abs(d) > 0.5) cuts.push({ step: seg[k].i, from: seg[k - 1].stage, stage: seg[k].stage, deg: +d.toFixed(1), yaw: seg[k].yaw,
+      const dt = seg[k].camT - seg[k - 1].camT;
+      if (seg[k].stage === 'travel' && seg[k - 1].stage === 'travel' && dt > 0.05) travelTurn = Math.max(travelTurn, Math.abs(wrap(seg[k].camYaw - seg[k - 1].camYaw)) * 0.1 / dt);
+      if (Math.abs(d) > 2) cuts.push({ step: seg[k].i, from: seg[k - 1].stage, stage: seg[k].stage, deg: +d.toFixed(1), yaw: seg[k].yaw,
         afterLandingS: iLand >= 0 ? +((seg[k].i - trace[iLand].i) * 0.1).toFixed(1) : null });
     }
-    report.arrival.cuts = cuts; report.arrival.travelTurnDeg = +travelTurn.toFixed(2);
+    const afterLanding = iLand >= 0 ? seg.filter((q) => q.i > trace[iLand].i) : [];
+    const turnAfterLanding = afterLanding.length > 1 ? Math.max(...afterLanding.map((q) => Math.abs(wrap(q.yaw - afterLanding[0].yaw)))) : 0;
+    report.arrival.cuts = cuts; report.arrival.travelTurnDeg = +travelTurn.toFixed(2); report.arrival.turnAfterLandingDeg = +turnAfterLanding.toFixed(2);
     // no re-formed room (the pixel dissolve) anywhere on the way in: the comfort layer's re-form count stays, nothing dissolving
     const rf = seg.map((q) => q.reform).filter(Boolean);
     report.arrival.reforms = rf.length ? { cutsFirst: rf[0].cuts, cutsLast: rf[rf.length - 1].cuts, dissolving: rf.filter((q) => q.elapsed >= 0).length, followingSteps: rf.filter((q) => q.following).length } : null;
-    check('A5', 'the headset\'s two cuts re-form nothing (no dissolve, no captured view: the world follows the seat in one frame)', !!report.arrival.reforms && report.arrival.reforms.cutsFirst === report.arrival.reforms.cutsLast && report.arrival.reforms.dissolving === 0, report.arrival.reforms);
-    const landCut = cuts.find((c) => c.stage === 'line');
-    check('A3', 'in the headset: one cut at her seat, the flight with nothing turning, one cut on landing to Daniel\'s desk, nothing after',
-      cuts.length === 2 && travelTurn < 0.5 && !!landCut && Math.abs(Math.abs(landCut.deg) - 90) < 2 && Math.abs(wrap(report.arrival.lineEndYaw - 0)) < 1,
-      `cuts ${JSON.stringify(cuts)} · most turn in one step of the flight ${report.arrival.travelTurnDeg}° · read facing ${report.arrival.lineEndYaw}°`);
+    check('A5', 'the headset\'s way in re-forms nothing (no dissolve, no captured view: the world follows the flight)', !!report.arrival.reforms && report.arrival.reforms.cutsFirst === report.arrival.reforms.cutsLast && report.arrival.reforms.dissolving === 0, report.arrival.reforms);
+    check('A3', 'in the headset (S452): no cut on the way in, the facing turned through the flight at ≤ 9.1 °/s, landed facing Daniel\'s desk, nothing turning after',
+      cuts.length === 0 && travelTurn <= 0.91 && Math.abs(wrap(report.arrival.landYaw - 0)) < 1 && turnAfterLanding < 0.5 && Math.abs(wrap(report.arrival.lineEndYaw - 0)) < 1,
+      `cuts ${JSON.stringify(cuts)} · the flight's most turn in 0.1 s of its own clock ${report.arrival.travelTurnDeg}° · landed facing ${report.arrival.landYaw}° · turned after landing ${report.arrival.turnAfterLandingDeg}° · read facing ${report.arrival.lineEndYaw}°`);
   }
   else check('A3', 'on a screen the camera turns to what it shows, never to the other side (≤ 90°, no jump over 2° a step)', report.arrival.yawSpan !== null && report.arrival.yawSpan <= 95 && report.arrival.maxStepDeg <= 2, `span ${report.arrival.yawSpan}°, largest step ${report.arrival.maxStepDeg}°, landed ${report.arrival.landYaw}°, read at ${report.arrival.lineEndYaw}°`);
   if (crt?.items) {

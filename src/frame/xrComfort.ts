@@ -80,7 +80,22 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     { x: -4.4, z: 0.7, lean: 0.236 },   // Room 2, Vera's (2016)
     { x: 4.6, z: 0.7, lean: 0.107 }     // Room 3, Maya's (2026)
   ];
-  const leanAt = (p: pc.Vec3): number => SEAT_LEAN.find((s) => Math.hypot(p.x - s.x, p.z - s.z) < 0.05)?.lean ?? LEAN;
+  /**
+   * ⚑ S452 (UiB job 43 B3; his 2 Dec: "I still dont want any fades, not jump cuts") — while the way into the Close is followed, the
+   * lean changes with the distance from a seat instead of in one step 5 cm off it: from Maya's seat (0.107) to LEAN (0.15) to
+   * Daniel's (0.177) was a jump of the eye of 4.3 cm and then 2.7 cm in one frame, at moments the flight moves it < 1 cm a frame.
+   * Blended over LEAN_BLEND m of the way (smoothstep); at a seat (within 5 cm) it is the seat's own lean exactly, as before. Only
+   * that one flight asks for it (`setFollow(on, true)`); the era changes' flights and every other re-seat are as they were.
+   */
+  let blendLean = false;
+  const LEAN_BLEND = 0.6;
+  const leanAt = (p: pc.Vec3): number => {
+    if (!blendLean) return SEAT_LEAN.find((s) => Math.hypot(p.x - s.x, p.z - s.z) < 0.05)?.lean ?? LEAN;
+    let d = Infinity, seat = LEAN;
+    for (const s of SEAT_LEAN) { const q = Math.hypot(p.x - s.x, p.z - s.z); if (q < d) { d = q; seat = s.lean; } }
+    const k = Math.max(0, Math.min(1, (d - 0.05) / (LEAN_BLEND - 0.05)));
+    return seat + (LEAN - seat) * k * k * (3 - 2 * k);
+  };
   // ⚑ S270g / VR-04 — the desk meets the visitor's own table: a vertical shift of the whole presentation space, kept
   //   through re-seats and re-forms (the table does not move when the head does). Set by matchDesk().
   let lift = 0;
@@ -146,7 +161,8 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   });
   let recentres = 0, resets = 0;
   /**
-   * ⚑ S430 — RECENTRE IS A CUT (his no-fades rule, 15 Nov; the run's frame 220020 was a double exposure of two rooms). The
+   * ⚑ S430 — RECENTRE IS A CUT (his 26 Nov: "it has a very horrible fade that we need to fix"; the run's frame 220020 was a double
+   * exposure of two rooms. S430 cited a "no-fades rule, 15 Nov": that note was about the TVs, job 26 B — his 2 Dec correction). The
    * mapping changes in the frame the row is pressed, with no morph: no frame of the room is ever blended with another. The
    * eye still goes LEAN in from the seat's authored eye (below: kept — the measured chair puts LEAN's eye over its middle).
    */
@@ -445,8 +461,9 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     /** Available to the existing debug-only global; deterministic transition review, not a runtime input. */
     reviewStep: tick,
     get busy() { return elapsed >= 0; }, get calibrated() { return calibrated; },
-    /** S348 — follow the authored seat every frame (an era change's flight), or stop following */
-    setFollow(on: boolean) { following = on; },
+    /** S348 — follow the authored seat every frame (an era change's flight), or stop following. ⚑ S452: `blend` — the way into the
+     *  Close: the eye's lean blended between the seats while it is followed (see `leanAt`) */
+    setFollow(on: boolean, blend = false) { following = on; blendLean = on && blend; },
     get following() { return following; },
     status: () => ({ active, calibrated, elapsed, cuts, worldReady, recentres, resets, tables, settles, lean: leanAt(pos),
       /** ⚑ S436 — the eye against where the seat puts it (cm along the seat's facing, + toward the screen; 0 = the middle of the chair, 4 cm in) */
