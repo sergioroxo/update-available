@@ -212,6 +212,9 @@ export interface CloseCrt {
   readonly fit: { overFoot: number; overTable: number; neckInCase: boolean };
   /** fade with the panels: 0 gone, 1 there (opaque once it is fully there) */
   setFade(k: number): void;
+  /** ⚑ S453 (UiB job 43 Part B4) — the case's own light, 1 (the Close's night, as before) … 0 (dark): it goes down with the room's
+   *  lights at Daniel's desk (app.ts), so the case is dark, as the room is, before the room goes */
+  setLight(k: number): void;
   /** draw the glass again (the faces are vendored files: once they have loaded) */
   redraw(): void;
 }
@@ -351,6 +354,8 @@ export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingCon
   });
   let button = toLocal(btn), btnPx = btn;
   let blending: boolean | null = null;
+  /** ⚑ S453 — the case's own light (`setLight`) */
+  let light = 1;
 
   return {
     entity,
@@ -371,11 +376,18 @@ export function buildCloseCrt(app: pc.AppBase, drawGlass: (c: CanvasRenderingCon
         for (const m of [bodyMat, glassMat]) { m.blendType = blend ? pc.BLEND_NORMAL : pc.BLEND_NONE; m.depthWrite = true; }
       }
       bodyMat.opacity = blend ? f : 1;
-      bodyMat.emissive.set(CASE_LIGHT, CASE_LIGHT, CASE_LIGHT);
+      bodyMat.emissive.set(CASE_LIGHT * light, CASE_LIGHT * light, CASE_LIGHT * light);
       bodyMat.update();
       glassMat.opacity = blend ? f : 1;
       glassMat.emissive.set(1, 1, 1);
       glassMat.update();
+    },
+    setLight(k: number): void {
+      const l = Math.max(0, Math.min(1, k));
+      if (Math.abs(l - light) < 0.002 && (l > 0 || light === 0)) return;
+      light = l;
+      bodyMat.emissive.set(CASE_LIGHT * light, CASE_LIGHT * light, CASE_LIGHT * light);
+      bodyMat.update();
     },
     redraw(): void {
       if (!ctx) return;

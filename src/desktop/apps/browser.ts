@@ -497,6 +497,14 @@ export class E4Browser {
   }
   /** Lamby's "Show me": the one screen */
   guideSurface(): 'monitor' { return 'monitor'; }
+  /** ⚑ S453 (UiB job 43 Part B4) — where a thing on the monitor is, in its logical pixels, for Lamby's line in a headset (app.ts
+   *  `faceGuideSurface`): a press by its id; with no id, the first of the guide's targets now on the glass, else the guide's
+   *  balloon */
+  guideTargetRect(id?: string): { x: number; y: number; w: number; h: number } | null {
+    const ids = id ? [id] : this.lambyGuide?.view.targets ?? [];
+    const r = this.hits.find(h => ids.includes(h.id)) ?? (id ? undefined : this.lambyGuidePaint.box);
+    return r ? { x: r.x, y: r.y, w: r.w, h: r.h } : null;
+  }
   /** which window is the larger now */
   private get enlarged(): 'browser' | 'kettle' { return this.chosen ?? 'browser'; }
   /** the two windows exist once the session is open (nothing arrives during the restore), and while it fails */

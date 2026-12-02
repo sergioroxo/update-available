@@ -826,6 +826,9 @@ export interface Era3Devices {
   /** ⚑ S328 — where a ray meets 2026's monitor, in the monitor's logical pixels (null off it, or off era 4): the
    *  wheel and the drag ask this before they turn the view, so Kettle's thread scrolls under them */
   monitorPoint(ray: { p0: pc.Vec3; p1: pc.Vec3 }): { x: number; y: number } | null;
+  /** ⚑ S453 (UiB job 43 Part B4) — the other way round: where a point of a screen's own logical pixels is in the room (its centre
+   *  without `at`); null when that screen is not up. Lamby's line in a headset ends there (xrLayer `pointTo`). */
+  surfacePoint(name: 'workstation' | 'laptop' | 'monitor', at?: { x: number; y: number } | null): pc.Vec3 | null;
   /** ⚑ S429 (UiB job 38 C1) — the computer's wheel over 2016's Handset Window (or with her phone in her hand): her open thread scrolls
    *  a line at a time; true when it was the thread's (the camera's zoom does not hear it) */
   phoneWheel(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null, dy: number): boolean;
@@ -2025,6 +2028,14 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
       if (!s || !s.entity.enabled) return null;
       const place = PLACEMENT.monitor;
       return hitPlane(s.entity, place.size.w, place.size.h, s.logical.w, s.logical.h, ray);
+    },
+    surfacePoint(name: 'workstation' | 'laptop' | 'monitor', at?: { x: number; y: number } | null): pc.Vec3 | null {
+      const s = screens.find(sc => sc.name === name);
+      if (!s || !s.entity.enabled) return null;
+      // hitPlane's own mapping, inverted: u − ½ along the plane's X column, v − ½ along its Z column (both scaled to the glass)
+      const m = s.entity.getWorldTransform().data;
+      const u = (at ? at.x / s.logical.w : 0.5) - 0.5, v = (at ? at.y / s.logical.h : 0.5) - 0.5;
+      return new pc.Vec3(m[12] + m[0] * u + m[8] * v, m[13] + m[1] * u + m[9] * v, m[14] + m[2] * u + m[10] * v);
     },
     phoneWheel(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null, dy: number): boolean {
       if (eraNow !== 'e3') return false;

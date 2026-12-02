@@ -5,7 +5,8 @@
  *  VR-05  Lamby in the room — 1997 a creature that hops out of the monitor onto the desk; 2003 a desk toy riding the
  *         monitor; 2016 a badge beside the phone; 2026 no body, a soft light at the monitor's top-right corner (S328: the laptop is gone; L's tray is in the monitor's taskbar). Shown only while the
  *         guide's balloon is (so every guide law holds: ≤5 unsolicited, never felt or respite, dismissal logged);
- *         pressing it is the balloon's own Yes.
+ *         pressing it is the balloon's own Yes. ⚑ S453 — and while his line shows a thing that is out of view (`pointTo`, the
+ *         headset's take-me-there: the view never moves), he stands in view where the line begins.
  *  VR-08  the visor's second frame — while the 2026 visor is on, a lens closes round the view and the programme
  *         draws the visitor's own hands in L's colour. (Putting it on by hand lives in app.ts's grab.)
  *  (VR-06, the dollhouse, was removed in S346: the era change is the room's own morph now.)
@@ -15,7 +16,8 @@ import * as pc from 'playcanvas';
 import { makeScreenEntity, makeScreenTexture } from '../engine/screenTexture';
 import { drawLambyChar } from '../desktop/apps/lambyChar';
 import { ERA1 } from '../desktop/theme/era1';
-import { ERA4 } from '../desktop/theme/era4';
+import { ERA3 } from '../desktop/theme/era3';
+import { ERA4, CHROME } from '../desktop/theme/era4';
 import type { Ray } from './xrFrame';
 
 export interface XrLayerDeps {
@@ -59,6 +61,12 @@ export interface XrLayer {
   readonly mouseEngaged: boolean;
   /** ?debug=1 review only: force the balloon / the worn visor, to photograph Lamby and the lens without a story */
   review(what: { lamby?: boolean; worn?: boolean; offer?: boolean }): void;
+  /** ⚑ S453 — Lamby's line: show the visitor a thing (room coordinates) without moving the view. When it is in view, nothing is
+   *  added (the pointer on the glass shows it); when it is out of view, Lamby comes into view and a line runs from him to it.
+   *  `null` takes the line down. True when the line is drawn. */
+  pointTo(thing: pc.Vec3 | null): boolean;
+  /** ⚑ S453 — the line now (null: none), for the probes: Lamby's place, the thing, its seconds, how long the thing has been in view */
+  readonly pointing: { from: number[]; to: number[]; t: number; seen: number; turnDeg: number } | null;
 }
 
 /** where each era's Lamby lives, in room coordinates (Room 1's monitor at SCREEN in app.ts; the devices at
@@ -90,7 +98,7 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
   const ltex = makeScreenTexture(app, lc, true);
   const lamby = makeScreenEntity('vr-lamby', ltex, 0.11, 0.137, true);   // 'vr-', not 'xr-': it lives in the room
   lamby.enabled = false; app.root.addChild(lamby);
-  let lambyT = 0, lambyShown = false, lambyEra = '', lambyDrawn = -1, lambyAt = new pc.Vec3();
+  let lambyT = 0, lambyShown = false, lambyEra = '', lambyDrawn = -1, lambyAt = new pc.Vec3(), lambyBig = 1;
   const drawLamby = (era: string, t: number): void => {
     lctx.clearRect(0, 0, 128, 160);
     if (era === 'e1' || era === 'e2') {
@@ -110,20 +118,120 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
   };
   const tickLamby = (dt: number, eyeL: pc.Vec3): void => {
     const era = deps.era(), spot = LAMBY[era] as Spot | undefined;
-    const show = live() && deps.inRoom() && !!spot && (deps.guideShowing() || forced.lamby);
-    deps.bodyOut(show && (era === 'e1' || era === 'e2'));
+    const show = live() && deps.inRoom() && !!spot && (deps.guideShowing() || forced.lamby || !!pointing);
+    deps.bodyOut(show && !pointing && (era === 'e1' || era === 'e2'));
     if (!show || !spot) { lamby.enabled = false; lambyShown = false; return; }
-    if (!lambyShown || era !== lambyEra) { lambyShown = true; lambyEra = era; lambyT = 0; lamby.setLocalScale(spot.w, 1, spot.h); }
+    // ⚑ S453 — where his line begins he stands at reading distance in view, LINE_BIG × his size on the desk (2016's badge is 5.5 cm)
+    const big = pointing ? LINE_BIG : 1;
+    if (!lambyShown || era !== lambyEra || big !== lambyBig) { lambyShown = true; lambyEra = era; lambyBig = big; lambyT = 0; lamby.setLocalScale(spot.w * big, 1, spot.h * big); }
     lambyT += dt;
     // 1997: out of the monitor in an arc onto the desk (0.6 s), then a small bob while it speaks
-    const k = spot.from ? Math.min(1, lambyT / 0.6) : 1;
-    lambyAt = spot.from ? new pc.Vec3().lerp(spot.from, spot.rest, k) : spot.rest.clone();
+    // ⚑ S453 — while he shows a thing that is out of view, he is where his line begins, in view
+    const k = spot.from && !pointing ? Math.min(1, lambyT / 0.6) : 1;
+    lambyAt = pointing ? pointing.from.clone() : spot.from ? new pc.Vec3().lerp(spot.from, spot.rest, k) : spot.rest.clone();
     if (spot.from && k < 1) lambyAt.y += Math.sin(k * Math.PI) * 0.12;
     else lambyAt.y += Math.abs(Math.sin(lambyT * 3)) * (era === 'e4' ? 0.015 : 0.008);
-    if (era === 'e3') { const p = 1 + Math.sin(lambyT * 5) * 0.08; lamby.setLocalScale(spot.w * p, 1, spot.h * p); }
+    if (era === 'e3') { const p = (1 + Math.sin(lambyT * 5) * 0.08) * big; lamby.setLocalScale(spot.w * p, 1, spot.h * p); }
     face(lamby, lambyAt, eyeL); lamby.enabled = true;
     const frame = Math.floor(lambyT * 8);   // eight drawings a second, uploaded only then
     if (frame !== lambyDrawn) { lambyDrawn = frame; drawLamby(era, lambyT); }
+  };
+
+  // ── ⚑ S453 Lamby's line ──
+  /**
+   * ⚑ S453 (UiB job 43 Part B4; his 2 Dec, of Lamby's take-me-there in the headset: "well this doesnt requeire the camera to
+   * move...", then "yes, so it only shows you with the line. and if done outside the screen than the line is the guide") — IN A
+   * HEADSET LAMBY NEVER MOVES THE VIEW: no turn, no re-formed room. He shows the thing with his pointer line. When the thing is in
+   * view, the pointer on the glass shows it, as it always has (the rings and the arrow from his place on the screen), and nothing
+   * is added here. When it is out of view, Lamby comes into view, LINE_ANCHOR.deg from the middle of the view toward the thing, and
+   * a line runs from him round the visitor to the thing, ending on it in an arrowhead: the eye follows it there. It is laid in the
+   * room once, at the press (it does not follow the head), and taken down once the thing has been in view for LINE_SEEN s, or
+   * after LINE_HOLD s. The era's own pointer colour (2016 ERA3.accent, 2026 CHROME.accent, the glass's pointer's). Drawn over
+   * the room (no depth test: a guide is never hidden behind a desk); one draw.
+   */
+  const LINE_VIEW = { h: 28, v: 22 };
+  const LINE_ANCHOR = { deg: 16, dist: 0.7 };
+  const LINE_N = 48, LINE_HALF = 0.004, ARROW = { len: 0.035, half: 0.016 }, LINE_BIG = 1.6;
+  const LINE_SEEN = 0.8, LINE_HOLD = 12;
+  const D2R = Math.PI / 180;
+  const wrapDeg = (a: number): number => ((a % 360) + 540) % 360 - 180;
+  const bearingOf = (d: pc.Vec3): number => Math.atan2(-d.x, -d.z) / D2R;
+  const elevOf = (d: pc.Vec3): number => Math.atan2(d.y, Math.hypot(d.x, d.z)) / D2R;
+  const dirOf = (b: number, e: number): pc.Vec3 => new pc.Vec3(-Math.sin(b * D2R) * Math.cos(e * D2R), Math.sin(e * D2R), -Math.cos(b * D2R) * Math.cos(e * D2R));
+  /** the head now, in room coordinates: its eye and its forward */
+  const logicalHead = (): { eye: pc.Vec3; fwd: pc.Vec3 } => {
+    const hp = head.getPosition().clone(), eye = deps.comfort.logicalPoint(hp.clone());
+    const fwd = deps.comfort.logicalPoint(hp.clone().add(head.forward)).sub(eye);
+    return { eye, fwd };
+  };
+  /** where a point is from the middle of the view (degrees across and up), and whether it is outside the view */
+  const offView = (eye: pc.Vec3, fwd: pc.Vec3, p: pc.Vec3): { db: number; de: number; out: boolean } => {
+    const d = p.clone().sub(eye), db = wrapDeg(bearingOf(d) - bearingOf(fwd)), de = elevOf(d) - elevOf(fwd);
+    return { db, de, out: Math.abs(db) > LINE_VIEW.h || Math.abs(de) > LINE_VIEW.v };
+  };
+  const VERTS = 2 * (LINE_N + 1) + 3;
+  const linePos = new Float32Array(VERTS * 3);
+  const lineIdx: number[] = [];
+  for (let i = 0; i < LINE_N; i++) { const a = 2 * i; lineIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  lineIdx.push(2 * (LINE_N + 1), 2 * (LINE_N + 1) + 1, 2 * (LINE_N + 1) + 2);
+  const lineMesh = new pc.Mesh(app.graphicsDevice);
+  lineMesh.setPositions(linePos); lineMesh.setIndices(lineIdx); lineMesh.update(pc.PRIMITIVE_TRIANGLES);
+  const lineMat = new pc.StandardMaterial();
+  lineMat.useLighting = false; lineMat.useFog = false; lineMat.diffuse = new pc.Color(0, 0, 0); lineMat.emissive = new pc.Color().fromString(CHROME.accent);
+  lineMat.blendType = pc.BLEND_NORMAL; lineMat.opacity = 1; lineMat.depthTest = false; lineMat.depthWrite = false; lineMat.cull = pc.CULLFACE_NONE;
+  lineMat.update();
+  const lineEnt = new pc.Entity('vr-lamby-line');   // 'vr-', not 'xr-': it lives in the room
+  lineEnt.addComponent('render', { meshInstances: [new pc.MeshInstance(lineMesh, lineMat)] });
+  lineEnt.enabled = false; app.root.addChild(lineEnt);
+  let pointing: { from: pc.Vec3; to: pc.Vec3; t: number; seen: number; turnDeg: number } | null = null;
+  const stopPointing = (): void => { pointing = null; lineEnt.enabled = false; };
+  /** lay the line: from Lamby (in view) round the eye to the thing, as a strip facing the eye, and the arrowhead on the thing */
+  const layLine = (eye: pc.Vec3, from: pc.Vec3, to: pc.Vec3): void => {
+    const dA = from.clone().sub(eye), dP = to.clone().sub(eye);
+    const bA = bearingOf(dA), eA = elevOf(dA), rA = dA.length(), turn = wrapDeg(bearingOf(dP) - bA), eP = elevOf(dP), rP = dP.length();
+    const at = (u: number): pc.Vec3 => eye.clone().add(dirOf(bA + turn * u, eA + (eP - eA) * u).mulScalar(rA + (rP - rA) * u));
+    // the strip starts clear of Lamby (half his size) and stops where the arrowhead begins
+    const pts: pc.Vec3[] = [];
+    for (let i = 0; i <= 400; i++) pts.push(at(i / 400));
+    const len: number[] = [0];
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distance(pts[i - 1]));
+    const total = len[len.length - 1], s0 = Math.min(0.06, total * 0.2), s1 = Math.max(s0 + 0.01, total - ARROW.len);
+    const atLen = (s: number): pc.Vec3 => { let i = 1; while (i < len.length - 1 && len[i] < s) i++; const k = (s - len[i - 1]) / Math.max(1e-6, len[i] - len[i - 1]); return new pc.Vec3().lerp(pts[i - 1], pts[i], Math.max(0, Math.min(1, k))); };
+    const put = (v: number, p: pc.Vec3): void => { linePos[3 * v] = p.x; linePos[3 * v + 1] = p.y; linePos[3 * v + 2] = p.z; };
+    const side = (p: pc.Vec3, tangent: pc.Vec3): pc.Vec3 => new pc.Vec3().cross(tangent, p.clone().sub(eye)).normalize();
+    let last = new pc.Vec3(), lastT = new pc.Vec3(0, 0, -1);
+    for (let i = 0; i <= LINE_N; i++) {
+      const s = s0 + (s1 - s0) * (i / LINE_N), p = atLen(s), q = atLen(Math.min(total, s + 0.002));
+      const tg = q.clone().sub(p); if (tg.lengthSq() < 1e-12) tg.copy(lastT); tg.normalize();
+      const n = side(p, tg).mulScalar(LINE_HALF);
+      put(2 * i, p.clone().add(n)); put(2 * i + 1, p.clone().sub(n));
+      last = p; lastT = tg;
+    }
+    const tip = to.clone(), n = side(last, lastT).mulScalar(ARROW.half);
+    put(2 * (LINE_N + 1), last.clone().add(n)); put(2 * (LINE_N + 1) + 1, last.clone().sub(n)); put(2 * (LINE_N + 1) + 2, tip);
+    lineMesh.setPositions(linePos); lineMesh.update(pc.PRIMITIVE_TRIANGLES);
+  };
+  const pointTo = (thing: pc.Vec3 | null): boolean => {
+    if (!thing || !live() || !deps.comfort.calibrated) { stopPointing(); return false; }
+    const { eye, fwd } = logicalHead();
+    const o = offView(eye, fwd, thing);
+    if (!o.out) { stopPointing(); return false; }
+    // Lamby: in view, LINE_ANCHOR.deg from the middle toward the thing, at reading distance
+    const g = Math.hypot(o.db, o.de), s = Math.min(1, LINE_ANCHOR.deg / Math.max(1e-6, g));
+    const from = eye.clone().add(dirOf(bearingOf(fwd) + o.db * s, elevOf(fwd) + o.de * s).mulScalar(LINE_ANCHOR.dist));
+    lineMat.emissive = new pc.Color().fromString(deps.era() === 'e3' ? ERA3.accent : CHROME.accent); lineMat.update();
+    layLine(eye, from, thing);
+    pointing = { from, to: thing.clone(), t: 0, seen: 0, turnDeg: +o.db.toFixed(1) };
+    lineEnt.enabled = true;
+    return true;
+  };
+  const tickLine = (dt: number): void => {
+    if (!pointing) return;
+    if (!live()) { stopPointing(); return; }
+    pointing.t += dt;
+    const { eye, fwd } = logicalHead();
+    pointing.seen = offView(eye, fwd, pointing.to).out ? 0 : pointing.seen + dt;
+    if (pointing.seen >= LINE_SEEN || pointing.t >= LINE_HOLD) stopPointing();
   };
 
   // ── VR-08 the lens ──
@@ -279,11 +387,16 @@ export function mountXrLayer(app: pc.AppBase, deps: XrLayerDeps): XrLayer {
 
   app.on('update', (dt: number) => {
     const eyeL = deps.comfort.logicalPoint(head.getPosition());
-    tickLamby(dt, eyeL); tickLens(dt); tickTable(dt); tickMouse(dt);
+    tickLine(dt); tickLamby(dt, eyeL); tickLens(dt); tickTable(dt); tickMouse(dt);
   });
-  app.xr?.on('end', () => { grip = null; cursorE.enabled = false; if (rest) deps.mouse.prop()?.setPosition(rest); lamby.enabled = false; lens.enabled = false; lensK = 0; table = null; deps.input.setStyle('own'); });
+  app.xr?.on('end', () => { stopPointing(); grip = null; cursorE.enabled = false; if (rest) deps.mouse.prop()?.setPosition(rest); lamby.enabled = false; lens.enabled = false; lensK = 0; table = null; deps.input.setStyle('own'); });
 
   return {
+    pointTo,
+    get pointing() {
+      return pointing ? { from: pointing.from.toArray().map((v) => +v.toFixed(3)), to: pointing.to.toArray().map((v) => +v.toFixed(3)),
+        t: +pointing.t.toFixed(2), seen: +pointing.seen.toFixed(2), turnDeg: pointing.turnDeg } : null;
+    },
     matchTable() { if (!live()) return; table = { t: 0, rest: [], said: deps.strings.ask }; deps.frame.notice(deps.strings.ask, 24); },
     mouseClick() { if (!grip) return false; deps.mouse.click(cursor.x, cursor.y); return true; },
     get mouseEngaged() { return !!grip; },
