@@ -11,13 +11,16 @@ videos are in `research/article-images-2026-11-30/job43/B3/`. What was built: th
 
 ## The way in (the normal motion setting)
 
-- [ ] **One move.** About 2.5 s after "Your update has failed." you turn left from her desk and rise. As you come round
+- [ ] **One move.** About 2.5 s after "Your update has failed." you turn right from her desk, over her bed, and rise. As you come round
   you start to fly, through the doorway into Daniel's room, and you land in his chair already facing his desk. No fade,
   no cut, and nothing turns after you land. About 36 s from her desk to his chair.
 - [ ] **The turn takes 24 s** for the 180° (your "24 seconds, to be sure"): 8.8°/s at its fastest. Is it comfortable?
 - [ ] **Never flowing backwards.** You only move forward once you face the way you are going.
+- [ ] **Over her bed** (your 2 Dec "Yes, turn right"). As you turn you pass her calendar, her posters and the trans
+  flag, then her bed, then the doorway. You rise only a little while the bed is in front of you; on a computer and a
+  phone the view tips down a little to it. Is the bed what you see?
 - [ ] **His CRT is on his desk, dark, as you come in.** Its lines start as you land, as before.
-- [ ] **Draw calls** per eye during the flight: 40 measured (the limit is 75).
+- [ ] **Draw calls** per eye during the flight: 44 measured (the limit is 75).
 
 ## On a computer and a phone (not the headset)
 
@@ -34,9 +37,11 @@ videos are in `research/article-images-2026-11-30/job43/B3/`. What was built: th
 1. **In the headset the way in is about 8 s longer than before** (36 s from the end of "Your update has failed." to landing; with the snap and the cuts it was 28 s).
    Keep the 24 s turn, or speed it up later (your "We can check later if we need to acelerate it")?
 
+Your decision, 2 Dec: the turn goes right, over her bed ("Why is it turning to the wall on the left side instead of looking to the right side where there is the bed... like wouldnt that me more pleasing than to be forced to look at a wall?"; "Yes, turn right"). It had been kept left here because both
+ways had a bare wall; S452c turned it right and S452d let the rise wait until the bed has passed, so the plain
+wall no longer fills the view in any look.
+
 Decided here, not asked:
-- The turn goes left, as before. On a computer and a phone it passes her room's wall with the shelf and the door for
-  about 5 s, and the headset sees the room's corners. The other way round has her posters first, then a bare wall too.
 - His CRT now stands on his desk from the start of the move. Before, it appeared in one frame as you landed.
 - In the headset, your eye's position over the chair now changes gradually along the flight. Before, it jumped 3–5 cm
   in one frame near each seat.

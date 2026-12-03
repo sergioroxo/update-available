@@ -401,12 +401,13 @@ Job 43 Part B2's own list, with your questions: `HEADSET_CHECKLIST_JOB43B2_2026-
 
 | check | the Mac finds it by | what only your eye can judge |
 |---|---|---|
-| 43-W1 one move into the Close | the log's `close:` stages `lead` → `travel` → `line` (no `turn`); no cut in the comfort layer's count | about 2.5 s after "Your update has failed." you turn left from her desk and rise; as you come round you start to fly, through the doorway, and land in Daniel's chair already facing his desk. No fade, no cut, nothing turns after you land. About 36 s. |
+| 43-W1 one move into the Close | the log's `close:` stages `lead` → `travel` → `line` (no `turn`); no cut in the comfort layer's count | about 2.5 s after "Your update has failed." you turn right from her desk, over her bed, and rise; as you come round you start to fly, through the doorway, and land in Daniel's chair already facing his desk. No fade, no cut, nothing turns after you land. About 36 s. |
 | 43-W2 the turn's pace | — | 180° in 24 s (8.8°/s at its fastest; his "24 seconds, to be sure"). Is it comfortable? Faster later? |
 | 43-W3 never backwards | — | you only move forward once you face the way you are going. |
 | 43-W4 his CRT as you come in | `close:line` | the CRT stands on his desk, dark, from the start of the move; its lines start as you land. |
-| 43-W5 draws | draws per eye in the log (40 in the emulation) | 72 through the flight. |
+| 43-W5 draws | draws per eye in the log (44 in the emulation; 40 before the right turn) | 72 through the flight. |
 | 43-W6 reduced motion | — | with Less motion on, the way in is as before: the quick turn and the jumps. |
+| 43-W7 over her bed (S452c–d, 3 Dec) | — | your "Yes, turn right": as you turn you pass her calendar, posters and the trans flag, then her bed, then the doorway; you rise only a little while the bed is in front of you. Is the bed what you see? |
 
 On the computer and the phone (no headset): the same move; you land where the CRT's lines read, and they start about 37 s sooner than before. After the cards the arrow takes you down to the CRT in about 5 s.
 
