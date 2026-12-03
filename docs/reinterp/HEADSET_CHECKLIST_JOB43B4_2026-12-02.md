@@ -33,10 +33,14 @@ guide". The brief is `UIB_JOB_43_2026-11-28.md` §Part B4. The pictures are in
 
 - [ ] **Unchanged.** Its blinks and jumps stay (your "We can keep the jumps for the Less-motion setting").
 
-## Your questions for the next run
+## Your answers (3 Dec, relayed by the orchestrator)
 
-1. **The floor markers' flights are long** (24 s in 2016; 44–55 s from Maya's room to Vera's in 2026, at the same pace as the way into the Close). Keep this pace, or make the markers faster?
-2. **On a computer, the 2016 marker's flight looks at a bare wall** for about 6 s (11–17 s of the flight) before it comes down to the desk (about 2 s on a phone; in the headset video the desk stays in view). You asked the way into the Close not to make you look at a wall. Tip this flight down to the desk sooner, as the way in does now, or leave it?
+1. **The floor markers' pace: kept.** A marker's flight is not part of the main story; the map's "Go here" stays
+   the jump between years. Your words: "There is not really a need for the Maya to Vera room as part of the main narrative, so it is okay that it takes longer to do that", then "good".
+2. **The 2016 marker's bare wall on a computer: left as it is**, no tip down. Your words: "that sound good, it makes sense the way it is right now. I wouldnt tip it down because it might cause some motion sickeness to the headset people. But I can check later".
+
+- [ ] **For a later run (your "But I can check later"):** on a computer, the 2016 marker's flight looks at a bare
+  wall for about 6 s (11–17 s of the flight) before it comes down to the desk; about 2 s on a phone.
 
 Decided here, not asked:
 - The menu's "Go here", Recentre and the team skip stay jumps (your "a specif action, not a narrative element"; "a

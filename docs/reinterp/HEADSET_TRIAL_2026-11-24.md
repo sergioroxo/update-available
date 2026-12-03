@@ -427,3 +427,13 @@ Job 43 Part B3's own list, with your question: `HEADSET_CHECKLIST_JOB43B3_2026-1
 On the computer and the phone (no headset): Lamby's short turn stays; a floor marker flies the same way (24 s in 2016, 44 s from Maya's room to Vera's in 2026). Kept as jumps everywhere: Less motion, the menu's Go here, Recentre, the team skip, and the machine page's four rooms at the Close's end.
 
 Job 43 Part B4's own list, with your two questions: `HEADSET_CHECKLIST_JOB43B4_2026-12-02.md`.
+
+## Added by S454 (3 Dec): the cards in his words
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-Y1 card 2 in his words | `close_message.json` cards[1] | card 2 reads "Today, pressure to change is twice as high for trans people, and it has not stopped for lesbian, gay and bisexual people. Of everyone who experienced it, three in four said they never agreed to it." It waits for your press. No word alone on its last line. |
+| 43-Y2 the card on the Close's website | `era_sites.json` `hub.dossierCard`; `sites/index.html` | at the Close, the machine's page, "The dossier": scroll past the four doors to "Exploring, or changing?". Your three sentences, Disputed, three sources each side. Readable in the headset? Keep the confidence line? |
+| 43-Y3 line breaks | — | cards 4 and 7 in the headset end on two words ("the scandals.”", "more victims."). |
+
+Job 43 Part C's own list, with your one question: `HEADSET_CHECKLIST_JOB43C_2026-12-03.md`.
