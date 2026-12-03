@@ -49,3 +49,5 @@ Decided here, not asked:
 Still there, for Part B4 (not changed here): in the headset, after you land, two things change in one frame. The CRT's
 lines go off as the lights go, and the room and the CRT go as the stars come down. Next: Part B4 (no fades and no jump
 cuts, everywhere), then Part C (the cards' words).
+
+Update, 2 Dec (Part B4, S453): both are fixed: the case darkens with the room's lights, the picture switches off as a CRT does, and the room goes only when it is dark. See `HEADSET_CHECKLIST_JOB43B4_2026-12-02.md`.

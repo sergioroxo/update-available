@@ -411,6 +411,19 @@ Job 43 Part B2's own list, with your questions: `HEADSET_CHECKLIST_JOB43B2_2026-
 
 On the computer and the phone (no headset): the same move; you land where the CRT's lines read, and they start about 37 s sooner than before. After the cards the arrow takes you down to the CRT in about 5 s.
 
-Still there, for Part B4: in the headset, after you land, the CRT's lines go off in one frame as the lights go, and the room and the CRT go in one frame as the stars come down (S422, not changed by S452).
+Still there, for Part B4: in the headset, after you land, the CRT's lines go off in one frame as the lights go, and the room and the CRT go in one frame as the stars come down (S422, not changed by S452). (**Done by S453, 2 Dec: see 43-X3.**)
 
 Job 43 Part B3's own list, with your question: `HEADSET_CHECKLIST_JOB43B3_2026-12-02.md`.
+
+## Added by S453 (2 Dec): no fades and no jump cuts, everywhere
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-X1 Lamby shows you with his line | no cut in the comfort layer's count when he offers | when Lamby takes you to something (2016's Take me there; 2026's Show me, Take me there, and the way back to the monitor), nothing turns you. If the thing is out of view, Lamby comes into view and a line runs from him round you to it. Can you follow it? It goes once the thing is in front of you. |
+| 43-X2 a floor marker flies | no cut in the comfort layer's count; draws per eye in the log (44–57 in the emulation) | press a floor marker: you turn toward it, rise and fly, and land in the seat facing its desk, even if you had turned round to press it. 24 s in 2016; up to 44–55 s in 2026. Comfortable? Too long? |
+| 43-X3 the end of the Close | `close:hold`, `close:descend` | the lights go and Daniel's CRT case darkens with the room; its picture folds to a line and goes out (half a second); the room goes only once it is dark, then the stars. |
+| 43-X4 reduced motion | — | with Less motion on, the blinks and jumps are as before. |
+
+On the computer and the phone (no headset): Lamby's short turn stays; a floor marker flies the same way (24 s in 2016, 44 s from Maya's room to Vera's in 2026). Kept as jumps everywhere: Less motion, the menu's Go here, Recentre, the team skip, and the machine page's four rooms at the Close's end.
+
+Job 43 Part B4's own list, with your two questions: `HEADSET_CHECKLIST_JOB43B4_2026-12-02.md`.
