@@ -6237,7 +6237,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *     turn right". The view tips down over the bed (CLOSE_WAY_DIP). The crossing has no sideways bow (it is straight seen from
    *     above, bowed only upward): nothing in it changes side with the turn.
    *   · SHE RISES FIRST — as in 2016 → 2026 (T97·16-21, "start turning as you rise"): for CLOSE_WAY_CROSS_FROM (12 s) she only rises
-   *     (CLOSE_WAY_RISE) and turns; the crossing starts when the facing has come half way round (90° from the way) and from rest
+   *     (CLOSE_WAY_RISE) and turns (⚑ S452d: most of the rise now waits until her bed has passed, CLOSE_WAY_RISE_*, below); the
+   *     crossing starts when the facing has come half way round (90° from the way) and from rest
    *     (smootherstep), so there is no step of travel while she still faces back along it: the room never flows backwards (S415,
    *     his 26-22). At the crossing's crest she faces within ~3° of where she goes.
    *   · THE CROSSING — the straight line (seen from above) from her seat to the landing, over its seconds (the comfort law's
@@ -6263,12 +6264,21 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * turn alone: 0 s of the bed on the computer, the plain wall above it filling the view's middle for 8 s). So the view tips down
    * as it comes round to the bed and back up as it comes round to the doorway: CLOSE_WAY_DIP° at most, down from CLOSE_WAY_DIP_FROM
    * to CLOSE_WAY_DIP_LOW s (a half cosine), up from there to the turn's end. Measured against the turn at every moment
-   * (tools/s452-probe.mjs `turn`): the pitch is never faster than the yaw (its fastest 2.8 °/s down, at the turn's crest of 8.8;
+   * (tools/s452-probe.mjs `turn`): the pitch is never faster than the yaw (its fastest ~2.8 °/s down, at the turn's crest of 8.8;
    * it comes to rest with the turn), and the view's own turn stays inside the 9.1 law. A deeper dip, or one that ends sooner,
    * breaks one or the other. In a headset it is the browser camera's alone: the world is never tilted (the head looks
    * where it looks; the eye's own 52° below shows the bed).
    */
-  const CLOSE_WAY_DIP = 16, CLOSE_WAY_DIP_FROM = 2, CLOSE_WAY_DIP_LOW = 11;
+  const CLOSE_WAY_DIP = 16, CLOSE_WAY_DIP_FROM = 1, CLOSE_WAY_DIP_LOW = 10;   // ⚑ S452d: from 1 s (was 2), lowest at 10 s (was 11)
+  /**
+   * ⚑ S452d (the coordinator's review of S452c: the right turn still showed the plain wall above her bed, 7.7 s on the computer, 6.4 s
+   * in a headset, and the bed's middle never on the computer) — THE RISE WAITS FOR THE BED. "start turning as you rise" (T97·16-21): she
+   * still rises from the turn's first moment, but only CLOSE_WAY_RISE_EARLY of the rise by CLOSE_WAY_RISE_EARLY_TO s; the rest from
+   * CLOSE_WAY_RISE_FROM to CLOSE_WAY_RISE_TO s, after the bed has passed (60–120° round is ~9–15 s), finished before the crossing
+   * needs the height: she reaches the doorway at the same 1.96 m (23 s), and the top is the same. While the bed is before her the eye
+   * is ~1.25 m, not ~1.6: the bed fills the lower view and the wall above it no longer fills its middle (s452-probe's view measure).
+   */
+  const CLOSE_WAY_RISE_EARLY = 0.2, CLOSE_WAY_RISE_EARLY_TO = 8, CLOSE_WAY_RISE_FROM = 15, CLOSE_WAY_RISE_TO = 21;
   /** the dip at `t`; it comes to rest with the turn (`to`: the turn's seconds) */
   const wayDip = (t: number, to: number): number => {
     if (t <= CLOSE_WAY_DIP_FROM || t >= to) return 0;
@@ -6285,7 +6295,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     const e1 = turnEase(t / w.turnS);
     const e2 = turnEase((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS);
     const h = smoother((t - crossFrom) / w.cross);
-    const lift = CLOSE_WAY_RISE * (smoother(t / crossFrom) - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
+    // (⚑ S452d — the rise: a little with the turn's first seconds, the rest once the bed has passed: CLOSE_WAY_RISE_*)
+    const rise = CLOSE_WAY_RISE_EARLY * smoother(t / CLOSE_WAY_RISE_EARLY_TO)
+      + (1 - CLOSE_WAY_RISE_EARLY) * smoother((t - CLOSE_WAY_RISE_FROM) / (CLOSE_WAY_RISE_TO - CLOSE_WAY_RISE_FROM));
+    const lift = CLOSE_WAY_RISE * (rise - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
     return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
       y: w.from.y + (w.to.y - w.from.y) * h + CLOSE_WAY_ARC * h * (1 - h) + lift,
       yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 + wayDip(t, w.turnS) };
