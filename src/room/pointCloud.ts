@@ -43,7 +43,10 @@
 import lexStrings from '../../data/strings/lexicon.json';
 import * as pc from 'playcanvas';
 import clusterData from '../../data/room/cluster.json';
+import graphData from '../../data/room/close_graph.json';
 import network from '../../data/strings/close_network.json';
+import { buildCloseSky, overrideCloseGraph, SLOTS, SLOT_STAR, type CloseSky, type SkyLook, type SkyTarget } from './closeSky';
+export type { SkyTarget } from './closeSky';
 import closeCard from '../../data/strings/close_restart.json';
 import { drawDossier } from '../witness/dossier';
 import { ERA1 } from '../desktop/theme/era1';
@@ -51,7 +54,7 @@ import { ERA3 } from '../desktop/theme/era3';
 import { ERA4 } from '../desktop/theme/era4';
 import { px, setFont, FRAME } from '../desktop/theme/chrome';
 import { setFaceEra, faceEra, type FaceEra, FACES, fontsReady } from '../desktop/theme/fonts';
-import { buildCloseCrt, type CloseCrt } from './closeCrt';
+import { buildCloseCrt, setCrtTextScale, crtTextSizes, type CloseCrt } from './closeCrt';
 import { isPhone } from './teachingTv';
 
 const P = clusterData.pointCloud;
@@ -91,14 +94,16 @@ export function closeBackdropColor(): pc.Color {
  * cloud; a slot field is this piece's building. Same mesh, same draw call, one
  * axis.
  */
+/** a cube's 8 corners (S449: shared with the layout's rewrite, `useLayout`) */
+const CUBE_CORNERS = [
+  [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+  [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
+];
 function cubesMesh(device: pc.GraphicsDevice, centers: number[][], half: number, aspect = 1, keep?: number[]): pc.Mesh {
   const positions: number[] = keep ?? [];
   const indices: number[] = [];
   // 8 corners / 12 tris per cube, flat-shaded by unlit material (no normals needed)
-  const C = [
-    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
-    [-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]
-  ];
+  const C = CUBE_CORNERS;
   const F = [
     [0, 1, 2, 0, 2, 3], [4, 6, 5, 4, 7, 6], [0, 4, 5, 0, 5, 1],
     [3, 2, 6, 3, 6, 7], [0, 3, 7, 0, 7, 4], [1, 5, 6, 1, 6, 2]
@@ -115,16 +120,6 @@ function cubesMesh(device: pc.GraphicsDevice, centers: number[][], half: number,
   mesh.setIndices(indices);
   mesh.update(pc.PRIMITIVE_TRIANGLES);
   return mesh;
-}
-
-/** shortest distance from the origin to segment ab (both relative to center) */
-function segmentDistToOrigin(a: number[], b: number[]): number {
-  const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
-  const len2 = abx * abx + aby * aby + abz * abz;
-  let t = len2 > 0 ? -(a[0] * abx + a[1] * aby + a[2] * abz) / len2 : 0;
-  t = Math.max(0, Math.min(1, t));
-  const px = a[0] + abx * t, py = a[1] + aby * t, pz = a[2] + abz * t;
-  return Math.sqrt(px * px + py * py + pz * pz);
 }
 
 export interface PointCloud {
@@ -145,9 +140,23 @@ export interface PointCloud {
   readonly visible: boolean;
   /** 0→1 as the ceiling's stars open out into the sky */
   readonly open: number;
+  /** ⚑ S449 / S450 — on a screen, the pitch (deg, up) the camera is taken to as the stars come down: the whole sky in the view (the
+   *  look's full framing); taken for the look the sky was shown in */
+  readonly gazePitch: number;
   /** ⚑ S448b — a jump lands SETTLED: the sky already opened round the seat, with no 14 s descent from the ceiling (the
    *  coordinator's look at S448's landing: 5 s of an empty screen before anything came into view) */
   openNow(): void;
+  /**
+   * ⚑ S451 (UiB job 43 B2 point 9; his "Yes, build it" to sketch 16) — POINTING REVEALS; IT NEVER SELECTS. What a world-space ray
+   * points at in the sky, nearest first: the Lexicon (its star or its title), the title on top, a year name, a star (within
+   * `pickDeg` of the ray), a year's cluster (within its radius of the hub); or null. A question only: nothing changes
+   */
+  pick(p0: { x: number; y: number; z: number }, p1: { x: number; y: number; z: number }, pickDeg: number): SkyTarget | null;
+  /** …and shows it (null: the calm sky). While a card is up nothing is shown. Called each frame by the mouse and the headset's ray,
+   *  once a tap by a phone */
+  point(t: SkyTarget | null): void;
+  /** what is pointed now (the last asked; null: the calm sky) */
+  readonly pointed: SkyTarget | null;
   update(dt: number): void;
   /** ⚑ S163 / R3-111 — which panel a world-space ray lands on (0..3), or null.
    *  A press on a panel is the way to its sources (the frame's menu). */
@@ -162,6 +171,11 @@ export interface PointCloud {
   panelEraOf(i: number): number;
   /** ⚑ S378 — the index of the computer's panel (Daniel's machine, the fifth in the row), or -1 */
   readonly machinePanel: number;
+  /** ⚑ S451 — every corner of the Close's CRT in the world now (case, tube, neck, foot): the arrow's view keeps all of it in
+   *  frame (app.ts `goDownToCrt`). Empty while it is not built */
+  crtPoints(): { x: number; y: number; z: number }[];
+  /** ⚑ S451 — the CRT's case top in the world now (its middle and its normal), or null */
+  crtTop(): { c: { x: number; y: number; z: number }; n: { x: number; y: number; z: number } } | null;
   /** ⚑ S378 — where panel `i`'s centre hangs in the world now (the sky drifts), for the gaze conducted to it */
   panelCentre(i: number): { x: number; y: number; z: number } | null;
   /** ⚑ S163 / R3-112 — the drift pauses while the gaze rests on a panel
@@ -173,9 +187,16 @@ export interface PointCloud {
   setFocus(i: number | null, button?: boolean): void;
   /** …and holds still for `seconds` after any press */
   holdDrift(seconds: number): void;
+  /** ⚑ S449 — the frame's planes in front of the sky (a window open in the headset, and its close note hung over the window's top
+   *  edge): each one's quad in the world (centre, right, up, normal, half sizes; the room's own coordinates). The labels the eye sees
+   *  behind any of them (± 0.4°) fold while they are there — no word is left cut in half at a window's edge; an empty list gives them
+   *  back */
+  setNoteShield(qs: { c: V3; r: V3; u: V3; n: V3; hw: number; hh: number }[]): void;
   /** ⚑ S448 — a card of the Close's message is up: the cloud steps back behind it (its labels and links to a third, its
-   *  stars to two thirds) and comes forward again when the cards are done */
-  setCardDim(on: boolean): void;
+   *  stars to two thirds) and comes forward again when the cards are done.
+   *  ⚑ S450e — and every word of the sky (the year names, the Lexicon's title; the names are long gone by then) steps aside while a
+   *  card is up, between two cards too; `wordsBackMs` (off only) keeps them aside that much longer, for a card that fades out */
+  setCardDim(on: boolean, wordsBackMs?: number): void;
   /** ⚑ S167 — THE CLEAR CORRIDOR (his 2026-09-21: "occlusion errors on the Close").
    *  Everything of the constellation that stands between the eye and Daniel's
    *  machine is in the way of it: labels and stars on that line of sight
@@ -242,29 +263,15 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
    */
   const D2R = Math.PI / 180;
   /**
-   * ⚑ S446 (UiB job 43 Part A; his headset run of 28 Nov, point 41: "the stars information should be at the top, like the previous
-   * version, where there's a huge cloud on top of you … the production script, the lexicon, APA, NARTH … right here at the top of
-   * it, so we have more space to read"; "the network mesh should be on top of me") — THE NETWORK IS A CLOUD OVERHEAD AGAIN. The
-   * earlier version he remembers is the S101 sky as it stood through the S2xx sessions (a3620894; last touched in S283, 1421a850,
-   * before the panel row of S378): its centre over the seat, the project's own documents in a cap DIRECTLY OVERHEAD "where the
-   * ceiling was", the warm stars a cloud round and above. S422 brought every label down to 16–53° in columns standing on the
-   * panels, so the network and the panels shared one band. Now:
-   *   · the years' sources (eras 1–4) in a RING over the front, 28–48° up, one column per year left to right (`eraColumnDeg`: the
-   *     star is the line's bullet, the label to its right), its widest label lowest (the rows narrow toward the zenith);
-   *   · the project's own documents (era 0: the production script, the Lexicon, the ethics …) in the CROWN above them, 56–72.5° up,
-   *     two columns over the front (`crownColumnDeg`: each label's middle on it), the shortest highest — the production script at the very top;
-   *   · the warm stars a large cloud whose core hangs over the seat (`cloud`), the satellites still all round (C-10: turning round,
-   *     only stars); the links are the labels' own, so the mesh is overhead too;
-   *   · the panels' band (their tops 10° up) and Daniel's machine below it keep nothing but themselves.
-   * Every label's CAPITALS are `capDeg` (1.1°: the headset's 1.0° floor with a tenth to spare) at its own distance, and on a screen
-   * at least the look's floor in CSS px (`floorPx`: 14 on the computer, 12 on a phone, × `floorMargin`) at the centre of the view
-   * (`labelScale`, up to `maxScale`; the layout is spaced for the largest). The face is a named monospace (`font`) and its capitals
-   * are measured on the device (`capFrac`), so an iPhone's Courier fallback can no longer shrink them. The S422 numbers are kept in
-   * cluster.json `labels._retiredS422`.
+   * ⚑ S450 (UiB job 43 Part B2; his 1 Dec: "B is closer, that draws year by year. The lexicon star, needs to be itself a separate star
+   * that appears in the middle, that has a separte focus") — THE SKY IS src/room/closeSky.ts NOW: the four years left to right, drawn
+   * year by year, his names one at a time, the chain, the Lexicon's own focus — every place and time baked in data/room/close_graph.json
+   * `sky`. This file keeps what stands round it: the panels and Daniel's CRT, the warm people (S92: never named, never linked), the
+   * opening from the ceiling's stickers, the press and the frame's plates. The S449 ball (its labels, nodes and links, `placeGraph`)
+   * is in git at cd74e861; S446's sizes stand (`capDeg`, the screens' floors, the device's own face).
    */
-  const LAY = (P as unknown as { labels: { dist: number; capDeg: number; floorPx: { computer: number; phone: number }; floorMargin: number;
-    maxScale: number; font: string; row: number; gap: number; eraColumnDeg: number[]; eraElevDeg: number[]; crownColumnDeg: number[];
-    crownElevDeg: number[] } }).labels;
+  const LAY = (P as unknown as { labels: { capDeg: number; floorPx: { computer: number; phone: number }; floorMargin: number;
+    maxScale: number; font: string; row: number; gap: number } }).labels;
   /** a point at bearing `th` (deg, + to the right of ahead), elevation `ph` (deg, + up), `d` metres from the eye */
   const toward = (th: number, ph: number, d: number): number[] =>
     [d * Math.cos(ph * D2R) * Math.sin(th * D2R), d * Math.sin(ph * D2R), -d * Math.cos(ph * D2R) * Math.cos(th * D2R)];
@@ -302,186 +309,93 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     }
   }
 
-  // ── APPARATUS nodes and their labels: exactly one per close_network.json entry ──
-  type Entry = { text: string; era: number };
-  const entries = (network.labels as Entry[]).slice(0, 32);
-  const labels = entries.map((e) => e.text);
-  /** entry indices per era, in file order — the columns, and the link chains */
-  const byEra: number[][] = [[], [], [], [], []];
-  entries.forEach((e, i) => { byEra[Math.max(0, Math.min(4, e.era | 0))].push(i); });
-  // each label's width in the atlas (px), measured now so the layout knows how far each one reaches (the atlas below draws
-  // them with the same font). ⚑ S446 — the atlas is drawn larger (`font` 36 px in `row` 50 px rows: was 26 in 36), so a label
-  // grown for a phone is not a magnified 26 px glyph; one row per label (was a fixed 32-row square)
-  const ROW = LAY.row;
-  const ATLAS_W = 1024;
-  const ATLAS_H = Math.max(64, Math.ceil((entries.length * ROW) / 64) * 64);
-  const UNIT = ROW / 36;   // the S209 book's measures were drawn for a 36 px row
-  const measure = document.createElement('canvas').getContext('2d');
-  const labelPx: number[] = (() => {
-    if (!measure) return labels.map(() => ATLAS_W / 3);
-    measure.font = LAY.font;
-    return labels.map((t) => Math.min(ATLAS_W, measure.measureText(t).width + (t === lexStrings.star ? 48 * UNIT : 8 * UNIT)));
-  })();
-  /** ⚑ S446 — a capital's height as a share of the label's quad, in the face this device draws (Menlo, DejaVu or Droid Sans Mono) */
-  const capFrac = (() => {
-    if (!measure) return 0.525;
-    measure.font = LAY.font; measure.textBaseline = 'alphabetic';
-    const a = measure.measureText('H').actualBoundingBoxAscent;
-    return a > 1 ? a / ROW : 0.525;
-  })();
-  /** a label's quad height over its distance, for capitals `capDeg × scale` degrees tall */
-  const heightPerDist = (scale: number): number => 2 * Math.tan((LAY.capDeg * scale / 2) * D2R) / capFrac;
-  const apparatusNodes: number[][] = new Array(entries.length);
-  const apparatusHalf = P.apparatusNodeSize / 2;
-  /** where each label's centre hangs (root space), and its half sizes — set by `relayLabels` for the look's scale */
-  const labelCenters = new Float32Array(labels.length * 3);
-  const labelHalfW = new Float32Array(labels.length);
-  const labelHalfH = new Float32Array(labels.length);
-  /** the level unit vector to a bullet's right, as the eye at the centre sees it */
-  const rightOf = (n: number[]): number[] => { const h = Math.hypot(n[0], n[2]) || 1; return [-n[2] / h, 0, n[0] / h]; };
-  /** ⚑ S446 — each label to the right of its star (the star is its line's bullet), sized for `scale`: the centre, then its
-   *  distance, then the size again from that distance (a long label's middle is a little further than its star) */
-  function relayLabels(scale: number): void {
-    const hd = heightPerDist(scale);
-    for (let i = 0; i < labels.length; i++) {
-      const n = apparatusNodes[i];
-      let r = rightOf(n), d = Math.hypot(n[0], n[1], n[2]);
-      // the label faces the eye, level, so its right is the level right AT ITS MIDDLE: a few rounds until its left end is at its star
-      for (let k = 0; k < 5; k++) {
-        const h = d * hd, w = (labelPx[i] / ROW) * h;
-        const reach = apparatusHalf * 1.9 + LAY.gap + w / 2;
-        labelCenters[i * 3] = n[0] + r[0] * reach; labelCenters[i * 3 + 1] = n[1]; labelCenters[i * 3 + 2] = n[2] + r[2] * reach;
-        labelHalfW[i] = w / 2; labelHalfH[i] = h / 2;
-        const c = [labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]];
-        d = Math.hypot(c[0], c[1], c[2]); r = rightOf(c);
-      }
-    }
-  }
-  /** how far a label's middle stands from its star at the largest scale (m) */
-  const reachMax = (i: number, d: number): number => apparatusHalf * 1.9 + LAY.gap + (labelPx[i] / ROW) * d * heightPerDist(LAY.maxScale) / 2;
-  // eras 1–4: one column each, its widest label lowest
-  const widestFirst = (g: number[]): number[] => g.slice().sort((a, b) => labelPx[b] - labelPx[a]);
-  for (let era = 1; era <= 4; era++) {
-    const col = LAY.eraColumnDeg[era - 1] ?? 0;
-    widestFirst(byEra[era]).forEach((idx, j) => {
-      const ph = LAY.eraElevDeg[Math.min(j, LAY.eraElevDeg.length - 1)] + Math.max(0, j - (LAY.eraElevDeg.length - 1)) * 5;
-      apparatusNodes[idx] = [...toward(col, ph, LAY.dist), 1];
-    });
-  }
-  // era 0 — the crown: two columns over the front, the widest pair lowest. Each label's MIDDLE is set on its column and row (at the
-  // largest scale), and its star put where that label, facing the eye, level, begins: so near the zenith a long label's star stands
-  // out and down from its middle, and no label is drawn up into the zenith by its own length (a star set on the row and the label
-  // laid from it climbed: the production script's middle stood 80° up on an upright phone, over the ethics constraints)
-  widestFirst(byEra[0]).forEach((idx, j) => {
-    const cols = LAY.crownColumnDeg, row = Math.floor(j / cols.length), c = (j + row) % cols.length;
-    const ph = LAY.crownElevDeg[Math.min(row, LAY.crownElevDeg.length - 1)] + Math.max(0, row - (LAY.crownElevDeg.length - 1)) * 5;
-    const mid = toward(cols[c], ph, LAY.dist), r = rightOf(mid), k = reachMax(idx, LAY.dist);
-    apparatusNodes[idx] = [mid[0] - r[0] * k, mid[1], mid[2] - r[2] * k, 1];
-  });
-  // the reading's rectangles: every label as it stands at the largest scale (its four corners, as the eye sees them), so no star
-  // and no link stands on a word in any look
-  relayLabels(LAY.maxScale);
-  for (let i = 0; i < labels.length; i++) {
-    const c = [labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]], r = rightOf(c);
-    const dl = Math.hypot(c[0], c[1], c[2]) || 1, nx = -c[0] / dl, ny = -c[1] / dl, nz = -c[2] / dl;
-    // up = n × right (level right, so up leans back toward the seat as the label rises)
-    const ux = ny * r[2] - nz * r[1], uy = nz * r[0] - nx * r[2], uz = nx * r[1] - ny * r[0];
-    const pts = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, 0], [1, 0]].map(([a, b]) => [
-      c[0] + r[0] * labelHalfW[i] * a + ux * labelHalfH[i] * b, c[1] + r[1] * labelHalfW[i] * a + uy * labelHalfH[i] * b,
-      c[2] + r[2] * labelHalfW[i] * a + uz * labelHalfH[i] * b]);
-    // the star (the bullet) with it
-    pts.push(apparatusNodes[i]);
-    const th = pts.map((q) => bearingOf(q[0], q[2])), ph = pts.map((q) => elevOf(q[0], q[1], q[2]));
-    const t0 = th[0], rel = th.map((t) => { let d = t - t0; while (d > 180) d -= 360; while (d < -180) d += 360; return d; });
-    const lo = Math.min(...rel), hi = Math.max(...rel), plo = Math.min(...ph), phi = Math.max(...ph);
-    readRects.push({ th: t0 + (lo + hi) / 2, ph: (plo + phi) / 2, hw: (hi - lo) / 2 + 0.8, hh: (phi - plo) / 2 + 0.8 });
-  }
-  relayLabels(1);
-
-  // ── PERSON nodes: dense gaussian-ish core + scattered satellites. Soft, warm, unlabelled, unlinked — no names, no
-  // stories, no count a player can read off. Kept out of everything that is read (`inRead`), at any distance; every
-  // rejection is re-rolled, so the population is whole. ──
+  // ── ⚑ S450 — THE SKY: its look (`s1` a headset, `sC` a computer, `sL` an upright phone), and what the people keep off ──
+  type LayoutKey = SkyLook;
+  let layoutKey: LayoutKey = 's1';
+  const SKY_LOOKS = (graphData as unknown as { sky: { looks: Record<LayoutKey, { eye: number[] }> } }).sky.looks;
+  const SKY_CFG = (P as unknown as { sky: { looks: Record<LayoutKey, { hubs: number[][]; radius: number; project: number[]; lexicon: number[] }> } }).sky;
+  // ── PERSON nodes: soft, warm, unlabelled, unlinked — no names, no stories, no count a player can read off (S92). ⚑ S450 — they fill
+  // the dome round and over the head (his sketch B's faint warm field), each drawn once from the seeded sequence as up to 32 places, and
+  // set at the first that keeps off every panel, the machine (`inRead`), and the sky's own words, constellations, project dot and Lexicon
+  // star in the look's layout (`inSky`, from that look's eye); a dot with no clear place folds. ──
   const personNodes: number[][] = [];
-  const CLOUD = (P as unknown as { cloud: { center: number[]; rx: number; ry: number; minUp: number } }).cloud;
-  for (let i = 0; i < P.coreCount; i++) {
-    let x = 0, y = 0, z = 0;
-    // ⚑ S446 — the core is the CLOUD OVERHEAD (cluster.json `cloud`): a flattened swarm whose middle hangs over the seat, never
-    //   under `minUp` above the eye and never within `innerClear` of it (until S446 it hugged the eye, 0.85–1.6 m all round)
-    for (let tries = 0; tries < 64; tries++) {
-      const r = (rng() + rng() + rng()) / 3 * 1.35;
-      const th = rng() * Math.PI * 2;
-      const ph = Math.acos(2 * rng() - 1);
-      x = CLOUD.center[0] + r * Math.sin(ph) * Math.cos(th) * CLOUD.rx;
-      y = CLOUD.center[1] + r * Math.cos(ph) * CLOUD.ry;
-      z = CLOUD.center[2] + r * Math.sin(ph) * Math.sin(th) * CLOUD.rx;
-      if (y >= CLOUD.minUp && Math.hypot(x, y, z) >= P.innerClear && !inRead(x, y, z, 1)) break;
-    }
-    personNodes.push([x, y, z, P.personScaleMin + rng() * (P.personScaleMax - P.personScaleMin)]);
+  const personUnit: number[][] = [];
+  const PEOPLE = P.coreCount + P.satelliteCount;
+  for (let i = 0; i < PEOPLE; i++) {
+    const tries: number[] = [];
+    for (let k = 0; k < 32; k++) tries.push(rng(), rng(), rng());
+    personUnit.push(tries);
+    personNodes.push([0, 0, 0, P.personScaleMin + rng() * (P.personScaleMax - P.personScaleMin) * (i < P.coreCount ? 1 : 0.6)]);
   }
-  for (let i = 0; i < P.satelliteCount; i++) {
-    let x = 0, y = 0, z = 0;
-    for (let tries = 0; tries < 64; tries++) {
-      const r = P.coreRadius + (P.outerRadius - P.coreRadius) * Math.pow(rng(), 0.6);
-      const th = rng() * Math.PI * 2;
-      const ph = Math.acos(2 * rng() - 1);
-      x = r * Math.sin(ph) * Math.cos(th);
-      y = r * Math.cos(ph) * 0.6;
-      z = r * Math.sin(ph) * Math.sin(th);
-      if (!inRead(x, y, z, 1)) break;
+  const personScale = personNodes.map((n) => n[3]);
+  /** the sky's own places in this look, as angles from its eye: [bearing, elevation, half width, half height] */
+  let skyRects: number[][] = [];
+  let skyEye = [0, 0, 0];
+  const inSky = (x: number, y: number, z: number, pad: number): boolean => {
+    const dx = x - skyEye[0], dy = y - skyEye[1], dz = z - skyEye[2];
+    const th = Math.atan2(dx, -dz) / D2R, ph = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
+    for (const r of skyRects) {
+      let d = th - r[0]; while (d > 180) d -= 360; while (d < -180) d += 360;
+      if (Math.abs(d) * Math.cos(ph * D2R) <= r[2] + pad && Math.abs(ph - r[1]) <= r[3] + pad) return true;
     }
-    personNodes.push([x, y, z, P.personScaleMin + rng() * ((P.personScaleMax - P.personScaleMin) * 0.6)]);
+    return false;
+  };
+  /** the sky's words (root space) as the people keep off them */
+  let wordQs: { c: V3; r: V3; u: V3; hw: number; hh: number }[] = [];
+  const WORD_PAD = 1.2;
+  /** does the line from the look's eye to (x, y, z) cross a word's plane inside the word (± WORD_PAD°, ± the dash's own half height)? */
+  /** …from the seat's eye, and (on a screen) from where the camera leans in for the Lexicon's focus, so no dash slides onto a word there */
+  let wordEyes: number[][] = [];
+  const onWord = (x: number, y: number, z: number): boolean => {
+    for (const e of wordEyes) if (onWordFrom(e, x, y, z)) return true;
+    return false;
+  };
+  const onWordFrom = (eye: number[], x: number, y: number, z: number): boolean => {
+    const ex = eye[0], ey = eye[1], ez = eye[2], dx = x - ex, dy = y - ey, dz = z - ez;
+    for (const w of wordQs) {
+      const nx = w.r.y * w.u.z - w.r.z * w.u.y, ny = w.r.z * w.u.x - w.r.x * w.u.z, nz = w.r.x * w.u.y - w.r.y * w.u.x;
+      const den = dx * nx + dy * ny + dz * nz; if (Math.abs(den) < 1e-9) continue;
+      const t = ((w.c.x - ex) * nx + (w.c.y - ey) * ny + (w.c.z - ez) * nz) / den; if (t <= 0) continue;
+      const qx = ex + dx * t - w.c.x, qy = ey + dy * t - w.c.y, qz = ez + dz * t - w.c.z;
+      const dist = Math.hypot(w.c.x - ex, w.c.y - ey, w.c.z - ez), pad = Math.tan(WORD_PAD * D2R) * dist;
+      if (Math.abs(qx * w.r.x + qy * w.r.y + qz * w.r.z) <= w.hw + pad && Math.abs(qx * w.u.x + qy * w.u.y + qz * w.u.z) <= w.hh + pad) return true;
+    }
+    return false;
+  };
+  function placePeople(): void {
+    skyEye = SKY_LOOKS[layoutKey].eye;
+    const cfg = SKY_CFG.looks[layoutKey];
+    skyRects = [];
+    for (const h of cfg.hubs) skyRects.push([h[0], h[1], cfg.radius + 1.2, cfg.radius + 1.2]);
+    skyRects.push([cfg.project[0], cfg.project[1], 1.5, 1.5], [cfg.lexicon[0], cfg.lexicon[1], 3, 3]);
+    // ⚑ S450d — and every WORD by its own quad, not an angle round its middle: a long name laid in a screen's camera plane runs a
+    //   degree or two off its middle's elevation at its ends (the coordinator found a dash on the "a" of "van den Aardweg"); a dot
+    //   whose line from the eye meets a word's plane inside the word, or `WORD_PAD`° round it, takes another place
+    //   (the title grows with the Lexicon's focus on a screen while the camera leans in: its box is kept clear with that room, ×1.45)
+    wordQs = sky ? sky.words.map((w) => { const k = w.kind === 'title' ? 1.45 : 1; return { c: w.c, r: w.r, u: w.u, hw: w.hw * k, hh: w.hh * k }; }) : [];
+    // (⚑ S451 — from the seat's eye only: no camera leans in any more)
+    wordEyes = [skyEye];
+    for (let i = 0; i < PEOPLE; i++) {
+      const u = personUnit[i], n = personNodes[i];
+      let put = false;
+      for (let k = 0; k < 32 && !put; k++) {
+        const th = u[k * 3] * 360 - 180, sph = -0.22 + u[k * 3 + 1] * 1.2, ph = Math.asin(Math.max(-1, Math.min(0.985, sph))) / D2R;
+        const p = toward(th, ph, P.coreRadius + (P.outerRadius - P.coreRadius) * (0.6 + 0.4 * u[k * 3 + 2]) + 1.2);
+        if (inRead(p[0], p[1], p[2], 1) || inSky(p[0], p[1], p[2], 0.6) || onWord(p[0], p[1], p[2])) continue;
+        n[0] = p[0]; n[1] = p[1]; n[2] = p[2]; n[3] = personScale[i]; put = true;
+      }
+      if (!put) n[3] = 0;
+    }
   }
-  /** ⚑ S422 — a star that could not be kept out of the reading in 64 tries is folded to nothing (never drawn on a word) */
-  for (const n of personNodes) if (inRead(n[0], n[1], n[2], 0.5)) n[3] = 0;
-
-  // ── links: APPARATUS ONLY. Each column chained bottom to top (straight up the bullets: a link never crosses a word);
-  // between the years, one hand-over each; the frame's documents joined to the year they frame. A link that would cross
-  // anything read (a panel, the machine, a label) or pass through the seat's clear bubble is not drawn. ──
-  const surface = (baseHalf: number, n: number[]): number => baseHalf * (n[3] ?? 1) * 1.9;
+  let sky: CloseSky | null = null;
   const personHalf = P.nodeSize / 2;
-  const apparatusLinkPositions: number[] = [];
-  function tryLink(a: number[], b: number[]): void {
-    const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
-    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-    if (d < 1e-4) return;
-    if (segmentDistToOrigin(a, b) < P.innerClear * 0.85) return; // never through the player
-    const ta = surface(apparatusHalf, a) / d, tb = 1 - surface(apparatusHalf, b) / d;
-    if (tb <= ta) return;
-    for (let k = 1; k < 24; k++) {
-      const t = ta + (tb - ta) * (k / 24);
-      if (inRead(a[0] + dx * t, a[1] + dy * t, a[2] + dz * t, 0.2)) return;
-    }
-    apparatusLinkPositions.push(
-      a[0] + dx * ta, a[1] + dy * ta, a[2] + dz * ta,
-      a[0] + dx * tb, a[1] + dy * tb, a[2] + dz * tb
-    );
-  }
-  for (const group of byEra) {
-    for (let i = 0; i < group.length - 1; i++) tryLink(apparatusNodes[group[i]], apparatusNodes[group[i + 1]]);
-  }
-  for (let era = 1; era <= 3; era++) {
-    const from = byEra[era][0];
-    const to = byEra[era + 1][0];
-    if (from !== undefined && to !== undefined) tryLink(apparatusNodes[from], apparatusNodes[to]);
-  }
-  byEra[0].forEach((idx, j) => {
-    const era = 1 + (j % 4);
-    const group = byEra[era];
-    if (!group.length) return;
-    tryLink(apparatusNodes[idx], apparatusNodes[group[group.length - 1]]);
-  });
-  // ── build: one mesh per warm (person) tone + the apparatus mesh + the
-  // apparatus link mesh ──
+  placePeople();
+  // ── build: one mesh per warm (person) tone (⚑ S450: the sky's own four meshes are closeSky.ts's) ──
   const root = new pc.Entity('point-cloud');
   /** ⚑ S174 / R4-15 — each star mesh keeps its centres and its full vertex list,
    *  so a star on the sight-line to the machine can be folded to a point and
    *  given back when the line moves off it. One rewrite per CHANGE, not per frame. */
   const starTiers: { mesh: pc.Mesh; centers: number[][]; full: number[]; hidden: Uint8Array; half: number; aspect: number }[] = [];
-  /** …and the apparatus's link lines, two vertices a segment (the receipt had one
-   *  running diagonally through its text) */
-  let linkMeshRef: pc.Mesh | null = null;
-  let linkFull: number[] = [];
-  let linkHidden = new Uint8Array(0);
   const warmMats: pc.StandardMaterial[] = [];
   const tones = P.warm as string[];
   const byTone: number[][][] = tones.map(() => []);
@@ -498,153 +412,46 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     mat.emissive = new pc.Color(0, 0, 0); // ramped in by update()
     mat.blendType = pc.BLEND_NORMAL;
     mat.opacity = 0;
+    mat.depthWrite = false;
     mat.update();
     warmMats.push(mat);
     const full: number[] = [];
     const mesh = cubesMesh(app.graphicsDevice, byTone[t], personHalf, P.personSlotAspect, full);
     starTiers.push({ mesh, centers: byTone[t], full, hidden: new Uint8Array(byTone[t].length), half: personHalf, aspect: P.personSlotAspect });
     const e = new pc.Entity(`cloud-person-${t}`);
-    e.addComponent('render', { meshInstances: [new pc.MeshInstance(mesh, mat)] });
+    // (⚑ S450d — drawn first, behind every line, dot and word of the sky, and writing no depth: a dash never covers a letter)
+    const pmi = new pc.MeshInstance(mesh, mat);
+    pmi.calculateSortDistance = () => 40;
+    e.addComponent('render', { meshInstances: [pmi] });
     root.addChild(e);
   });
 
-  // the apparatus's own material — cool, sharp, full-opacity: the witness
-  // side of the aesthetic law, at network scale
-  const apparatusMat = new pc.StandardMaterial();
-  apparatusMat.useLighting = false;
-  apparatusMat.diffuse = new pc.Color(0, 0, 0);
-  apparatusMat.emissive = new pc.Color(0, 0, 0);
-  apparatusMat.blendType = pc.BLEND_NORMAL;
-  apparatusMat.opacity = 0;
-  apparatusMat.update();
-  const apparatusEnt = new pc.Entity('cloud-apparatus');
-  const apparatusFull: number[] = [];
-  const apparatusMesh = cubesMesh(app.graphicsDevice, apparatusNodes, apparatusHalf, 1, apparatusFull);
-  starTiers.push({ mesh: apparatusMesh, centers: apparatusNodes, full: apparatusFull, hidden: new Uint8Array(apparatusNodes.length), half: apparatusHalf, aspect: 1 });
-  apparatusEnt.addComponent('render', { meshInstances: [new pc.MeshInstance(apparatusMesh, apparatusMat)] });
-  root.addChild(apparatusEnt);
-
-  const linkMesh = new pc.Mesh(app.graphicsDevice);
-  linkFull = apparatusLinkPositions.slice();
-  linkHidden = new Uint8Array(apparatusLinkPositions.length / 6);
-  linkMeshRef = linkMesh;
-  linkMesh.setPositions(apparatusLinkPositions);
-  linkMesh.update(pc.PRIMITIVE_LINES);
-  const linkMat = new pc.StandardMaterial();
-  linkMat.useLighting = false;
-  linkMat.diffuse = new pc.Color(0, 0, 0);
-  linkMat.emissive = new pc.Color(0, 0, 0);
-  linkMat.blendType = pc.BLEND_NORMAL;
-  linkMat.opacity = 0;
-  linkMat.depthWrite = false;
-  linkMat.update();
-  const links = new pc.Entity('cloud-links');
-  links.addComponent('render', { meshInstances: [new pc.MeshInstance(linkMesh, linkMat)] });
-  root.addChild(links);
-
-  // ── the knowledge-network labels, one per apparatus node, 1:1 (no more
-  // "whichever rendered largest" — every apparatus node IS a label; that is
-  // what makes the apparatus readable end to end). Text drawn once into a
-  // canvas atlas in the label colour; the material's grayscale emissive +
-  // opacity carry the fade. Wording owned by Sérgio's pass
-  // (close_network.json). ──
-  /** ⚑ S377 — which labels the sight-line has folded this frame (published by __closeLabels for the checks) */
-  const labelFolded = new Uint8Array(labels.length);
-  /** ⚑ S422 — each label's up, as the last billboard pass drew it (root space; published by __closeLabels for the checks);
-   *  ⚑ S446 — and its right */
-  const labelUp = new Float32Array(labels.length * 3);
-  const labelRight = new Float32Array(labels.length * 3);
-  let labelMesh: pc.Mesh | null = null;
-  let labelVertexData: Float32Array | null = null;
-  let labelPositionOffset = 0;
-  let labelVertexStride = 0;
-  // (ATLAS_W, ATLAS_H and ROW are set above, where the layout measures each label — S422, S446)
-  const atlas = document.createElement('canvas');
-  atlas.width = ATLAS_W;
-  atlas.height = ATLAS_H;
-  const actx = atlas.getContext('2d');
-  const labelMat = new pc.StandardMaterial();
-  if (actx && labels.length > 0) {
-    actx.clearRect(0, 0, ATLAS_W, ATLAS_H);
-    actx.font = LAY.font;
-    actx.textBaseline = 'middle';
-    actx.fillStyle = P.labelColor;
-    labels.forEach((text, i) => {
-      // ⚑ S174 / R4-17 — the seven process labels (era 0: the project's own
-      //   documents) in the link's cool blue, not the lamp's warm: Sérgio read
-      //   them as "sources that aren't sources", and he was right that nothing
-      //   told them apart. An existing hue (cluster.json `link`), no new colour.
-      actx.fillStyle = entries[i].era === 0 ? P.link : P.labelColor;
-      // ⚑ S209 / P7-47 — the Lexicon's star wears its costume: a small gilt book before a gold title
-      if (text === lexStrings.star) {
-        const by = i * ROW + 6 * UNIT, bh = ROW - 12 * UNIT;
-        actx.fillStyle = P.labelColor; actx.fillRect(4 * UNIT, by, 34 * UNIT, bh);
-        actx.fillStyle = P.link; actx.fillRect(7 * UNIT, by + 3 * UNIT, 13 * UNIT, bh - 6 * UNIT); actx.fillRect(22 * UNIT, by + 3 * UNIT, 13 * UNIT, bh - 6 * UNIT);
-        actx.fillStyle = P.labelColor; actx.fillText(text, 44 * UNIT, i * ROW + ROW / 2, ATLAS_W - 48 * UNIT);
-        return;
+  /**
+   * ⚑ S449 / S450 — ANOTHER LAYOUT FOR THIS LOOK: the sky built for it (closeSky.ts `use`, its words sized for `scale`), the people set
+   * round it — written into the same people meshes (their vertex counts never change), once, when the look changes; never per frame.
+   */
+  function useLayout(key: LayoutKey, scale: number): void {
+    const changed = key !== layoutKey || !sky;
+    layoutKey = key;
+    if (!sky) sky = buildCloseSky(app, root);
+    sky.use(key, scale);
+    // ⚑ S451 — a phone's CRT carries its smaller words ×`machinePanel.phoneTextScale` (the same five parts in the same places)
+    const ck = key === 'sL' ? ((P as { machinePanel?: { phoneTextScale?: number } }).machinePanel?.phoneTextScale ?? 1) : 1;
+    if (ck !== crtTextK) { crtTextK = ck; setCrtTextScale(ck); crt?.redraw(); }
+    if (!changed && peoplePlacedFor === key) return;
+    peoplePlacedFor = key;
+    placePeople();
+    for (const t of starTiers) {
+      const pos: number[] = [];
+      for (const [x, y, z, sc] of t.centers) {
+        const h = t.half * (sc ?? 1), hy = h * t.aspect;
+        for (const [cx, cy, cz] of CUBE_CORNERS) pos.push(x + cx * h, y + cy * hy, z + cz * h);
       }
-      actx.fillText(text, 4 * UNIT, i * ROW + ROW / 2, ATLAS_W - 8 * UNIT);
-    });
-    const tex = new pc.Texture(app.graphicsDevice, {
-      width: ATLAS_W, height: ATLAS_H, format: pc.PIXELFORMAT_RGBA8, mipmaps: false,
-      minFilter: pc.FILTER_LINEAR, magFilter: pc.FILTER_LINEAR,
-      addressU: pc.ADDRESS_CLAMP_TO_EDGE, addressV: pc.ADDRESS_CLAMP_TO_EDGE
-    });
-    tex.setSource(atlas);
-    labelMat.useLighting = false;
-    labelMat.diffuse = new pc.Color(0, 0, 0);
-    labelMat.emissive = new pc.Color(0, 0, 0); // grayscale fade multiplier
-    labelMat.emissiveMap = tex;
-    labelMat.opacityMap = tex;
-    labelMat.blendType = pc.BLEND_NORMAL;
-    labelMat.opacity = 0;
-    labelMat.cull = pc.CULLFACE_NONE;
-    labelMat.depthWrite = false; // transparent texels must never occlude the web
-    labelMat.update();
-
-    const lp: number[] = [];
-    const luv: number[] = [];
-    const lidx: number[] = [];
-    labels.forEach((_t, li) => {
-      // the first frame's quads (updateBillboards rewrites them every frame, facing the eye): level, at the label's centre
-      const c = [labelCenters[li * 3], labelCenters[li * 3 + 1], labelCenters[li * 3 + 2]], r = rightOf(c);
-      const hw = labelHalfW[li], hh = labelHalfH[li];
-      const base = li * 4;
-      for (const [cx, cy] of [[-hw, hh], [hw, hh], [hw, -hh], [-hw, -hh]]) lp.push(c[0] + r[0] * cx, c[1] + cy, c[2] + r[2] * cx);
-      // straight v (canvas top = v0) — the upload isn't y-flipped here
-      const v0 = (li * ROW) / ATLAS_H;
-      const v1 = ((li + 1) * ROW) / ATLAS_H;
-      const u1 = labelPx[li] / ATLAS_W;
-      // the (up × toCenter) frame already runs screen-left→right for the
-      // viewer at the center, so u maps straight (mirrored-text fix)
-      luv.push(0, v0, u1, v0, u1, v1, 0, v1);
-      lidx.push(base, base + 1, base + 2, base, base + 2, base + 3);
-    });
-    const lmesh = new pc.Mesh(app.graphicsDevice);
-    // Only the positions change. Pre-size a dynamic vertex buffer once, then
-    // mutate its interleaved position fields in place in updateBillboards().
-    lmesh.clear(true, false, labels.length * 4, labels.length * 6);
-    lmesh.setPositions(lp);
-    lmesh.setUvs(0, luv);
-    lmesh.setIndices(lidx);
-    lmesh.update(pc.PRIMITIVE_TRIANGLES);
-    // ⚑ S446 — the bounds hold every label at the largest scale (the cloud's radius and the widest label's reach)
-    const labelExtent = LAY.dist * 1.6 + 1;
-    lmesh.aabb = new pc.BoundingBox(
-      new pc.Vec3(),
-      new pc.Vec3(labelExtent, labelExtent, labelExtent)
-    );
-    const positionElement = lmesh.vertexBuffer.format.elements
-      .find((element) => element.name === pc.SEMANTIC_POSITION);
-    if (!positionElement) throw new Error('point-cloud label mesh has no position stream');
-    labelMesh = lmesh;
-    labelVertexData = new Float32Array(lmesh.vertexBuffer.lock());
-    labelPositionOffset = positionElement.offset / Float32Array.BYTES_PER_ELEMENT;
-    labelVertexStride = positionElement.stride / Float32Array.BYTES_PER_ELEMENT;
-    const lent = new pc.Entity('cloud-labels');
-    lent.addComponent('render', { meshInstances: [new pc.MeshInstance(lmesh, labelMat)] });
-    root.addChild(lent);
+      t.full = pos; t.hidden.fill(0);
+      t.mesh.setPositions(pos); t.mesh.update(pc.PRIMITIVE_TRIANGLES);
+    }
   }
+  let peoplePlacedFor: LayoutKey | '' = '';
 
   /**
    * ── ⚑ S101 — THE FOUR PANELS. Sérgio, 2026-09-02: *"the 4 panels with the
@@ -713,11 +520,13 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
    * machine's face. It keeps a FRAME here (index `machineIdx`, the front of its case) so the press, the aim, the gaze
    * conducted to it and the probes ask it exactly as they ask the rooms' panels; it has no cell and no quad.
    */
-  type MachineGeo = { bearingDeg: number; scale: number; yawDeg?: number; dist?: number; downDeg?: number };
+  type MachineGeo = { bearingDeg: number; scale: number; yawDeg?: number; dist?: number; downDeg?: number; tiltDeg?: number };
   const MP = (P as unknown as { machinePanel?: MachineGeo }).machinePanel;
   const machineIdx = MP && panels.length > 0 ? panels.length : -1;
   const nCells = panels.length + (machineIdx >= 0 ? 1 : 0);
   let crt: CloseCrt | null = null;
+  /** ⚑ S451 — the CRT's smaller words' scale now (1, or a phone's `machinePanel.phoneTextScale`) */
+  let crtTextK = 1;
   /** a panel's button in its frame's own metres (centre, half-sizes): the rooms' Sources buttons, the machine's Open */
   const btnLocal = (i: number, f: { hw: number; hh: number }): { x: number; y: number; hw: number; hh: number } => {
     if (i === machineIdx && crt) {
@@ -1069,7 +878,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
           pR.set(pR.x * cs - pN.x * sn, pR.y * cs - pN.y * sn, pR.z * cs - pN.z * sn).normalize();
           pN.set(nx, ny, nz).normalize();
         }
-        crt = buildCloseCrt(app);
+        crt = buildCloseCrt(app, undefined, { tiltDeg: MP.tiltDeg ?? 0 });
         const S = MP.scale;
         const basis = new pc.Mat4();
         const d = basis.data;
@@ -1081,8 +890,12 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         crt.entity.setLocalScale(S, S, S);
         crt.setFade(0);
         root.addChild(crt.entity);
+        // ⚑ S451 — the press, the hover and the sight-line follow the glass as it leans (closeCrt.ts `glassFrame`)
+        const gn = crt.glassFrame.n, gu = crt.glassFrame.u;
+        const fN = new pc.Vec3(pR.x * gn[0] + pU.x * gn[1] + pN.x * gn[2], pR.y * gn[0] + pU.y * gn[1] + pN.y * gn[2], pR.z * gn[0] + pU.z * gn[1] + pN.z * gn[2]).normalize();
+        const fU = new pc.Vec3(pR.x * gu[0] + pU.x * gu[1] + pN.x * gu[2], pR.y * gu[0] + pU.y * gu[1] + pN.y * gu[2], pR.z * gu[0] + pU.z * gu[1] + pN.z * gu[2]).normalize();
         const fz = crt.front.z * S;
-        panelFrames[i] = { c: new pc.Vec3(cx + pN.x * fz, cy + pN.y * fz, cz + pN.z * fz), n: pN.clone(), r: pR.clone(), u: pU.clone(),
+        panelFrames[i] = { c: new pc.Vec3(cx + fN.x * fz, cy + fN.y * fz, cz + fN.z * fz), n: fN, r: pR.clone(), u: fU,
           hw: crt.front.hw * S, hh: crt.front.hh * S };
       }
       const pmesh = new pc.Mesh(app.graphicsDevice);
@@ -1103,23 +916,91 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   root.enabled = false;
   root.setLocalPosition(ox, oy, oz);
   app.root.addChild(root);
-  // ⚑ W1-G2 review aid (read-only, like __closePanels): where each LABEL hangs in the world right now, so a probe can
-  //   aim a real press at one that sits over a panel
+  // ⚑ W1-G2 / S450 review aid (read-only): the sky's words where they hang in the world now (the names, the year names, the Lexicon's title),
+  //   each with its alpha (a name shows only in its turn) — the probes' handle, and what a real press may aim at
   (window as unknown as { __closeLabels: () => unknown }).__closeLabels = () => {
-    const M = root.getWorldTransform();
-    return labels.map((_, i) => {
-      const w = M.transformPoint(new pc.Vec3(labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]));
-      const sc = root.getLocalScale().x;
-      // S377: its world half-size, and whether the sight-line folded it this frame (tools/s377-close-check.mjs)
-      const u = M.transformVector(new pc.Vec3(labelUp[i * 3], labelUp[i * 3 + 1], labelUp[i * 3 + 2])).normalize();
-      const rt = M.transformVector(new pc.Vec3(labelRight[i * 3], labelRight[i * 3 + 1], labelRight[i * 3 + 2])).normalize();
-      return { i, era: entries[i].era, text: entries[i].text, x: w.x, y: w.y, z: w.z, w: labelHalfW[i] * 2,
-        hw: labelHalfW[i] * sc, hh: labelHalfH[i] * sc, folded: labelFolded[i] === 1, receded: recedeK, up: { x: u.x, y: u.y, z: u.z },
-        right: { x: rt.x, y: rt.y, z: rt.z }, scale: labelScale, capFrac };
+    if (!sky) return [];
+    const M = root.getWorldTransform(), sc = root.getLocalScale().x, w = new pc.Vec3(), v = new pc.Vec3();
+    const lexM = sky.lexicon.getWorldTransform();
+    return sky.words.map((q) => {
+      const isTitle = q.kind === 'title';
+      let c: pc.Vec3, r: pc.Vec3, u: pc.Vec3, s = sc;
+      if (isTitle) {
+        const L = sky!.lexiconLocal.title;
+        c = lexM.transformPoint(new pc.Vec3(L.x, L.y, 0)); r = lexM.transformVector(new pc.Vec3(1, 0, 0)); u = lexM.transformVector(new pc.Vec3(0, 1, 0));
+        s = r.length(); r.normalize(); u.normalize();
+      } else {
+        c = M.transformPoint(w.set(q.c.x, q.c.y, q.c.z)).clone(); r = M.transformVector(v.set(q.r.x, q.r.y, q.r.z)).clone().normalize(); u = M.transformVector(v.set(q.u.x, q.u.y, q.u.z)).clone().normalize();
+      }
+      const hw = isTitle ? sky!.lexiconLocal.title.hw * s : q.hw * sc, hh = isTitle ? sky!.lexiconLocal.title.hh * s : q.hh * sc;
+      const alpha = sky!.alphas[q.slot];
+      return { i: q.slot, kind: q.kind, era: q.era, text: q.text, x: c.x, y: c.y, z: c.z, w: hw * 2, hw, hh, rows: q.rows,
+        // (a word not showing — a name out of its turn — is reported folded, as a word behind a plate is: there is nothing to read)
+        folded: wordFolded[q.slot] === 1 || alpha <= 0.01, alpha: +alpha.toFixed(3), shown: alpha > 0.01, receded: recedeK,
+        up: { x: u.x, y: u.y, z: u.z }, right: { x: r.x, y: r.y, z: r.z }, scale: labelScale, capFrac: sky!.capFrac, capDeg: q.capDeg };
     });
   };
+  // ⚑ S449 / S450 review aid (read-only): the sky as built and as it stands now — its look, what is pointed, every drawn dot (world),
+  //   the people (they carry no line)
+  (window as unknown as { __closeBall: () => unknown }).__closeBall = () => {
+    const M = root.getWorldTransform(), w = new pc.Vec3();
+    const at = (q: number[]): { x: number; y: number; z: number } => { M.transformPoint(w.set(q[0], q[1], q[2]), w); return { x: w.x, y: w.y, z: w.z }; };
+    const shown = personNodes.filter((q) => (q[3] ?? 1) > 0);
+    return {
+      layout: layoutKey, gazePitch: sky?.gazePitch ?? 0, pointed: sky?.pointed ?? null,
+      // (the drawn dots, as S449's probe asked them of the ball: where each hangs and its kind)
+      nodes: ((sky?.debug() as { dots?: { kind: string; at?: number[] }[] } | undefined)?.dots ?? []).filter((d) => d.at).map((d) => {
+        const a = d.at as number[], th = a[0] * D2R, ph = a[1] * D2R;
+        return { ...at([a[2] * Math.cos(ph) * Math.sin(th), a[2] * Math.sin(ph), -a[2] * Math.cos(ph) * Math.cos(th)]), kind: d.kind };
+      }),
+      people: shown.map((q) => at(q)),
+      counts: { people: shown.length, peopleFolded: personNodes.length - shown.length, peopleLinks: 0 }
+    };
+  };
+  (window as unknown as { __closeSky: () => unknown }).__closeSky = () => {
+    if (!sky) return null;
+    const M = root.getWorldTransform();
+    return { ...(sky.debug() as object), pointed: sky.pointed, pointK: +sky.pointK.toFixed(3), focus: sky.focus, alphas: Array.from(sky.alphas), root: Array.from(M.data),
+      lexiconEntity: { world: Array.from(sky.lexicon.getWorldTransform().data), local: sky.lexiconLocal } };
+  };
+  // ⚑ S451 review aid (read-only): the Close CRT's glass now — its four corners (world) and its words' face and sizes, so a probe can
+  //   say how tall its capitals stand on the screen
+  (window as unknown as { __closeCrtGlass: () => unknown }).__closeCrtGlass = () => {
+    const g = root.findByName('close-crt-glass');
+    if (!(g instanceof pc.Entity)) return null;
+    const m = g.getWorldTransform().data;
+    const at = (u: number, v: number): number[] => [m[12] + u * m[0] + v * m[8], m[13] + u * m[1] + v * m[9], m[14] + u * m[2] + v * m[10]];
+    return { corners: [at(-0.5, -0.5), at(0.5, -0.5), at(0.5, 0.5), at(-0.5, 0.5)], ...crtTextSizes(),
+      buttonPx: crt?.buttonPx ?? null, fit: crt?.fit ?? null, tiltDeg: MP?.tiltDeg ?? 0,
+      top: crt ? (() => { const W = crt.entity.getWorldTransform(), c = new pc.Vec3(...crt.caseTop.c), n = new pc.Vec3(...crt.caseTop.n);
+        W.transformPoint(c, c); W.transformVector(n, n).normalize(); return { c: [c.x, c.y, c.z], n: [n.x, n.y, n.z] }; })() : null,
+      points: crt ? (() => { const W = crt.entity.getWorldTransform(), v = new pc.Vec3(); return crt.points.map((q) => { W.transformPoint(v.set(q[0], q[1], q[2]), v); return [v.x, v.y, v.z]; }); })() : [] };
+  };
+  // ⚑ S451 review aid (read-only): what pointing can land on, in the world now — each star and hub, the title on top, the Lexicon's
+  //   star — so a probe aims a REAL pointer (a mouse, a controller's ray, a finger) at it; and what is pointed
+  (window as unknown as { __closeTargets: () => unknown }).__closeTargets = () => {
+    if (!sky) return null;
+    const M = root.getWorldTransform(), w = new pc.Vec3();
+    const W = (p: V3): V3 => { M.transformPoint(w.set(p.x, p.y, p.z), w); return { x: w.x, y: w.y, z: w.z }; };
+    const lm = sky.lexicon.getWorldTransform().data;
+    const title = sky.words.find((q) => q.kind === 'project');
+    return {
+      points: sky.points.map((q) => ({ kind: q.kind, year: q.year, node: q.node, slot: q.slot, chain: q.chain, at: W(q.p) })),
+      title: title ? W(title.c) : null,
+      lexicon: { x: lm[12], y: lm[13], z: lm[14] },
+      pointed: sky.pointed, pointK: +sky.pointK.toFixed(3), focus: +sky.focus.toFixed(3)
+    };
+  };
+  // ⚑ S450 — ?debug=1 only: another baked sky for a probe's preview (his call on the left-out names), never the
+  //   default — the sky is built anew from it, and the people set round it
+  if (new URLSearchParams(location.search).get('debug') === '1') (window as unknown as { __closeSkyOverride: (g: unknown) => void }).__closeSkyOverride = (g: unknown) => {
+    overrideCloseGraph(g);
+    if (sky) { sky.entity.destroy(); sky = null; }
+    peoplePlacedFor = '';
+    useLayout(layoutKey, labelScale);
+  };
   // ⚑ S448 review aid (read-only): how far the cloud has stepped back for a card, and the labels' opacity now
-  Object.defineProperty(window, '__closeCloudDim', { configurable: true, get: () => ({ cardK: +cardK.toFixed(3), labels: +labelMat.opacity.toFixed(3), stars: +apparatusMat.opacity.toFixed(3) }) });
+  Object.defineProperty(window, '__closeCloudDim', { configurable: true, get: () => ({ cardK: +cardK.toFixed(3), focus: +(sky?.focus ?? 0).toFixed(3), level: +skyLevel.toFixed(3), people: +(warmMats[0]?.opacity ?? 0).toFixed(3) }) });
   // ⚑ S175 review aid (read-only, like __closePanelSizes): where each panel hangs
   //   in the world right now, and what it shows — so a probe can aim a REAL press
   (window as unknown as { __closePanels: () => unknown }).__closePanels = () => {
@@ -1202,14 +1083,22 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     if (!force && w === scaleW && h === scaleH && xr === scaleXr) return;
     scaleW = w; scaleH = h; scaleXr = xr;
     const k = lookScale();
-    if (!force && Math.abs(k - labelScale) < 1e-3) return;
+    // ⚑ S449 / S450 — the layout fitted to this look: `s1` a headset, `sL` a screen that needs its words larger (an upright phone),
+    //   `sC` any other screen (a computer); built once when it changes
+    const key: LayoutKey = xr ? 's1' : k > 1.001 ? 'sL' : 'sC';
+    if (!force && key === layoutKey && Math.abs(k - labelScale) < 1e-3 && sky) return;
     labelScale = k;
-    relayLabels(k);
+    useLayout(key, k);
   }
 
   const warmColors = tones.map(hex);
-  const apparatusColor = hex(P.link); // the piece's own witness-blue, reused
-  const linkColor = apparatusColor;
+  /** the sky's light now (its fade in with the stars, the corridor's dim) */
+  let skyLevel = 0;
+  /** ⚑ S451 — what is pointed (null: the calm sky); the ray's scratch */
+  let pointedT: SkyTarget | null = null;
+  const pkD = new pc.Vec3(), pkP = new pc.Vec3(), pkW = new pc.Vec3(), pkR = new pc.Vec3(), pkU = new pc.Vec3(), pkN = new pc.Vec3();
+  /** each word folded behind a frame's plate (a window, its note) this frame */
+  const wordFolded = new Uint8Array(SLOTS);
   let fadeLevel = 0;
   let visible = false;
   let yaw = 0;
@@ -1237,11 +1126,14 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
    * forward again, over CARD_DIM_SECONDS, when the last card is turned. One voice at a time: the card speaks.
    */
   let cardK = 0, cardWant = 0;
-  const CARD_DIM_LABELS = 0.3, CARD_DIM_STARS = 0.65, CARD_DIM_SECONDS = 0.8;
+  /** ⚑ S450e — the words wait aside until then (performance.now(), ms): a screen's card fades out over 0.6 s after the last press */
+  let cardWordsUntil = 0;
+  const CARD_DIM_STARS = 0.65, CARD_DIM_SECONDS = 0.8;
+  const PEOPLE_SKY = (P as unknown as { peopleInSky: { opacity: number; boost: number } }).peopleInSky;
+  /** ⚑ S450 — the Lexicon's focus: how far the network (and the people with it) has stepped back, and to what */
+  let peopleFocus = 0;
   const RECEDE_SECONDS = 1.2;
-  const lw = new pc.Vec3();
   const sw = new pc.Vec3();
-  const ar = new pc.Vec3(), au = new pc.Vec3();
 
   /** ⚑ S174 / R4-15 — from the eye, does world point (x, y, z) land on the
    *  machine's silhouette (± margin) in the plane of its glass? Only what stands
@@ -1304,43 +1196,6 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     const ex = hw * s + pad, ey = hh * s + pad;
     return px + ex >= c.x - c.hx && px - ex <= c.x + c.hx && py + ey >= c.yLo && py - ey <= c.yHi;
   }
-  /**
-   * ⚑ S377 — …and a LINK is a segment, not five sample points (a near link could pass between two samples): clipped to
-   * the slab between the eye and just past the glass, both ends projected into the glass plane from the eye (a line
-   * stays a line), and that 2D segment clipped against the padded silhouette (Liang–Barsky). Exact, and allocation-free.
-   */
-  function segOnSight(ax0: number, ay0: number, az0: number, bx0: number, by0: number, bz0: number, pad: number, behind = 0.05): boolean {
-    const c = corridor;
-    if (!c) return false;
-    mapC(ax0, ay0, az0);
-    const ax = mx, ay = my, az = mz;
-    mapC(bx0, by0, bz0);
-    const bx = mx, by = my, bz = mz;
-    const e = ce, zNear = e.z - 0.02, zFar = c.z - behind, dz = bz - az;
-    let t0 = 0, t1 = 1;
-    if (Math.abs(dz) < 1e-9) { if (az > zNear || az < zFar) return false; }
-    else {
-      let ta = (zFar - az) / dz, tb = (zNear - az) / dz;
-      if (ta > tb) { const q = ta; ta = tb; tb = q; }
-      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
-      if (t0 > t1) return false;
-    }
-    const z0 = az + dz * t0, z1 = az + dz * t1;
-    const s0 = (c.z - e.z) / (z0 - e.z), s1 = (c.z - e.z) / (z1 - e.z);
-    const x0 = e.x + (ax + (bx - ax) * t0 - e.x) * s0, y0 = e.y + (ay + (by - ay) * t0 - e.y) * s0;
-    const x1 = e.x + (ax + (bx - ax) * t1 - e.x) * s1, y1 = e.y + (ay + (by - ay) * t1 - e.y) * s1;
-    const dx = x1 - x0, dy = y1 - y0;
-    let u0 = 0, u1 = 1;
-    const clip = (p: number, q: number): boolean => {
-      if (Math.abs(p) < 1e-12) return q >= 0;
-      const r = q / p;
-      if (p < 0) { if (r > u1) return false; if (r > u0) u0 = r; } else { if (r < u0) return false; if (r < u1) u1 = r; }
-      return true;
-    };
-    return clip(-dx, x0 - (c.x - c.hx - pad)) && clip(dx, c.x + c.hx + pad - x0)
-      && clip(-dy, y0 - (c.yLo - pad)) && clip(dy, c.yHi + pad - y0);
-  }
-
   /** fold every vertex of a hidden group onto that group's centre (a point
    *  draws nothing), give the rest back — straight into the vertex buffer, as
    *  the labels have always been written */
@@ -1383,21 +1238,6 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         if (h !== tier.hidden[i]) { tier.hidden[i] = h; changed = true; }
       }
       if (changed) rewrite(tier.mesh, tier.full, tier.hidden, 8, (g) => tier.centers[g]);
-    }
-    if (linkMeshRef) {
-      let changed = false;
-      for (let i = 0; i < linkHidden.length; i++) {
-        let h = 0;
-        if (corridor) {
-          // S377: the whole segment, projected (it was both ends and three points between)
-          const a = i * 6;
-          M.transformPoint(sw.set(linkFull[a], linkFull[a + 1], linkFull[a + 2]), sw);
-          M.transformPoint(lw.set(linkFull[a + 3], linkFull[a + 4], linkFull[a + 5]), lw);
-          h = segOnSight(sw.x, sw.y, sw.z, lw.x, lw.y, lw.z, 0.03) ? 1 : 0;
-        }
-        if (h !== linkHidden[i]) { linkHidden[i] = h; changed = true; }
-      }
-      if (changed) rewrite(linkMeshRef, linkFull, linkHidden, 2, (g) => [linkFull[g * 6], linkFull[g * 6 + 1], linkFull[g * 6 + 2]]);
     }
     if (panelMesh) {
       for (let i = 0; i < panelFrames.length; i++) {
@@ -1461,99 +1301,54 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
   }
 
   /**
-   * Rewrites the existing merged label mesh so every quad faces the live
-   * camera. The mesh, typed-array view and all scalar scratch are retained;
-   * this adds one small dynamic-buffer upload, not entities, draws or garbage.
+   * ⚑ S449 / S450 — THE FRAME'S PLATES (a window open in the headset, its close note): a word of the sky the eye sees behind one
+   * (± 0.4°) folds while it is there, so no word is left cut in half at a window's edge. By its four corners, each carried onto the
+   * plate's plane from the eye; asked only for the words showing, and only while a plate is up. Allocation-free.
    */
-  const eyeInv = new pc.Mat4(), eyeL = new pc.Vec3();
-  function updateBillboards(): void {
-    const vertexData = labelVertexData;
-    const vertexBuffer = labelMesh?.vertexBuffer;
-    const camera = viewCamera?.() ?? app.systems.camera?.cameras[0]?.entity;
-    if (!vertexData || !vertexBuffer || !camera) return;
-
-    /**
-     * ⚑ SCREEN-ALIGNED, not world-up-aligned (S101). The old frame built `up`
-     * out of world-up and the direction to the camera, which is correct for a
-     * label you look at roughly level and falls apart for one you look STRAIGHT
-     * UP AT: `up` goes flat, and the quad turns into a diagonal smear. Era 0's
-     * anchors — the project's own frame — hang directly overhead, so that case
-     * is now the ending's most-looked-at text rather than a corner case.
-     * Taking `right`/`up` from the camera's own basis makes every label face the
-     * viewer squarely from any angle, and it also drops the local-space position
-     * maths the root's new scale would otherwise have invalidated.
-     */
-    let camRight = camera.right;
-    let camUp = camera.up;
-    // ⚑ S282 (headset B, 1 Nov: "the text moves to my face. It doesn't need to… they don't need to be moving in my
-    //   angle. It's a bit trippy") — in a headset the labels stand upright and turn only about the vertical: a head's
-    //   tilt and roll no longer swing every word in the sky with it. The browser keeps the S101 screen-aligned frame.
-    if (app.xr?.active) {
-      const h = new pc.Vec3(camRight.x, 0, camRight.z);
-      if (h.lengthSq() > 1e-6) { camRight = h.normalize(); camUp = pc.Vec3.UP; }
+  let noteQs: { c: V3; r: V3; u: V3; n: V3; hw: number; hh: number }[] = [];
+  const nEye = new pc.Vec3(), nCorner = new pc.Vec3(), nw = new pc.Vec3();
+  const wc = new pc.Vec3(), wr = new pc.Vec3(), wu = new pc.Vec3();
+  function behindPlate(q: { c: V3; r: V3; u: V3; n: V3; hw: number; hh: number }, M: pc.Mat4, cx: number, cy: number, cz: number,
+    rx: number, ry: number, rz: number, ux: number, uy: number, uz: number, hw: number, hh: number): boolean {
+    const ex0 = nEye.x - q.c.x, ey0 = nEye.y - q.c.y, ez0 = nEye.z - q.c.z;
+    const ex = ex0 * q.r.x + ey0 * q.r.y + ez0 * q.r.z, ey = ex0 * q.u.x + ey0 * q.u.y + ez0 * q.u.z, ezr = ex0 * q.n.x + ey0 * q.n.y + ez0 * q.n.z;
+    const flip = ezr < 0 ? -1 : 1, ez = ezr * flip;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let c = 0; c < 4; c++) {
+      const a = c === 0 || c === 3 ? -hw : hw, b = c < 2 ? hh : -hh;
+      M.transformPoint(nw.set(cx + rx * a + ux * b, cy + ry * a + uy * b, cz + rz * a + uz * b), nCorner);
+      const px0 = nCorner.x - q.c.x, py0 = nCorner.y - q.c.y, pz0 = nCorner.z - q.c.z;
+      const px = px0 * q.r.x + py0 * q.r.y + pz0 * q.r.z, py = px0 * q.u.x + py0 * q.u.y + pz0 * q.u.z, pz = (px0 * q.n.x + py0 * q.n.y + pz0 * q.n.z) * flip;
+      if (pz >= ez - 0.02 || pz > 0) return false;   // only what stands behind the plate, as the eye sees it
+      const k = ez / (ez - pz);
+      const X = ex + (px - ex) * k, Y = ey + (py - ey) * k;
+      if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y0) y0 = Y; if (Y > y1) y1 = Y;
     }
-    const radians = yaw * Math.PI / 180;
-    const cosine = Math.cos(radians);
-    const sine = Math.sin(radians);
-    // the root carries this yaw, so the camera's basis is rotated into its space
-    const rightX = cosine * camRight.x - sine * camRight.z;
-    const rightY = camRight.y;
-    const rightZ = sine * camRight.x + cosine * camRight.z;
-    const upX = cosine * camUp.x - sine * camUp.z;
-    const upY = camUp.y;
-    const upZ = sine * camUp.x + cosine * camUp.z;
-    const rootM = corridor ? root.getWorldTransform() : null;
-    const rs = root.getLocalScale().x;
-    // ⚑ S422 (C-2) — in a headset each label faces the EYE'S PLACE (pitch included, never roll), not the head's turn: the
-    //   labels hang above the panels and the project's own documents higher still, and an upright label 50° up was seen
-    //   from below at half its height (measured: 6–7 px letters in the mock's view, 0.58°, where it was 1.34° face on). It
-    //   does not move with the head's tilt or roll (S282's "it's a bit trippy" stands): only the seat's eye places it.
-    // ⚑ S446 — and on a screen too. The labels hang overhead now (28–73° up). Turned to the CAMERA's right and up about a fixed
-    //   middle (S101) a label stood off its star whenever it was not in the middle of the view (up to 0.2 m in the 60° stills);
-    //   pinned to its star along the camera's right, the crown's rows crossed one another seen from the front at 60° (measured on
-    //   an upright phone). Facing the seat's eye, level, each label starts at its star from anywhere (`relayLabels`), nothing
-    //   crosses, and the one looked at is square on; off the middle of the view they follow the dome.
-    const faceEye = true;
-    if (faceEye) { eyeInv.copy(root.getWorldTransform()).invert(); eyeInv.transformPoint(camera.getPosition(), eyeL); }
-    for (let li = 0; li < labels.length; li++) {
-      const centerAt = li * 3;
-      let halfWidth = labelHalfW[li];
-      const halfHeight = labelHalfH[li];   // S446: each label its own height (sized for its distance and the look)
-      const centerX = labelCenters[centerAt];
-      const centerY = labelCenters[centerAt + 1];
-      const centerZ = labelCenters[centerAt + 2];
-      let rX = rightX, rY = rightY, rZ = rightZ, uX = upX, uY = upY, uZ = upZ;
-      if (faceEye) {
-        // n: from the label to the eye; right = up × n (level); up = n × right
-        let nx = eyeL.x - centerX, ny = eyeL.y - centerY, nz = eyeL.z - centerZ;
-        const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
-        const rl = Math.hypot(nz, nx);
-        if (rl > 1e-3) {
-          rX = nz / rl; rY = 0; rZ = -nx / rl;
-          uX = ny * rZ; uY = nz * rX - nx * rZ; uZ = -ny * rX;
+    const pad = Math.tan(0.4 * D2R) * ez;
+    return x0 <= q.hw + pad && x1 >= -q.hw - pad && y0 <= q.hh + pad && y1 >= -q.hh - pad;
+  }
+  function foldWords(): void {
+    if (!sky) return;
+    const cam = viewCamera?.() ?? app.systems.camera?.cameras[0]?.entity;
+    let any = false;
+    // ⚑ S450e (the coordinator's ruling on after-g, 1 Dec) — while a card of the Close is up, EVERY word of the sky steps aside (a
+    //   lone "1997" under the card, or half the year names, read as a fault): the dots and the lines stay, dimmed as they are
+    const aside = cardWant === 1 || (cardWordsUntil > 0 && performance.now() < cardWordsUntil);
+    for (const w of sky.words) {
+      let f = aside ? 1 : 0;
+      // (asked of the word's own alpha, before the folds: a folded word reads 0 after them, and would unfold the next frame)
+      if (!f && noteQs.length && cam && sky.rawAlphas[w.slot] > 0.001) {
+        nEye.copy(cam.getPosition());
+        let M = root.getWorldTransform(), cx = w.c.x, cy = w.c.y, cz = w.c.z, rx = w.r.x, ry = w.r.y, rz = w.r.z, ux = w.u.x, uy = w.u.y, uz = w.u.z, hw = w.hw, hh = w.hh;
+        if (w.kind === 'title') {
+          const L = sky.lexiconLocal.title;
+          M = sky.lexicon.getWorldTransform(); cx = L.x; cy = L.y; cz = 0; rx = 1; ry = 0; rz = 0; ux = 0; uy = 1; uz = 0; hw = L.hw; hh = L.hh;
         }
+        for (const q of noteQs) if (behindPlate(q, M, cx, cy, cz, rx, ry, rz, ux, uy, uz, hw, hh)) { f = 1; break; }
       }
-      labelFolded[li] = 0;
-      if (rootM && corridor) {
-        // S167: a label on the sight-line to the machine collapses to nothing
-        //   (S174: the sight-line, not a box — see SightCorridor)
-        // S377: by the rectangle it covers there, its own size projected with it (quadOnSight)
-        rootM.transformPoint(lw.set(centerX, centerY, centerZ), lw);
-        if (quadOnSight(lw.x, lw.y, lw.z, labelHalfW[li] * rs, halfHeight * rs, 0.03)) { halfWidth = 0; labelFolded[li] = 1; }
-      }
-
-      labelUp[centerAt] = uX; labelUp[centerAt + 1] = uY; labelUp[centerAt + 2] = uZ;
-      labelRight[centerAt] = rX; labelRight[centerAt + 1] = rY; labelRight[centerAt + 2] = rZ;
-      for (let corner = 0; corner < 4; corner++) {
-        const horizontal = corner === 0 || corner === 3 ? -halfWidth : halfWidth;
-        const vertical = corner < 2 ? halfHeight : -halfHeight;
-        const vertexAt = (li * 4 + corner) * labelVertexStride + labelPositionOffset;
-        vertexData[vertexAt] = centerX + rX * horizontal + uX * vertical;
-        vertexData[vertexAt + 1] = centerY + rY * horizontal + uY * vertical;
-        vertexData[vertexAt + 2] = centerZ + rZ * horizontal + uZ * vertical;
-      }
+      if (f !== wordFolded[w.slot]) { wordFolded[w.slot] = f; sky.setFolded(w.slot, f === 1); any = true; }
     }
-    vertexBuffer.unlock();
+    void any; void wc; void wr; void wu;
   }
 
   /**
@@ -1593,32 +1388,24 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
 
   function applyFade(): void {
     const ck = cardK * cardK * (3 - 2 * cardK);   // S448: the card's dimming, eased
-    const level = fadeLevel * (corridor ? corridor.dim : 1) * (1 - (1 - CARD_DIM_STARS) * ck);   // S167: dimmed while the card is read
+    const level = fadeLevel * (corridor ? corridor.dim : 1) * (1 - (1 - CARD_DIM_STARS) * ck)   // S167: dimmed while the card is read
+      * (1 - peopleFocus);   // S450d: and they go while the Lexicon has its focus (it comes before the eye in a headset: nothing behind its words)
     // PERSON tier: soft — opacity never reaches 1, even at full fade. This is
     // the whole visual argument: the apparatus gets to be sharp, the rooms
     // where people are do not, on purpose.
     warmMats.forEach((m, t) => {
       const c = warmColors[t];
-      const boost = level * 1.2; // the lamp temperature has to WIN against the sky
+      // ⚑ S450d (the coordinator's call within "calm", 1 Dec: on the phone they read as confetti, brighter than the sky's own dots) —
+      //   quieter, like the faint warm dots of his sketch B: their own light and opacity in the sky (`peopleInSky`), the same colour,
+      //   the same slots, never linked (S92). Was ×1.2 and `personOpacityCap` 0.55
+      const boost = level * PEOPLE_SKY.boost;
       m.emissive.set(c.r * boost, c.g * boost, c.b * boost);
-      m.opacity = level * P.personOpacityCap;
+      m.opacity = level * PEOPLE_SKY.opacity;
       m.update();
     });
-    // APPARATUS tier: sharp — full opacity, a brighter boost. Lit, not glowing.
-    const aBoost = level * P.apparatusOpacityBoost;
-    apparatusMat.emissive.set(apparatusColor.r * aBoost, apparatusColor.g * aBoost, apparatusColor.b * aBoost);
-    apparatusMat.opacity = level;
-    apparatusMat.update();
-    // the apparatus's own link web — crisp, traceable
-    // S377: and both it and the labels recede while the Restart card is up (the stars stay)
-    const rk = recedeK * recedeK * (3 - 2 * recedeK), keep = (1 - rk) * (1 - (1 - CARD_DIM_LABELS / CARD_DIM_STARS) * ck);
-    linkMat.emissive.set(linkColor.r * level * keep, linkColor.g * level * keep, linkColor.b * level * keep);
-    linkMat.opacity = level * P.linkOpacity * keep;
-    linkMat.update();
-    const ll = level * 1.25 * keep; // a touch over 1 so the text holds against the sky
-    labelMat.emissive.set(ll, ll, ll);
-    labelMat.opacity = level * keep;
-    labelMat.update();
+    // ⚑ S450 — the sky (closeSky.ts): its light, the card's step back and the Restart card's recede are its uniforms, set each frame in
+    //   `update` (they cost nothing: no buffer, no texture); the level here
+    skyLevel = fadeLevel * (corridor ? corridor.dim : 1);
     // the four panels (and never dim for the corridor: they are the reading, not the weather)
     // ⚑ S422 — on their own ramp now: the stars come down first, the panels come after the cards (`showPanels`)
     const pk = panelsK * panelsK * (3 - 2 * panelsK), pf = fadeLevel * pk;
@@ -1693,20 +1480,62 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
 
   return {
     setFocus(i: number | null, button = false): void { setFocusImpl(visible ? i : null, button); },
-    setCardDim(on: boolean): void { cardWant = on ? 1 : 0; },
+    setCardDim(on: boolean, wordsBackMs = 0): void { cardWant = on ? 1 : 0; cardWordsUntil = on || wordsBackMs <= 0 ? 0 : performance.now() + wordsBackMs; },
+    setNoteShield(qs): void { noteQs = qs; },
     show(yawDeg = 0): void {
       visible = true;
       root.enabled = true;
       openK = 0;
       yaw = yawDeg;
       panelsK = 0; panelsWant = 0;
+      pointedT = null; sky?.point(null);   // S451: the calm sky
       root.setLocalEulerAngles(0, yaw, 0);
       applyScale(true);   // S446
       applyOpen();
-      updateBillboards();
     },
+    pick(p0, p1, pickDeg): SkyTarget | null {
+      if (!visible || !sky || fadeLevel < 0.5 || recedeK > 0.5 || cardWant === 1) return null;
+      const NO = -9;
+      // the Lexicon and the year names, as a press finds them (`labelAt`): nearest along the ray
+      const lb = this.labelAt(p0, p1);
+      if (lb && lb.text === lexStrings.star) return { kind: 'lex', year: NO, node: '', slot: -1, chain: false };
+      if (lb) return { kind: 'year', year: lb.era - 1, node: `y:${['1997', '2003', '2016', '2026'][lb.era - 1]}`, slot: -1, chain: false };
+      const M = root.getWorldTransform();
+      pkD.set(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z);
+      if (pkD.lengthSq() < 1e-12) return null;
+      pkD.normalize();
+      // the title on top: its box (it takes no press; pointed, its four lines light)
+      for (const w of sky.words) {
+        if (w.kind !== 'project' || sky.alphas[w.slot] < 0.5) continue;
+        M.transformPoint(pkP.set(w.c.x, w.c.y, w.c.z), pkW);
+        const r = M.transformVector(pkP.set(w.r.x, w.r.y, w.r.z), pkR).normalize(), u = M.transformVector(pkP.set(w.u.x, w.u.y, w.u.z), pkU).normalize();
+        const sc = root.getLocalScale().x, n = pkN.cross(r, u);
+        const den = pkD.dot(n); if (Math.abs(den) < 1e-9) continue;
+        const t = (pkW.x - p0.x) * n.x + (pkW.y - p0.y) * n.y + (pkW.z - p0.z) * n.z; const tt = t / den; if (tt <= 0) continue;
+        const ox = p0.x + pkD.x * tt - pkW.x, oy = p0.y + pkD.y * tt - pkW.y, oz = p0.z + pkD.z * tt - pkW.z;
+        if (Math.abs(ox * r.x + oy * r.y + oz * r.z) <= w.hw * sc * 1.05 && Math.abs(ox * u.x + oy * u.y + oz * u.z) <= w.hh * sc * 1.15) return { kind: 'title', year: NO, node: '', slot: -1, chain: false };
+      }
+      // a star (the nearest to the ray, within `pickDeg`), else a year's cluster (within its radius of the hub)
+      let best: SkyTarget | null = null, bestDeg = pickDeg, hub: SkyTarget | null = null, hubDeg = sky.clusterDeg + 0.6;
+      for (const q of sky.points) {
+        M.transformPoint(pkP.set(q.p.x, q.p.y, q.p.z), pkW);
+        const vx = pkW.x - p0.x, vy = pkW.y - p0.y, vz = pkW.z - p0.z, vl = Math.hypot(vx, vy, vz) || 1;
+        const deg = Math.acos(Math.max(-1, Math.min(1, (vx * pkD.x + vy * pkD.y + vz * pkD.z) / vl))) / D2R;
+        // (a hub is a year's own point: aimed at, it is the year, if it is nearer than any star)
+        if (q.kind === 'star' && deg < bestDeg) { bestDeg = deg; best = { kind: 'star', year: q.year, node: q.node, slot: q.slot, chain: q.chain }; }
+        if (q.kind === 'hub' && deg < pickDeg * 1.3 && deg < bestDeg) { bestDeg = deg; best = { kind: 'year', year: q.year, node: q.node, slot: -1, chain: false }; }
+        if (q.kind === 'hub' && deg < hubDeg) { hubDeg = deg; hub = { kind: 'year', year: q.year, node: q.node, slot: -1, chain: false }; }
+      }
+      return best ?? hub;
+    },
+    point(t: SkyTarget | null): void {
+      const next = !visible || !sky || cardWant === 1 ? null : t;
+      pointedT = next;
+      sky?.point(next);
+    },
+    get pointed(): SkyTarget | null { return pointedT; },
     showPanels(on: boolean): void { panelsWant = on ? 1 : 0; },
-    openNow(): void { if (!visible) return; openK = 1; applyOpen(); updateBillboards(); },
+    openNow(): void { if (!visible) return; openK = 1; applyOpen(); },
     get panelsShown(): boolean { return visible && panelsK > 0.5; },
     setPlayerLines(linesByEra: Record<number, string[]>): void { panelRedraw?.(linesByEra); },
     hide(): void {
@@ -1717,7 +1546,8 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       panelsK = 0; panelsWant = 0;
       corridor = null;
       recedeK = 0;
-      cardK = 0; cardWant = 0;
+      cardK = 0; cardWant = 0; cardWordsUntil = 0;
+      pointedT = null; sky?.point(null); peopleFocus = 0;   // S450 / S451
       applySight();   // S174: every folded star and panel back, for the next Close
       // S175: and every panel back to its room's face
       panelFace.forEach((f, i) => { if (f >= 0) { panelFace[i] = -1; panelShowEra[i] = panelEra[i]; panelLabel[i] = null; showPanel?.(i); } });
@@ -1728,6 +1558,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     /** how far the sky has opened, 0→1 — the room holds until this is well under
      *  way, so the stars are still ON a ceiling when they start to move */
     get open(): number { return openK; },
+    get gazePitch(): number { return sky?.gazePitch ?? 0; },
     get visible(): boolean { return visible; },
     update(dt: number): void {
       if (!visible) return;
@@ -1753,7 +1584,16 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       root.setLocalEulerAngles(0, yaw, 0);
       applyScale();   // S446: a resized canvas, or a headset session begun or ended
       shieldCrt();
-      updateBillboards();
+      // ⚑ S451 — the sky's frame: a handful of uniforms (and the Lexicon's own scale while its focus comes and goes); a card up
+      //   shows nothing pointed, and the drift holds while something is (a name never slides away while it is read)
+      if (cardWant === 1 && pointedT) { pointedT = null; sky?.point(null); }
+      if (pointedT) holdT = Math.max(holdT, 0.6);
+      if (sky) {
+        sky.frame(dt, skyLevel, cardK, recedeK);
+        foldWords();
+        // (the people step back with the network for the Lexicon's focus: their materials are written only while it moves)
+        if (Math.abs(sky.focus - peopleFocus) > 1e-4) { peopleFocus = sky.focus; applyFade(); }
+      }
       if (corridor) applySight();
       easePanels(dt);
     },
@@ -1807,6 +1647,17 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
     },
     panelEraOf(i: number): number { return panelEra[i] ?? i + 1; },
     get machinePanel(): number { return machineIdx; },
+    crtTop(): { c: { x: number; y: number; z: number }; n: { x: number; y: number; z: number } } | null {
+      if (!crt) return null;
+      const M = crt.entity.getWorldTransform(), c = new pc.Vec3(...crt.caseTop.c), n = new pc.Vec3(...crt.caseTop.n);
+      M.transformPoint(c, c); M.transformVector(n, n).normalize();
+      return { c: { x: c.x, y: c.y, z: c.z }, n: { x: n.x, y: n.y, z: n.z } };
+    },
+    crtPoints(): { x: number; y: number; z: number }[] {
+      if (!crt) return [];
+      const M = crt.entity.getWorldTransform(), v = new pc.Vec3();
+      return crt.points.map((q) => { M.transformPoint(v.set(q[0], q[1], q[2]), v); return { x: v.x, y: v.y, z: v.z }; });
+    },
     panelCentre(i: number): { x: number; y: number; z: number } | null {
       const f = panelFrames[i];
       if (!f) return null;
@@ -1814,34 +1665,46 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       return { x: w.x, y: w.y, z: w.z };
     },
     labelAt(p0, p1, tMax = Infinity): { era: number; text: string } | null {
-      const camera = viewCamera?.() ?? app.systems.camera?.cameras[0]?.entity;
-      if (!visible || !camera || fadeLevel < 0.5 || recedeK > 0.5 || labels.length === 0) return null;   // S377: not once receded
-      const M = root.getWorldTransform();
-      const sc = root.getLocalScale().x;
+      // ⚑ S450 — the sky's words that take a press: the Lexicon (its star and its title: the Lexicon opens, S448) and the four year
+      //   names (that year's site opens, S365); his names show only in their turn, while nothing takes a press
+      if (!visible || !sky || fadeLevel < 0.5 || recedeK > 0.5) return null;
       const dx = p1.x - p0.x, dy = p1.y - p0.y, dz = p1.z - p0.z;
-      const dd = dx * dx + dy * dy + dz * dz;
-      if (dd < 1e-9) return null;
-      let best = -1, bestT = Infinity;
-      for (let i = 0; i < labels.length; i++) {
-        M.transformPoint(sw.set(labelCenters[i * 3], labelCenters[i * 3 + 1], labelCenters[i * 3 + 2]), sw);
-        if (labelFolded[i]) continue;   // folded away (S377: as the billboard pass last folded it)
-        // ⚑ S446 — where the ray meets the label's own plane (it faces the seat's eye, level, not the camera), and across and up
-        //   that plane: measured about the nearest point on the ray instead, a label's depth off the ray went unmeasured in its
-        //   own axes, and the ray named a label 70° away from it
-        M.transformVector(ar.set(labelRight[i * 3], labelRight[i * 3 + 1], labelRight[i * 3 + 2]), ar).normalize();
-        M.transformVector(au.set(labelUp[i * 3], labelUp[i * 3 + 1], labelUp[i * 3 + 2]), au).normalize();
-        lh.cross(ar, au);
-        const den = dx * lh.x + dy * lh.y + dz * lh.z;
-        if (Math.abs(den) < 1e-9) continue;
-        const t = ((sw.x - p0.x) * lh.x + (sw.y - p0.y) * lh.y + (sw.z - p0.z) * lh.z) / den;
-        if (t <= 0 || t >= bestT || t > tMax) continue;   // W1-G2: nothing past the glass answers for it
-        const ox = p0.x + dx * t - sw.x, oy = p0.y + dy * t - sw.y, oz = p0.z + dz * t - sw.z;
-        const h = Math.abs(ox * ar.x + oy * ar.y + oz * ar.z);
-        const v = Math.abs(ox * au.x + oy * au.y + oz * au.z);
-        // the quad's own size, plus a little: a label is small, and a press is a press
-        if (h <= labelHalfW[i] * sc + 0.03 && v <= labelHalfH[i] * sc + 0.03) { best = i; bestT = t; }
+      if (dx * dx + dy * dy + dz * dz < 1e-9) return null;
+      let best: { era: number; text: string } | null = null, bestT = Infinity;
+      // the Lexicon, in its own frame
+      if (sky.alphas[SLOT_STAR] > 0.5) {
+        invRoot.copy(sky.lexicon.getWorldTransform()).invert();
+        invRoot.transformPoint(lp0.set(p0.x, p0.y, p0.z), lp0);
+        invRoot.transformPoint(lp1.set(p1.x, p1.y, p1.z), lp1);
+        ld.sub2(lp1, lp0);
+        if (Math.abs(ld.z) > 1e-9) {
+          const t = -lp0.z / ld.z;
+          if (t > 0 && t <= tMax) {
+            const x = lp0.x + ld.x * t, y = lp0.y + ld.y * t, L = sky.lexiconLocal, g = L.starHalf * 0.12;
+            const onTitle = Math.abs(x - L.title.x) <= L.title.hw + g && Math.abs(y - L.title.y) <= L.title.hh + g;
+            const onStar = Math.abs(x) <= L.starHalf * 0.7 && Math.abs(y) <= L.starHalf * 0.7;
+            if (onTitle || onStar) { best = { era: 0, text: lexStrings.star }; bestT = t; }
+          }
+        }
       }
-      return best >= 0 ? { era: entries[best].era, text: entries[best].text } : null;
+      // the year names (root space; the ray carried into it)
+      invRoot.copy(root.getWorldTransform()).invert();
+      invRoot.transformPoint(lp0.set(p0.x, p0.y, p0.z), lp0);
+      invRoot.transformPoint(lp1.set(p1.x, p1.y, p1.z), lp1);
+      ld.sub2(lp1, lp0);
+      for (const w of sky.words) {
+        if (w.kind !== 'year' || sky.alphas[w.slot] < 0.5 || wordFolded[w.slot]) continue;
+        const nx = w.r.y * w.u.z - w.r.z * w.u.y, ny = w.r.z * w.u.x - w.r.x * w.u.z, nz = w.r.x * w.u.y - w.r.y * w.u.x;
+        const den = ld.x * nx + ld.y * ny + ld.z * nz;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((w.c.x - lp0.x) * nx + (w.c.y - lp0.y) * ny + (w.c.z - lp0.z) * nz) / den;
+        if (t <= 0 || t >= bestT || t > tMax) continue;
+        const ox = lp0.x + ld.x * t - w.c.x, oy = lp0.y + ld.y * t - w.c.y, oz = lp0.z + ld.z * t - w.c.z;
+        if (Math.abs(ox * w.r.x + oy * w.r.y + oz * w.r.z) <= w.hw + 0.03 && Math.abs(ox * w.u.x + oy * w.u.y + oz * w.u.z) <= w.hh + 0.03) {
+          best = { era: w.era, text: w.text }; bestT = t;
+        }
+      }
+      return best;
     },
     pressPanel(i: number): void { pressPanelImpl?.(i); },
     openDossierFor(era: number, label: string | null): void {
@@ -1883,7 +1746,6 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
       corridor = c;
       mapEye();
       if (dimChanged) applyFade();
-      updateBillboards();
       applySight();   // S174: clearing it gives every star and panel back
     }
   };

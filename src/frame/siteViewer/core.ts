@@ -172,6 +172,8 @@ export class ViewerCore {
       const H = MODEL.hub;
       return [
         { k: 'h2', t: H.title }, { k: 'lede', t: H.lede }, { k: 'h3', t: H.choose }, { k: 'doors', items: H.doors },
+        // ⚑ S454 (UiB job 43 Part C 2; his "This need to go to the close website") — the hub's one dossier card, after the doors
+        ...(H.card ? [{ k: 'h3' as const, t: H.card.title }, H.card.src] : []),
         { k: 'h3', t: H.alsoTitle },
         { k: 'pagelink', label: H.oldSources, note: H.oldSourcesNote, href: 'sources/index.html' },
         // ⚑ S371 — the sound and film that belong to the whole piece: the opening film, then the music of no one year

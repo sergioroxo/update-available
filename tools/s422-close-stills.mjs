@@ -207,6 +207,11 @@ async function run(mode) {
       await wait(300);
     }
     // ── the end: the eye taken to Daniel's machine, then pressed ──
+    // ⚑ S451 — a screen's Close rests on the sky: its arrow (a real press) takes the eye down to Daniel's machine
+    if (!XR && await until(() => window.__closeArrow?.shown, 90000)) {
+      const ar = await page.evaluate(() => window.__closeArrow.rect);
+      await page.mouse.click(Math.round(ar.x + ar.w / 2), Math.round(ar.y + ar.h / 2));
+    }
     await until(() => window.__closeMachine?.ended, 90000);
     await wait(1500);
     await shot('end', 'the eye taken to Daniel’s machine');

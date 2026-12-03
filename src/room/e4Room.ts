@@ -127,7 +127,8 @@ export function buildE4Room(app: pc.Application, building: RoomHandles) {
     if (generation !== ledgerGeneration) { leftT = 0; revealT = -1; seen = ''; generation = ledgerGeneration; }
     // ⚑ S412 (UiB job 33 Part A, A5; draft 3 §3: "The room … does not change in Acts I and II") — THE CONDUCTED TURN AFTER THE
     //   TAPE IS RETIRED. It followed Meridian's refusal (S360) and showed the room emptied; now the room does not change in
-    //   Act I, and nothing turns the visitor (the headset law: no conducted turns). `setConduct` is kept for the seam's shape;
+    //   Act I, and nothing turns the visitor (S412 also cited "the headset law: no conducted turns"; his 2 Dec: "I didn't say that
+    //   as rule" — the retirement stands on draft 3 §3 alone). `setConduct` is kept for the seam's shape;
     //   nothing marks 'room' any more. Kept as it was, unreached:
     //     if (e4Has('meridian') && !e4Has('room') && !e4Has('terminated')) { leftT += dt; … conduct?.() … markE4('room') }
     void leftT; void revealT; void conduct; void revealed; void markE4; void dt;

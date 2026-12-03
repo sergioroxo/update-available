@@ -50,6 +50,43 @@
     "text": "An app-like page of cards. Maya turns eighteen; an AI has read her week."
    }
   ],
+  "card": {
+   "title": "Exploring, or changing?",
+   "src": {
+    "k": "src",
+    "status": "contested",
+    "tag": "disputed",
+    "conf": "both positions are documented; the debate is unresolved",
+    "t": "Some clinicians say therapy that explores a young person's gender without an agenda is care, and that calling it conversion harms it. Others say that when only trans identities are searched for causes, and change is the hoped-for result, it is conversion under a new name.",
+    "links": [
+     {
+      "label": "D'Angelo et al. (2021), Archives of Sexual Behavior 50(1) 7–16 — One Size Does Not Fit All: In Support of Psychotherapy for Gender Dysphoria",
+      "url": "https://europepmc.org/article/PMC/PMC7878242"
+     },
+     {
+      "label": "HHS, Treatment for Pediatric Gender Dysphoria: Review of Evidence and Best Practices (final, 19 Nov 2025), ch. 14.5.2, pp. 260–265",
+      "url": "https://opa.hhs.gov/sites/default/files/2026-06/gender-dysphoria-report.pdf"
+     },
+     {
+      "label": "Therapy First, FAQ",
+      "url": "https://www.therapyfirst.org/faq"
+     },
+     {
+      "label": "Ashley (2023), Perspectives on Psychological Science 18(2) 472–481 — Interrogating Gender-Exploratory Therapy",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10018052"
+     },
+     {
+      "label": "The Trevor Project, New HHS report … encourages conversion therapy (1 May 2025)",
+      "url": "https://www.thetrevorproject.org/blog/new-hhs-report-on-health-care-for-transgender-youth-includes-dangerous-misinformation-encourages-conversion-therapy/"
+     },
+     {
+      "label": "APA Resolution on Gender Identity Change Efforts (2021)",
+      "url": "https://www.apa.org/about/policy/resolution-gender-identity-change-efforts.pdf"
+     }
+    ],
+    "nolink": ""
+   }
+  },
   "alsoTitle": "Also here",
   "oldSources": "The full sources list, on one long page",
   "oldSourcesNote": "Every dossier card, every verified link, and the credits for the models and sound.",
@@ -3629,10 +3666,6 @@
         "sub": ""
        },
        {
-        "t": "youth therapy project 3/2016",
-        "sub": ""
-       },
-       {
         "t": "butch/FTM borderland (Halberstam/Hale)",
         "sub": ""
        }
@@ -5850,7 +5883,7 @@
         "sub": "Second Thoughts counts every stop as a change of mind. This study counted 2,242 trans and gender-diverse people who had paused or stopped a transition, social or medical, at some point: 82.5% named an outside pressure, such as family, stigma or safety. All of them still identified as trans. It measures transitions interrupted by pressure, not people who stopped being trans. (Turban, Loo, Almazan and Keuroghlian, LGBT Health (2021); MacKinnon et al., Bulletin of Applied Transgender Studies (2022))"
        },
        {
-        "t": "SPLC detrans reporting",
+        "t": "SPLC on detransition stories",
         "sub": "The SPLC's Hatewatch reported how stories of detransition are used against trans people, and described detrans.ai as built on “reductive, anti-trans ideas and debunked pseudoscience”. (SPLC Hatewatch, “Detransition narratives”)"
        }
       ]

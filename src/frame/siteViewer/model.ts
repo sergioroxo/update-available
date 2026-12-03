@@ -40,6 +40,9 @@ export type TabId = 'story' | 'practices' | 'sources' | 'images' | 'media' | 'wo
 export interface EraModel { heading: string; tagline: string; who: string; glance: [string, string][]; tabs: Record<TabId, Block[]> }
 export interface HubModel {
   title: string; lede: string; choose: string; doors: { year: Year; who: string; text: string }[];
+  /** ⚑ S454 — one dossier card on the hub, after the doors: its title (its first sentence) and the card (data/strings/era_sites.json
+   *  `hub.dossierCard`) */
+  card?: { title: string; src: Extract<Block, { k: 'src' }> } | null;
   alsoTitle: string; oldSources: string; oldSourcesNote: string;
   /** ⚑ S371 — the sound and film of the whole piece: the opening film, then the music that belongs to no one year */
   soundTitle: string; soundLead: string; film: MediaBlock; sound: MediaBlock[];

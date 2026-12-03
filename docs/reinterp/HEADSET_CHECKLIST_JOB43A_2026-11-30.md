@@ -52,10 +52,12 @@ built: the S446, S446b and S447 lines in `BUILD_LOG.md`.*
 1. **Shepherd is now 4–6 dB under the session music** (with the drop gone). Lower the music for the whole session,
    steady, with no drop? Or keep it?
 2. **Arriving in the headset**: you fly forward and one cut turns you to Daniel's desk as you land. Keep that, or face
-   the desk from the start and glide sideways (built first, kept in git)? Both touch the movement rules (cuts and
-   scripted sends only; your 15 Nov "no conducted moves").
+   the desk from the start and glide sideways (built first, kept in git)? (Corrected 2 Dec: this question cited a rule and a
+   quote you never gave, "no conducted moves". Your 15 Nov note was about the TVs; your 2 Dec correction: "I didn't say that as rule. It was very specific to a situation. I've been keeping for you to chnage that by asking to make the fly overs so that would not make sense to be the rule — Fix it". Answered by job 43
+   Part B3, your decision of 2 Dec: one move in with no fade or cut, landing already facing his desk.)
 3. **On the computer and the phone**, the view turns 90° to Daniel's desk as you land, slowly: about 15 s (your 9.1°/s
-   comfort rule). Keep it, or turn faster (about 6 s, faster than that rule)?
+   comfort rule). Keep it, or turn faster (about 6 s, faster than that rule)? (Answered by job 43 Part B3, your
+   decision of 2 Dec: the turn is part of the way in now, and you land already facing his desk.)
 4. **On an upright phone** the CRT's lines are 9 px. Keep it, or have the camera go card by card on a phone?
 5. **The CRT's small years and "Sent to Junie"** (0.7°): make them bigger, with less space between the cards?
 6. **Labels away from the middle** lean with the dome, and straighten when you look at them. All right?

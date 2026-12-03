@@ -278,7 +278,12 @@ export function drawLineGlass(c: CanvasRenderingContext2D, shown: number, k: num
     if (shown > 1) card(1, kOf(1), () => messageBox(c, false, L.box, L.box.w));
     if (shown > 2) card(2, kOf(2), () => chatWindow(c, false, L.win, L.win.w, shown > 3 ? kOf(3) : 0));
   }
-  // the curve: the rim darker where the glass bends away, faint scan lines, one soft highlight up and to the left
+  tubeCurve(c);
+  return { x: 0, y: 0, w: 0, h: 0 };
+}
+
+/** the curve: the rim darker where the glass bends away, faint scan lines, one soft highlight up and to the left */
+function tubeCurve(c: CanvasRenderingContext2D): void {
   const rim = c.createRadialGradient(GW / 2, GH / 2, Math.min(GW, GH) * 0.46, GW / 2, GH / 2, Math.max(GW, GH) * 0.7);
   rim.addColorStop(0, alpha(ERA1.black, 0)); rim.addColorStop(1, alpha(ERA1.black, 0.32));
   c.fillStyle = rim; c.fillRect(0, 0, GW, GH);
@@ -287,8 +292,33 @@ export function drawLineGlass(c: CanvasRenderingContext2D, shown: number, k: num
   const hl = c.createLinearGradient(0, 0, GW * 0.45, GH * 0.45);
   hl.addColorStop(0, alpha(ERA1.white, 0.06)); hl.addColorStop(1, alpha(ERA1.white, 0));
   c.fillStyle = hl; c.fillRect(0, 0, GW, GH);   // the whole glass: the gradient ends itself (a quarter rect left an edge)
-  return { x: 0, y: 0, w: 0, h: 0 };
 }
+
+/**
+ * ⚑ S453 (UiB job 43 Part B4; his 2 Dec: "I still dont want any fades, not jump cuts", "should be everywhere") — THE TUBE SWITCHED
+ * OFF, as a CRT goes off: the picture folds to a bright line across the middle (OFF_FOLD of the time), the line draws in to a dot
+ * and goes out, and the glass is left black with its own curve. It is the machine in the room switching off, in its own light, in
+ * OFF_SECONDS; the eye, the room and the case do not move or change (the lights are already out round it). Until S453 the
+ * four lines went from lit to black in one frame (s452-probe, headset: a step of −8.9 in the frame's mean, the lines in front of
+ * him). `u` 0 … 1 over the switch-off; `pic` the glass as it was when it was switched off.
+ */
+function drawOffGlass(c: CanvasRenderingContext2D, pic: HTMLCanvasElement | null, u: number): void {
+  c.clearRect(0, 0, GW, GH);
+  c.fillStyle = ERA1.black; c.fillRect(0, 0, GW, GH);
+  if (u < OFF_FOLD) {
+    const a = u / OFF_FOLD, sy = (1 - a) * (1 - a), h = Math.max(3, Math.round(GH * sy));
+    if (pic) c.drawImage(pic, 0, 0, GW, GH, 0, Math.round((GH - h) / 2), GW, h);
+    c.fillStyle = alpha(ERA1.white, 0.55 * a); c.fillRect(0, Math.round((GH - h) / 2), GW, h);
+  } else if (u < 1) {
+    const b = (u - OFF_FOLD) / (1 - OFF_FOLD), w = Math.max(4, Math.round(GW * (1 - b) * (1 - b)));
+    c.fillStyle = alpha(ERA1.white, 0.85 - 0.45 * b); c.fillRect(Math.round((GW - w) / 2), GH / 2 - 2, w, 4);
+  }
+  tubeCurve(c);
+}
+/** ⚑ S453 — the switch-off's seconds, the share of them the picture takes to fold to its line, and the glass's redraws in that time */
+const OFF_SECONDS = 0.5;
+const OFF_FOLD = 0.55;
+const OFF_STEPS = 10;
 
 /** ⚑ S446 — the smallest capitals of the four lines on the glass (glass px), measured in the faces they are drawn in */
 export function lineCapsPx(): number {
@@ -339,8 +369,13 @@ export interface DanielLine {
   tick(dt: number): void;
   /** gone, at once (the lights are out, or the Close was left) */
   hide(): void;
-  /** ⚑ S422 — its glass goes dark (the room's lights are going); the case stays until `hide` */
+  /** ⚑ S422 — its glass goes dark (the room's lights are going); the case stays until `hide`. ⚑ S453 — as a CRT switches off
+   *  (`drawOffGlass`, OFF_SECONDS), run by `update` */
   off(): void;
+  /** ⚑ S453 — every frame: the switch-off, while it runs (nothing otherwise) */
+  update(dt: number): void;
+  /** ⚑ S453 — the case's own light, 1 … 0 (closeCrt `setLight`): it goes down with the room's lights */
+  light(k: number): void;
   /** the probes' handle: how many of the four cards are on the glass (0 dark … 4 Caleb's answer), and whether the newest
    *  is fully drawn */
   readonly shown: number;
@@ -349,7 +384,13 @@ export interface DanielLine {
 
 export function buildDanielLine(app: pc.AppBase): DanielLine {
   let shown = 0, k = 1;
-  const crt = buildCloseCrt(app, (c) => drawLineGlass(c, shown, k));
+  /** ⚑ S453 — the switch-off: its seconds so far (null: not switching off), its last drawn step, and the glass it began from */
+  let offT: number | null = null, offStep = -1, offPic: HTMLCanvasElement | null = null;
+  const crt = buildCloseCrt(app, (c) => {
+    if (offT === null) return drawLineGlass(c, shown, k);
+    drawOffGlass(c, offPic, Math.min(1, offT / OFF_SECONDS));
+    return { x: 0, y: 0, w: 0, h: 0 };
+  });
   const entity = crt.entity;
   entity.name = 'daniel-line-crt';
   entity.enabled = false;
@@ -383,6 +424,7 @@ export function buildDanielLine(app: pc.AppBase): DanielLine {
     begin(inPlace = false) {
       if (body) body.enabled = !inPlace;
       tl = 0;
+      offT = null; offStep = -1; offPic = null; crt.setLight(1);   // S453
       // ⚑ S446 — on the desk where it stood in 1997, in every look: the visitor's view comes to it (app.ts), it never comes to them
       entity.setPosition(restPos.x, restPos.y, restPos.z + (inPlace ? IN_PLACE_Z : 0)); entity.setRotation(restRot);
       entity.enabled = true;
@@ -400,7 +442,24 @@ export function buildDanielLine(app: pc.AppBase): DanielLine {
       // ⚑ S422 (C-1) — read; it stays where it is
       if (tl >= lastAt()) { phase = 'rest'; t = 0; }
     },
-    hide() { entity.enabled = false; phase = 'off'; show(0, 1); if (body) body.enabled = true; },
-    off() { if (entity.enabled) show(0, 1); }
+    hide() { entity.enabled = false; phase = 'off'; offT = null; offStep = -1; offPic = null; show(0, 1); crt.setLight(1); if (body) body.enabled = true; },
+    off() {
+      if (!entity.enabled || offT !== null) return;
+      // ⚑ S453 — the glass as it is now, folded away by `drawOffGlass` (cards already dark: nothing to fold, it is simply dark)
+      if (shown > 0) {
+        offPic = document.createElement('canvas'); offPic.width = GW; offPic.height = GH;
+        const c = offPic.getContext('2d');
+        if (c) drawLineGlass(c, shown, k); else offPic = null;
+      }
+      shown = 0; k = 1;
+      offT = 0; offStep = 0; crt.redraw();
+    },
+    update(dt) {
+      if (offT === null || offT >= OFF_SECONDS || !entity.enabled) return;
+      offT = Math.min(OFF_SECONDS, offT + dt);
+      const step = Math.min(OFF_STEPS, Math.floor((offT / OFF_SECONDS) * OFF_STEPS));
+      if (step !== offStep) { offStep = step; crt.redraw(); }
+    },
+    light(kk) { crt.setLight(kk); }
   };
 }

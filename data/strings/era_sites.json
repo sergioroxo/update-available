@@ -121,6 +121,8 @@
    "2026": "An app-like page of cards. Maya turns eighteen; an AI has read her week."
   },
   "doorAria": "Open the website for {year}",
+  "dossierCard": { "file": "e4_offers", "index": 25 },
+  "_docDossierCard": "⚑ S454 (UiB job 43 Part C 2; his 28 Nov answer to the research's Dossier question: \"This need to go to the close website\" / \"for the html at the end?\") — ONE DOSSIER CARD ON THE HUB, the Close's website's front page (sites/index.html; in the piece the window the menu's Sources row and the machine's \"The dossier\" open). A pointer, like practices.json's, into data/provotypes/e4_offers.json (the card, its status and his words live there, so the full sources page and the menu's Credits list it with the other 2026 cards); tools/gen_era_sites.mjs prints it after the four doors under its own first sentence as its title (\"Exploring, or changing?\", his words), with its status, its confidence and its links (data/dossier/links.json `e4_offers#25`), and NOT on 2026's Sources tab as well. Why not there: every cited source on a year's Sources tab is a star in the Close's sky (tools/gen_close_graph.mjs), and with this one the bake refuses (the headset finds no place for 2026's list; APA's site, cited in 1997 and here, draws a 1997–2026 line behind 2003's and 2016's year names in all three looks). No words of Claude's here.",
   "alsoTitle": "Also here",
   "oldSources": "The full sources list, on one long page",
   "oldSourcesNote": "Every dossier card, every verified link, and the credits for the models and sound.",

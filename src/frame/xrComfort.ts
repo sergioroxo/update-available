@@ -80,7 +80,32 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     { x: -4.4, z: 0.7, lean: 0.236 },   // Room 2, Vera's (2016)
     { x: 4.6, z: 0.7, lean: 0.107 }     // Room 3, Maya's (2026)
   ];
-  const leanAt = (p: pc.Vec3): number => SEAT_LEAN.find((s) => Math.hypot(p.x - s.x, p.z - s.z) < 0.05)?.lean ?? LEAN;
+  /**
+   * ⚑ S452 (UiB job 43 B3; his 2 Dec: "I still dont want any fades, not jump cuts") — while the way into the Close is followed, the
+   * lean changes with the distance from a seat instead of in one step 5 cm off it: from Maya's seat (0.107) to LEAN (0.15) to
+   * Daniel's (0.177) was a jump of the eye of 4.3 cm and then 2.7 cm in one frame, at moments the flight moves it < 1 cm a frame.
+   * Blended over LEAN_BLEND m of the way (smoothstep); at a seat (within 5 cm) it is the seat's own lean exactly, as before. Only
+   * that one flight asks for it (`setFollow(on, true)`); the era changes' flights and every other re-seat are as they were.
+   */
+  let blendLean = false;
+  const LEAN_BLEND = 0.6;
+  /** ⚑ S453b — a floor marker's way that turns the seat under the head's anchor (`setTwist`): the lean is its two seats' own, each
+   *  fading to nothing over ENDS_BLEND m from it, and nothing between them (a seat passed on the way, Room 1's in 2026, is not
+   *  leaned into): the seat's yaw turns there, a metre or more from either end, and the eye moves nowhere for it */
+  let ends: { from: pc.Vec3; to: pc.Vec3 } | null = null;
+  const ENDS_BLEND = 1.0;
+  const seatLean = (q: pc.Vec3): number => SEAT_LEAN.find((s) => Math.hypot(q.x - s.x, q.z - s.z) < 0.05)?.lean ?? LEAN;
+  const leanAt = (p: pc.Vec3): number => {
+    if (blendLean && ends) {
+      const fade = (q: pc.Vec3): number => { const k = Math.max(0, Math.min(1, (Math.hypot(p.x - q.x, p.z - q.z) - 0.05) / (ENDS_BLEND - 0.05))); return 1 - k * k * (3 - 2 * k); };
+      return seatLean(ends.from) * fade(ends.from) + seatLean(ends.to) * fade(ends.to);
+    }
+    if (!blendLean) return SEAT_LEAN.find((s) => Math.hypot(p.x - s.x, p.z - s.z) < 0.05)?.lean ?? LEAN;
+    let d = Infinity, seat = LEAN;
+    for (const s of SEAT_LEAN) { const q = Math.hypot(p.x - s.x, p.z - s.z); if (q < d) { d = q; seat = s.lean; } }
+    const k = Math.max(0, Math.min(1, (d - 0.05) / (LEAN_BLEND - 0.05)));
+    return seat + (LEAN - seat) * k * k * (3 - 2 * k);
+  };
   // ⚑ S270g / VR-04 — the desk meets the visitor's own table: a vertical shift of the whole presentation space, kept
   //   through re-seats and re-forms (the table does not move when the head does). Set by matchDesk().
   let lift = 0;
@@ -94,10 +119,30 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   //   Meta recentre (or a new session) re-origins the space: the table is carried over by its distance below the head then.
   let tableY: number | null = null;
   let tableBelowHead: number | null = null, lastHeadY = 0;
+  /**
+   * ⚑ S453b (UiB job 43 B4, the coordinator's review of S453) — A SEAT'S WAY LANDS THE EYE ON THE SEAT'S FACING, AS THE BLINK DID. The
+   * blink re-forms the room with the seat's facing where the HEAD looks (`pendingFixed`, below: the head's yaw); a followed flight
+   * keeps `fixed` and lands the seat's own pose, so a head turned within the seat (to the marker, behind) landed turned away from the
+   * desk. While a floor marker's way is followed, the seated head's anchor is turned by `twist` (yaw, degrees, about its own place):
+   * app.ts eases it from 0 to the head's turn within the seat in the middle of the crossing, turning the seat's own yaw by the same
+   * (`setTwist`), so the eye sees no turn there and leans nothing (`ends`); the eye's landing turn is its own; when the follow
+   * ends it is folded into `fixed` — the state the blink leaves (the seat's pose, the head's yaw).
+   */
+  let twist = 0;
+  const twisted = new pc.Mat4();
+  const anchor = (): pc.Mat4 => {
+    if (!twist) return fixed;
+    const q = new pc.Quat().setFromEulerAngles(0, twist, 0).mul(new pc.Quat().setFromMat4(fixed));
+    return twisted.setTRS(fixed.getTranslation(), q, pc.Vec3.ONE);
+  };
+  const foldTwist = (): void => {
+    if (!twist) return;
+    fixed.copy(anchor()); twist = 0; updateMapping();
+  };
   const updateMapping = () => {
     const facing = level(rot);
     view.setTRS(pos.clone().add(facing.transformVector(new pc.Vec3(0, 0, -leanAt(pos)))), facing, pc.Vec3.ONE); inverse.copy(view).invert();
-    physicalMap.mul2(fixed, inverse);
+    physicalMap.mul2(anchor(), inverse);
     if (tableY !== null) lift = Math.max(-0.3, Math.min(0.3, tableY - (fixed.getTranslation().y - DESK_BELOW_EYE)));
     physicalMap.data[13] += lift;
     logicalMap.copy(physicalMap).invert();
@@ -146,13 +191,15 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   });
   let recentres = 0, resets = 0;
   /**
-   * ⚑ S430 — RECENTRE IS A CUT (his no-fades rule, 15 Nov; the run's frame 220020 was a double exposure of two rooms). The
+   * ⚑ S430 — RECENTRE IS A CUT (his 26 Nov: "it has a very horrible fade that we need to fix"; the run's frame 220020 was a double
+   * exposure of two rooms. S430 cited a "no-fades rule, 15 Nov": that note was about the TVs, job 26 B — his 2 Dec correction). The
    * mapping changes in the frame the row is pressed, with no morph: no frame of the room is ever blended with another. The
    * eye still goes LEAN in from the seat's authored eye (below: kept — the measured chair puts LEAN's eye over its middle).
    */
   function calibrate() {
     // Physical head pose is untouched. Map the seated head to the authored eye, facing the seat's own direction.
     const p = menuHead.held ? menuHead.p.clone() : restingHead(), facing = seatFacing();
+    twist = 0;   // S453b: a fresh seat
     fixed.setTRS(p, facing, pc.Vec3.ONE);
     if (tableBelowHead !== null) { tableY = p.y - tableBelowHead; tableBelowHead = null; }
     calibrationPending = false; calibrated = true; updateMapping(); recentres++;
@@ -171,6 +218,7 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
   // ⚑ S430 — the seat's own facing (seatFacing), never the head's turn: after the Quest's own recentre the space's forward IS
   //   where he faced when he held the button, so its re-seat lands exactly as the menu's Recentre does
   const seatFromHead = (): void => {
+    twist = 0;   // S453b: a fresh seat
     fixed.setTRS(head.getPosition().clone(), seatFacing(), pc.Vec3.ONE);
     if (tableBelowHead !== null) { tableY = head.getPosition().y - tableBelowHead; tableBelowHead = null; }   // S407: re-origined
     calibrated = true; calibrationPending = false; updateMapping();
@@ -232,6 +280,7 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     rig.setLocalPosition(authored.getLocalPosition()); rig.setLocalRotation(level(authored.getLocalRotation()));
     // S436: the Quest's own recentre puts its forward where he faces; at the arrival the settle decides
     if (sessionT >= SETTLE.arrival) facingOffset = 0;
+    twist = 0;   // S453b: a fresh seat
     fixed.setTRS(rig.getPosition().clone(), seatFacing(), pc.Vec3.ONE);
     calibrationPending = false; updateMapping(); seatIn = 0.15; resets++; forgetSamples();
   };
@@ -445,8 +494,16 @@ export function mountXrComfort(app: pc.Application, rig: pc.Entity, head: pc.Ent
     /** Available to the existing debug-only global; deterministic transition review, not a runtime input. */
     reviewStep: tick,
     get busy() { return elapsed >= 0; }, get calibrated() { return calibrated; },
-    /** S348 — follow the authored seat every frame (an era change's flight), or stop following */
-    setFollow(on: boolean) { following = on; },
+    /** S348 — follow the authored seat every frame (an era change's flight), or stop following. ⚑ S452: `blend` — the way into the
+     *  Close: the eye's lean blended between the seats while it is followed (see `leanAt`) */
+    setFollow(on: boolean, blend = false, wayEnds: { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number } } | null = null) {
+      if (!on && following) foldTwist(); following = on; blendLean = on && blend;
+      ends = on && wayEnds ? { from: new pc.Vec3(wayEnds.from.x, wayEnds.from.y, wayEnds.from.z), to: new pc.Vec3(wayEnds.to.x, wayEnds.to.y, wayEnds.to.z) } : null;
+    },
+    /** ⚑ S453b — while a floor marker's way is followed: the seated head's anchor turned by this many degrees (folded in when the
+     *  follow ends) */
+    setTwist(deg: number) { if (following && app.xr?.active) { twist = deg; updateMapping(); } },
+    get twist() { return twist; },
     get following() { return following; },
     status: () => ({ active, calibrated, elapsed, cuts, worldReady, recentres, resets, tables, settles, lean: leanAt(pos),
       /** ⚑ S436 — the eye against where the seat puts it (cm along the seat's facing, + toward the screen; 0 = the middle of the chair, 4 cm in) */

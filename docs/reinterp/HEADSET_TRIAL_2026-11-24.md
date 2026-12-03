@@ -321,13 +321,13 @@ Job 42 Part E's own list, with your questions: `HEADSET_CHECKLIST_JOB42E_2026-11
 
 | check | the Mac finds it by | what only your eye can judge |
 |---|---|---|
-| 43-A1 the Close: you land in Daniel's chair | the log's `close:` stages `turn` → `travel` → `line`; the plate's `head` line at `close:line` | at the end of 2026 one cut turns you to face the way you will cross (as before); you fly forward over the wall into Daniel's room; as you land, ONE cut (the same kind, no fade) turns you to face his desk: you sit in his chair over the middle of the seat, a little toward the screen, never on its arm (measured in the emulation: 4 cm in front of the middle; it was 18 cm toward the arm and 14 cm behind). Is the landing cut comfortable? |
+| 43-A1 the Close: you land in Daniel's chair — **superseded by S452 (2 Dec): one move, no cuts; see 43-W1** | the log's `close:` stages `turn` → `travel` → `line`; the plate's `head` line at `close:line` | at the end of 2026 one cut turns you to face the way you will cross (as before); you fly forward over the wall into Daniel's room; as you land, ONE cut (the same kind, no fade) turns you to face his desk: you sit in his chair over the middle of the seat, a little toward the screen, never on its arm (measured in the emulation: 4 cm in front of the middle; it was 18 cm toward the arm and 14 cm behind). Is the landing cut comfortable? |
 | 43-A2 his CRT stays on the desk | `close:line` | the CRT stands on the desk in front of you, dark, and the four lines appear on it there; it never moves to you; it goes with the room when the lights go. Can you read the four lines from the chair (about 1.0° tall, 53 cm away)? The small years and "Sent to Junie" (0.7°)? |
 | 43-A3 the card follows you | `close:message` | the first card hangs in front of you. Turn your head a little: it stays where it is. Turn more than about 30°: it glides back in front of you (no fade). |
 | 43-A4 the network above you | `close:descend` to `close:open`; draws per eye in the log | the labelled stars as a big cloud overhead: each year's sources in a ring 28–48° up (1997 on the left … 2026 on the right), the project's own documents at the top (the Lexicon lowest, the production script highest); at eye level only the panels and Daniel's machine. Look up and turn: does every label read (capitals 1.1°)? Is this the "huge cloud on top of you" you remembered? |
 | 43-A5 the Lexicon's star | — | aim at "The Lexicon — Multimedia Edition" in the cloud and press: the Lexicon opens. Aim between the labels: the ray names nothing. |
 
-On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read; during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
+On the computer and the phone (no headset): on landing the camera turns right to the desk (about 15 s) and leans in until the lines read (**superseded by S452, 2 Dec: you land there, see 43-W1**); during the cards the view looks up into the cloud. A label off the middle of the view leans with the dome and straightens when you look at it. On an upright phone the CRT's lines stay under the phone's floor (9 px measured; Daniel's line on its one row cannot reach 12 px and fit the width).
 
 Job 43 Part A's own list, with your questions (and your job 42 D and E answers, built as S447): `HEADSET_CHECKLIST_JOB43A_2026-11-30.md`.
 
@@ -350,3 +350,90 @@ Job 43 Part A's own list, with your questions (and your job 42 D and E answers, 
 On the computer and the phone (no headset): the same windows; on a computer the window shows a third more of each page; on a phone the bar of each player has two rows (its buttons, then its line and time), and the title bar says only the year.
 
 Job 43 Part B's own list, with your questions: `HEADSET_CHECKLIST_JOB43B_2026-11-30.md`.
+
+## Added by S449 (30 Nov): the Close's network as fig3, with real lines
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-N1 the ball in front of you — **superseded by S450 (rejected 1 Dec)** | `close:descend` to `close:open`; draws per eye in the log | when the stars come down they settle as a ball in front of you, over the row of panels: its words in rows from just over the panels' tops to about 44° up, its web and its warm dots round them and higher. Sit with your head level and do not turn: can you see the ball and all its words (in the emulation all 25 were whole in both eyes at rest, the smallest capitals 1.15°; the top of the ball goes on above the view)? Is it the picture you meant (fig3)? (This replaces 43-A4, the cloud overhead.) |
+| 43-N2 the real lines — **superseded by S450 (rejected 1 Dec)** | — | the thin blue lines are real now: each source on a year's Sources tab is a dot joined to its year (1997 upper left, 2003 upper right, 2016 lower left, 2026 lower right; the four larger dots are the years), the panels to the sources they cite, the same source or organisation across the years, and the project's own documents (the middle rows, in blue) to all four years. The words carry a dark rim, so a line passing under them leaves them readable: does every word read? |
+| 43-N3 the people are not joined — **superseded by S450 (rejected 1 Dec)** | — | the warm dots float in and round the ball with no line to anything. |
+| 43-N4 a window's note over the window — **kept** (the note's move was not part of what he rejected; S450 and S451 keep it) | the log's notice text when a window opens | at the Close open a panel's Sources (or the CRT's Open): the yellow "To close …" note now hangs just above the window's top edge for its 7 seconds, not over Daniel's CRT; the CRT's "Press anywhere on this screen …" line and its Open button stay clear under the window. The words of the ball behind the window and its note step out of the way while they are up (none is left cut at the window's edge) and come back after. |
+
+On the computer and the phone (no headset): while the stars come down the camera is taken to the ball's words (32° up on a computer, about 35° on an upright phone), the cards read in front of it; after the cards the view comes down to the panels as before. On a computer the ball has its own layout (S449b): all 25 words stand whole where the camera takes you, on a 16:9 screen and on a MacBook's 16:10, with at least a word's height clear of the edges. On an upright phone the ball is larger (its words are larger), so the view shows its middle; drag to see its sides — each word is whole when the view is turned to it.
+
+## Added by S450 (1 Dec): the Close's sky redrawn (his B)
+
+**Replaced by S451 (2 Dec): the sky no longer draws itself** (his "not an actualy video that forves the person to wai one minute to see the rest of the close"). 43-S5, 43-S8 and 43-S9 stand; the rows marked are replaced by 43-P1 to 43-P8 below.
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-S1 the sky draws itself, year by year — **superseded by S451 (2 Dec)** | `close:draw` to `close:message` in the log (about 66 s in a headset) | when the stars have come down the sky is dark but for the warm dots. Then 1997 draws (its centre, its lines growing out to its dots, "1997" under it), its names one at a time over it; then 2003 (the curves from 1997 reach across), 2016, 2026; then the project's four faint lines from the dot at the top, then the chain. Sit with your head level and do not turn: is it calm, does each word have its own space, can you follow a line from one end to the other? (This replaces 43-N1 and 43-N2.) |
+| 43-S2 one name at a time — **superseded by S451 (2 Dec)** | — | fourteen names, one at a time, each over its year for about 3.6 s (3 s full), with a dotted line down to its own dot; that dot and its line turn white while it shows. Can you read each one twice before it goes? Is it too slow or too fast? |
+| 43-S3 the lines between the years — **superseded by S451 (2 Dec)** | — | the twelve long curves: rising from 1997 to 2003, hanging like garlands between 2003 and 2016, rising and coming down into 2026; the chain (one source in each year, the same source or organisation) is the brightest line, drawn last from 1997 to 2026. Is the chain easy to follow? |
+| 43-S4 the Lexicon star's own focus — **superseded by S451 (2 Dec)** | `close:draw` ends about 6 s after the chain | after the chain the network steps back to a third and the Lexicon star (the gilt book, the gold title) comes before your eyes at about 1 m: nothing turns, nothing goes black. It holds, then rises to its place below the middle, between 2003 and 2016, and the network comes back up. |
+| 43-S5 the star stays and opens the Lexicon | the log's page `lexicon` after the press | after the cards, aim at the star (or its title) and press: the Lexicon opens, as before. The year names ("1997" …) open their year's site. |
+| 43-S6 where it hangs — **superseded by S451 (2 Dec)** | draws per eye in the log (9–14 in the emulation) | the years at about 21–30° up, the names up to about 37°, the project's dot at 40°, all inside the view at rest in the emulation. Can you read the names without lifting your head? Is it too high? |
+| 43-S7 one voice at a time — **superseded by S451 (2 Dec)** | `close:message` comes only after `close:draw` | the cards wait for the drawing and the Lexicon's focus; no helper line or note during the drawing; the song may play under it. |
+| 43-S8 a window over the sky | the log's notice text | open a panel's Sources after the cards: the year names and the Lexicon's title behind the window step out of its way while it is up; the yellow note over the window's top edge is as before (43-N4). |
+| 43-S9 the map's jump | the log: `close:open` after the jump | jump to the Close from the menu's map: you land with the sky already drawn and the Lexicon star in its place (no drawing again). |
+
+## Added by S451 (2 Dec): the sky you point at
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-P1 the sky is simply there | the log: `close:descend` → `close:message`, the first card at the same second as before S450 | when the stars come down the sky is already whole: "YOUR UPDATE / HAS FAILED" in the opening's star letters at the top, the four years left to right, the Lexicon star in the middle. Nothing pointed: only the title, the four year names and the Lexicon's title. Is it calm? |
+| 43-P2 a year, pointed | — | point the controller's ray at a year (its name, its centre or its stars; no trigger): its names appear in one list in the top corner on its side (1997 and 2003 left, 2016 and 2026 right), its stars and curves light, the other years step back. Point away: the sky is calm again. Can you find the list? |
+| 43-P3 a star, the title | — | a star with a name: its name shows and its lines light, the curves to other years too. The title on top: its four lines to the years light. |
+| 43-P4 the Lexicon star | the log's page `lexicon` after the press | point at it: the rest steps back and it grows. Press the trigger: the Lexicon opens. A press on a year's name still opens that year's site. |
+| 43-P5 only the ray | — | turn your head over the sky without pointing: nothing changes. Never two names on top of each other, and no line runs behind a word. |
+| 43-P6 a card has the space to itself | `close:message` | while a card is up every word of the sky steps aside and pointing shows nothing; after the last card the words come back. |
+| 43-P7 draws | draws per eye in the log (10–13 in the emulation) | 72 at the Close while you point. |
+| 43-P8 the CRT leans back 15° | — | Daniel's CRT under the panels leans back on its foot (his "A little (15°)"): is the glass easier to read from the seat, and does it still look like a monitor standing on the table? |
+
+On the computer and the phone (no headset): the mouse (a tap on a phone) reveals as the ray does; on a phone a second tap on the same name presses it, and a tap on empty sky brings the calm back. After the last card the view rests on the sky; a small down arrow at the bottom takes you to Daniel's CRT in one click or tap, the whole monitor in view; from there the sky is one drag up. Nothing brings the view back by itself.
+
+Accepted by you on 2 Dec, not open (your "that's okay. Like none of the images can really showcase the reality of the space. So there is no need to over do this now. Like its not possible for everything to be visible on all screens. People need to move that is part of life"): the panels' words cut at the sky rest's lower edge; on a phone, empty floor under the CRT after the arrow; the CRT's smallest letters after the arrow under their floors (9.4 px on a 1280 × 720 computer, 5.8 px on a phone).
+
+Job 43 Part B2's own list, with your questions: `HEADSET_CHECKLIST_JOB43B2_2026-12-02.md`.
+
+## Added by S452 (2 Dec): the way into the Close as one move
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-W1 one move into the Close | the log's `close:` stages `lead` → `travel` → `line` (no `turn`); no cut in the comfort layer's count | about 2.5 s after "Your update has failed." you turn right from her desk, over her bed, and rise; as you come round you start to fly, through the doorway, and land in Daniel's chair already facing his desk. No fade, no cut, nothing turns after you land. About 36 s. |
+| 43-W2 the turn's pace | — | 180° in 24 s (8.8°/s at its fastest; his "24 seconds, to be sure"). Is it comfortable? Faster later? |
+| 43-W3 never backwards | — | you only move forward once you face the way you are going. |
+| 43-W4 his CRT as you come in | `close:line` | the CRT stands on his desk, dark, from the start of the move; its lines start as you land. |
+| 43-W5 draws | draws per eye in the log (44 in the emulation; 40 before the right turn) | 72 through the flight. |
+| 43-W6 reduced motion | — | with Less motion on, the way in is as before: the quick turn and the jumps. |
+| 43-W7 over her bed (S452c–d, 3 Dec) | — | your "Yes, turn right": as you turn you pass her calendar, posters and the trans flag, then her bed, then the doorway; you rise only a little while the bed is in front of you. Is the bed what you see? |
+
+On the computer and the phone (no headset): the same move; you land where the CRT's lines read, and they start about 37 s sooner than before. After the cards the arrow takes you down to the CRT in about 5 s.
+
+Still there, for Part B4: in the headset, after you land, the CRT's lines go off in one frame as the lights go, and the room and the CRT go in one frame as the stars come down (S422, not changed by S452). (**Done by S453, 2 Dec: see 43-X3.**)
+
+Job 43 Part B3's own list, with your question: `HEADSET_CHECKLIST_JOB43B3_2026-12-02.md`.
+
+## Added by S453 (2 Dec): no fades and no jump cuts, everywhere
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-X1 Lamby shows you with his line | no cut in the comfort layer's count when he offers | when Lamby takes you to something (2016's Take me there; 2026's Show me, Take me there, and the way back to the monitor), nothing turns you. If the thing is out of view, Lamby comes into view and a line runs from him round you to it. Can you follow it? It goes once the thing is in front of you. |
+| 43-X2 a floor marker flies | no cut in the comfort layer's count; draws per eye in the log (44–57 in the emulation) | press a floor marker: you turn toward it, rise and fly, and land in the seat facing its desk, even if you had turned round to press it. 24 s in 2016; up to 44–55 s in 2026. Comfortable? Too long? |
+| 43-X3 the end of the Close | `close:hold`, `close:descend` | the lights go and Daniel's CRT case darkens with the room; its picture folds to a line and goes out (half a second); the room goes only once it is dark, then the stars. |
+| 43-X4 reduced motion | — | with Less motion on, the blinks and jumps are as before. |
+
+On the computer and the phone (no headset): Lamby's short turn stays; a floor marker flies the same way (24 s in 2016, 44 s from Maya's room to Vera's in 2026). Kept as jumps everywhere: Less motion, the menu's Go here, Recentre, the team skip, and the machine page's four rooms at the Close's end.
+
+Job 43 Part B4's own list, with your two questions: `HEADSET_CHECKLIST_JOB43B4_2026-12-02.md`.
+
+## Added by S454 (3 Dec): the cards in his words
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-Y1 card 2 in his words | `close_message.json` cards[1] | card 2 reads "Today, pressure to change is twice as high for trans people, and it has not stopped for lesbian, gay and bisexual people. Of everyone who experienced it, three in four said they never agreed to it." It waits for your press. No word alone on its last line. |
+| 43-Y2 the card on the Close's website | `era_sites.json` `hub.dossierCard`; `sites/index.html` | at the Close, the machine's page, "The dossier": scroll past the four doors to "Exploring, or changing?". Your three sentences, Disputed, three sources each side. Readable in the headset? Keep the confidence line? |
+| 43-Y3 line breaks | — | cards 4 and 7 in the headset end on two words ("the scandals.”", "more victims."). |
+
+Job 43 Part C's own list, with your one question: `HEADSET_CHECKLIST_JOB43C_2026-12-03.md`.

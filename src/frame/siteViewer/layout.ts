@@ -101,11 +101,14 @@ export function barGeo(x: number, y: number, w: number, h: number): BarGeo {
   return { back, toggle, fwd, line, time, hitLine: { x: lx - 12, y: ry, w: lw + 24, h: bh + gap } };
 }
 
-/** greedy word wrap; a word longer than the line (an address) is broken by characters */
-export function wrap(ctx: CanvasRenderingContext2D, text: string, font: string, maxW: number): string[] {
+/** greedy word wrap; a word longer than the line (an address) is broken by characters. ⚑ S454 — `noWidow`: a paragraph
+ *  that would end on one word alone takes the word before it down too (his 24 Nov rule: no lone word on a last line), when
+ *  the two fit and the line above keeps two words; the number of lines never changes */
+export function wrap(ctx: CanvasRenderingContext2D, text: string, font: string, maxW: number, noWidow = false): string[] {
   ctx.font = font;
   const out: string[] = [];
   for (const para of String(text).split('\n')) {
+    const start = out.length;
     let line = '';
     for (const word of para.split(' ')) {
       const t = line ? `${line} ${word}` : word;
@@ -120,6 +123,12 @@ export function wrap(ctx: CanvasRenderingContext2D, text: string, font: string, 
       line = part;
     }
     out.push(line);
+    const n = out.length;
+    if (noWidow && n - start >= 2 && !out[n - 1].includes(' ')) {
+      const prev = out[n - 2], k = prev.lastIndexOf(' ');
+      const down = k > 0 && prev.slice(0, k).includes(' ') ? `${prev.slice(k + 1)} ${out[n - 1]}` : '';
+      if (down && ctx.measureText(down).width <= maxW) { out[n - 2] = prev.slice(0, k); out[n - 1] = down; }
+    }
   }
   return out;
 }
@@ -259,13 +268,22 @@ export function layoutDoc(ctx: CanvasRenderingContext2D, blocks: Block[], width:
         const x = pad + 3 * U, w = cw - 3 * U;
         const top = y;
         const w0 = chip(b.tag, x, y, b.status);
-        if (b.conf) ops.push({ t: 'text', x: x + w0 + 12, y: y - 1, s: `confidence: ${b.conf}`, font: F(SIZE.small), color: skin.dim, lh: 28 });
+        // ⚑ S454 — the confidence line wraps: what does not fit beside the chip goes on under it (on a phone's window it was cut at
+        //   the edge); the card's words and its links' names end on two words or more (`wrap`'s noWidow)
+        let rest: string[] = [];
+        if (b.conf) {
+          const cs = `confidence: ${b.conf}`, cf = F(SIZE.small), head = wrap(ctx, cs, cf, Math.max(40, w - w0 - 12));
+          ops.push({ t: 'text', x: x + w0 + 12, y: y - 1, s: head[0], font: cf, color: skin.dim, lh: 28 });
+          if (head.length > 1) rest = wrap(ctx, cs.slice(head[0].length).trim(), cf, w, true);
+        }
         y += 26 + U + 2;
-        const tl = wrap(ctx, b.t, F(SIZE.body), w);
+        rest.forEach((s, i) => ops.push({ t: 'text', x, y: y + i * sl, s, font: F(SIZE.small), color: skin.dim, lh: sl }));
+        if (rest.length) y += rest.length * sl + U;
+        const tl = wrap(ctx, b.t, F(SIZE.body), w, true);
         tl.forEach((l, i) => ops.push({ t: 'text', x, y: y + i * lh, s: l, font: F(SIZE.body), color: skin.ink, lh }));
         y += tl.length * lh + U;
         for (const l of b.links) {
-          const lab = wrap(ctx, l.label, F(SIZE.body), w - 3 * U - 10), adr = wrap(ctx, l.url, F(SIZE.url, false, skin.mono), w - 3 * U - 10);
+          const lab = wrap(ctx, l.label, F(SIZE.body), w - 3 * U - 10, true), adr = wrap(ctx, l.url, F(SIZE.url, false, skin.mono), w - 3 * U - 10);
           const t0 = y;
           ops.push({ t: 'text', x, y, s: '↗', font: F(SIZE.body, true), color: skin.link, lh });
           lab.forEach((s, i) => ops.push({ t: 'text', x: x + 3 * U + 10, y: y + i * lh, s, font: F(SIZE.body), color: skin.link, lh, u: true }));

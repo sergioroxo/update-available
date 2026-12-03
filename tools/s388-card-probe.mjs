@@ -47,7 +47,8 @@ function data() {
   const c = prac.chatDoors, h = prac.host, d = prac.detransAI;
   check(mode, 'the card exists with his did line, exactly', !!c && c.did === DID, c?.did);
   check(mode, 'status documentary', c?.status === 'documentary');
-  check(mode, 'its source points at the new e4_offers entry', c?.source?.file === 'e4_offers' && c.source.index === offers.debrief.sources.length - 1, JSON.stringify(c?.source));
+  // (⚑ S454: index 24, the entry S388 added; it was the last until S454 added e4_offers#25 after it)
+  check(mode, 'its source points at the new e4_offers entry', c?.source?.file === 'e4_offers' && c.source.index === 24, JSON.stringify(c?.source));
   const s = offers.debrief.sources[c.source.index];
   check(mode, 'the source entry is documentary, with confidence and text', s?.status === 'documentary' && !!s.confidence && s.text.length > 400, `${s?.text?.length} chars`);
   check(mode, 'no person is named in the card or its source (founders, coach, writer, vendor staff)', !/Ingraham|Garry|Melissa|Winn|Stephanie|Kimi|Moonshot|Delphi/.test(JSON.stringify([c, s.text])));

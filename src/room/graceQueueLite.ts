@@ -490,6 +490,12 @@ export class GraceQueueLite {
     if (r) this.handleClick(r.x + r.w / 2, r.y + r.h / 2);
   }
   private guideFocus: { id: string; t: number } | null = null;
+  /** ⚑ S453 (UiB job 43 Part B4) — where a press the guide names is on the workstation's glass (its logical pixels), for Lamby's
+   *  line in a headset (app.ts `faceGuideSurface`) */
+  guideTargetRect(id: string): { x: number; y: number; w: number; h: number } | null {
+    const r = this.rects.find(h => h.id === id);
+    return r ? { x: r.x, y: r.y, w: r.w, h: r.h } : null;
+  }
   focusGuideTarget(id: string): boolean {
     if (this.guideSilent || this.guideVoice || !this.rects.some(r => r.id === id && !id.startsWith('mirror'))) return false;
     this.guideFocus = { id, t: 0 }; this.bump(); return true;

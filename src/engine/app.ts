@@ -21,6 +21,7 @@ import { PRAYER_AT, PRAYER_LEN } from '../desktop/apps/kit';
 import type { GameKey } from '../games/types';
 import lexStrings from '../../data/strings/lexicon.json';
 import closeMessage from '../../data/strings/close_message.json';
+import closeSkyStrings from '../../data/strings/close_sky.json';
 import * as pc from 'playcanvas';
 import { DesktopOS } from '../desktop/os';
 import { WitnessCanvas } from '../witness/intake';
@@ -1188,7 +1189,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       callLine: (tape) => (tape === '2016' && era3Devices?.debugQueue().trainingOver ? TV_WORDS.lamby.call.e3Later : undefined),
       // ⚑ S425 — on a computer, 2016's set brought beside the monitor turns the look (as little as it takes) so the set can stand
       //   large enough to read at the monitor's left, the monitor whole; it gives the look back when she puts the set back. A free
-      //   move (her drag takes it at any time); never in a headset (no conducted turns there), never under the gyro
+      //   move (her drag takes it at any time); never under the gyro. In a headset none: the set comes to the eye (the "no
+      //   conducted turns there" reason was withdrawn by his 2 Dec: "I didn't say that as rule"). ⚑ S453 — and it stays none at his
+      //   answer of 2 Dec on the headset's other moves: Lamby "only shows you with the line. and if done outside the screen than the
+      //   line is the guide" (the set is brought before the eye, so nothing is out of view to show)
       // ⚑ S435 (UiB job 40 Part C, item 3) — on a phone or a tablet (`how`): the VIEW is taken to this facing by the browser's own
       //   conducted turn (smoothstep, `how.seconds` at the comfort law's pace; under reduced motion startCamMove's covered cut), drag
       //   riding on top as for every conducted move; under the gyro the rig turns by the yaw between the view and this facing, so the
@@ -1370,9 +1374,22 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     os.guideIdleScale = guideIdleScale;
     const queueGuide = era3Devices?.debugQueue();
     let guideAtLaptop = false;
-    const faceGuideSurface = (name: 'monitor' | 'laptop' | 'workstation'): void => {
+    /**
+     * Lamby's take-me-there, after its press: on a screen the view turns to the surface (1.8 s, the screens' short turn).
+     * ⚑ S453 (UiB job 43 Part B4; his 2 Dec, of the headset: "well this doesnt requeire the camera to move...", then "yes, so it
+     * only shows you with the line. and if done outside the screen than the line is the guide") — IN A HEADSET NOTHING MOVES: no
+     * turn, no re-formed room (it was one cut of the seat's facing under the comfort layer's dissolve whenever that facing was 20°
+     * or more off the surface). Lamby shows the thing (`at`: the press on the surface's glass, in its logical pixels; without it the
+     * glass's middle) with his line: the pointer on the glass when it is in view, and when it is out of view a line from him, in
+     * view, to it (xrLayer `pointTo`).
+     */
+    const faceGuideSurface = (name: 'monitor' | 'laptop' | 'workstation', at?: { x: number; y: number; w: number; h: number } | null): void => {
       const surface = app.root.findByName(`era3-device-${name}`) as pc.Entity | null;
       if (!surface || scriptedBusy()) return;
+      if (xr?.active) {
+        xrLayer?.pointTo(era3Devices?.surfacePoint(name, at ? { x: at.x + at.w / 2, y: at.y + at.h / 2 } : null) ?? null);
+        return;
+      }
       const p = surface.getPosition(), dx = p.x - camPos.x, dy = p.y - camPos.y, dz = p.z - camPos.z;
       startCamMove({ ...camPos, pitch: Math.atan2(dy, Math.hypot(dx, dz)) * pc.math.RAD_TO_DEG, yaw: Math.atan2(-dx, -dz) * pc.math.RAD_TO_DEG }, 1.8, true);
     };
@@ -1392,7 +1409,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       if (os.e4) {
         const b = os.e4.browser;
         b.lambyGuide = os.lambyGuide;
-        b.onGuideLook = () => faceGuideSurface(b.guideSurface());
+        b.onGuideLook = () => faceGuideSurface(b.guideSurface(), b.guideTargetRect());   // S453: in a headset, the line to what it shows
         // ⚑ S412 (job 33 Part A, beat 3) — Mum's link brings the Lamby set off its shelf to the side of the monitor (never in
         //   front of it); the director waits while it comes and while it plays (one voice at a time)
         b.onHedge = () => teachingTvs?.bringBeside(app.root.findByName('era3-device-monitor') as pc.Entity | null) ?? false;
@@ -1431,8 +1448,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         b.onFace = (s) => {
           if (scriptedBusy() || os.e4?.stage !== 'closed') return false;
           if (s === 'headset') {
-            // ⚑ S413 (job 33; memory headset-no-fades-bring-it-close) — no conducted turn in the headset: the device glows on the
-            //   desk in front of the seat and the guide offers to put it on (its `headset` step); on a screen the camera still turns
+            // ⚑ S413 (job 33) — in a headset nothing turns the head here: the device glows on the desk in front of the seat and the
+            //   guide offers to put it on (its `headset` step); on a screen the camera still turns. (S413 cited a "no conducted turn
+            //   in the headset" rule; his 2 Dec: "I didn't say that as rule".) ⚑ S453 — and so it stays, at his answer of 2 Dec on
+            //   Lamby's take-me-there in the headset: "yes, so it only shows you with the line. and if done outside the screen than
+            //   the line is the guide" (the visor is on the desk before the seat: nothing to point at off the view)
             if (xr?.active) return true;
             const v = app.root.findByName('era4-visor') as pc.Entity | null;
             if (!v) return true;
@@ -1443,10 +1463,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           // ⚑ S328 — ONE SCREEN: Kettle is a window on the monitor, so a turn "to" either window is a return to the
           //   seat's view — and none at all if she is already looking at the monitor (no needless conducted moves)
           const seat = seatPose(270);
-          if (xr?.active) {
-            const f = logicalHead().forward;
-            if (angDist(Math.atan2(-f.x, -f.z) * pc.math.RAD_TO_DEG, seat.yaw) < 25) return true;
-          } else if (angDist(camYaw + lookOffYaw, seat.yaw) < 18 && Math.abs(camPitch + lookOffPitch - seat.pitch) < 18
+          // ⚑ S453 (his 2 Dec: "yes, so it only shows you with the line. and if done outside the screen than the line is the guide")
+          //   — in a headset the return to the monitor no longer moves the view (it was one cut of the seat's facing under the
+          //   comfort layer's dissolve, when that facing had been moved off the monitor): when the monitor is out of view, Lamby's
+          //   line leads to it (to the guide's balloon on it, when one is up); when it is in view, nothing
+          if (xr?.active) { xrLayer?.pointTo(era3Devices?.surfacePoint('monitor', (() => { const r = b.guideTargetRect(); return r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : null; })()) ?? null); return true; }
+          if (angDist(camYaw + lookOffYaw, seat.yaw) < 18 && Math.abs(camPitch + lookOffPitch - seat.pitch) < 18
             && Math.hypot(camPos.x - seat.x, camPos.z - seat.z) < 0.05) return true;
           startCamMove(seat, 1.2, true);
           return true;
@@ -1478,10 +1500,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       guideAtLaptop = false;
       return { silent: false, voice: false };
     };
-    os.onGuideFocus = id => { if (os.era === 'e3' && queueGuide?.focusGuideTarget(id)) faceGuideSurface('workstation'); };
+    os.onGuideFocus = id => { if (os.era === 'e3' && queueGuide?.focusGuideTarget(id)) faceGuideSurface('workstation', queueGuide.guideTargetRect(id)); };
     os.onGuidePress = (id) => {
       if (os.era === 'e3') queueGuide?.pressGuideTarget(id);
-      if (os.era === 'e4') { const at = os.e4?.browser.pressGuideTarget(id); faceGuideSurface(at ?? 'monitor'); }
+      // (⚑ S453 — the press's place on the glass is read before it is pressed: in a headset Lamby's line leads there)
+      if (os.era === 'e4') { const r = os.e4?.browser.guideTargetRect(id) ?? null; const at = os.e4?.browser.pressGuideTarget(id); faceGuideSurface(at ?? 'monitor', r); }
     };
     os.onGuideMove = (target) => {
       if (scriptedBusy()) return;
@@ -1569,7 +1592,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     });
     // ⚑ S291 — the era websites, in the headset: a window that comes to the visitor (frame/siteViewer/xrMount.ts)
     siteViewerXr = mountSiteViewerXr(app, camera, {
-      layerId: xrFrame.layerId, suspendMenu: (on) => xrFrame?.suspend(on), note: (t, sec) => xrFrame?.notice(t, sec), minimisedNote: (v) => xrWindowNote(v, 'Minimised'),
+      layerId: xrFrame.layerId, suspendMenu: (on) => xrFrame?.suspend(on), note: (t, sec, above) => xrFrame?.notice(t, sec, above), minimisedNote: (v) => xrWindowNote(v, 'Minimised'),
       closeNote: (v) => xrWindowNote(v, 'Close')
     });
     siteViewerBus.xrActive = () => !!xr?.active;
@@ -1757,6 +1780,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         hintNow: () => xrFrame?.hintNow() ?? null,   // S432: the same, by the frame's own name (tools/trial-watch.mjs reads it)
         noticeNow: () => xrFrame?.noticeNow() ?? null,   // S432: read-only, the notice holding the plate
         hintShown: () => xrFrame?.hintShown() ?? null,   // S394 fix: the plate's corners while it is up
+        cardShown: () => xrFrame?.cardShown() ?? null,   // S450d: the Close card's corners while it is up, for the probes
         notice: (t: string, sec = 9) => xrFrame?.notice(t, sec),   // S394 fix: a notice, for the probes
         hit: (p0: number[], p1: number[]) => xrFrame?.debugHit({ p0: new pc.Vec3(p0[0], p0[1], p0[2]), p1: new pc.Vec3(p1[0], p1[1], p1[2]) })
       };
@@ -2261,7 +2285,25 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     t: number; dur: number; conducted: boolean;
     /** ⚑ S348 — an era change's leg flown in a headset or under reduced motion: the flight's constant-speed profile,
      *  and the facing from the whole flight's slow turn (flightYaw), never the leg's own */
-    fly?: boolean; }
+    fly?: boolean;
+    /** ⚑ S452 — the way into the Close: one curve owns the pose (`closeWayPose`), the same in every look */
+    way?: CloseWay; }
+  /** ⚑ S452 — the way into the Close's plan (see `closeWayPose`): from her seat to the landing, the turn from her desk and the landing's
+   *  turn (degrees, signed), the pitch at each end, the crossing's seconds and the whole move's */
+  interface CloseWay { from: { x: number; y: number; z: number }; to: { x: number; y: number; z: number };
+    yaw0: number; turn: number; land: number; pitch0: number; pitch1: number; cross: number; seconds: number;
+    /** ⚑ S452c — the turn from her desk's seconds: CLOSE_WAY_TURN_SECONDS for 180°, longer for a turn of more (a screen's landing can
+     *  put the way's bearing a degree or two past 180° turning right), so its crest stays 8.8 °/s */
+    turnS: number;
+    /** ⚑ S453 — a seat's way (a floor marker's move, `startSeatWay`, `seat` true) gives its own: the landing's seconds, when the
+     *  crossing starts, how far she rises first and how high the crossing bows; and what is done on landing. The Close's way gives
+     *  none of these: it is S452d's curve exactly (CLOSE_WAY_*, the right turn over her bed, its dip and its delayed rise), and a
+     *  seat's way has no dip and no bed (`closeWayPose`). */
+    seat?: boolean; landS?: number; crossFrom?: number; riseS?: number; downS?: number; rise?: number; arc?: number; onLand?: () => void;
+    /** ⚑ S453b — a headset's seat way: the head's turn within the seat at the press (degrees). The seat's own yaw turns by it in the
+     *  middle of the crossing and the seated head's anchor with it (xrComfort `setTwist`), so the eye sees no turn there, and the
+     *  EYE lands on the seat's facing, as the blink leaves it */
+    twist?: number }
   let camMove: CamMove | null = null;
   /** S72: monotonic id of the driven leg currently owning the camera — see
    *  startCamMove and the `__camPose` probe. Never resets; only ever compared. */
@@ -2802,7 +2844,13 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** ⚑ S211 / PLATFORM-13 — REDUCED MOTION. When the visitor's device asks for less motion (or a review
    *  passes ?motion=reduced), every conducted flight keeps its clock — the story's beats that ride on it
    *  still land on time — but the camera does not travel: it fades, cuts to where the flight ends, and
-   *  fades back. A blink is already this piece's grammar for moving you (R28 §1). */
+   *  fades back. (S211 called a blink "this piece's grammar for moving you", R28 §1.)
+   *  ⚑ S453 (UiB job 43 Part B4) — that grammar is gone at the normal setting: his 2 Dec, "I still dont want any fades, not jump
+   *  cuts", and asked whether that covers the other moves, "should be everywhere. does it appear elsewhere?". This cut is one of
+   *  the two kinds of jump his rule keeps: reduced motion ("We can keep the jumps for the Less-motion setting, because there it makes
+   *  sense."), and the menu's technical actions — Recentre ("this makes sense, as it is a function of the recenter, not the
+   *  narrative") and the map's "Go here" ("oh that, yes that can be a jump, because it is a specif action, not a narrative
+   *  element"; the team skip with it). */
 
   const RM_FADE = 0.25;
   function startCamMove(to: { x: number; y: number; z: number; pitch: number; yaw: number },
@@ -2810,19 +2858,32 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
                         via?: { x: number; y: number; z: number },
                         yawTurn?: number): void {
     // shortest signed rotation — unless the leg says which way round (S163 / C-01:
-    // the Close's sweep turns LEFT the long way so the building is seen)
-    // ⚑ S268 — in a headset the move is ONE cut under the pixel dissolve (xrComfort), never a 2 s glide: a glide's
-    //   mid-path pose was what the dissolve committed, and the remainder re-formed the room a second time
+    // the Close's sweep turns LEFT the long way so the building is seen; ⚑ S452c: that sweep is reduced motion's alone now, and the
+    // way out of her room at the normal setting turns RIGHT, his 2 Dec "Yes, turn right" — `startCloseWay`)
+    // ⚑ S268 — in a headset a move not flown (below) is ONE cut of the seat, under the comfort layer's pixel dissolve when it is
+    //   20° or 0.35 m or more (xrComfort), never a 2 s glide: a glide's mid-path pose was what the dissolve committed, and the
+    //   remainder re-formed the room a second time. ⚑ S453 — his 2 Dec rule ("I still dont want any fades, not jump cuts";
+    //   "should be everywhere") leaves no story move on that cut at the normal motion setting, in any look: the era changes and
+    //   the Close fly (below; `startCloseWay`), a floor marker's move flies (`startSeatWay`), and Lamby's take-me-there never moves
+    //   a headset's view (`faceGuideSurface`: his line instead). What still reaches the cut is what his rule keeps — reduced
+    //   motion ("We can keep the jumps for the Less-motion setting, because there it makes sense.") — and moves play does not
+    //   reach (an era jump with no flight plan: ?descent=0's `seatCut` or a non-adjacent driveMorph's `dollyTo`; 2016's retired
+    //   sends s3/s4; e4Room's retired turn), listed in BUILD_LOG S453. The menu's jumps (Recentre, "Go here", the team skip) do
+    //   not pass through here.
     // ⚑ S348 / UiB job 7 (his 9 Nov final word: "the version of the desktop where you fly over and you see the objects
     //   appear and disappear with a glob effect on them. That is what I want for the VR as well") — an era change
     //   FLIES in a headset too, on the same legs as the computer: constant speed, no arc of the head (the world is
     //   only ever turned, never tilted — xrComfort's follow), the facing turning slowly across the whole flight. Under
-    //   reduced motion the computer flies the same way (his: "the flight becomes a slow drift"). Every other scripted
-    //   move in a headset stays ONE cut under the dissolve.
+    //   reduced motion the computer flies the same way (his: "the flight becomes a slow drift"). (S348: "Every other scripted
+    //   move in a headset stays ONE cut under the dissolve" — superseded by his 2 Dec rule, S453 above.)
     // ⚑ S359 / H23 (his headset, 10 Nov: "no flyover into the Close — it should have") — the way in (the sweep from
     //   Maya's desk up over the partition to Daniel's seat) flies too, on its own arc, the facing held (yawTurn 0)
     // ⚑ S415 — and the turn to the room from 2026's acts: in a headset it is one snap of the facing under the world's follow
     //   (the turn's own leg, ~0 s), so the room is never re-formed under a captured view (that capture drew 90 calls at once)
+    // ⚑ S452 — since his 2 Dec decision these legs are the Close's way in UNDER REDUCED MOTION only (his: "We can keep the jumps
+    //   for the Less-motion setting, because there it makes sense."); at the normal setting the way in is one curve that does
+    //   not pass through here (`startCloseWay`). The `line` leg is also a review route's turn to the desk (a flight, never a cut,
+    //   at the normal setting: its seconds are given). The arcs of the flight above stay as they were.
     const closeIn = closeStage === 'travel' || closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open' || ((closeStage === 'turn' || closeStage === 'line') && !!xr?.active);   // S446b: and the headset's landing cut   // …and the eyes rising to the stars (45° over 20 s); S361: and the seat coming back down as the panels open
     const fly = (!!relocLeg || closeIn) && (!!xr?.active || reducedMotion());
     if (fly) { if (!closeIn) via = undefined; }   // era legs fly straight; the Close's way in keeps its arc
@@ -3238,6 +3299,22 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   function performSeatCut(nodeId: string): void {
     const node = movementNodes?.find(nodeId);
     if (!node) return;
+    const sp = node.pose ?? seatPose(node.seatYaw);
+    camPos.set(sp.x, sp.y, sp.z);
+    camPitch = sp.pitch;
+    camYaw = sp.yaw;
+    authoredRig.setLocalPosition(camPos.x, camPos.y, camPos.z);
+    authoredRig.setLocalEulerAngles(camPitch, camYaw, 0);
+    camMove = null;
+    tween = null;
+    clearLookOffset(); // S85: same law as seatCut — an authored pose lands clean
+    takeSeat(nodeId);
+  }
+  /** ⚑ S453 — a seat taken (the blink's cut above, or a seat's way landing: `startSeatWay`): which seat, and the devices that go
+   *  with it. The camera is not touched here. */
+  function takeSeat(nodeId: string): void {
+    const node = movementNodes?.find(nodeId);
+    if (!node) return;
     seatYaw = node.seatYaw;
     // ⚑ S80: remember WHICH seat, not just its yaw. A device seat carries its
     // own authored pose, so `seatPose(seatYaw)` is the wrong answer there —
@@ -3250,14 +3327,6 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // its own exact camera pose — seatPose(seatYaw) is only a fallback for
     // the three base room seats, which have no `pose` of their own.
     const sp = node.pose ?? seatPose(node.seatYaw);
-    camPos.set(sp.x, sp.y, sp.z);
-    camPitch = sp.pitch;
-    camYaw = sp.yaw;
-    authoredRig.setLocalPosition(camPos.x, camPos.y, camPos.z);
-    authoredRig.setLocalEulerAngles(camPitch, camYaw, 0);
-    camMove = null;
-    tween = null;
-    clearLookOffset(); // S85: same law as seatCut — an authored pose lands clean
 
     // ⚑ THE HELD READ (Session 66) — see era3Devices.ts's note. Taking the
     // tablet or phone seat lifts that screen off the furniture into the hand;
@@ -3294,13 +3363,83 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (!node) return;
     if (!movementNodes.available(cluster.era, seatYaw).some(n => n.id === nodeId)) return; // not offered
     dismissMoveHint();
+    // ⚑ S453 — at the normal motion setting the move FLIES, in every look (`startSeatWay`); under reduced motion the blink, as it was
+    //   (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes sense.")
+    if (!reducedMotion() && startSeatWay(nodeId)) return;
     blinkTargetNode = nodeId;
     startBlink(node.pose ?? seatPose(node.seatYaw), BLINK_OUT_SECONDS, BLINK_IN_SECONDS);
+  }
+  /**
+   * ⚑ S453 (UiB job 43 Part B4; his 2 Dec: "I still dont want any fades, not jump cuts", asked whether that covers the other moves:
+   * "should be everywhere. does it appear elsewhere?", and "We can keep the jumps for the Less-motion setting, because there it makes
+   * sense.") — A FLOOR MARKER'S MOVE FLIES. The markers (2016: Room 1's; 2026: Rooms 1 and 2) are offered in play, in every look,
+   * whenever nothing scripted owns the camera; a press on one was a BLINK (R28's "blink cut": on a screen the view morph, the
+   * destination's own picture dissolving in, the cut at its bottom; in a headset the comfort layer's re-form under its pixel
+   * dissolve). At the normal motion setting it is now the way into the Close's one move (`closeWayPose`, S452), from this seat to
+   * that one, in every look: she turns from where she is LOOKING (the drag, the gyro, the head: she has turned to the marker) to
+   * face where she goes, rising first; she crosses (from rest, once the facing is half way round, so the room never flows
+   * backwards); she comes round to the seat's own facing as she lands. Each turn at the Close's pace (SEAT_WAY.rate at the crest of
+   * S423's trapezoid, under the 9.1 °/s law), the crossing at the 0.43 m/s law (0.42 at smootherstep's crest), bowed over the
+   * doorway as the Close's is. In a headset the comfort layer follows it, the eye's lean blended between the seats
+   * (`xrComfort.setFollow(on, true)`): no dissolve, no cut. A drag rides on top; on landing the look is kept (S150). Reduced
+   * motion keeps the blink.
+   */
+  const SEAT_WAY = { rate: 8.8, minTurn: 2, speed: 0.42, settle: 3, riseS: 6, side: 80 };
+  /** the share of a turn's seconds by which S423's trapezoid (`turnEase`) has turned `e` of it */
+  const turnEaseAt = (e: number): number => { let lo = 0, hi = 1; for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (turnEase(m) < e) lo = m; else hi = m; } return hi; };
+  let seatWayInfo: { node: string; seconds: number; turn: number; land: number; landEye: number; headTurn: number; cross: number; dist: number } | null = null;
+  function startSeatWay(nodeId: string): boolean {
+    const node = movementNodes?.find(nodeId);
+    if (!node) return false;
+    const to = node.pose ?? seatPose(node.seatYaw);
+    const dist = Math.hypot(to.x - camPos.x, to.z - camPos.z);
+    if (dist < 0.05) return false;
+    const f = xr?.active ? logicalHead().forward : camera.forward;
+    const look = Math.atan2(-f.x, -f.z) * pc.math.RAD_TO_DEG;
+    const bearing = Math.atan2(camPos.x - to.x, camPos.z - to.z) * 180 / Math.PI;   // the facing that looks from here to there
+    const wrap = (a: number): number => ((a % 360) + 540) % 360 - 180;
+    const turn = wrap(bearing - look);
+    // ⚑ S453b (the coordinator's review of S453: in a headset the flight landed the RIG on the seat's facing, so a head turned back
+    //   to the marker landed facing away from the desk; the blink lands the EYE there) — every turn is the EYE's: `landEye` is the
+    //   turn from the way's bearing to the seat's facing. On a screen the eye is the camera (`headTurn` 0). In a headset the seat's
+    //   pose still lands exactly on the seat (its lean, its facing for Recentre): in the middle of the crossing, a metre from either
+    //   seat, where the eye leans nothing, the seat's yaw turns by the head's turn within the seat and the head's anchor with it
+    //   (`twist`, `wayTwistK`, xrComfort `setTwist`), so the eye sees no turn there; the eye's own landing turn is `landEye`, and the
+    //   eye lands where the blink leaves it.
+    //   (Under the gyro the rig still lands on the seat's facing with the device's look on top, as the blink leaves it: there
+    //   `land` is the rig's turn, as on any screen; with no gyro the camera's facing is the eye's.)
+    const headTurn = xr?.active ? wrap(look - camYaw) : 0;
+    const landEye = xr?.active ? wrap(to.yaw - (look + turn)) : wrap(to.yaw - (camYaw + turn));
+    const land = landEye;   // the seat's yaw: + `twist` (headTurn) mid-crossing, so it lands on to.yaw
+    const turnS = Math.max(SEAT_WAY.minTurn, Math.abs(turn) / (1 - TURN_RAMP) / SEAT_WAY.rate);
+    const landS = Math.max(SEAT_WAY.minTurn, Math.abs(landEye) / (1 - TURN_RAMP) / SEAT_WAY.rate);
+    const crossFrom = turnS / 2;
+    const cross = Math.ceil(1.875 * dist / SEAT_WAY.speed * 10) / 10;
+    // the landing's turn begins only once the crossing is past its crest, and the crossing ends `settle` s before the landing; and a
+    //   landing turn of more than SEAT_WAY.side° (a head turned back to the marker in a headset: the seat's facing comes round
+    //   ~180° under it) passes SEAT_WAY.side° off the way only once the crossing has stopped, so the room never flows backwards
+    const sideAt = Math.abs(landEye) > SEAT_WAY.side ? turnEaseAt(SEAT_WAY.side / Math.abs(landEye)) : 1;
+    const seconds = Math.ceil(Math.max(turnS + landS, crossFrom + cross + SEAT_WAY.settle, crossFrom + cross / 2 + landS,
+      crossFrom + cross + landS * (1 - sideAt)) * 10) / 10;
+    const riseS = Math.max(crossFrom, SEAT_WAY.riseS);
+    const way: CloseWay = { from: { x: camPos.x, y: camPos.y, z: camPos.z }, to: { x: to.x, y: to.y, z: to.z },
+      yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: to.pitch, cross, seconds,
+      seat: true, turnS, landS, crossFrom, riseS, downS: Math.max(landS, SEAT_WAY.riseS), onLand: () => { takeSeat(nodeId); commitLookOffset(); },
+      twist: Math.abs(headTurn) > 0.5 ? headTurn : undefined };
+    const end = closeWayPose(way, seconds);
+    camMove = { fx: camPos.x, fy: camPos.y, fz: camPos.z, fp: camPitch, fyaw: camYaw, tx: end.x, ty: end.y, tz: end.z, tp: end.pitch, tyaw: end.yaw,
+      vx: 0, vy: 0, vz: 0, arc: false, t: 0, dur: seconds, conducted: true, way };
+    camMoveSeq++;
+    tween = null;
+    seatWayInfo = { node: nodeId, seconds, turn: +turn.toFixed(2), land: +land.toFixed(2), landEye: +landEye.toFixed(2), headTurn: +headTurn.toFixed(2), cross, dist: +dist.toFixed(3) };
+    return true;
   }
   if (debugOn) {
     // ?debug=1 review aid (like __camProbe): drive a marker move from the
     // console/tests without needing a real click-and-ray-hit.
     (window as { __requestMove?: (id: string) => void }).__requestMove = requestMove;
+    // ⚑ S453 — ?debug=1 only (read-only): the last floor marker's way (tools/s453-probe.mjs)
+    Object.defineProperty(window, '__seatWay', { configurable: true, get: () => seatWayInfo });
     (window as { __movementNodes?: () => string[] }).__movementNodes =
       () => (cluster && movementNodes ? movementNodes.available(cluster.era, seatYaw).map(n => n.id) : []);
     // S347 ?debug=1: sit in a room's seat now (tools/era-change-probe.mjs starts 2016 → 2026 in Vera's chair, as play does)
@@ -4126,7 +4265,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** the interaction resolution — everything that used to run on pointerdown */
   function resolveTap(e: PointerEvent): void {
     const ray = screenRay(e);
-    if (ray) resolveTapRay(ray);
+    tapFromTouch = e.pointerType === 'touch';   // S451: a phone's tap points in the Close's sky
+    try { if (ray) resolveTapRay(ray); } finally { tapFromTouch = false; }
   }
   /** ⚑ S147 — one resolution for every press: the mouse's tap (above) and the
    *  controller's select (xrInput.ts) both arrive here as a ray. */
@@ -4255,6 +4395,19 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         const pi = cloud.panelAt(ray.p0, ray.p1);
         // ⚑ S378 — the computer's panel: the machine's page (its restart, the rooms, the receipt, the dossier, the Lexicon)
         if (pi !== null && pi === cloud.machinePanel) { siteViewerBus.open('machine'); return; }
+        // ⚑ S451 (UiB job 43 B2 point 9) — ON A PHONE A TAP POINTS (its gyro is a look, and pointing never selects): the first tap on a
+        //   thing in the sky reveals it; a second tap on the same revealed thing is the press it always was (a year's site, the
+        //   Lexicon); a second tap on a star or the title, or a tap on the empty sky, brings the calm sky back. A panel's tap is a press
+        if (tapFromTouch && pi === null && cloud.panelSourcesAt(ray.p0, ray.p1) === null) {
+          const t = cloud.pick(ray.p0, ray.p1, pickDegAt(PICK_TAP_PX));
+          const was = cloud.pointed;
+          if (!t) { cloud.point(null); return; }
+          if (!was || t.kind !== was.kind || t.year !== was.year || t.node !== was.node) { cloud.point(t); return; }
+          if (t.kind === 'lex') { siteViewerBus.open('lexicon'); return; }
+          if (t.kind === 'year') { siteViewerBus.open(ERA_TARGET[t.year + 1] ?? 'hub'); return; }
+          cloud.point(null);
+          return;
+        }
         // ⚑ S209 / P7-47 — the Lexicon's star opens the encyclopedia. ⚑ W1-G2 — but a star hung over a panel's face
         //   must not take the press meant for the panel; the star answers only in the open sky.
         //   ⚑ S378 — it opens in the site viewer now (the one Lexicon, as from the machine's page and the menu), where
@@ -4473,6 +4626,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   }
   /** the mouse's last resting place over the canvas (null once it leaves) */
   let hoverPointer: { x: number; y: number } | null = null;
+  /** ⚑ S451 — the pointer hovering is a mouse (or a pen): only a mouse points by hovering; a finger points by its taps */
+  let hoverMouse = false;
+  /** ⚑ S451 — the press being resolved came from a finger (a phone's tap points; `resolveTap`) */
+  let tapFromTouch = false;
   /** the aim's ray this frame: the headset's, the gyro's centre, or the mouse's */
   function aimRay(): Ray | null {
     const xrRay = xrInput?.ray();
@@ -4713,6 +4870,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     // hover feedback follows the ray like everything else now — off the
     // monitor plane `toDesktop()` simply returns null (S80: no yaw gate).
     hoverPointer = { x: e.clientX, y: e.clientY };   // S152: the sentence line reads it each frame
+    hoverMouse = e.pointerType === 'mouse' || e.pointerType === 'pen';   // S451
     if (restoreEntrance?.blocking) { const ray = screenRay(e); if (ray) restoreEntrance.hover(ray); return; }
     const p = toDesktop(e);
     era3Devices?.hoverMonitor(screenRay(e));   // ⚑ S440 — 2026's monitor shows what can be pressed under the mouse
@@ -5043,8 +5201,18 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // the arc resolves.
       if (relocLeg) flightT += dt;
       // ⚑ S348 — while an era change flies in a headset, the comfort layer follows the flight (no re-forming)
-      xrComfort.setFollow((!!relocLeg || !!camMove?.fly) && !!xr?.active);   // S359 / H23: the Close's way in too
-      if (camMove && xr?.active && !camMove.fly) {
+      // ⚑ S452 — and the Close's way in (one curve, `closeWayPose`): followed with the eye's lean blended between the two seats,
+      //   so it changes along the way instead of in one 4 cm step a few cm off each seat
+      xrComfort.setFollow((!!relocLeg || !!camMove?.fly || !!camMove?.way) && !!xr?.active, !!camMove?.way, camMove?.way?.twist ? { from: camMove.way.from, to: camMove.way.to } : null);   // S359 / H23: the Close's way in too · S453b: a twisting seat way leans only near its two seats
+      if (camMove?.way) {
+        // ⚑ S452 — the way into the Close: the same curve in every look; in a headset the comfort layer follows it (above)
+        camMove.t += dt;
+        const p = closeWayPose(camMove.way, Math.min(camMove.t, camMove.dur));
+        camPos.set(p.x, p.y, p.z); camPitch = p.pitch; camYaw = p.yaw;
+        // ⚑ S453b — a headset's seat way: the head's anchor turns with the landing, so the eye lands on the seat's facing
+        if (camMove.way.twist && xr?.active) xrComfort.setTwist(camMove.way.twist * wayTwistK(camMove.way, Math.min(camMove.t, camMove.dur)));
+        if (camMove.t >= camMove.dur) { const landed = camMove.way.onLand; camMove = null; landed?.(); }   // S453: a seat's way lands
+      } else if (camMove && xr?.active && !camMove.fly) {
         camMove.t += dt;
         camPos.set(camMove.tx, camMove.ty, camMove.tz); camPitch = camMove.tp; camYaw = camMove.tyaw;
         if (camMove.t >= camMove.dur) camMove = null;
@@ -5130,8 +5298,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       } else if (closeStage === 'lead' || closeStage === 'hold' || closeStage === 'settled' || (closeStage === 'turn' && !camMove && !!xr?.active)
         || (!!xr?.active && !camMove && (closeStage === 'lookUp' || closeStage === 'descend' || closeStage === 'open'))) {
         closeHoldT += dt;
-        // ⚑ S415 — in a headset the turn is one snap (no conducted turn, no cover); the room is given a breath to be seen before
-        //   the crossing flies
+        // ⚑ S415 — in a headset the turn was one snap (no cover); the room was given a breath to be seen before the crossing flew.
+        //   (S415 gave "no conducted turn" as his headset rule; his 2 Dec: "I didn't say that as rule".) ⚑ S452 — since his 2 Dec
+        //   decision that snap and breath are reduced motion's only ("We can keep the jumps for the Less-motion setting, because
+        //   there it makes sense."): at the normal setting the head is turned through the 24 s way in (`closeWayPose`)
         // ⚑ S422 — and in a headset the lights going (`lookUp`), the stars coming down (`descend`) and the panels coming up
         //   (`open`) run on their own clocks: nothing moves the seat. On a screen `hold` is the lights' whole crossfade (the
         //   room goes only when it is dark)
@@ -5141,6 +5311,20 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           : closeStage === 'hold' ? (xr?.active ? CLOSE_XR_NIGHT_SECONDS : CLOSE_LIGHTS_SECONDS) : CLOSE_MONITOR_AFTER_SECONDS;
         if (closeHoldT >= cap) advanceClose();
       } else if (closeStage && !camMove) advanceClose();
+      // ⚑ S453 (UiB job 43 Part B4) — Daniel's CRT at the end: the case's own light goes down with the room's lights (their rig's
+      //   smoothstep, on their clock: `lookUp` in a headset, `hold` on a screen), so it is dark, as the room is, when the room goes
+      //   at `descend`; and its tube's switch-off runs (danielLine `off`, at `hold`). Until S453 the case stayed lit at the Close's
+      //   own CASE_LIGHT and vanished with the room in one frame in front of a headset (s452-probe: −14.4 in the frame's mean).
+      // ⚑ S453 — and the room's own sky (the clear colour: nothing of it shows while the room stands) goes down with them, to
+      //   CLOSE_SKY_DARK of itself, the dark room's own level: the room going at `descend` uncovers a sky as dark as the room was,
+      //   and the night's blue comes up from there with the stars (`beginStarsDown`'s skyLerp). Until S453 it uncovered the room's
+      //   sky at full (s452-probe: +8.1 in the headset's frame mean, +5.6 on the computer's, in one frame).
+      danielLine?.update(dt);
+      if (closeStage === (xr?.active ? 'lookUp' : 'hold')) {
+        const k = Math.min(1, closeHoldT / CLOSE_LIGHTS_SECONDS), e = k * k * (3 - 2 * k);
+        danielLine?.light(1 - e);
+        if (camera.camera && !skyLerp) { const s = 1 - (1 - CLOSE_SKY_DARK) * e; camera.camera.clearColor = new pc.Color(ROOM_SKY.r * s, ROOM_SKY.g * s, ROOM_SKY.b * s); }
+      } else if (closeStage === 'descend' || (closeStage === 'hold' && !!xr?.active)) danielLine?.light(0);
       // (C-01's night and constellation during the flight are gone — S361 / H50: the panels come after the messages)
       // S167: while the card is read, nothing of the sky sits between the eye and the glass.
       // ⚑ S174 / R4-15: and while it is FAR too — the sight-line from the eye to the
@@ -5226,6 +5410,46 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   does not drag — the law that the piece takes the viewer there.)
       if (xr?.active) cloud?.holdDrift(0.5);
       plainCutEra = (cluster?.era ?? os.era) === 'e4';   // S359 / H20
+      // ⚑ S449 — the frame's planes over the sky in the headset (a window open, its close note over the window's top edge): the cloud's
+      //   labels behind them fold while they are up, so no word stands under the note or is cut at the window's edge (in the room's
+      //   own coordinates: the planes are the head's). Corners in outline order: (−,−), (+,−), (−,+), (+,+) of the plane's x and z
+      // ⚑ S450 — built only while a plate is up (no allocation in the frames between)
+      // (⚑ S450e — the Close's cards are not plates: while one is up every word of the sky steps aside, pointCloud `setCardDim`)
+      const plateUp = !!(cloud?.visible && xr?.active && (xrFrame?.hintShown() || siteViewerXr?.isOpen));
+      if (cloud?.visible && xr?.active && !plateUp) cloud.setNoteShield(NO_PLATES);
+      if (plateUp && cloud) {
+        const quads: { c: pc.Vec3; r: pc.Vec3; u: pc.Vec3; n: pc.Vec3; hw: number; hh: number }[] = [];
+        const shieldOf = (corners: number[][]): void => {
+          const P = corners.map((q) => xrComfort.logicalPoint(new pc.Vec3(q[0], q[1], q[2])));
+          const c = P[0].clone().add(P[1]).add(P[2]).add(P[3]).mulScalar(0.25);
+          const r = P[1].clone().sub(P[0]), u = P[0].clone().sub(P[2]);
+          const hw = r.length() / 2, hh = u.length() / 2;
+          r.normalize(); u.normalize();
+          quads.push({ c, r, u, n: new pc.Vec3().cross(r, u).normalize(), hw, hh });
+        };
+        const h = xrFrame?.hintShown();
+        if (h) shieldOf(h.corners);
+        const win = siteViewerXr?.isOpen ? app.root.findByName('xr-frame-site') : null;
+        if (win instanceof pc.Entity && win.enabled) {
+          const m = win.getWorldTransform().data;
+          shieldOf([[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]].map(([a, b]) => [m[12] + a * m[0] + b * m[8], m[13] + a * m[1] + b * m[9], m[14] + a * m[2] + b * m[10]]));
+        }
+        cloud.setNoteShield(quads);
+      }
+      // ⚑ S451 (UiB job 43 B2 point 9; his "Yes, build it" to sketch 16) — POINTING REVEALS, IT NEVER SELECTS: on a computer the mouse
+      //   hovering, in a headset the controller's ray (never the gaze: xrInput refuses gaze sources), each frame; a phone points by its
+      //   taps (resolveTapRay), never by the gyro's centre. Nothing here moves the camera; a window or the menu up points at nothing
+      closeArrowTick();   // S451: the arrow down to the machine, only at the sky's rest
+      if (cloud?.visible) {
+        const covered = siteViewerBus.isOpen || gameMenuBus.isOpen;
+        if (xr?.active) {
+          const r = covered ? null : aimRay();
+          cloud.point(r ? cloud.pick(r.p0, r.p1, PICK_XR_DEG) : null);
+        } else if (hoverMouse) {
+          const r = covered || !hoverPointer || drag ? null : screenRay({ clientX: hoverPointer.x, clientY: hoverPointer.y } as MouseEvent);
+          cloud.point(r ? cloud.pick(r.p0, r.p1, pickDegAt(PICK_HOVER_PX)) : null);
+        }
+      }
       cloud?.update(dt);
       // ⚑ S101 — the room goes once the sky is on its way (see `enterClose`).
       if (closeRoomPending && cloud && cloud.open >= 0.45) {
@@ -5878,6 +6102,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    * drag folded in), to the spot's authored facing, a plain tween under the comfort law: smoothstep peaks at
    * 1.5× its mean, so 20° in 3.6 s is 8.3 °/s against the 9.1 °/s envelope, and a larger turn takes longer.
    * In a headset the same destination is presented through the pixel dissolve; the head stays free.
+   * (⚑ S453 — not reached in the visit: 2026's `onTurnTo` below returns at once, S359's "Show me" brings the view to him.)
    */
   /**
    * ⚑ S356 — GENERALISED (UiB job 11 Part C): a turn to a named target and back — 'backstage' is the spot's facing
@@ -6012,6 +6237,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    *             way she is travelling) so Rooms 1 and 2 are ahead of her for the
    *             second half — 210° in CLOSE_SWEEP_SECONDS, at the law's peak.
    *             ⚑ W1-G1 (2026-10-08) — NO LONGER: the crossing keeps her bearing (see `advanceClose`).
+   *             ⚑ S452 (2 Dec) — at the normal motion setting she turns as she rises and flies forward (`closeWayPose`).
+   *             ⚑ S452c (2 Dec) — and that turn goes RIGHT, over her bed: his "Why is it turning to the wall on the left side
+   *             instead of looking to the right side where there is the bed... like wouldnt that me more pleasing than to be forced
+   *             to look at a wall?", and to "turn right, over her bed?": "Yes, turn right" (`startCloseWay`).
    *             CLOSE_MORPH_LEAD seconds before she lands, night falls (the
    *             `close` rig), the score comes in, and the constellation opens out
    *             of the ceiling over Daniel's seat: the room dissolves under it
@@ -6027,6 +6256,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
    */
   /** ⚑ S422 — `descend`: the stars come down from the ceiling and settle round him (C-2), before the cards */
   type CloseStage = 'lead' | 'turn' | 'travel' | 'line' | 'lookUp' | 'hold' | 'descend' | 'message' | 'open' | 'settled' | null;
+  /** ⚑ S451 — how near a star the pointer must come to point at it: a mouse's 12 px, a finger's 24 px (on the screen, as degrees of
+   *  the camera's view), a controller's ray 1.6° (its hand shakes a little) */
+  const PICK_HOVER_PX = 12, PICK_TAP_PX = 24, PICK_XR_DEG = 1.6;
+  const pickDegAt = (px: number): number => px * (camera.camera?.fov ?? 42) / Math.max(1, canvasEl.clientHeight);
+  /** ⚑ S450 — no frame plate up in the headset (pointCloud `setNoteShield`): one shared empty list */
+  const NO_PLATES: { c: pc.Vec3; r: pc.Vec3; u: pc.Vec3; n: pc.Vec3; hw: number; hh: number }[] = [];
   /** ⚑ S209 / P7-48 — THE CLOSE'S MESSAGE (data/strings/close_message.json): with the eyes on the stars and before
    *  the panels open, a few plain cards in the frame's voice — what SOGICE is, that it persists, that the law did not
    *  come, and his last line. Each holds CLOSE_CARD_SECONDS or until a press; the frame never plays. */
@@ -6075,7 +6310,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setCard(null);
     closeCard = -1;
     (window as { __closeCard?: { on: boolean; i: number } }).__closeCard = { on: false, i: -1 };
-    cloud?.setCardDim(false);
+    // ⚑ S450e — the sky's words come back as the card goes: at once in a headset (its card is taken down at once); on a screen when
+    //   the page's card has faded out (its 0.6 s), so no word shows through it on the way
+    cloud?.setCardDim(false, xr?.active ? 0 : 600);
     // ⚑ S361 / H50 (his order) — only now, the messages read, do the panels appear
     openClosePanels();
   }
@@ -6094,23 +6331,158 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /**
    * ⚑ S415 (UiB job 33 Part D; 26-22, his: "we should not be flowing backwards we should rotate so we can see the room … it doesn't
    * need to morph") — 2026's END COMES FROM THE ACTS NOW: the stream, the shutdown and "coming soon" have played on her monitor,
-   * and the update's own report is on it ("Your update has failed."). So the Close's way in from there is:
+   * and the update's own report is on it ("Your update has failed."). So the Close's way in from there was:
    *   lead  · CLOSE_LEAD_ACTS_SECONDS on the report (the screens are already dark: nothing is left to die);
-   *   turn  · she is turned from the desk to face the room she will cross — on a screen a conducted turn in place
-   *           (CLOSE_TURN_SECONDS: 180° under the 9.1 °/s law at smoothstep's 1.5× crest, with margin); in a headset no conducted turn
-   *           (memory headset-no-fades-bring-it-close): ONE snap to that same facing (a blink cut: the world follows the seat
-   *           in one frame, with no cover and no captured view — the view morph's capture of the whole building drew 90 calls);
+   *   turn  · she is turned from the desk to face the room she will cross — on a screen a conducted turn in place (32 s:
+   *           180° under the 9.1 °/s law at smoothstep's 1.5× crest, with margin); in a headset ONE snap to that same facing
+   *           (a blink cut: the world follows the seat in one frame, with no cover and no captured view — the view morph's
+   *           capture of the whole building drew 90 calls) and a breath. S415 gave "no conducted turn in the headset" as his
+   *           rule (memory headset-no-fades-bring-it-close); his 2 Dec: "I didn't say that as rule. It was very specific to a
+   *           situation." — his 15 Nov "no FADES" note was about the TVs (job 26 B);
    *   travel · the crossing to Daniel's seat, FORWARD (she faces where she is going: never flowing backwards), and with no
    *           morph (no glitch sweep through the building); then his line, the stars and the cards as today.
+   * ⚑ S452 — at the normal motion setting the turn and the travel are now ONE move in every look (below, `closeWayPose`); this
+   * way in is reduced motion's alone (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+   * sense."), unchanged: on a screen the turn is the reduced-motion cut (CLOSE_TURN_REDUCED, under the view morph), in a
+   * headset the snap and the breath (CLOSE_TURN_XR_HOLD); the flight; the landing's cut. (The 32 s turn in place,
+   * CLOSE_TURN_SECONDS, is in git at 59760ac2.)
    * The old way in (the glitch on the glass, 14.5 s of dying screens, the backwards glide with the building glitching) is
-   * kept for any other route that still reaches it.
+   * kept, under reduced motion, for any other route that still reaches it; at the normal setting that route takes the one
+   * move too (its 14.5 s lead and its glitch sweep kept).
    */
   const CLOSE_LEAD_ACTS_SECONDS = 2.5;
-  const CLOSE_TURN_SECONDS = 32;
-  /** ⚑ S415 — in a headset, after the snap to the room's facing: a breath to see the room before the crossing flies */
+  /** ⚑ S415 — in a headset under reduced motion (S452), after the snap to the room's facing: a breath to see the room before the
+   *  crossing flies */
   const CLOSE_TURN_XR_HOLD = 1.6;
   /** ⚑ S415 — under reduced motion the turn is the piece's reduced-motion cut (covered by the view morph): this long, not 32 s */
   const CLOSE_TURN_REDUCED = 2.4;   // 180° at smoothstep's 1.5× crest: 8.4 °/s (30 s measured 9.5 at a 250 ms sample)
+  /**
+   * ⚑ S452 (UiB job 43 Part B3; his 2 Dec: "YEs i agree to do the turn should be faster so it makes sense to use the motion to
+   * start flying", and on the proposal: "I still dont want any fades, not jump cuts. lets just make the leving maya desk at 24
+   * seconds, to be sure. We can check later if we need to acelerate it.") — THE WAY INTO THE CLOSE IS ONE MOVE, in every look
+   * (computer, phone, headset) at the normal motion setting: after the lead she turns from her desk toward the room and starts to
+   * fly as she comes round, and she lands at Daniel's seat already facing his desk. One curve owns the camera from her seat to the
+   * landing (`closeWayPose`), the same in every look; in a headset the comfort layer follows it (`xrComfort.setFollow`) as it
+   * follows the era changes' flights: no snap, no breath, no dissolve, no cut on landing.
+   *   · THE TURN FROM HER DESK — 180° in CLOSE_WAY_TURN_SECONDS (24 s, the 2016 → 2026 headset facing's pace,
+   *     E3E4_FACING_TURN_SECONDS), RIGHT, on S423's trapezoid (`turnEase`): 180 / 0.85 / 24 = 8.8 °/s at the crest, inside the 9.1
+   *     law. It was 32 s in place on a screen and one snap and a 1.6 s breath in a headset. ⚑ S452c — right, over her bed, her
+   *     posters and calendar, then the doorway (it went LEFT, past the plain wall by her door, as S415 had turned her): his 2 Dec, on
+   *     B3's contact sheet, "Why is it turning to the wall on the left side instead of looking to the right side where there is the
+   *     bed... like wouldnt that me more pleasing than to be forced to look at a wall?", and to "turn right, over her bed?": "Yes,
+   *     turn right". The view tips down over the bed (CLOSE_WAY_DIP). The crossing has no sideways bow (it is straight seen from
+   *     above, bowed only upward): nothing in it changes side with the turn.
+   *   · SHE RISES FIRST — as in 2016 → 2026 (T97·16-21, "start turning as you rise"): for CLOSE_WAY_CROSS_FROM (12 s) she only rises
+   *     (CLOSE_WAY_RISE) and turns (⚑ S452d: most of the rise now waits until her bed has passed, CLOSE_WAY_RISE_*, below); the
+   *     crossing starts when the facing has come half way round (90° from the way) and from rest
+   *     (smootherstep), so there is no step of travel while she still faces back along it: the room never flows backwards (S415,
+   *     his 26-22). At the crossing's crest she faces within ~3° of where she goes.
+   *   · THE CROSSING — the straight line (seen from above) from her seat to the landing, over its seconds (the comfort law's
+   *     0.43 m/s at smootherstep's 1.875× crest: 21 s for her desk's 4.6 m), bowed up over the open partition (CLOSE_WAY_ARC) on
+   *     top of the rise: higher than S415's flight at every point of the way, ~1.96 m at its top, under the ceiling's 2.68.
+   *   · THE LANDING — the flight comes round over its last CLOSE_WAY_LAND_SECONDS (~90°: 90 / 0.85 / 12 = 8.8 °/s) and sets the rise
+   *     down in the same seconds, so she lands facing his desk: on a screen at the lines' reading place (danielLine.ts
+   *     `lineReadPose`), in a headset at his seat facing his desk (where the seat's lean puts the eye over the chair's middle,
+   *     S436). Nothing turns after it (it was a ~15 s turn on a screen and one cut in a headset: checklist 43A Q3); the crossing
+   *     ends CLOSE_WAY_SETTLE s before the landing, so the last of the turn is made at rest. His monitor stands on his desk, dark,
+   *     from the move's first frame (`advanceClose`), so she comes in toward it; its lines begin on landing, as before.
+   */
+  const CLOSE_WAY_TURN_SECONDS = E3E4_FACING_TURN_SECONDS;
+  const CLOSE_WAY_CROSS_FROM = 12;
+  const CLOSE_WAY_CROSS_SECONDS = 21;
+  const CLOSE_WAY_LAND_SECONDS = 12;
+  const CLOSE_WAY_SETTLE = 3;
+  const CLOSE_WAY_RISE = 0.45;
+  const CLOSE_WAY_ARC = 1.4;
+  /**
+   * ⚑ S452c — THE BED IS SEEN. Turning right (his "Yes, turn right", over her bed), the view passes her bed while it rises first:
+   * from 1.61 m her bed's top (0.50 m) lies 33–58° below the level, under a computer's 42° frame (s452-probe's view measure, the
+   * turn alone: 0 s of the bed on the computer, the plain wall above it filling the view's middle for 8 s). So the view tips down
+   * as it comes round to the bed and back up as it comes round to the doorway: CLOSE_WAY_DIP° at most, down from CLOSE_WAY_DIP_FROM
+   * to CLOSE_WAY_DIP_LOW s (a half cosine), up from there to the turn's end. Measured against the turn at every moment
+   * (tools/s452-probe.mjs `turn`): the pitch is never faster than the yaw (its fastest ~2.8 °/s down, at the turn's crest of 8.8;
+   * it comes to rest with the turn), and the view's own turn stays inside the 9.1 law. A deeper dip, or one that ends sooner,
+   * breaks one or the other. In a headset it is the browser camera's alone: the world is never tilted (the head looks
+   * where it looks; the eye's own 52° below shows the bed).
+   */
+  const CLOSE_WAY_DIP = 16, CLOSE_WAY_DIP_FROM = 1, CLOSE_WAY_DIP_LOW = 10;   // ⚑ S452d: from 1 s (was 2), lowest at 10 s (was 11)
+  /**
+   * ⚑ S452d (the coordinator's review of S452c: the right turn still showed the plain wall above her bed, 7.7 s on the computer, 6.4 s
+   * in a headset, and the bed's middle never on the computer) — THE RISE WAITS FOR THE BED. "start turning as you rise" (T97·16-21): she
+   * still rises from the turn's first moment, but only CLOSE_WAY_RISE_EARLY of the rise by CLOSE_WAY_RISE_EARLY_TO s; the rest from
+   * CLOSE_WAY_RISE_FROM to CLOSE_WAY_RISE_TO s, after the bed has passed (60–120° round is ~9–15 s), finished before the crossing
+   * needs the height: she reaches the doorway at the same 1.96 m (23 s), and the top is the same. While the bed is before her the eye
+   * is ~1.25 m, not ~1.6: the bed fills the lower view and the wall above it no longer fills its middle (s452-probe's view measure).
+   */
+  const CLOSE_WAY_RISE_EARLY = 0.2, CLOSE_WAY_RISE_EARLY_TO = 8, CLOSE_WAY_RISE_FROM = 15, CLOSE_WAY_RISE_TO = 21;
+  /** the dip at `t`; it comes to rest with the turn (`to`: the turn's seconds) */
+  const wayDip = (t: number, to: number): number => {
+    if (t <= CLOSE_WAY_DIP_FROM || t >= to) return 0;
+    const u = t <= CLOSE_WAY_DIP_LOW ? (t - CLOSE_WAY_DIP_FROM) / (CLOSE_WAY_DIP_LOW - CLOSE_WAY_DIP_FROM) : 1 + (t - CLOSE_WAY_DIP_LOW) / (to - CLOSE_WAY_DIP_LOW);
+    return -CLOSE_WAY_DIP * (1 - Math.cos(Math.PI * u)) / 2;
+  };
+  /** ⚑ S452 — the last way in's plan, for the probes (?debug=1 `__closeState().way`) */
+  let closeWayInfo: { seconds: number; turn: number; land: number; cross: number } | null = null;
+  const smoother = (k: number): number => { const c = Math.max(0, Math.min(1, k)); return c * c * c * (c * (c * 6 - 15) + 10); };
+  /** ⚑ S452 — the way in's pose `t` seconds after it began */
+  /** ⚑ S453b — how far a headset seat way's twist has come at `t` (0 … 1): over the middle half of the crossing (its place, h 0.25 …
+   *  0.75), where the eye is 1.1 m or more from either of its seats and the seat's lean is nothing (xrComfort `setFollow`'s `ends`),
+   *  so turning the seat's yaw under the head's anchor moves the eye nowhere */
+  function wayTwistK(w: CloseWay, t: number): number {
+    if (!w.twist) return 0;
+    const h = smoother((t - (w.crossFrom ?? CLOSE_WAY_CROSS_FROM)) / w.cross);
+    return smoother((h - 0.25) / 0.5);
+  }
+  function closeWayPose(w: CloseWay, t: number): { x: number; y: number; z: number; pitch: number; yaw: number } {
+    if (w.seat) {
+      // ⚑ S453 — a floor marker's way: its own seconds, its own rise and bow; no dip, no bed (those are the Close's alone)
+      const landS = w.landS ?? CLOSE_WAY_LAND_SECONDS, crossFrom = w.crossFrom ?? CLOSE_WAY_CROSS_FROM;
+      const riseS = w.riseS ?? CLOSE_WAY_CROSS_FROM, downS = w.downS ?? landS, rise = w.rise ?? CLOSE_WAY_RISE, arc = w.arc ?? CLOSE_WAY_ARC;
+      const e1 = turnEase(t / w.turnS);
+      const e2 = turnEase((t - (w.seconds - landS)) / landS);
+      const h = smoother((t - crossFrom) / w.cross);
+      const lift = rise * (smoother(t / riseS) - smoother((t - (w.seconds - downS)) / downS));
+      return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
+        y: w.from.y + (w.to.y - w.from.y) * h + arc * h * (1 - h) + lift,
+        yaw: w.yaw0 + w.turn * e1 + w.land * e2 + (w.twist ?? 0) * wayTwistK(w, t), pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 };
+    }
+    // (⚑ S452c — the crossing still starts from rest when she has turned 90°: half the turn's seconds, CLOSE_WAY_CROSS_FROM at 24 s)
+    const crossFrom = CLOSE_WAY_CROSS_FROM * w.turnS / CLOSE_WAY_TURN_SECONDS;
+    const e1 = turnEase(t / w.turnS);
+    const e2 = turnEase((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS);
+    const h = smoother((t - crossFrom) / w.cross);
+    // (⚑ S452d — the rise: a little with the turn's first seconds, the rest once the bed has passed: CLOSE_WAY_RISE_*)
+    const rise = CLOSE_WAY_RISE_EARLY * smoother(t / CLOSE_WAY_RISE_EARLY_TO)
+      + (1 - CLOSE_WAY_RISE_EARLY) * smoother((t - CLOSE_WAY_RISE_FROM) / (CLOSE_WAY_RISE_TO - CLOSE_WAY_RISE_FROM));
+    const lift = CLOSE_WAY_RISE * (rise - smoother((t - (w.seconds - CLOSE_WAY_LAND_SECONDS)) / CLOSE_WAY_LAND_SECONDS));
+    return { x: w.from.x + (w.to.x - w.from.x) * h, z: w.from.z + (w.to.z - w.from.z) * h,
+      y: w.from.y + (w.to.y - w.from.y) * h + CLOSE_WAY_ARC * h * (1 - h) + lift,
+      yaw: w.yaw0 + w.turn * e1 + w.land * e2, pitch: w.pitch0 * (1 - e1) + w.pitch1 * e2 + wayDip(t, w.turnS) };
+  }
+  /** ⚑ S452 — begin the way in from where the eye is; returns its seconds */
+  function startCloseWay(): number {
+    const inXr = !!xr?.active;
+    const to = inXr ? { x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: CLOSE_SEAT_YAW } : lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
+    const bearing = Math.atan2(camPos.x - to.x, camPos.z - to.z) * 180 / Math.PI;   // the facing that looks from her seat to the landing
+    let turn = ((bearing - camYaw + 540) % 360) - 180;
+    // ⚑ S452c (his 2 Dec, on B3's contact sheet: "Why is it turning to the wall on the left side instead of looking to the right side
+    //   where there is the bed... like wouldnt that me more pleasing than to be forced to look at a wall?"; to "turn right, over her
+    //   bed?": "Yes, turn right") — round to the RIGHT, over her bed, on whichever side of 180° the landing puts it
+    if (turn > 150) turn -= 360;
+    const land = ((to.yaw - (camYaw + turn) + 540) % 360) - 180;
+    const turnS = CLOSE_WAY_TURN_SECONDS * Math.max(1, Math.abs(turn) / 180);   // S452c: the crest stays 8.8 °/s
+    const cross = Math.max(CLOSE_WAY_CROSS_SECONDS, Math.ceil(1.875 * Math.hypot(to.x - camPos.x, to.z - camPos.z) / 0.42 * 10) / 10);
+    const seconds = Math.max(turnS + CLOSE_WAY_LAND_SECONDS, CLOSE_WAY_CROSS_FROM * turnS / CLOSE_WAY_TURN_SECONDS + cross + CLOSE_WAY_SETTLE);
+    const way: CloseWay = { from: { x: camPos.x, y: camPos.y, z: camPos.z }, to: { x: to.x, y: to.y, z: to.z },
+      yaw0: camYaw, turn, land, pitch0: camPitch, pitch1: inXr ? 0 : to.pitch, cross, seconds, turnS };
+    const end = closeWayPose(way, seconds);
+    camMove = { fx: camPos.x, fy: camPos.y, fz: camPos.z, fp: camPitch, fyaw: camYaw, tx: end.x, ty: end.y, tz: end.z, tp: end.pitch, tyaw: end.yaw,
+      vx: 0, vy: 0, vz: 0, arc: false, t: 0, dur: seconds, conducted: true, way };
+    camMoveSeq++;
+    tween = null;
+    closeWayInfo = { seconds, turn: +turn.toFixed(2), land: +land.toFixed(2), cross };
+    return seconds;
+  }
   let closeLeadNow = 14.5;
   /** the Close was entered from 2026's acts (S415): turn, then cross forward, with no morph */
   let closeFromActs = false;
@@ -6122,6 +6494,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** 90° of turn with the 72° rise: 1.875 × 90 / 20 = 8.4 °/s */
   const CLOSE_LOOKUP_SECONDS = 20;
   const CLOSE_LIGHTS_SECONDS = 8;
+  /** ⚑ S453 — the room's own sky at the end of the lights' going, a share of ROOM_SKY: the dark room's level (s452-probe frames:
+   *  the dark room 2.7 of 255 in the headset, 5.8 on the computer's ceiling; the room's sky 10.9–11.5) */
+  const CLOSE_SKY_DARK = 0.4;
   // ⚑ S361 / H50 — CLOSE_DUSK_SECONDS (6: night falls on the stars, then the first message) and CLOSE_XR_RISE (0.8 m: in the
   //   headset the seat rose toward the stars over 20 s and came back down as the panels opened) are retired by S422: on a
   //   screen `hold` is the lights' whole crossfade (CLOSE_LIGHTS_SECONDS), and in a headset the stars come down instead
@@ -6141,7 +6516,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const CLOSE_XR_NIGHT_SECONDS = 2;
   /** ⚑ S446 (UiB job 43 Part A, his run of 28 Nov, point 41: "the network mesh should be on top of me") — on a screen the gaze
    *  comes down with the stars to the CLOUD OVERHEAD now (its labels 28–73° up: cluster.json pointCloud `labels`), 24 → 40 */
-  const CLOSE_STARS_READ_PITCH = 40;
+  // ⚑ S449 (UiB job 43, the Close's network as fig3) — no longer a number here: the ball hangs in front of him over the panels' row
+  //   (data/room/close_graph.json), and on a screen the gaze comes down with the stars to ITS labels' middle (`cloud.gazePitch`,
+  //   ~29° up with capitals of 1.1°, ~36° on an upright phone, whose labels are larger). S446's 40° is in git at 81eeaad1.
   /** ⚑ S446 — Room 1's own facing (the desk ahead): on landing a headset cuts to it (S446b) and every screen turns to it */
   const CLOSE_SEAT_YAW = 0;
   /** ⚑ S446 — the screens' turn to the CRT on the desk takes at least this long (s); 90° under the 9.1 °/s law is ~15.3 s */
@@ -6179,12 +6556,20 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   gaze comes down from the labels to them, at the seat's own facing; in a headset nothing moves
     cloud.showPanels(true);
     roomBed.set(CLOSE_SONG, 4);   // (already playing since the flight; a review that skipped it starts it here)
-    if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: closeArcYaw }, CLOSE_PANELS_SECONDS, true);
+    // ⚑ S451 (his "Yes, with an arrow", 2 Dec: option B) — on a screen the view RESTS ON THE SKY after the last card (the title, the
+    //   four years, the Lexicon in frame; pointing reveals there); a small arrow at the bottom takes him down to Daniel's CRT
+    if (!xr?.active) {
+      const dp = Math.abs(camPitch - cloud.gazePitch), dy = Math.abs(((camYaw - closeArcYaw + 540) % 360) - 180);
+      if (dp > 0.2 || dy > 0.2) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: cloud.gazePitch, yaw: closeArcYaw }, Math.max(2, 0.21 * Math.max(dp, dy)), true);
+    }
+    void CLOSE_PANELS_SECONDS;
   }
 
   /**
    * ⚑ S422 (C-2, C-10) — THE ROOM GOES, THE STARS COME DOWN. Called when the room is dark: every entity of the room is
-   * switched off at once (in the dark, so nothing is seen to vanish), his monitor with it; the sky goes from the room's
+   * switched off at once (in the dark, so nothing is seen to vanish), his monitor with it (⚑ S453: in a headset his monitor's
+   * case had stayed lit — its own light, unlit by the room — and vanished with the room in one frame in front of him, −14.4 in
+   * the frame's mean; its light now goes down with the room's, and its tube is off by then); the sky goes from the room's
    * dark to the constellation's night-blue over the descent; the constellation opens out of the stickers' patch, laid out
    * on the seat's facing. `now` (a route that skipped the stages): the same, for the panels' sake.
    */
@@ -6220,15 +6605,32 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   wherever the look has got to (startCamMove reads camPos/camYaw)
       const dx = camPos.x - EYE.x, dz = camPos.z - EYE.z;
       roomBed.set(CLOSE_SONG, 4.0);   // S361: the song, from the first move to the last card (was the building's own sound)
+      if (Math.hypot(dx, dz) > 0.5 && !reducedMotion()) {
+        // ⚑ S452 (his 2 Dec) — at the normal motion setting, in every look and from any route that starts away from his seat: the
+        //   turn and the flight are ONE move (`closeWayPose`), and she lands facing his desk. A route not from the acts keeps its
+        //   glitch rolling through the building ahead of her (S361), over the move's own seconds.
+        closeStage = 'travel'; closeHoldT = 0;
+        const seconds = startCloseWay();
+        if (!closeFromActs) cluster.glitchSweep({ x: camPos.x, z: camPos.z }, { x: EYE.x, z: EYE.z }, seconds);
+        // …and his monitor stands on his desk from the move's first frame, dark (its lines wait for the landing: `line` begins it
+        //   again there, so its clock starts as before). S401 put it there on landing, out of view while the eyes still faced the
+        //   crossing; landing facing it, it appeared in front of her in one frame (s452-probe: a step of 22 in the frame's mean)
+        danielLine?.begin(!!cluster && foldedPos('crtBody', { e1: 0, e2: 1, e3: 2, e4: 3 }[cluster.era]) !== null);
+        return;
+      }
       if (closeFromActs && Math.hypot(dx, dz) > 0.5) {
-        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°): on a
-        //   screen a slow turn in place; in a headset startCamMove makes it one cut to the same facing (no conducted turn)
+        // ⚑ S415 — first, turned to face the room she is about to cross (left, the long way round is the same 180°; ⚑ S452c: a cut, so
+        //   no way round is seen — the normal setting's turn goes right, his "Yes, turn right", `startCloseWay`). ⚑ S452 — under
+        //   reduced motion only now, as it was (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+        //   sense."): on a screen the reduced-motion cut under its cover (CLOSE_TURN_REDUCED); in a headset startCamMove makes it one
+        //   snap to the same facing, then the breath (S415 called that "no conducted turn", his rule; his 2 Dec: "I didn't say that
+        //   as rule")
         closeStage = 'turn'; closeHoldT = 0;
         const ahead = Math.atan2(dx, dz) * 180 / Math.PI;   // the bearing from her seat toward Daniel's
         // (⚑ S446b — in every look the crossing faces where it goes; a headset turns to Daniel's desk in one cut on landing, `line`.
         //   S446's sideways glide with the desk ahead, c4af56b7, is kept in git for his choice: ONE VERSION in the build)
         const dyaw = ((ahead - camYaw + 540) % 360) - 180;
-        startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : reducedMotion() ? CLOSE_TURN_REDUCED : CLOSE_TURN_SECONDS, true, undefined, dyaw === -180 ? 180 : dyaw);
+        startCamMove({ x: camPos.x, y: camPos.y, z: camPos.z, pitch: 0, yaw: camYaw + dyaw }, xr?.active ? 0.001 : CLOSE_TURN_REDUCED, true, undefined, dyaw === -180 ? 180 : dyaw);
         return;
       }
       // ⚑ S446 — any other way in still crosses to Daniel's seat (`turn` below starts the crossing when the eye is away from it;
@@ -6246,11 +6648,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // the bezier control point sits over the partition between the rooms,
         // raised: the path bows up-and-over, the same stroke every relocation in
         // the piece takes.
-        // ⚑ W1-G1 (walkthrough 1, 2026-10-08: "remove the rotation at the Close") — and it does NOT turn. S163 turned
-        //   her 210° LEFT the long way so the building would face her; a colleague, first time through, was spun
-        //   round. The eyes keep their bearing for the whole crossing (yawTurn 0) and the flight is only the rise
-        //   over the partition and the glide west. The one quarter-turn that remains, to face Daniel's machine,
-        //   is split across the eyes rising to the stars and the gaze coming down (`lookUp`, `open`), never a spin.
+        // ⚑ W1-G1 (walkthrough 1, 2026-10-08) — and it does NOT turn. The record of W1-G1 holds only his five words,
+        //   "Remove the rotation at the Close.", said when the Close turned her 210° LEFT the long way round "so the building
+        //   is seen" (S163, C-01). (This comment once added that a colleague, first time through, was spun round: that was the
+        //   S219 agent's gloss, not his words. His 2 Dec on it: "I believe the that 8 Oct was related to something else,
+        //   probably that you rotated the camera turned to the wall and instead the room. Or something else.") The eyes keep
+        //   their bearing for the whole crossing (yawTurn 0) and the flight is only the rise over the partition and the glide
+        //   west. ⚑ S452 — this crossing is reduced motion's alone now (above); at the normal setting she turns as she rises
+        //   and comes round to his desk as she lands (`closeWayPose`).
         startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw },
           CLOSE_SWEEP_SECONDS, true, { x: (camPos.x + EYE.x) / 2, y: 2.15, z: EYE.z }, 0);
         return;
@@ -6269,16 +6674,23 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S446 — the CRT stays on the desk; on a screen the CAMERA goes to it: it turns from the crossing's facing to the desk and
         //   leans in along its line of sight until the lines read (danielLine.ts `lineReadPose`), at the comfort law's pace (≤ 9.1 °/s
         //   at the smoothstep's 1.5× crest); the lines begin once it has landed (the `line` stage's tick waits on `camMove`).
-        // ⚑ S446b — in a headset ONE CUT on landing faces Daniel's desk: the same blink as the snap at Maya's seat (the world
-        //   follows the seat in one frame: no fade, no conducted turn, no re-formed room; `closeIn` below), so his body is square
-        //   on the chair and the seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing)
+        // ⚑ S446b — in a headset ONE CUT on landing faced Daniel's desk: the same blink as the snap at Maya's seat (the world
+        //   follows the seat in one frame: no fade, no re-formed room; `closeIn` above), so his body is square on the chair and the
+        //   seat's lean puts the eye over its middle (S436's SEAT_LEAN, along the chair's own facing). S446b called that "no
+        //   conducted turn", his rule; his 2 Dec: "I didn't say that as rule".
+        // ⚑ S452 — at the normal motion setting the way in has already landed here facing his desk (`closeWayPose`: on a screen at
+        //   `lineReadPose`, in a headset at his seat's facing), so nothing moves and the lines begin at once. What remains is reduced
+        //   motion's way in, as it was (his 2 Dec: "We can keep the jumps for the Less-motion setting, because there it makes
+        //   sense."): a screen's turn to the CRT (its reduced-motion cut) and the headset's one cut; and a review route that reaches
+        //   the line facing elsewhere, at the normal setting: a turn at the comfort law's pace, flown (a headset's world follows it).
         if (xr?.active) {
           const land = ((CLOSE_SEAT_YAW - camYaw + 540) % 360) - 180;
-          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, 0.001, true, undefined, land);
+          if (Math.abs(land) > 0.5) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: 0, yaw: camYaw + land }, reducedMotion() ? 0.001 : Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.abs(land) / 9.1 + 0.5), true, undefined, land);
         } else {
           const to = lineReadPose(EYE, camera.camera ?? null, app.graphicsDevice);
           const turn = Math.abs(((to.yaw - camYaw + 540) % 360) - 180), tilt = Math.abs(to.pitch - camPitch);
-          startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);
+          const gap = Math.hypot(to.x - camPos.x, to.y - camPos.y, to.z - camPos.z);
+          if (turn > 0.05 || tilt > 0.05 || gap > 0.002) startCamMove(to, Math.max(CLOSE_LINE_TURN_MIN, 1.5 * Math.max(turn, tilt) / 9.1 + 0.5), true);
         }
         return;
       }
@@ -6306,6 +6718,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S422 — in a headset the lights have gone already (in `lookUp`); a breath of night, then the stars come down
       closeStage = 'hold'; closeHoldT = 0;
       danielLine?.off();   // S422 (C-1): his monitor stays where it was brought; its glass goes dark with the room's light
+      // ⚑ S453 — as a CRT switches off (the picture folds to a line, the line to a dot: danielLine `drawOffGlass`, 0.5 s), the case
+      //   already dark with the room's lights (the update loop): the machine in the room going off in its own light, the view
+      //   untouched. It went from lit to black in one frame (s452-probe, headset: −8.9 in the frame's mean, in front of him).
       if (!xr?.active) cluster.applyRig('close', true, CLOSE_LIGHTS_SECONDS);
       return;
     }
@@ -6313,11 +6728,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // ⚑ S422 (C-10, C-2) — the room is dark: it goes, whole, and the stars come down round him
       closeStage = 'descend'; closeHoldT = 0;
       beginStarsDown();
-      if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: CLOSE_STARS_READ_PITCH, yaw: closeArcYaw }, P_OPEN_SECONDS, true);
+      if (!xr?.active) startCamMove({ x: EYE.x, y: EYE.y, z: EYE.z, pitch: cloud.gazePitch, yaw: closeArcYaw }, P_OPEN_SECONDS, true);
       return;
     }
     if (closeStage === 'descend') {
       // ⚑ S209 / P7-48 — the message, with the stars round him; its last card opens the panels (nextCloseCard)
+      // (⚑ S451 — as before S450: the sky is simply there as the stars come down, and the cards wait for nothing; pointing reveals)
       if (closeMessage.cards.length) { closeStage = 'message'; showCloseCard(0); return; }
       openClosePanels();
       return;
@@ -6330,16 +6746,123 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   (the four rooms, Start again, the Receipt, the dossier, the Lexicon) in the site viewer. Until S378 the eye was
       //   flown to the card on Daniel's far glass. The destination is authored; no look is needed to reach it
       //   (CLAUDE.md R28-1, his 2026-10-10 rule).
-      conductToMachinePanel();
+      // ⚑ S451 — on a screen the eye stays on the sky now: the arrow takes him down (`goDownToCrt`); in a headset the CRT is in view
+      if (xr?.active) conductToMachinePanel(); else { closeAtSky = true; closeAtCrt = false; }
       roomBed.set(CLOSE_SONG, 2.5);
     }
   }
 
   /**
+   * ⚑ S451 (UiB job 43 B2; his "Yes, with an arrow", 2 Dec: option B, an arrow instead of Lamby) — THE WAY DOWN TO THE MACHINE.
+   * On a screen the Close ends on the sky; a small down arrow at the bottom centre (quiet frame furniture: no pulse, no voice, no
+   * timer, never set off by a look) takes him, on one click or one tap, down to Daniel's CRT — close enough to read its glass, by
+   * the camera's own move (⚑ S452: in about 5 s, his decision of 2 Dec; it was the comfort law's pace, ≤ 9.1 °/s at the crest:
+   * 0.21 s a degree). It shows only at the sky's rest,
+   * never while a card is up, never at the CRT; from the CRT the sky is a drag up, and nothing brings the camera back by itself.
+   */
+  let closeAtSky = false, closeAtCrt = false;
+  const closeArrowEl = document.createElement('button');
+  closeArrowEl.type = 'button';
+  closeArrowEl.dataset.closeArrow = '1';
+  closeArrowEl.setAttribute('aria-label', closeSkyStrings.arrowDown);
+  closeArrowEl.title = closeSkyStrings.arrowDown;
+  closeArrowEl.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter"/></svg>';
+  Object.assign(closeArrowEl.style, {
+    position: 'fixed', left: '50%', bottom: 'max(18px, 3.5vh)', transform: 'translateX(-50%)', zIndex: '11',
+    width: '48px', height: '48px', padding: '0', margin: '0', display: 'none', alignItems: 'center', justifyContent: 'center',
+    background: FRAME.card, color: FRAME.dim, border: `1px solid ${FRAME.edge}`, borderRadius: '0', cursor: 'pointer'
+  } as CSSStyleDeclaration);
+  closeArrowEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); });
+  closeArrowEl.addEventListener('click', (e) => { e.stopPropagation(); goDownToCrt(); });
+  document.body.appendChild(closeArrowEl);
+  let closeArrowShown = false;
+  function closeArrowTick(): void {
+    const show = closeAtSky && !xr?.active && !camMove && closeStage === null && !!cloud?.visible && !siteViewerBus.isOpen && !gameMenuBus.isOpen;
+    if (show !== closeArrowShown) { closeArrowShown = show; closeArrowEl.style.display = show ? 'flex' : 'none'; }
+  }
+  function goDownToCrt(): void {
+    if (!cloud || xr?.active || !closeAtSky || camMove) return;
+    const pts = cloud.crtPoints();
+    if (!pts.length) return;
+    closeAtSky = false; closeAtCrt = true;
+    closeArrowTick();
+    // ⚑ S451 (his 2 Dec: "I prefer the Right one") — THE WHOLE MONITOR IN FRAME: case, glass, tube and foot, no edge of the
+    //   screen across it. The camera is taken along the line from the seat's eye to the machine's middle, only as close as keeps
+    //   every corner of it inside `CRT_VIEW.fill` of the view's width and height, and turned so the machine stands in the middle
+    //   of the view. (The CRT leans back on its foot, its glass's bottom toward the seat: closeCrt.ts, cluster.json `tiltDeg`.)
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const q of pts) { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); z0 = Math.min(z0, q.z); z1 = Math.max(z1, q.z); }
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, mz = (z0 + z1) / 2;
+    const ex = EYE.x - mx, ey = EYE.y - my, ez = EYE.z - mz, dist = Math.hypot(ex, ey, ez) || 1, eh = Math.hypot(ex, ez) || 1;
+    const tv = Math.tan(((camera.camera?.fov ?? 42) * Math.PI) / 360), aspect = canvasEl.clientWidth / Math.max(1, canvasEl.clientHeight);
+    const D2R = Math.PI / 180;
+    // the view from P at yaw / pitch: every corner's place on the view plane (x right, y up, at a distance of 1)
+    const spread = (P: number[], yaw: number, pitch: number): { X0: number; X1: number; Y0: number; Y1: number } | null => {
+      const ry = yaw * D2R, rp = pitch * D2R;
+      const f = [-Math.sin(ry) * Math.cos(rp), Math.sin(rp), -Math.cos(ry) * Math.cos(rp)], r = [Math.cos(ry), 0, -Math.sin(ry)];
+      const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+      let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity;
+      for (const q of pts) {
+        const d = [q.x - P[0], q.y - P[1], q.z - P[2]], z = d[0] * f[0] + d[1] * f[1] + d[2] * f[2];
+        if (z <= 0.05) return null;
+        const X = (d[0] * r[0] + d[1] * r[1] + d[2] * r[2]) / z, Y = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / z;
+        X0 = Math.min(X0, X); X1 = Math.max(X1, X); Y0 = Math.min(Y0, Y); Y1 = Math.max(Y1, Y);
+      }
+      return { X0, X1, Y0, Y1 };
+    };
+    // from P: looking at the machine's middle, then turned so its outline's middle is the view's middle (twice: near enough)
+    const aimFrom = (P: number[]): { yaw: number; pitch: number; ok: boolean } => {
+      const dx = mx - P[0], dy = my - P[1], dz = mz - P[2];
+      let yaw = Math.atan2(-dx, -dz) / D2R, pitch = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
+      for (let k = 0; k < 3; k++) {
+        const sp = spread(P, yaw, pitch);
+        if (!sp) return { yaw, pitch, ok: false };
+        yaw -= Math.atan((sp.X0 + sp.X1) / 2) / D2R;
+        pitch += Math.atan((sp.Y0 + sp.Y1) / 2) / D2R;
+      }
+      const sp = spread(P, yaw, pitch);
+      const ok = !!sp && Math.max(-sp.X0, sp.X1) <= CRT_VIEW.fill * tv * aspect && Math.max(-sp.Y0, sp.Y1) <= CRT_VIEW.fill * tv;
+      return { yaw, pitch, ok };
+    };
+    // the line out of the machine's middle at elevation `el` (toward the seat): the nearest place on it that keeps it whole (from
+    //   the eye's distance it is whole; to the millimetre)
+    const nearest = (el: number): number[] => {
+      const o = [ex / eh * Math.cos(el), Math.sin(el), ez / eh * Math.cos(el)];
+      const at = (s: number): number[] => [mx + o[0] * s, my + o[1] * s, mz + o[2] * s];
+      let lo = 0.2, hi = dist;
+      for (let k = 0; k < 28; k++) { const mid = (lo + hi) / 2; if (aimFrom(at(mid)).ok) hi = mid; else lo = mid; }
+      return at(hi);
+    };
+    // ⚑ S451 (his 15°, 2 Dec: "A little") — and high enough that the case's top shows: the line from the seat's eye, lifted a degree
+    //   at a time until the top face stands at least `CRT_VIEW.topDeg` toward the camera (met at the eye's own line, close enough
+    //   to read, it is seen from under its own plane and the monitor reads as a cut-out)
+    const top = cloud.crtTop();
+    const topSeen = (P: number[]): number => {
+      if (!top) return 90;
+      const d = [P[0] - top.c.x, P[1] - top.c.y, P[2] - top.c.z], l = Math.hypot(d[0], d[1], d[2]) || 1;
+      return Math.asin((d[0] * top.n.x + d[1] * top.n.y + d[2] * top.n.z) / l) / D2R;
+    };
+    const el0 = Math.atan2(ey, eh);
+    let P = nearest(el0);
+    for (let k = 1; k <= 40 && topSeen(P) < CRT_VIEW.topDeg; k++) P = nearest(el0 + k * D2R);
+    const aim = aimFrom(P);
+    const dyaw = Math.abs(((aim.yaw - camYaw + 540) % 360) - 180);
+    // ⚑ S452 (UiB job 43 B3 point 4, his decision of 2 Dec) — about 5 s down from the sky's rest (it was ~15–17 s at the comfort
+    //   law's 0.21 s a degree): 16.2° of the turn a second on average, so the rest's ~73–84° takes 5 s (~22–24 °/s at the
+    //   smoothstep's crest); from wherever a drag has left the eye, the same pace
+    const dur = Math.max(5, Math.max(dyaw, Math.abs(aim.pitch - camPitch)) / 16.2);
+    cloud.holdDrift(dur + 3);
+    startCamMove({ x: P[0], y: P[1], z: P[2], pitch: aim.pitch, yaw: aim.yaw }, dur, true);
+  }
+  /** the CRT view: every corner of the monitor at most this share of the view's half-width and half-height from its middle */
+  const CRT_VIEW = { fill: 0.92, topDeg: 10 };
+
+  /**
    * ⚑ S378 — THE GAZE TO THE COMPUTER'S PANEL: a conducted turn from wherever the eye is to the panel's centre, at the
    * comfort law's pace (≤ 9.1 °/s at the crest of the ease: 1.875 × Δ / T, so T ≥ 0.21 s a degree), the sky's drift held
    * for the turn (it drifts, so the target would move away) and held after it by the gaze resting on the panel. From
-   * the seat (the eye never moves); in a headset it is the usual cut under the dissolve.
+   * the seat (the eye never moves); in a headset it is the usual cut under the dissolve. (⚑ S422: in a headset it returns at once —
+   * the machine stands in front of him: nothing is turned, nothing is cut.)
    */
   function conductToMachinePanel(): void {
     if (!cloud) return;
@@ -6373,6 +6896,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (closeStage === 'message') { closeMsgEl.style.opacity = '0'; xrFrame?.setCard(null); closeCard = -1; cloud.setCardDim(false); }
     closeStage = null;
     closeMorphBegun = false;
+    closeAtSky = false; closeAtCrt = false; closeArrowTick();   // S451
     skyLerp = null;
     camMove = null;
     for (const id of CLOSE_ROOM_ENTITIES) {
@@ -6604,7 +7128,9 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     (window as { __closeMachine?: unknown }).__closeMachine = {
       get endingShowing(): boolean { return !!cloud?.visible && closeStage === null && siteViewerBus.view === 'machine'; },
       /** the Close has played and the eye has been taken to the computer's panel (the turn done) */
-      get ended(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove; },
+      get ended(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove && (!!xr?.active || closeAtCrt); },
+      /** ⚑ S451 — a screen's Close resting on the sky (the arrow shows; the CRT is a press of it away) */
+      get atSky(): boolean { return !!cloud?.visible && closeMorphBegun && closeStage === null && closeAtSky; },
       get view(): string | null { return siteViewerBus.view; },
       get panel(): number { return cloud?.machinePanel ?? -1; }
     };
@@ -6736,11 +7262,27 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     if (debugOn) (window as { __enterClose?: () => void }).__enterClose = () => enterClose();
     // ⚑ S448 — ?debug=1 only: the menu's bus, so a probe can ask the headset map's own jump (tools/s448-probe.mjs)
     if (debugOn) (window as { __gameMenuBus?: unknown }).__gameMenuBus = gameMenuBus;
+    if (debugOn) Object.defineProperty(window, '__closeGaze', { configurable: true, get: () => (cloud ? { pitch: cloud.gazePitch } : null) });   // S449
+    // ⚑ S451 — ?debug=1 only (read-only): what a pointer at (x, y) on the screen would point at in the sky, whether a panel is under it,
+    //   and whether the page shows the canvas there — so a probe can find an empty piece of sky to tap
+    if (debugOn) (window as { __closePick?: (x: number, y: number) => unknown }).__closePick = (x: number, y: number) => {
+      const r = screenRay({ clientX: x, clientY: y } as MouseEvent);
+      if (!r || !cloud) return null;
+      return { target: cloud.pick(r.p0, r.p1, pickDegAt(PICK_TAP_PX)), panel: cloud.panelAt(r.p0, r.p1) !== null, canvas: document.elementFromPoint(x, y) === canvasEl };
+    };
+    // ⚑ S451 — ?debug=1 only (read-only, and one press as a probe's aid): the arrow down to the machine — whether it shows, and where
+    //   (the page's own rect, CSS px: what a real click or tap aims at)
+    if (debugOn) (window as { __closeArrow?: unknown }).__closeArrow = {
+      get shown(): boolean { return closeArrowShown; },
+      get rect(): { x: number; y: number; w: number; h: number } | null { if (!closeArrowShown) return null; const r = closeArrowEl.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; },
+      get atCrt(): boolean { return closeAtCrt; }
+    };
     if (debugOn) (window as { __closeState?: () => unknown }).__closeState = () => ({ stage: closeStage, card: closeCard,
+      sky: cloud ? { pointed: cloud.pointed } : null,   // S451: what is pointed in the sky (null: the calm sky)
       panels: !!cloud?.panelsShown, stars: !!cloud?.visible, open: cloud?.open ?? 0, arcYaw: closeArcYaw,
       // ⚑ S378 — the end of the Close: the gaze taken to the computer's panel (`ended`), and the page open (`page`)
-      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
-      rig: closeMorphBegun, glitching: !!cluster?.busy });
+      ended: !!cloud?.visible && closeMorphBegun && closeStage === null && !camMove && (!!xr?.active || closeAtCrt), atSky: closeAtSky, page: siteViewerBus.view, bed: roomBed.current, bedHeld: roomBed.holding, bedAt: roomBed.position, bedSounding: roomBed.sounding,
+      rig: closeMorphBegun, glitching: !!cluster?.busy, way: closeWayInfo });   // S452: the last way in's plan (seconds, turn, landing)
     mountDebugPanel(os, {
       app,
       // S58: route through the REAL transition path (os.onEraShift), not
