@@ -21,6 +21,11 @@
  *   JUMPS    · (after) a jump from the Close (the machine's page's room, the map's Go here) silences the Close's song; the map
  *              reaches the Close.
  *   FRAME    · (headset, after) draws per eye at the Close with a site open, and with a film playing; the frame's cost.
+ *   ⚑ S454 (UiB job 43 Part C) — `--card <n[,n…]>` photographs those cards instead of the fourth (`02_card<n>`, the controller's
+ *              ray pointed down for them); `--find "<words>"` adds
+ *              `23_site_hub_find` (the hub in the window, reached as the visitor reaches it at the Close: the machine's page, its
+ *              "The dossier" pressed; then scrolled to those words) and, with `webpages`, `44_web_hub_find` (the same words on the
+ *              hub's web page, sites/index.html). Without them the run is S448's, unchanged.
  * Writes <out>/probes/s448-<look>-<build>.json. Every Chrome is closed when the run ends.
  */
 import fs from 'node:fs';
@@ -35,6 +40,9 @@ const BUILD = flag('build', 'after');
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-30/job43/S448'));
 const SUB = flag('sub', BUILD);
 const ONLY = flag('only', '') ? new Set(flag('only', '').split(',')) : null;
+/** ⚑ S454 — which cards to photograph (1-based, comma-separated; S448 shot the fourth), and words to find on the hub */
+const CARDS = flag('card', '4').split(',').map(Number);
+const FIND = flag('find', '');
 const RUN = new Set(flag('run', BUILD === 'before' ? 'stills' : 'stills,players,sound,lexicon,jumps,frame').split(','));
 const SHOTS = path.join(OUT, SUB, LOOK);
 const PROBES = path.join(OUT, 'probes');
@@ -274,6 +282,27 @@ try {
     report.web.lexiconWords = await shotPage('sites/lexicon/index.html#words', '41_web_lexicon_words', 'the Lexicon page: their words');
     report.web.media2026 = await shotPage('sites/2026/index.html', '42_web_2026_media', '2026\'s web page, its Media tab: the index and the sections', () => { document.getElementById('t-media').click(); document.querySelector('nav.mindex')?.scrollIntoView({ block: 'center' }); });
     report.web.hub = await shotPage('sites/index.html', '43_web_hub', 'the hub page: the Lexicon\'s card', () => { [...document.querySelectorAll('a')].find((a) => /lexicon\/index/.test(a.getAttribute('href') ?? ''))?.scrollIntoView({ block: 'center' }); });
+    // ⚑ S454 — the hub's web page, scrolled to the words asked for (their top a little below the page's top)
+    if (FIND) {
+      report.web.findHub = await shotPage('sites/index.html', '44_web_hub_find', `the hub's web page: "${FIND}"`, `(() => {
+        const e = [...document.querySelectorAll('h2, h3, .src p')].find((x) => x.textContent.includes(${JSON.stringify(FIND)}));
+        if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 16);
+      })()`);
+      // (and the whole section those words stand in, however tall: the element's own shot)
+      const pg = await browser.newPage();
+      if (PHONE) await pg.emulate({ userAgent: IPHONE_UA, viewport: { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true, isLandscape: false } });
+      else await pg.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2 });
+      await pg.goto(`http://127.0.0.1:${PORT}/sites/index.html`, { waitUntil: 'load' });
+      const sec = await pg.evaluateHandle((f) => [...document.querySelectorAll('h2, h3, .src p')].find((x) => x.textContent.includes(f))?.closest('section') ?? null, FIND);
+      const el = sec.asElement();
+      if (el) {
+        const file = path.join(SHOTS, '45_web_hub_find_section.png');
+        await el.screenshot({ path: file });
+        report.shots.push({ name: '45_web_hub_find_section', file, note: `the hub's web page: the whole section with "${FIND}"` });
+        report.web.findSection = await pg.evaluate((s) => { const r = s.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), text: s.innerText }; }, el);
+      }
+      await pg.close();
+    }
     check('W1', 'the Lexicon is a page of the Close\'s site (its five sections, no script, nothing failed to load), linked from the hub', report.web.lexicon.sections.length >= 5 && report.web.lexicon.scripts === 0 && report.web.lexicon.failed.length === 0,
       JSON.stringify(report.web.lexicon));
     check('W2', 'a year\'s web page has the Media index and its sections', report.web.media2026.index.length >= 2, JSON.stringify(report.web.media2026));
@@ -298,12 +327,16 @@ try {
   for (let i = 0; i < 14; i++) {
     const st = await page.evaluate(() => ({ stage: window.__closeState().stage, card: window.__closeCard?.i ?? -1 }));
     if (st.stage !== 'message') break;
-    if (st.card === 3 && RUN.has('stills')) {
+    if (CARDS.includes(st.card + 1) && RUN.has('stills')) {
+      const n = st.card + 1;
+      // (⚑ S454: the probe's controller points down for the still, so its ray is not drawn across the card)
+      await rayDown();
       await page.evaluate(() => { for (const el of document.body.children) if (el.style?.zIndex === '12' && el.style.position === 'fixed') el.style.setProperty('visibility', 'visible', 'important'); });
       await ff(0.4);
-      await shot('02_card4', 'the fourth card, the cloud overhead (are its labels cut at the card\'s edge?)');
+      await shot(`02_card${n}`, `card ${n}, the cloud overhead (are its labels cut at the card's edge?)`);
       report.cardDim = await page.evaluate(() => window.__closeCloudDim ?? null);
       await page.evaluate(() => { for (const el of document.body.children) if (el.style?.zIndex === '12' && el.style.position === 'fixed') el.style.removeProperty('visibility'); });
+      await rayAhead();
     }
     await press(); await wait(250); await ff(0.6);
   }
@@ -379,6 +412,17 @@ try {
     }
     await openAt('2016', 'story'); await shot('18_site_2016_story', '2016\'s story');
     await openAt('2003', 'sources'); await shot('19_site_2003_sources', '2003\'s sources');
+    // ⚑ S454 — the hub in the window as the Close reaches it (the machine's page, "The dossier" pressed), scrolled to the words
+    if (FIND) {
+      await openAt('machine');
+      { const c = await core('centerOf', 'm:dossier'); report.found.dossierButton = !!c; await pressLogical(c); await rayDown(); await nudge(); }
+      report.found.dossierView = await page.evaluate(() => window.__siteViewer.bus.view);
+      report.found.find = await core('scrollToText', FIND);
+      await nudge();
+      await shot('23_site_hub_find', `the hub in the window (from the machine's "The dossier"): "${FIND}"`);
+      check('C2', 'the machine\'s "The dossier" opens the hub, and the words are on it', report.found.dossierButton && report.found.dossierView === 'hub' && report.found.find,
+        JSON.stringify({ button: report.found.dossierButton, view: report.found.dossierView, found: report.found.find }));
+    }
     await openAt('machine'); await shot('20_machine', 'the machine\'s page');
     await openAt('lexicon'); await shot('21_lexicon_alone', 'the Lexicon opened on its own (its star, the menu)');
     await openAt('machine');

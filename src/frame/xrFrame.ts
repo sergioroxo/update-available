@@ -246,6 +246,15 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
         if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
       }
       if (line) out.push(line);
+      // ⚑ S454 (his 24 Nov rule: no lone word on a last line) — a card that would end on one word alone takes the word before it
+      //   down too, when the two fit and the line above keeps two words (card 2 ended on "it." here, card 4 on "scandals.”" in
+      //   S448's stills, card 7 on "victims."; S454's stills show each now ends on two words)
+      const n = out.length;
+      if (n >= 2 && !out[n - 1].includes(' ')) {
+        const prev = out[n - 2], k = prev.lastIndexOf(' ');
+        const down = k > 0 && prev.slice(0, k).includes(' ') ? `${prev.slice(k + 1)} ${out[n - 1]}` : '';
+        if (down && g.measureText(down).width <= maxW) { out[n - 2] = prev.slice(0, k); out[n - 1] = down; }
+      }
       return out;
     };
     // the largest type that fits: 64 px down to 40 px (S376: was 40 → 30 on a smaller card)

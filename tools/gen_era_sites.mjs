@@ -142,6 +142,26 @@ const ERA_NO = { 1997: 1, 2003: 2, 2016: 3, 2026: 4 };
 const MAP_ID = { 1997: 'e1', 2003: 'e2', 2016: 'e3', 2026: 'e4' };
 const CARDS_OF = { 1997: ['origin_intake_e1', 'pillow'], 2003: [], 2016: ['e3_theday'], 2026: ['e4_offers', 'e4_ball'] };
 const TABS = ['story', 'practices', 'sources', 'images', 'media', 'words', 'missed'];
+/**
+ * ⚑ S454 (UiB job 43 Part C 2; his 28 Nov "This need to go to the close website") — THE HUB'S DOSSIER CARD. `S.hub.dossierCard`
+ * points at one card of a year's file (as practices.json points); the hub prints it after the four doors, its own first sentence
+ * as its title and the rest as its body, with its status, confidence and verified links — and its year's Sources tab leaves it
+ * out (one card, one place; a card on a year's Sources tab is also a star in the Close's sky: data/strings/era_sites.json
+ * `_docDossierCard`). The card must exist and carry a status, or nothing is written.
+ */
+const HUB_CARD = (() => {
+  const p = S.hub.dossierCard;
+  if (!p) return null;
+  const s = cards[p.file]?.debrief?.sources?.[p.index];
+  const m = s ? /^(.+?[.?!])\s+(\S[\s\S]*)$/.exec(s.text) : null;
+  if (!s || !['documentary', 'contested', 'speculative'].includes(s.status) || !m) {
+    console.error(`REFUSED — the hub's dossier card ${p.file}#${p.index} ${!s ? 'does not exist' : !m ? 'has no first sentence to title it' : 'has no status'}`);
+    process.exit(1);
+  }
+  return { file: p.file, index: p.index, key: `${p.file}#${p.index}`, status: s.status, conf: s.confidence || '', title: m[1], body: m[2] };
+})();
+/** a card's source is printed on its year's Sources tab unless it stands on the hub */
+const onYearTab = (file, index) => !HUB_CARD || HUB_CARD.key !== `${file}#${index}`;
 
 // ── the refusal: every link verbatim in the document that verifies it ───────────────────────────────────────
 const refused = [];
@@ -392,7 +412,7 @@ ${floppy ? `${floppy}\n` : ''}${abouts ? `<h3>${esc(C.aboutTitle)}</h3><p>${esc(
   if (CARDS_OF[year].length) {
     src += `<h3>${esc(C.everySource)}</h3><p>${esc(C.everySourceLead)}</p>`;
     for (const f of CARDS_OF[year]) {
-      src += `<section class="card"><h4>${esc(CARD_FILES[f])}</h4>${cards[f].debrief.sources.map((_, i) => sourceBlock(f, i)).join('\n')}</section>`;
+      src += `<section class="card"><h4>${esc(CARD_FILES[f])}</h4>${cards[f].debrief.sources.flatMap((_, i) => (onYearTab(f, i) ? [sourceBlock(f, i)] : [])).join('\n')}</section>`;
     }
   } else {
     const seen = new Set();
@@ -458,7 +478,7 @@ ${reasons.length ? `<h3>${esc(C.reasonsTitle)}</h3><p>${esc(lex.reasonsIntro)}</
 // ── the glance (counts, so a visitor sees how much a year holds) ────────────────────────────────────────────
 function glance(year) {
   const pn = panelOf(year);
-  const nSrc = CARDS_OF[year].reduce((a, f) => a + cards[f].debrief.sources.length, 0);
+  const nSrc = CARDS_OF[year].reduce((a, f) => a + cards[f].debrief.sources.filter((_, i) => onYearTab(f, i)).length, 0);
   return [
     ['In the piece', people[year]],
     ['How well documented', short(pn.status)],
@@ -971,9 +991,17 @@ details summary{cursor:pointer;font-weight:700}
 :focus-visible{outline:3px solid ${c.price};outline-offset:2px}
 a{color:${c.price}}
 *{box-sizing:border-box}body{margin:0;background:${c.bg};color:${c.ink};font:16px/1.65 var(--body)}
-.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:${c.white};padding:6px}`;
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:${c.white};padding:6px}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:1px 8px;border-radius:3px;vertical-align:1px;white-space:nowrap;background:${c.ink};color:${c.card}}
+.conf{font-size:.8rem;opacity:.85}
+.src p{margin:6px 0}.src p,.src li{max-width:72ch;text-wrap:pretty}.links{margin:6px 0 0;padding-left:20px}.links li{margin:3px 0}`;
   const H = S.hub;
   const lexLinks = (links['lexicon#sources'] ?? []).map((l) => `<li>${ext(l)}</li>`).join('');
+  // ⚑ S454 — the hub's dossier card (HUB_CARD above): his first sentence its title, then its status, confidence, body and links
+  const cardLinks = HUB_CARD ? linkList(HUB_CARD.key) : '';
+  const dossier = HUB_CARD ? `<section aria-labelledby="dossier"><h2 id="dossier">${esc(HUB_CARD.title)}</h2>
+<div class="card src">${tag(HUB_CARD.status)}${HUB_CARD.conf ? ` <span class="conf">confidence: ${esc(HUB_CARD.conf)}</span>` : ''}<p>${pub(HUB_CARD.body)}</p>${cardLinks ? `<ul class="links">${cardLinks}</ul>` : `<p class="nolink">${esc(S.common.noLink)}</p>`}</div></section>
+` : '';
   const body = `<body><a class="skip" href="#main">${esc(S.skipLabel)}</a>
 <main id="main">
 <p>${esc(S.siteName)} · ${esc(S.projectLine)}</p>
@@ -981,7 +1009,7 @@ a{color:${c.price}}
 <p class="lede">${esc(H.lede)}</p>
 <section aria-labelledby="doors"><h2 id="doors">${esc(H.choose)}</h2>
 <ul class="doors">${YEARS.map((y) => `<li class="door d${ERA_NO[y]}"><a href="${y}/index.html" aria-label="${esc(H.doorAria.replace('{year}', y))}"><span class="yr">${y}</span><span class="who">${esc(people[y])}</span>${esc(H.doors[y])}</a></li>`).join('')}</ul></section>
-<section aria-labelledby="also"><h2 id="also">${esc(H.alsoTitle)}</h2>
+${dossier}<section aria-labelledby="also"><h2 id="also">${esc(H.alsoTitle)}</h2>
 <div class="card"><p><a href="../sources/index.html">${esc(H.oldSources)}</a><br>${esc(H.oldSourcesNote)}</p></div>
 <div class="card"><p><a href="../index.html?reinterp=1">${esc(S.playLabel)}</a><br>${esc(H.playNote)}</p></div>
 <div class="card"><p><a href="lexicon/index.html">${esc(H.lexiconPage)}</a><br>${esc(H.lexiconPageNote)}</p></div>
@@ -1125,7 +1153,7 @@ function panelsModel(year) {
   const src = [{ k: 'h2', t: S.tabs.sources }, { k: 'lede', t: C.sourcesLead.replace('{verify}', words.verifyPublic) }, { k: 'h3', t: C.everySource }];
   if (CARDS_OF[year].length) {
     src.push({ k: 'p', t: C.everySourceLead });
-    for (const f of CARDS_OF[year]) src.push({ k: 'h4', t: CARD_FILES[f] }, ...cards[f].debrief.sources.map((_, i) => srcModel(f, i)));
+    for (const f of CARDS_OF[year]) src.push({ k: 'h4', t: CARD_FILES[f] }, ...cards[f].debrief.sources.flatMap((_, i) => (onYearTab(f, i) ? [srcModel(f, i)] : [])));
   } else {
     src.push({ k: 'p', t: C.sourcesOnOtherCards });
     const seen = new Set();
@@ -1188,6 +1216,8 @@ function viewerModel() {
     tabs: S.tabs, tabsLabel: S.tabsLabel, contentNote: S.common.contentNote, records: S.common.records,
     hub: {
       title: H.title, lede: H.lede, choose: H.choose, doors: YEARS.map((y) => ({ year: y, who: people[y], text: H.doors[y] })),
+      // ⚑ S454 — the hub's dossier card, after the doors: its title (his first sentence), then the card as a year's tab draws one
+      card: HUB_CARD ? { title: HUB_CARD.title, src: { ...srcModel(HUB_CARD.file, HUB_CARD.index), t: plain(HUB_CARD.body) } } : null,
       alsoTitle: H.alsoTitle, oldSources: H.oldSources, oldSourcesNote: H.oldSourcesNote,
       soundTitle: H.soundTitle, soundLead: H.soundLead, film: mediaModel(H.film), sound: H.sound.map(mediaModel),
       lexiconTitle: H.lexiconTitle, lexiconLead: H.lexiconLead, lexiconLinks: (links['lexicon#sources'] ?? []).map((l) => ({ label: l.label, url: l.url })),
