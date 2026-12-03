@@ -1357,6 +1357,61 @@ research that aspect of the neterk in the end".
 knowledge-graph idea; they are not a map of the sources. Say so wherever fig3 appears. The S449 graph's counts and its check
 should be cited only after it is walked and live.
 
+## 7z. What the system marked "disputed", and how the confidence lines word it (his ask, 3 Dec 2026)
+
+*His words, 3 Dec, after job 43 Part C's question about the new card's confidence line ("both positions are documented;
+the debate is unresolved", written by the builder, S454): "Well that is a good point of conversation when talking about
+the confidence line to be included inside of the research article. And even the choice od the wording that you notices
+"the unresolved". Which examples did the system assumed that thet are contested? can you make me a list ?" Then, on the
+list: "These are all good thing to add to the article research."* Companion to §7w (the tags as a negotiated standard).
+Checked in the data on 3 Dec 2026 (reinterp 4796c066). In the data the tag is `contested`; on screen it reads
+**"Disputed"**, explained on the year websites as "Documented, and disputed — the record shows it and argues over it."
+
+**A. Dossier cards marked disputed (7), each with its confidence line, and who set the tag.**
+
+| # | Card (file) | Confidence line, verbatim | Who set "disputed" |
+|---|---|---|---|
+| 1 | BetterHelp, 2022: a gay man matched with a therapist who told him to sacrifice his family or being gay (`e4_offers#4`) | "high" | a source check proposed moving it from documented (26 Sep, C26: "an allegation, reported"); his "yes to all four" (27 Sep, S179) |
+| 2 | Paris Is Burning (1990) and bell hooks's critique (`e4_ball#3`) | "medium" | already disputed; the source check kept it (C19: community opinion "genuinely split", not checked by the run); his "approve round 3" (27 Sep) |
+| 3 | "Social contagion is a claim, not a finding" (`e4_offers#8`) | "high for the record; the claim itself is disputed" | proposed by Claude in REVIEW_ROUND_5 B4 (the gate line "SOCIAL CONTAGION · HIGH" explained nowhere); his "yes" (2 Oct) |
+| 4 | Social contagion, both readings (`e4_offers#15`) | "the record is documented; whether the claim explains anything is disputed" | Claude's draft (S360, 10 Nov), from his question "Is it the AI that makes the video of the social contagion to her? as a diagnosis to her feelings?" (11 Nov); marked for his review |
+| 5 | The "signs": the 2018 survey of 256 parents (`e4_offers#17`) | "documentary for what the 2018 paper reports and what its correction says; contested as an explanation" | Claude's draft (S364, 11 Nov), marked for his review |
+| 6 | The US HHS report, 1 May 2025 (`e4_offers#18`) | "the report and its critics are documented; which is right is the debate itself" | Claude's draft (S364, 11 Nov), marked for his review |
+| 7 | "Exploring, or changing?" (`e4_offers#25`) | "both positions are documented; the debate is unresolved" | his three sentences (30 Nov: "i like this part", "YEs only that part"); the tag from the brief, by CLAUDE.md's rule on the clinical debate; the line by the builder (S454); his to keep or reword |
+
+Cards 1 and 3–6 also stand on 2026's website (Practices and Sources), under five headings marked disputed: "The
+termination", "The contagion debate", "The signs", "The HHS report", "Cutting you off".
+
+**B. Lexicon words marked disputed (10), with no confidence line.** unwanted same-sex attraction; reintegrative therapy;
+accountability partner; affirming; social contagion; rapid-onset gender dysphoria; desistance; detransition; just
+exploring; exploratory therapy. The Lexicon's rule (its `_doc`, S209, 2 Oct): the word's USE is documented for every
+term; the status grades what the word CLAIMS. On screen a plate reads "WHAT IT CLAIMS · DISPUTED", and the word's own
+plain sentence (`close`) does the work a confidence line does on a card. The statuses are his (S372: "his, like the
+statuses").
+
+**C. One Close panel marked disputed as a whole.** "GOVERN", 2016, Vera's panel (`close_network.json` panels[2]),
+since the panels were written (2 Sep, S101), not by him. The four panels carry one status each: RECRUIT 1997
+documentary, AUDIT 2003 documentary, GOVERN 2016 disputed, RESURGE 2026 speculative.
+
+**What the wording shows (for the article).**
+1. *The lines split the record from the claim.* Cards 3–6 say the record is sure (the paper, its correction, the report,
+   its critics) and the claim is argued over. The tag alone cannot say that; the line can.
+2. *The early lines are a level, the later ones a sentence.* Cards 1 and 2 (September) say only "high" and "medium";
+   "high" beside "disputed" reads like a contradiction unless one knows that "high" grades the reporting, not the
+   allegation. From October the lines explain themselves.
+3. *"Unresolved" appears once.* Only the newest line (card 7) uses it; the others say "disputed", "contested", "the
+   debate itself". "Unresolved" comes from CLAUDE.md's ethics law ("render BOTH captions, unresolved").
+4. *"Disputed" means two things.* On the cards the evidence is argued over; in the Lexicon, for words like "affirming"
+   or "accountability partner", what is fought over is the word's meaning.
+5. *Most of the disputed wording is a model's.* Four of the seven confidence lines (cards 4–7) were written by models;
+   cards 4–6 were drafts left for his review. The tags record that the debate is open; the wording of how open is
+   largely the machine's. This sharpens §7w's point that the tags record where a negotiation ended, not how it went.
+
+**His open questions on this list (3 Dec)**, answered in the orchestrator session the same day: each card explained;
+what the difference between record and claim is; what his point was behind cards 3 and 4; how card 7 frames the debate;
+whether Lexicon words need confidence lines; why Vera's panel is marked disputed. His decisions on them are to be added
+here.
+
 ## 8. What the article must not overclaim
 
 - **Headset and phone timing are not verified by instruments.** Every VR check here is an emulated headset in a desktop
