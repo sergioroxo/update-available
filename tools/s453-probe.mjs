@@ -29,6 +29,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 
 const argv = process.argv.slice(2);
@@ -48,8 +49,11 @@ const BUILD = flag('build', 'after');
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-30/job43/B4'));
 const NAME = PART === 'line' ? `line-e${ERA}-${BUILD}` : `marker-e${ERA}-${NODE}-${LOOK}${XR && HEAD === '0' ? '-head0' : ''}${REDUCED ? '-reduced' : ''}-${BUILD}`;
 const FRAMES = !has('no-frames');
+/** ⚑ S453c — `--video`: the marker's flight stepped at 30 a second with a frame each (an mp4, muted); the line part adds a short
+ *  video of the line appearing from Lamby and the head following it round to the thing (also 30 a second) */
+const VIDEO = has('video');
 const PROBES = path.join(OUT, 'probes');
-const FRAMEDIR = path.join(OUT, 'frames', NAME);
+const FRAMEDIR = path.join(OUT, VIDEO ? 'video' : 'frames', NAME);
 fs.mkdirSync(PROBES, { recursive: true });
 if (FRAMES) { fs.rmSync(FRAMEDIR, { recursive: true, force: true }); fs.mkdirSync(FRAMEDIR, { recursive: true }); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -296,15 +300,16 @@ async function flyToLanding(frames) {
   const sample = async () => {
     await raf();
     const s = await page.evaluate(SAMPLE);
-    s.t = +t.toFixed(2);
+    s.t = +t.toFixed(4);   // S453c: 4 places (at 30 a second, 2 places made the steps 0.03 and 0.04 s and the rates 11 % too high)
     if (frames) { const f = `f${String(frameNo++).padStart(5, '0')}.jpg`; await grab(path.join(FRAMEDIR, f)); s.frame = f; }
     trace.push(s); return s;
   };
   const s0 = await sample();
   s0.seatWay = await page.evaluate(() => window.__seatWay ?? null);
   let landedAt = null;
-  for (let k = 0; k < 900; k++) {
-    await page.evaluate(() => window.__app.update(0.1)); t += 0.1;
+  const DT = VIDEO && frames ? 1 / 30 : 0.1;
+  for (let k = 0; k < 900 / (DT * 10); k++) {
+    await page.evaluate((d) => window.__app.update(d), DT); t += DT;
     const s = await sample();
     if (landedAt === null && !s.driven && s.blink === null && !s.morph && !s.xrBusy && k > 2) landedAt = t;
     if (landedAt !== null && t - landedAt >= 2) break;
@@ -373,6 +378,11 @@ async function markerPart() {
     report.frameSeries = steps.map((x, k) => [trace[k + 1].t, x.mean, x.dMean, x.mad]);
     console.log(`frames ${JSON.stringify({ worstLuminanceStep: report.frames.worstLuminanceStep, worstDifference: report.frames.worstDifference })}`);
   }
+  if (VIDEO && FRAMES) {
+    const mp4 = path.join(OUT, 'video', `${NAME}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(FRAMEDIR, 'f%05d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', mp4]);
+    report.mp4 = mp4;
+  }
   const target = await page.evaluate((id) => { const n = window.__app.root.findByName('node-' + id); return n ? n.getPosition().toArray() : null; }, NODE);
   const atSeat = target && Math.hypot(last.cam[0] - target[0], last.cam[2] - target[2]) < 0.01;
   check('LANDED', `landed in ${NODE}'s seat`, atSeat, { cam: last.cam, marker: target });
@@ -429,7 +439,7 @@ async function linePart() {
     window.__os.e4.browser.onFace('monitor');
   }, ERA, setup.id);
   const snap = () => page.evaluate(SAMPLE);
-  const shot = async (name) => { await raf(); await raf(); const f = `${String(frameNo++).padStart(2, '0')}_${name}.jpg`; await grab(path.join(FRAMEDIR, f)); return f; };
+  const shot = async (name) => { await raf(); await raf(); const f = `${VIDEO ? 'still_' : ''}${String(frameNo++).padStart(2, '0')}_${name}.jpg`; await grab(path.join(FRAMEDIR, f)); return f; };
   const base = await snap();
   report.base = { cam: base.cam, yaw: base.yaw, cuts: base.cuts };
   // (a) facing the glass: nothing added
@@ -492,4 +502,28 @@ async function linePart() {
   const draws = [b.draws, ...follow.map((s) => s.draws)].filter((x) => x !== null);
   report.draws = { max: Math.max(...draws), all: draws };
   check('DRAWS', 'draws per eye ≤ 75 with the line up', report.draws.max <= 75, report.draws);
+  if (VIDEO) await lineVideo(call, away);
+}
+/** ⚑ S453c — the line as a short video, 30 a second, the app's clock stepped: the head turned away, the press (the line appears from
+ *  Lamby round the view to the thing), a breath, then the head follows the line round to the thing at 30 °/s, and holds until the
+ *  line goes (0.8 s after the thing is in front) and a breath after */
+async function lineVideo(call, away) {
+  await page.evaluate(() => { window.__app.timeScale = 0; });
+  await page.evaluate((y) => { window.__viewer.yaw = y; window.__viewer.pitch = -4; }, away);
+  for (let k = 0; k < 10; k++) await page.evaluate(() => window.__app.update(1 / 30));
+  await raf();
+  let n = 0;
+  const step = async () => { await page.evaluate(() => window.__app.update(1 / 30)); await raf(); await grab(path.join(FRAMEDIR, `f${String(n++).padStart(5, '0')}.jpg`)); };
+  for (let k = 0; k < 15; k++) await step();   // the head away, the room as it is
+  await call();
+  const shown = [];
+  for (let k = 0; k < 45; k++) { await step(); if (k === 0) shown.push(await page.evaluate(() => window.__xrLayer.pointing)); }   // the line appears; a breath
+  const dir = away > 0 ? -1 : 1, steps = Math.round(Math.abs(away) / 1);   // 1° a frame: 30 °/s
+  for (let k = 1; k <= steps; k++) { await page.evaluate((v) => { window.__viewer.yaw = v; }, away + dir * k); await step(); }
+  let goneAt = null;
+  for (let k = 0; k < 120; k++) { await step(); const p = await page.evaluate(() => window.__xrLayer.pointing); if (!p && goneAt === null) goneAt = n; if (goneAt !== null && n - goneAt >= 30) break; }
+  const mp4 = path.join(OUT, 'video', `${NAME}-line.mp4`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(FRAMEDIR, 'f%05d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', mp4]);
+  report.lineVideo = { mp4, frames: n, lineAtPress: shown[0] ?? null, goneAtFrame: goneAt };
+  check('LINE-VIDEO', 'the line appeared at the press and went once the thing was in front', !!shown[0] && goneAt !== null, report.lineVideo);
 }

@@ -48,18 +48,21 @@ const BUILD = flag('build', 'after');
 const OUT = path.resolve(flag('out', '/Users/sergiogalvaoroxo/update-available-uib/research/article-images-2026-11-30/job43/B3'));
 const NAME = `${LOOK}${REDUCED ? '-reduced' : ''}-${BUILD}`;
 const VIDEO = has('video');
-const FRAMES = !VIDEO && !has('no-frames');
+/** ⚑ S453c — `--close-video`: from the lights' going (`lookUp`) to 4 s after the room has gone (`descend`), 30 a second (an mp4,
+ *  muted): the lights go, Daniel's CRT case dims with them, its tube switches off, the room goes when it is dark */
+const CLOSE_VIDEO = has('close-video');
+const FRAMES = !VIDEO && !CLOSE_VIDEO && !has('no-frames');
 const END = !VIDEO && !has('no-end');
 const PROBES = path.join(OUT, 'probes');
-const FRAMEDIR = path.join(OUT, VIDEO ? 'video' : 'frames', NAME);
+const FRAMEDIR = CLOSE_VIDEO ? path.join(OUT, 'video', `close-${NAME}`) : path.join(OUT, VIDEO ? 'video' : 'frames', NAME);
 fs.mkdirSync(PROBES, { recursive: true });
-if (FRAMES || VIDEO) { fs.rmSync(FRAMEDIR, { recursive: true, force: true }); fs.mkdirSync(FRAMEDIR, { recursive: true }); }
+if (FRAMES || VIDEO || CLOSE_VIDEO) { fs.rmSync(FRAMEDIR, { recursive: true, force: true }); fs.mkdirSync(FRAMEDIR, { recursive: true }); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const ARGS = ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--autoplay-policy=no-user-gesture-required', '--disable-audio-output'];
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const report = { look: LOOK, reduced: REDUCED, build: BUILD, video: VIDEO, at: new Date().toISOString(), checks: [] };
-const OUTFILE = path.join(PROBES, `s452-${NAME}${VIDEO ? '-video' : ''}.json`);
+const OUTFILE = path.join(PROBES, `s452-${CLOSE_VIDEO ? 'close-' : ''}${NAME}${VIDEO ? '-video' : ''}.json`);   // S453c: the close video's own
 const save = () => fs.writeFileSync(OUTFILE, JSON.stringify(report, null, 1));
 const check = (id, what, ok, detail = '') => {
   report.checks.push({ id, what, ok: ok === null ? null : !!ok, detail });
@@ -278,6 +281,28 @@ try {
   const fromActs = await page.evaluate(() => !!window.__os.e4.endedFromActs);
   report.fromActs = fromActs;
   console.log(`${NAME}: the lead after ${report.toLeadSeconds} s of the acts' end · from the acts ${fromActs}`);
+  if (CLOSE_VIDEO) {
+    // ⚑ S453c — to the lights' going at the app's 0.1 s a step, then 30 a second to 4 s after `descend` began
+    let st = null;
+    for (let k = 0; k < 2000; k++) { st = await page.evaluate(() => { window.__app.update(0.1); return window.__closeState().stage; }); if (st === 'lookUp') break; }
+    let n = 0, descendAt = null; const stages = [];
+    for (let k = 0; k < 30 * 30; k++) {
+      await page.evaluate(() => window.__app.update(1 / 30));
+      await raf();
+      await grab(path.join(FRAMEDIR, `f${String(n).padStart(5, '0')}.jpg`), false);
+      const s2 = await page.evaluate(() => ({ stage: window.__closeState().stage, phase: window.__danielLine?.phase ?? null }));
+      stages.push([+(n / 30).toFixed(2), s2.stage, s2.phase]); n++;
+      if (s2.stage === 'descend' && descendAt === null) descendAt = n;
+      if (descendAt !== null && n - descendAt >= 120) break;
+    }
+    const mp4 = path.join(OUT, 'video', `close-${NAME}.mp4`);
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '30', '-i', path.join(FRAMEDIR, 'f%05d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', mp4]);
+    report.closeVideo = { mp4, frames: n, stages: stages.filter((x, i) => i === 0 || x[1] !== stages[i - 1][1] || x[2] !== stages[i - 1][2]) };
+    report.errors = errors;
+    check('ERRORS', 'no page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
+    save();
+    throw Object.assign(new Error('close-video done'), { quiet: true });
+  }
   const DT = VIDEO ? 1 / 30 : 0.1;
   const trace = [];
   let t = 0, i = 0, linesAt = null;
@@ -468,7 +493,7 @@ try {
   check('ERRORS', 'no page errors', errors.length === 0, errors.slice(0, 4).join(' | '));
   save();
 } catch (e) {
-  report.fatal = String(e?.stack ?? e).slice(0, 800); console.error(e);
+  if (!e?.quiet) { report.fatal = String(e?.stack ?? e).slice(0, 800); console.error(e); }
   save();
 } finally {
   await done();
