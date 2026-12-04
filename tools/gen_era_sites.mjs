@@ -255,7 +255,8 @@ const plainLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => !l.group && 
 /**
  * ⚑ S456 (UiB job 43 Part E; the mood-board research of 28 Nov, items 13–14) — WHAT THE SCREENS WERE MODELLED ON. Rows with
  * `"shelf": "look"` are the real software and pages a year's screens were drawn after: the Images tab lists them under their own
- * heading after "Pages of the time", each with the screen it pairs with (`piece`). Like every Images-tab row they are never on
+ * heading after "Pages of the time", with the screen it pairs with (`piece`) only beside a neutral screen (S456b, his "Only beside
+ * neutral screens", 4 Dec: never a real company named beside the programme's or the system's product). Like every Images-tab row they are never on
  * the Sources tab, so the Close's sky (tools/gen_close_graph.mjs reads the Sources tab only) has no star for them.
  */
 const lookLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => l.shelf === 'look');
@@ -458,7 +459,7 @@ ${src}
 <h3>${esc(C.periodTitle)}</h3>
 ${period.length ? `<p>${esc(periodLeadOf(year))}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}${look.length ? `
 <h3>${esc(C.lookTitle)}</h3>
-<p>${esc(C.lookLead)}</p><ul class="period look">${look.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}<br><span class="pair">${esc(C.lookInPiece)}: ${esc(l.piece)}.</span></span></li>`).join('')}</ul>` : ''}`;
+<p>${esc(C.lookLead)}</p><ul class="period look">${look.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}${l.piece ? `<br><span class="pair">${esc(C.lookInPiece)}: ${esc(l.piece)}.</span>` : ''}</span></li>`).join('')}</ul>` : ''}`;
 
   // MEDIA
   // ⚑ S448 — in sections, with the index at the top (mediaSections)
@@ -1193,7 +1194,7 @@ function panelsModel(year) {
     { k: 'h3', t: C.periodTitle },
     ...(period.length ? [{ k: 'p', t: periodLeadOf(year) }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.note })) }] : [{ k: 'p', t: C.periodNone }]),
     // ⚑ S456 — the screens' models: the note, then the screen it pairs with on a line of its own
-    ...(look.length ? [{ k: 'h3', t: C.lookTitle }, { k: 'p', t: C.lookLead }, { k: 'links', items: look.map((l) => ({ label: l.label, url: l.url, note: `${l.note}\n${C.lookInPiece}: ${l.piece}.` })) }] : [])
+    ...(look.length ? [{ k: 'h3', t: C.lookTitle }, { k: 'p', t: C.lookLead }, { k: 'links', items: look.map((l) => ({ label: l.label, url: l.url, note: l.piece ? `${l.note}\n${C.lookInPiece}: ${l.piece}.` : l.note })) }] : [])
   ];
   // ⚑ S448 — in sections, with the index at the top (mediaSections: the page has the same)
   const secs = mediaSections(year);
