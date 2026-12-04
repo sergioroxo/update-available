@@ -1409,8 +1409,42 @@ documentary, AUDIT 2003 documentary, GOVERN 2016 disputed, RESURGE 2026 speculat
 
 **His open questions on this list (3 Dec)**, answered in the orchestrator session the same day: each card explained;
 what the difference between record and claim is; what his point was behind cards 3 and 4; how card 7 frames the debate;
-whether Lexicon words need confidence lines; why Vera's panel is marked disputed. His decisions on them are to be added
-here.
+whether Lexicon words need confidence lines; why Vera's panel is marked disputed.
+
+**His answers, 3–4 Dec 2026 (verbatim, numbered as the cards):**
+1. BetterHelp: "Well but you should claim the disputed, not me. I dont find it disputed. Omission is a form of
+   confirmation". *The tag was a model's proposal (the source check, C26), approved by him in a batch of four; he now
+   reverses it. The platform's "declined to comment" is, in his reading, not a counter-claim.*
+2. Paris Is Burning: "okay, need. explain the dispute". *A level word ("medium") is not enough; the card must say what
+   is argued over.*
+3. "Social contagion is a claim": "yes you shoudl explain". *The record/claim split must be said on the card in plain
+   words, not left to the tag.*
+4. Social contagion, both readings: "Still dont get it". *The card did not do what his 11 Nov question asked (the AI
+   handing Maya a claim as a diagnosis of her feelings); it laid out two "sides" instead.*
+5. The "signs": "should be there an explainer".
+6. The HHS report: "Its not a side, when the trump administrator actively presucutes Trans people. So your tendencies to
+   be neutral make you complacent".
+7. "Exploring, or changing?": "Again, you are giving the same weight to propaganda as actual international orgs. So you
+   are being complacent in the conversation".
+8. The Lexicon: "good, no confidence level!"
+And on the three changes proposed with the list (the Lexicon's two ill-fitting labels, Vera's panel, card 6's date):
+"All three".
+
+**What this adds to the article (the orchestrator's reading; his edit wins).**
+- *The model's neutrality is not neutral.* The project's law ("render BOTH captions, unresolved", written to keep the
+  piece from satirising a clinical debate) was applied by the models to the Dossier as symmetry: "some clinicians …
+  others", "both readings", "which is right is the debate itself". Symmetry gave a government review commissioned under
+  an executive order against trans young people's care, and a group founded as the Gender Exploratory Therapy
+  Association, the same standing as the American Psychological Association and the Trevor Project. He named it:
+  neutrality as complacency, false balance as a position. This is the clearest case in the project of a model's default
+  (hedge, balance, do not take sides) colliding with the work's ethics, and of the human correcting it.
+- *Omission as confirmation.* His reading of "declined to comment" reverses the model's: the model treated silence as
+  leaving the matter open; he treats it as the platform's choice not to deny.
+- *The tag cannot carry the explanation.* Three of his answers (2, 3, 5) ask for the card to say what is disputed and why.
+  A status word records a judgment; only a sentence makes it accountable to a reader.
+- *Where the line sits.* The ethics law stays: the piece does not satirise clinicians or the people in that debate. What
+  changes is weight: the Dossier says who holds each position and with what standing, instead of presenting them as
+  equal. (Whether this also changes the fiction's two captions, ETHICS_CONSTRAINTS #7, is his call; asked 4 Dec.)
 
 ## 8. What the article must not overclaim
 
