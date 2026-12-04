@@ -18,7 +18,9 @@ export type MachineView = 'machine' | 'receipt' | 'lexicon';
 export type View = Year | 'hub' | MachineView;
 export const MACHINE_VIEWS: readonly MachineView[] = ['machine', 'receipt', 'lexicon'];
 export const isMachineView = (v: View): v is MachineView => (MACHINE_VIEWS as readonly string[]).includes(v);
-export type Os = 'w95' | 'xp' | 'aero' | 'app';
+/** ⚑ S456 — the period OS of each window: Windows 95, XP, 2016's flat ("material") window (era3.ts since S349: it was `aero`,
+ *  the Windows 7 glass the 2016 screens left on 9 Nov), a 2026 app */
+export type Os = 'w95' | 'xp' | 'flat' | 'app';
 export type Status = 'documentary' | 'contested' | 'speculative';
 
 export interface Skin {
@@ -67,13 +69,15 @@ export const SKINS: Record<View, Skin> = {
     accent: ERA1.titleBlue
   },
   '2016': {
-    view: '2016', os: 'aero', font: SANS_16, mono: MONO, headFont: SANS_16,
+    view: '2016', os: 'flat', font: SANS_16, mono: MONO, headFont: SANS_16,
     pageBg: ERA3.glass, contentBg: ERA3.white, ink: ERA3.ink, dim: ERA3.greyDk, link: ERA3.deskLow, h: ERA3.titleText, rule: ERA3.glassEdge,
     card: ERA3.white, cardEdge: ERA3.glassEdge, noteBg: ERA3.lambBand, noteBar: ERA3.lambTag,
     tag: { documentary: [ERA3.good, ERA3.ink], contested: [ERA3.amber, ERA3.ink], speculative: [ERA3.bury, ERA3.white] },
+    // ⚑ S456 — the 2016 window as Vera's screens draw theirs (era3.ts `windowFrame`, `button`): a thin glass edge, a solid accent
+    //   title bar with the title in white, white flat buttons; it was S291's Aero glass (a light gradient bar, a glassy frame)
     chrome: {
-      frame: ERA3.frame, frameHi: ERA3.glassHi, frameLo: ERA3.deskLow, titleA: ERA3.titleA, titleB: ERA3.titleB, titleInk: ERA3.titleText,
-      bar: ERA3.glass, barInk: ERA3.ink, btn: ERA3.glassHi, btnInk: ERA3.titleText, close: ERA3.bury, closeInk: ERA3.white, sel: ERA3.accent, selInk: ERA3.white
+      frame: ERA3.glassEdge, frameHi: ERA3.glassHi, frameLo: ERA3.deskLow, titleA: ERA3.accent, titleB: ERA3.accent, titleInk: ERA3.white,
+      bar: ERA3.glass, barInk: ERA3.ink, btn: ERA3.white, btnInk: ERA3.ink, close: ERA3.bury, closeInk: ERA3.white, sel: ERA3.accent, selInk: ERA3.white
     },
     accent: ERA3.accent
   },
@@ -127,7 +131,7 @@ export const FILM = { screen: ERA1.black, ink: ERA1.white, track: ERA1.greyDark 
 export const HEAD = {
   y1997: { tile: WEB97.counterBg, shade: WEB97.headingShade, stripe: WEB97.construction, stripeInk: ERA1.black, ring: WEB97.ringBar, ringInk: WEB97.ringInk, engine: WEB97.engine, black: ERA1.black, white: ERA1.white },
   y2003: { banner: WEB2003.banner, bannerInk: WEB2003.bannerInk, bannerDim: WEB2003.bannerDim, panelHead: WEB2003.panelHead, tab: WEB2003.tab, white: WEB2003.white, brand: ERA1.titleBlue, tip: WEB2003.pending, ink: WEB2003.text },
-  y2016: { bar: ERA3.deskMid, barLo: ERA3.deskTop, white: ERA3.white, pale: ERA3.titleA, accentHi: ERA3.accentHi },
+  y2016: { bar: ERA3.deskMid, barLo: ERA3.deskTop, white: ERA3.white, pale: ERA3.titleA, accentHi: ERA3.accentHi, edge: ERA3.sysBand, shadow: ERA3.glassEdge, accent: ERA3.accent },
   y2026: { field: ERA4.field, panel: ERA4.panel, panelHi: ERA4.panelHi, edge: ERA4.panelEdge, l: ERA4.l, textHi: ERA4.textHi, text: ERA4.text, warm: WALL.accent },
   dialog: { panel: DIALOG.panel, light: DIALOG.light, dark: DIALOG.dark, darker: DIALOG.darker, ink: DIALOG.ink, dim: DIALOG.dim, faint: DIALOG.faint, titleBar: DIALOG.titleBar, titleInk: DIALOG.titleInk }
 };

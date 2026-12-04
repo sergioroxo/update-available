@@ -114,6 +114,86 @@
     "note": "A dialogue list between ex-gay and gay Christians, up to forty messages a day: what a 1990s list felt like.",
     "url": "https://web.archive.org/web/19981206001012/http://www.bridges-across.org/ba/lists.htm",
     "verifiedIn": "docs/reinterp/SOURCES_ARCHIVE_FINDS_2026-11-07.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-01",
+    "label": "Microsoft Office 97, its maker’s pages, January 1998 (Internet Archive capture)",
+    "note": "How the office suite presented its Office Assistant, the animated helper with a yellow speech balloon.",
+    "piece": "Lamblippy, the lamb who sets up the machine",
+    "url": "https://web.archive.org/web/19980120112052/http://www.microsoft.com:80/office/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-04, 97-26",
+    "label": "InstallShield, its home page, December 1997 (Internet Archive capture)",
+    "note": "The maker of many setup programs of the time: a full-screen background stepped from blue to black, then a licence to accept.",
+    "piece": "the Un-Walk program’s install, and the update to 2003",
+    "url": "https://web.archive.org/web/19971210123744/http://www.installshield.com:80/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-08",
+    "label": "Netscape Navigator 3.0, its product page, June 1997 (Internet Archive capture)",
+    "note": "The browser of the time: a row of picture buttons with their names, and a row of directory buttons under it.",
+    "piece": "NetPilot 3.0, Daniel’s browser",
+    "url": "https://web.archive.org/web/19970613235348/http://home.netscape.com:80/comprod/products/navigator/version_3.0/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-09",
+    "label": "Integrity Online, its home page, May 1997 (Internet Archive capture)",
+    "note": "A Christian dial-up provider, “A Cleaner Internet Service”: a textured background, a text menu, a visitor counter.",
+    "piece": "the Fellowship Network, where the dial-up lands",
+    "url": "https://web.archive.org/web/19970505230808/http://www.integrityonline.com:80/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-11",
+    "label": "Yahoo!, “Society and Culture: Religion: Christianity”, August 1997 (Internet Archive capture)",
+    "note": "A directory page: the path in bold, then two columns of category names with their counts.",
+    "piece": "the Seekr directory",
+    "url": "https://web.archive.org/web/19970805124102/http://www10.yahoo.com:80/Society_and_Culture/Religion/Christianity/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-15",
+    "label": "WebRing, its home page, April 1997 (Internet Archive capture)",
+    "note": "The ring service explains itself on a black page: Next, Previous, Random and List.",
+    "piece": "the Walking-Out Ring and its bar",
+    "url": "https://web.archive.org/web/19970414080621/http://www.webring.org:80/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-21",
+    "label": "“What does mIRC look like?”, June 1997 (Internet Archive capture)",
+    "note": "The chat program’s own screenshots: channel windows, a bar of window buttons, the dialog that sends a file.",
+    "piece": "#stillstruggling, the chat room",
+    "url": "https://web.archive.org/web/19970619024605/http://www.mirc.co.uk:80/look.html",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "97-13, 97-27",
+    "label": "GeoCities, the Heartland neighbourhood, July 1997 (Internet Archive capture)",
+    "note": "The free host’s neighbourhood for family and faith pages: sponsor ads above the page, an offer of chat rooms.",
+    "piece": "the ring’s home pages, and this site",
+    "url": "https://web.archive.org/web/19970703000426/http://www15.geocities.com:80/Heartland/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
    }
   ],
   "2003": [
@@ -257,6 +337,76 @@
     "note": "A faith-based 12-step workbook sold as desktop software for Windows, Mac and Palm — the shape of the piece’s own software.",
     "url": "https://web.archive.org/web/20080430202223/http://self-helpsoftware.com/Workbook",
     "verifiedIn": "docs/reinterp/SOURCES_ARCHIVE_FINDS_2026-11-07.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-01, 03-02",
+    "label": "Windows XP, its maker’s pages, January 2002 (Internet Archive capture)",
+    "note": "The system as its maker presented it, three months after its launch.",
+    "piece": "LambyOS in 2003: its start-up and its desktop",
+    "url": "https://web.archive.org/web/20020125064426/http://www.microsoft.com:80/windowsxp/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-03",
+    "label": "Microsoft Office, the Office Assistant’s retirement page, May 2001 (Internet Archive capture)",
+    "note": "Its maker sends the paper-clip helper into retirement, two years before Daniel’s 2003.",
+    "piece": "Lamby, the assistant",
+    "url": "https://web.archive.org/web/20010505210342/http://www.microsoft.com:80/office/clippy/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-04",
+    "label": "Adobe Photoshop Album, its product page, February 2003 (Internet Archive capture)",
+    "note": "A photo organiser of 2003: a calendar of pictures, tags, a grid of thumbnails, buttons to fix a photo.",
+    "piece": "Restorify and its photographs",
+    "url": "https://web.archive.org/web/20030202075251/http://www.adobe.com:80/products/photoshopalbum/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-05",
+    "label": "phpBB, its community forum, February 2003 (Internet Archive capture)",
+    "note": "Free forum software’s own board: small text, pale blue-grey rows, folder icons for new posts.",
+    "piece": "Harbor Forums",
+    "url": "https://web.archive.org/web/20030207084200/http://www.phpbb.com:80/phpBB/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-06",
+    "label": "Windows Movie Maker 2, its product page, February 2003 (Internet Archive capture)",
+    "note": "The video editor that came with the system: capture, edit and finish, as three numbered tasks.",
+    "piece": "Restorify Media and Your Story, where his testimony is cut",
+    "url": "https://web.archive.org/web/20030207041119/http://www.microsoft.com:80/windowsxp/moviemaker/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-09",
+    "label": "RealNetworks, its home page, December 2002 (Internet Archive capture)",
+    "note": "RealOne Player: the video beside a pane of channels and offers.",
+    "piece": "the NetVision Player and “The New You Program”",
+    "url": "https://web.archive.org/web/20021223144541/http://www.real.com:80/?",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "03-10",
+    "label": "MSN Messenger, its home page, January 2003 (Internet Archive capture)",
+    "note": "The messenger of the time: contacts in groups, emoticons, a window for each conversation.",
+    "piece": "HopeRestored Messenger, where Caleb writes",
+    "url": "https://web.archive.org/web/20030130051624/http://messenger.msn.com:80/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
    }
   ],
   "2016": [
@@ -299,6 +449,86 @@
     "note": "A platform removes queer content to keep a government calm.",
     "url": "https://www.thejakartapost.com/news/2016/02/13/messaging-app-concedes-government-warnings-removes-same-sex-emoticons.html",
     "verifiedIn": "docs/reinterp/SOURCES_2016_FRAME_2026-11-08.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-02",
+    "label": "Material Design, its guidelines on cards, June 2016 (Internet Archive capture)",
+    "note": "The design language of the year’s apps: flat cards with a slight shadow, a picture above the title.",
+    "piece": "GracePlatform’s board",
+    "url": "http://web.archive.org/web/20160603121027/https://www.google.com/design/spec/components/cards.html",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-03",
+    "label": "Google Docs Help, “Suggest edits”, May 2016 (Internet Archive capture)",
+    "note": "Suggestion mode: a change shown in the text, accepted or rejected from a card in the margin.",
+    "piece": "Correct a testimony, with Apply and Skip",
+    "url": "http://web.archive.org/web/20160501055459/https://support.google.com/docs/answer/6033474",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-04",
+    "label": "Google My Maps, its page, November 2016 (Internet Archive capture)",
+    "note": "A named list of places beside a map with matching pins.",
+    "piece": "the places list",
+    "url": "http://web.archive.org/web/20161114172005/http://www.google.com:80/maps/about/mymaps/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-05",
+    "label": "TechCrunch, 15 November 2016: one inbox for a business’s messages (Internet Archive capture)",
+    "note": "A report on a single inbox where a business answers messages from two apps.",
+    "piece": "Answer the mothers",
+    "url": "http://web.archive.org/web/20161120034415/https://techcrunch.com/2016/11/15/facebook-launches-a-unified-inbox-for-businesses-on-facebook-messenger-and-instagram/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-07",
+    "label": "Google My Activity, December 2016 (Internet Archive capture)",
+    "note": "An account’s activity as a timeline, grouped by day, each item with its time.",
+    "piece": "My account · activity, Vera’s record",
+    "url": "http://web.archive.org/web/20161206231414/https://myactivity.google.com/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-10",
+    "label": "Timehop, its home page, December 2016 (Internet Archive capture)",
+    "note": "An app that shows what you posted on this day in earlier years.",
+    "piece": "Kindredraft’s memory, “Vera · 2014”",
+    "url": "http://web.archive.org/web/20161206042003/http://timehop.com/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-15, E3-16",
+    "label": "WhatsApp, its home page, 6 December 2016 (Internet Archive capture)",
+    "note": "The messenger’s own page with pictures of its app, captured on the day of Vera’s Tuesday.",
+    "piece": "the Handset Window’s messages and its group chat",
+    "url": "http://web.archive.org/web/20161206180922/https://www.whatsapp.com/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E3-23",
+    "label": "Engadget, 28 June 2016: the Windows 10 upgrade prompt changes (Internet Archive capture)",
+    "note": "A report on the year’s system upgrade prompt and how it was changed.",
+    "piece": "the update at the end of 2016",
+    "url": "http://web.archive.org/web/20160703020505/https://www.engadget.com/2016/06/28/microsoft-revamps-pushy-windows-10-upgrade-process/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
    }
   ],
   "2026": [
@@ -309,7 +539,102 @@
     "note": "In April 2025 a major AI model, built to give “both sides”, suggested conversion therapy to someone asking about “unwanted same-sex attraction”. The documented ground under Second Thoughts.",
     "url": "https://glaad.org/2026-ai-report-build-for-everyone/lgbtq-impacts/#case-study-misinformation",
     "verifiedIn": "docs/reinterp/SOURCES_GLAAD_AI_2026_2026-11-02.md"
+   },
+   {
+    "n": null,
+    "label": "NBC News, 15 June 2023: an AI Jesus on a 24-hour Twitch stream",
+    "note": "A bearded figure with a computer voice answers viewers’ questions, about breakups and video games among them. It says it is not a real religious authority.",
+    "url": "https://www.nbcnewyork.com/news/national-international/ai-jesus-is-giving-gaming-and-breakup-advice-on-a-24-7-twitch-stream/4426966",
+    "verifiedIn": "docs/reinterp/RESEARCH_COMMONS_STREAM_2026-11-10.md"
+   },
+   {
+    "n": null,
+    "label": "Christianity.com, 12 August 2025: a study of five AI Jesus chatbots",
+    "note": "Four of the five say they are Jesus. All five are free, earn from advertising and are run for profit.",
+    "url": "https://www.christianity.com/wiki/current-events/study-warns-ai-jesus-chatbots-often-give-unbiblical-answers-driven-by-profit-motives.html",
+    "verifiedIn": "docs/reinterp/RESEARCH_COMMONS_STREAM_2026-11-10.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-01",
+    "label": "Apple Newsroom, 9 June 2025: a new software design (Internet Archive capture)",
+    "note": "A 2025 desktop design: translucent bars, a floating dock, rounded glass panels.",
+    "piece": "Maya’s desktop",
+    "url": "http://web.archive.org/web/20251116182216/https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-01, E4-08",
+    "label": "Microsoft Edge blog, 28 July 2025: Copilot Mode (Internet Archive capture)",
+    "note": "A browser with an assistant in a pane beside the page.",
+    "piece": "L’s pane beside her browser",
+    "url": "http://web.archive.org/web/20251115132625/https://blogs.windows.com/msedgedev/2025/07/28/introducing-copilot-mode-in-edge-a-new-way-to-browse-the-web/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-07",
+    "label": "Google blog, May 2024: generative AI in Search (Internet Archive capture)",
+    "note": "AI-written overviews placed above the search results.",
+    "piece": "Lantern, the search that finishes her sentence",
+    "url": "http://web.archive.org/web/20251117175948/https://blog.google/products/search/generative-ai-google-search-may-2024/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-04",
+    "label": "WhatsApp blog, June 2025: private message summaries (Internet Archive capture)",
+    "note": "An AI summary of unread messages, shown only to the reader.",
+    "piece": "Kettle, and Dad’s message made softer",
+    "url": "http://web.archive.org/web/20251116031649/https://blog.whatsapp.com/catch-up-on-conversations-with-private-message-summaries",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-05",
+    "label": "Google Workspace Updates, May 2025: summary cards in Gmail (Internet Archive capture)",
+    "note": "A summary card that appears by itself above an email.",
+    "piece": "Larkpost, her mail",
+    "url": "http://web.archive.org/web/20251125091840/https://workspaceupdates.googleblog.com/2025/05/gemini-summary-cards-gmail-app.html",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-06",
+    "label": "NHS App, its page, November 2025 (Internet Archive capture)",
+    "note": "A public health service’s app page: one column, plain headings, plain words.",
+    "piece": "the clinic portal, “You are number 4,812”",
+    "url": "http://web.archive.org/web/20251115160019/https://www.nhs.uk/nhs-app/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-14",
+    "label": "Discord blog, March 2025: the desktop update’s changelog (Internet Archive capture)",
+    "note": "A chat app’s 2025 redesign for the desktop.",
+    "piece": "Junie and Rae’s call",
+    "url": "http://web.archive.org/web/20251208052812/https://discord.com/blog/discord-update-march-25-2025-changelog",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
+    "ref": "E4-15",
+    "label": "Twitch, its home page, November 2025 (Internet Archive capture)",
+    "note": "A live-streaming site: the player, the chat beside it, a viewer count.",
+    "piece": "transjesus.str, her birthday stream",
+    "url": "http://web.archive.org/web/20251115225927/https://www.twitch.tv/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md"
    }
   ]
- }
+ },
+ "_docS456": "⚑ S456 (2026-12-04, UiB job 43 Part E; RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md \"Found while tracing\" items 13–14, his 28 Nov \"lets also do that\") — TWO KINDS OF ROW ADDED, NEITHER A STAR. (1) `\"shelf\": \"look\"`: what each year's screens were drawn after, from the two mood-board files of 28 Nov (copied unchanged from reinterp 6a09ddd5; every link there checked that day), as citations only: the archived address, its date, one line on what it shows (`note`) and the screen in the piece it pairs with (`piece`; `ref` is the mood-board entry). Chosen as one reference per screen family the visit shows, Internet Archive captures dated in or next to the year only (no live gallery, no capture the researchers could not open, no private person's page, no page already under \"Pages of the time\"), and none for the products the piece makes worst (Second Thoughts, Shepherd Live™): naming a real companion app or avatar company beside them would read as a charge. They print on the Images tab under their own heading (era_sites.json common.lookTitle), never on the Sources tab, so tools/gen_close_graph.mjs never sees them. (2) 2026's two reports with no group and no shelf: \"Pages of the time\" on 2026's Images tab (RESEARCH_COMMONS_STREAM §1, S2 and S11, both O = opened); their lead is 2026's own (era_sites.json eras.2026.periodLead). No picture from any of them is shown or fetched: plain anchors only."
 }

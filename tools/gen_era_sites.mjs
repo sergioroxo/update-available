@@ -251,7 +251,16 @@ const reasonsOf = (year) => Object.entries(lex.reasons).map(([g, rows]) => [g, r
   return m && Number(m[1]) <= Number(year) && Number(year) <= Number(m[2]);
 })]).filter(([, rows]) => rows.length);
 /** period references with no group are "pages of the time" (Images tab); grouped ones (a campaign) sit on the Sources tab */
-const plainLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => !l.group);
+const plainLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => !l.group && !l.shelf);
+/**
+ * ⚑ S456 (UiB job 43 Part E; the mood-board research of 28 Nov, items 13–14) — WHAT THE SCREENS WERE MODELLED ON. Rows with
+ * `"shelf": "look"` are the real software and pages a year's screens were drawn after: the Images tab lists them under their own
+ * heading after "Pages of the time", each with the screen it pairs with (`piece`). Like every Images-tab row they are never on
+ * the Sources tab, so the Close's sky (tools/gen_close_graph.mjs reads the Sources tab only) has no star for them.
+ */
+const lookLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => l.shelf === 'look');
+/** ⚑ S456 — a year may have its own lead for "Pages of the time" (2026's reports are not from the organisations the common lead names) */
+const periodLeadOf = (year) => S.eras[year].periodLead ?? S.common.periodLead;
 const groupsOf = (year) => {
   const m = new Map();
   for (const l of eraLinks[year] ?? []) if (l.group) m.set(l.group, [...(m.get(l.group) ?? []), l]);
@@ -439,6 +448,7 @@ ${src}
 
   // IMAGES
   const period = plainLinksOf(year);
+  const look = lookLinksOf(year);
   out.images = `<h2 id="h-images">${esc(S.tabs.images)}</h2>
 <p class="lede">${esc(C.imagesLead)}</p>
 <div class="figs">
@@ -446,7 +456,9 @@ ${src}
 <figure><img src="${up}assets/close/era${ERA_NO[year]}.jpg" width="980" height="860" alt="${esc(E.imageAlt.plate)}" loading="lazy"><figcaption>${esc(E.imageCaption.plate)}<span class="credit">${esc(C.creditLabel)}: ${esc(C.creditPlate)}</span></figcaption></figure>
 </div>
 <h3>${esc(C.periodTitle)}</h3>
-${period.length ? `<p>${esc(C.periodLead)}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}`;
+${period.length ? `<p>${esc(periodLeadOf(year))}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}${look.length ? `
+<h3>${esc(C.lookTitle)}</h3>
+<p>${esc(C.lookLead)}</p><ul class="period look">${look.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}<br><span class="pair">${esc(C.lookInPiece)}: ${esc(l.piece)}.</span></span></li>`).join('')}</ul>` : ''}`;
 
   // MEDIA
   // ⚑ S448 — in sections, with the index at the top (mediaSections)
@@ -515,7 +527,8 @@ a{color:var(--link)}a:visited{color:var(--visited,var(--link))}
 .key{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline}.key dt,.key dd{margin:0}
 .changelog{list-style:none;margin:8px 0;padding:10px 14px;background:var(--card);border:1px solid var(--rule);font-family:var(--mono)}
 .changelog li{margin:2px 0}
-.refs{padding-left:20px}.period{padding-left:20px}.period li{margin:10px 0}
+.refs{padding-left:20px}.period{padding-left:20px}.period li{margin:10px 0;text-wrap:pretty}.period .pair{font-style:italic}
+#p-images p{text-wrap:pretty}#p-images h3{text-wrap:balance}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
 figure{margin:0;background:var(--card);border:1px solid var(--rule);padding:10px}
 figure img{display:block;width:100%}figcaption{margin-top:8px;font-size:.92rem}
@@ -1172,12 +1185,15 @@ function panelsModel(year) {
   src.push({ k: 'pagelink', label: S.hub.oldSources, note: S.hub.oldSourcesNote, href: 'sources/index.html' });
   out.sources = src;
   const period = plainLinksOf(year);
+  const look = lookLinksOf(year);
   out.images = [
     { k: 'h2', t: S.tabs.images }, { k: 'lede', t: C.imagesLead },
     { k: 'fig', img: `library/lib_era-${year}.webp`, w: 384, h: 304, alt: E.imageAlt.lib, caption: E.imageCaption.lib, credit: `${C.creditLabel}: ${C.creditLib}` },
     { k: 'fig', img: `assets/close/era${ERA_NO[year]}.jpg`, w: 980, h: 860, alt: E.imageAlt.plate, caption: E.imageCaption.plate, credit: `${C.creditLabel}: ${C.creditPlate}` },
     { k: 'h3', t: C.periodTitle },
-    ...(period.length ? [{ k: 'p', t: C.periodLead }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.note })) }] : [{ k: 'p', t: C.periodNone }])
+    ...(period.length ? [{ k: 'p', t: periodLeadOf(year) }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.note })) }] : [{ k: 'p', t: C.periodNone }]),
+    // ⚑ S456 — the screens' models: the note, then the screen it pairs with on a line of its own
+    ...(look.length ? [{ k: 'h3', t: C.lookTitle }, { k: 'p', t: C.lookLead }, { k: 'links', items: look.map((l) => ({ label: l.label, url: l.url, note: `${l.note}\n${C.lookInPiece}: ${l.piece}.` })) }] : [])
   ];
   // ⚑ S448 — in sections, with the index at the top (mediaSections: the page has the same)
   const secs = mediaSections(year);

@@ -1,6 +1,6 @@
 /**
  * ⚑ S291 — THE SITE VIEWER'S WINDOW AND SITE HEADERS, drawn. The window is the period OS's own (Windows 95 beige and
- * navy for 1997 and for the hub, an XP-blue frame for 2003, Aero glass for 2016, a flat app window for 2026): a title
+ * navy for 1997 and for the hub, an XP-blue frame for 2003, 2016's flat window (⚑ S456: Aero glass until then), a flat app window for 2026): a title
  * bar with MINIMISE and CLOSE, a toolbar (the four years, "open as a web page"), the site itself, and a status bar.
  * Every button is a big, plain target (≥ 36 logical px, ≈ 3 cm in the headset). All colours are theme tokens (skins.ts).
  * ⚑ S448 (UiB job 43 Part B, item 5) — the chrome on layout.ts's one type scale (16 · 18 · 22 · 26 · 34): the title bar, every
@@ -63,11 +63,15 @@ export function drawButton(e: DrawEnv, r: Rect, label: string, id: string, tip: 
     ctx.fillStyle = active ? c.sel : hover ? c.frameHi : c.bar; ctx.fill();
     ctx.strokeStyle = c.frameLo; ctx.lineWidth = 2; ctx.stroke();
     text(ctx, label, r.x + r.w / 2, r.y + r.h / 2, font, active ? c.selInk : opts.ink ?? c.barInk, 'center');
-  } else if (os === 'aero') {
-    roundRect(ctx, r.x, r.y, r.w, r.h, 6);
-    ctx.fillStyle = active ? c.sel : hover ? c.frameHi : c.btn; ctx.fill();
-    ctx.strokeStyle = c.frame; ctx.lineWidth = 2; ctx.stroke();
-    text(ctx, label, r.x + r.w / 2, r.y + r.h / 2, font, active ? c.selInk : opts.ink ?? c.btnInk, 'center');
+  } else if (os === 'flat') {
+    // ⚑ S456 — 2016's flat ("material") button, as era3.ts `button` draws Vera's: a solid fill, square, raised by a shadow line
+    //   under it, no gloss; the chosen one in the accent with white words; under the pointer, ringed in the accent
+    const Y = HEAD.y2016;
+    ctx.fillStyle = Y.shadow; ctx.fillRect(r.x, r.y + r.h - 3, r.w, 3);
+    ctx.fillStyle = active ? c.sel : c.btn; ctx.fillRect(r.x, r.y, r.w, r.h - 3);
+    if (!active) { ctx.fillStyle = Y.edge; ctx.fillRect(r.x, r.y, r.w, 2); ctx.fillRect(r.x, r.y, 2, r.h - 3); ctx.fillRect(r.x + r.w - 2, r.y, 2, r.h - 3); }
+    if (hover) { ctx.strokeStyle = Y.accent; ctx.lineWidth = 2; ctx.strokeRect(r.x - 1, r.y - 1, r.w + 2, r.h + 2); }
+    text(ctx, label, r.x + r.w / 2, r.y + (r.h - 3) / 2, font, active ? c.selInk : opts.ink ?? c.btnInk, 'center');
   } else if (os === 'app') {
     roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2);
     ctx.fillStyle = active ? c.sel : hover ? c.frameLo : c.btn; ctx.fill();
@@ -97,7 +101,7 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
   const compact = e.W < 640;
   const { ctx, skin, W, H } = e;
   const c = skin.chrome;
-  const B = skin.os === 'w95' ? 6 : skin.os === 'app' ? 3 : 6;
+  const B = skin.os === 'w95' ? 6 : skin.os === 'app' ? 3 : skin.os === 'flat' ? 2 : 6;
   ctx.clearRect(0, 0, W, H);
   let tt = { x: 0, y: 0, font: '', color: '' };
   // ── frame and title bar ──
@@ -111,12 +115,13 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, c.titleA); g.addColorStop(1, c.titleB);
     ctx.save(); roundRect(ctx, 0, 0, W, TITLE_H + 2, 14); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, TITLE_H + 2); ctx.restore();
     tt = { x: 18, y: TITLE_H / 2 + 1, font: `700 18px ${skin.font}`, color: c.titleInk };
-  } else if (skin.os === 'aero') {
-    roundRect(ctx, 0, 0, W, H, 12); ctx.fillStyle = c.frame; ctx.fill();
-    const g = ctx.createLinearGradient(0, 0, 0, TITLE_H); g.addColorStop(0, c.titleA); g.addColorStop(1, c.titleB);
-    ctx.save(); roundRect(ctx, 0, 0, W, TITLE_H + 2, 12); ctx.clip(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, TITLE_H + 2); ctx.restore();
-    ctx.strokeStyle = c.frameLo; ctx.lineWidth = 2; roundRect(ctx, 1, 1, W - 2, H - 2, 12); ctx.stroke();
-    tt = { x: 18, y: TITLE_H / 2, font: `700 18px ${skin.font}`, color: c.titleInk };
+  } else if (skin.os === 'flat') {
+    // ⚑ S456 — 2016's window as era3.ts `windowFrame` draws Vera's (2016-flat since S349): square, a thin glass edge, the glass
+    //   body, a solid accent title bar with the title in white. It was S291's Aero glass: a rounded glassy frame, a light gradient bar.
+    ctx.fillStyle = c.frame; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = c.bar; ctx.fillRect(B, B, W - B * 2, H - B * 2);
+    ctx.fillStyle = c.titleA; ctx.fillRect(B, B, W - B * 2, TITLE_H - B);
+    tt = { x: 18, y: TITLE_H / 2 + 1, font: `700 18px ${skin.font}`, color: c.titleInk };
   } else {
     roundRect(ctx, 0, 0, W, H, 18); ctx.fillStyle = c.bar; ctx.fill();
     ctx.strokeStyle = c.frameHi; ctx.lineWidth = 2; roundRect(ctx, 1, 1, W - 2, H - 2, 18); ctx.stroke();
@@ -157,10 +162,10 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
       roundRect(ctx, r.x, r.y, r.w, r.h, 6); ctx.fillStyle = isClose ? c.close : c.btn; ctx.fill();
       ctx.strokeStyle = c.titleInk; ctx.lineWidth = hover ? 4 : 2; ctx.stroke();
       glyph(ctx, kind, r.x + r.w / 2, r.y + r.h / 2, c.titleInk);
-    } else if (skin.os === 'aero') {
-      roundRect(ctx, r.x, r.y, r.w, r.h, 6); ctx.fillStyle = isClose ? c.close : hover ? c.frameHi : c.btn; ctx.fill();
-      ctx.strokeStyle = c.frameLo; ctx.lineWidth = hover ? 3 : 2; ctx.stroke();
-      glyph(ctx, kind, r.x + r.w / 2, r.y + r.h / 2, isClose ? c.closeInk : c.btnInk);
+    } else if (skin.os === 'flat') {
+      // (2016's caption buttons have no box: the glyph in white on the title bar, a darker square under the pointer)
+      if (hover) { ctx.fillStyle = c.frameLo; ctx.fillRect(r.x, r.y, r.w, r.h); }
+      glyph(ctx, kind, r.x + r.w / 2, r.y + r.h / 2, c.titleInk);
     } else {
       roundRect(ctx, r.x, r.y, r.w, r.h, r.h / 2); ctx.fillStyle = hover ? c.sel : c.btn; ctx.fill();
       ctx.strokeStyle = c.frameHi; ctx.lineWidth = 1.5; ctx.stroke();
@@ -172,7 +177,7 @@ export function drawWindow(e: DrawEnv, title: string, years: { id: string; label
   wbtn(closeR, 'close', 'close', 'Close');
   // ── the toolbar: back to the four years, the years, "open as a web page" ──
   const top = TITLE_H + (skin.os === 'w95' ? 0 : 2) + (skin.os === 'xp' ? 0 : 0);
-  const inset = skin.os === 'w95' || skin.os === 'xp' || skin.os === 'aero' ? B : 3;
+  const inset = skin.os === 'w95' || skin.os === 'xp' || skin.os === 'flat' ? B : 3;
   // ⚑ S383 — on a landscape phone (W = 640, not 'compact') the year tabs and even the short "Web page ↗" cannot share a row:
   //   the button lay over the 2026 tab. When they do not fit, the page button takes a second row, as it does on a portrait phone.
   let twoRow = compact && canPage;
@@ -235,7 +240,7 @@ export interface HeaderInput {
 }
 
 /** wrapped horizontal tabs; returns the rows' total height */
-function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], style: 'xp' | 'aero' | 'app' | 'w95', h = 40): number {
+function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], style: 'xp' | 'flat' | 'app' | 'w95', h = 40): number {
   const { ctx, skin } = e;
   const font = `700 18px ${skin.font}`;
   ctx.font = font;
@@ -251,7 +256,7 @@ function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], s
       ctx.strokeStyle = HEAD.y2003.panelHead; ctx.lineWidth = 2; ctx.stroke();
       if (t.active) { ctx.fillStyle = HEAD.y2003.brand; ctx.fillRect(r.x + 4, r.y, r.w - 8, 4); }
       text(ctx, t.label, r.x + r.w / 2, r.y + r.h / 2 + 2, font, hv && !t.active ? HEAD.y2003.bannerInk : HEAD.y2003.ink, 'center');
-    } else if (style === 'aero') {
+    } else if (style === 'flat') {
       ctx.fillStyle = t.active ? HEAD.y2016.barLo : hv ? HEAD.y2016.barLo : HEAD.y2016.bar; ctx.fillRect(r.x, r.y, r.w, r.h);
       if (t.active) { ctx.fillStyle = HEAD.y2016.accentHi; ctx.fillRect(r.x, r.y + r.h - 5, r.w, 5); }
       text(ctx, t.label, r.x + r.w / 2, r.y + r.h / 2 - 1, font, HEAD.y2016.white, 'center');
@@ -265,7 +270,7 @@ function tabStrip(e: DrawEnv, x: number, y: number, w: number, tabs: TabDef[], s
       cx += tw + 6; continue;
     }
     e.hits.push({ ...r, id: `tab:${t.id}`, tip: t.label });
-    cx += tw + (style === 'aero' ? 2 : 6);
+    cx += tw + (style === 'flat' ? 2 : 6);
   }
   return rows * (h + 6) - 6;
 }
@@ -374,9 +379,9 @@ export function drawSiteHeader(e: DrawEnv, r: Rect, view: View, h: HeaderInput):
     const tp = fit(ctx, h.tagline, (px) => `${px}px ${skin.font}`, 18, r.w - 40, 12);
     text(ctx, h.tagline, r.x + 20, r.y + 72, `${tp}px ${skin.font}`, Y.white);
     // tab bar, full width on the header colour
-    const trial = tabStrip({ ...e, hits: [] }, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'aero', 40);
+    const trial = tabStrip({ ...e, hits: [] }, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'flat', 40);
     ctx.fillStyle = Y.bar; ctx.fillRect(r.x, r.y + MH, r.w, trial);
-    const rows = tabStrip(e, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'aero', 40);
+    const rows = tabStrip(e, r.x + 8, r.y + MH, r.w - 16, h.tabs, 'flat', 40);
     const y1 = r.y + MH + rows;
     ctx.fillStyle = skin.pageBg; ctx.fillRect(r.x, y1, r.w, r.y + r.h - y1);
     // the white card

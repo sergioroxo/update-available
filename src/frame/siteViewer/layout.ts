@@ -152,9 +152,9 @@ export function layoutDoc(ctx: CanvasRenderingContext2D, blocks: Block[], width:
   const rule = (yy: number): void => { ops.push({ t: 'rect', x: pad, y: yy, w: cw, h: 1, fill: skin.rule }); };
 
   /** draw wrapped lines; returns the height used */
-  const para = (s: string, x: number, w: number, px: number, color: string, bold = false, face = skin.font, underline = false): number => {
+  const para = (s: string, x: number, w: number, px: number, color: string, bold = false, face = skin.font, underline = false, noWidow = false): number => {
     const font = F(px, bold, face);
-    const lines = wrap(ctx, s, font, w);
+    const lines = wrap(ctx, s, font, w, noWidow);
     const lh = Math.round(px * LH);
     lines.forEach((l, i) => ops.push({ t: 'text', x, y: y + i * lh, s: l, font, color, lh, u: underline }));
     return lines.length * lh;
@@ -175,9 +175,11 @@ export function layoutDoc(ctx: CanvasRenderingContext2D, blocks: Block[], width:
   const linkRow = (label: string, url: string, note: string, act: Action, tip: string, glyph = '↗'): void => {
     const lh = Math.round(SIZE.body * LH), ulh = Math.round(SIZE.url * 1.35), sl = Math.round(SIZE.small * LH);
     const ix = pad + 3 * U + 10, iw = cw - 3 * U - 10;
-    const lab = wrap(ctx, label, F(SIZE.body), iw);
+    // ⚑ S456 — a link's name and its note end on two words (his 24 Nov rule; `wrap`'s noWidow, S454): the Images tab's new rows
+    //   ended on "capture)" or "counts." alone; the address is broken by characters and keeps its own wrap
+    const lab = wrap(ctx, label, F(SIZE.body), iw, true);
     const adr = url ? wrap(ctx, url, F(SIZE.url, false, skin.mono), iw) : [];
-    const nt = note ? wrap(ctx, note, F(SIZE.small), iw) : [];
+    const nt = note ? wrap(ctx, note, F(SIZE.small), iw, true) : [];
     const top = y;
     ops.push({ t: 'text', x: pad, y, s: glyph, font: F(SIZE.body, true), color: skin.link, lh });
     lab.forEach((l, i) => ops.push({ t: 'text', x: ix, y: y + i * lh, s: l, font: F(SIZE.body), color: skin.link, lh, u: true }));
@@ -212,8 +214,9 @@ export function layoutDoc(ctx: CanvasRenderingContext2D, blocks: Block[], width:
         break;
       }
       case 'h4': { gap(2 * U); y += para(b.t, pad, cw, SIZE.h4, skin.h, true, skin.headFont) + U; break; }
-      case 'p': { y += para(b.t, pad, cw, SIZE.body, skin.ink) + 2 * U; break; }
-      case 'lede': { y += para(b.t, pad, cw, SIZE.lede, skin.ink) + 3 * U; break; }
+      // ⚑ S456 — a paragraph and a lede end on two words (his 24 Nov rule; S454's noWidow): the Images tab's new lead ended on "tab."
+      case 'p': { y += para(b.t, pad, cw, SIZE.body, skin.ink, false, skin.font, false, true) + 2 * U; break; }
+      case 'lede': { y += para(b.t, pad, cw, SIZE.lede, skin.ink, false, skin.font, false, true) + 3 * U; break; }
       case 'small': { y += para(b.t, pad, cw, SIZE.small, skin.dim) + U + 4; break; }
       case 'note': {
         const lines = wrap(ctx, b.t, F(SIZE.body), cw - 5 * U).length;
