@@ -1453,7 +1453,11 @@ cards (UIB_JOB_43 Part F). For the article: a model owning a bias in the work, o
   A status word records a judgment; only a sentence makes it accountable to a reader.
 - *Where the line sits.* The ethics law stays: the piece does not satirise clinicians or the people in that debate. What
   changes is weight: the Dossier says who holds each position and with what standing, instead of presenting them as
-  equal. (Whether this also changes the fiction's two captions, ETHICS_CONSTRAINTS #7, is his call; asked 4 Dec.)
+  equal. Asked how far that reaches (the Lexicon's two "disputed" words, 2026's website, Mum's articles, the fiction's
+  two captions under ETHICS_CONSTRAINTS #7), he answered "Dossier only" (4 Dec 2026). So the correction lives in the
+  documentary layer, where the piece speaks in its own voice about the world; the fiction keeps its two captions,
+  unresolved, as the scene of the debate rather than the piece's verdict on it. For the article this is the line
+  itself: weight is owed in the record, ambiguity stays possible in the story.
 
 ## 8. What the article must not overclaim
 
