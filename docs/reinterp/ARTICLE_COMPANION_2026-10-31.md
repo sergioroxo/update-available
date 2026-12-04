@@ -1430,6 +1430,15 @@ whether Lexicon words need confidence lines; why Vera's panel is marked disputed
 And on the three changes proposed with the list (the Lexicon's two ill-fitting labels, Vera's panel, card 6's date):
 "All three".
 
+**The model's answer, 4 Dec 2026** (the orchestrator, Opus 5.5, replying to his answers 6 and 7; he asked to add it here:
+"Add that to the research document"):
+> "You're right, and I've written it down that way. Giving a government that persecutes trans people the same space as
+> the American Psychological Association isn't neutral: it's taking a side. **That was my default, not your choice.**"
+
+The model names the even-handed framing as its own default, not a decision of his; the same reply recorded the
+correction as a standing rule for its future work (its memory, "neutrality is complacency") and redrafted the seven
+cards (UIB_JOB_43 Part F). For the article: a model owning a bias in the work, on the record, at the human's request.
+
 **What this adds to the article (the orchestrator's reading; his edit wins).**
 - *The model's neutrality is not neutral.* The project's law ("render BOTH captions, unresolved", written to keep the
   piece from satirising a clinical debate) was applied by the models to the Dossier as symmetry: "some clinicians …
