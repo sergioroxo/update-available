@@ -440,8 +440,10 @@
    "line": "No pressure. No conclusions. Only a gentle, endless not yet.",
    "emblem": "chat",
    "chain": "talk",
-   "later": "In 2025–26 the word reached policy. A US report put “exploratory therapy” first; critics say it can include conversion practices. The draft ban for England and Wales says it does not ban “explorative conversations”.",
-   "laterDraft": true
+   "later": "In 2025–26 the word reached policy. A US report put “exploratory therapy” first; critics say it can include conversion practices. The government says its draft ban for England and Wales does not seek to ban “explorative conversations”.",
+   "laterDraft": true,
+   "_docBefore4Dec": {"later": "In 2025–26 the word reached policy. A US report put “exploratory therapy” first; critics say it can include conversion practices. The draft ban for England and Wales says it does not ban “explorative conversations”."},
+   "_docS455": "⚑ S455 (UiB job 43 Part D, 4 Dec 2026; E16 in the source check of 28 Nov, docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md §9) — WHO SAYS IT. “Explorative conversations” is the government's word, not the bill's: its press release of 25 June 2026 says it (“nor is it seeking to ban explorative conversations”, KB TRANS_PRESSURE S25; cited here in lexicon#sources, and beside the bill in data/dossier/links.json e4_offers#21), and the draft bill and its explanatory notes do not contain it. The sentence is the one docs/reinterp/UIB_JOB_43_2026-11-28.md Part D gives, word for word; nothing else in the entry changed. The text before is kept in _docBefore4Dec."
   },
   {
    "id": "exploratory",
@@ -464,14 +466,16 @@
     2026
    ],
    "status": "documented",
-   "close": "The UK government's draft ban on conversion practices in England and Wales (June 2026) covers sexual orientation and gender identity. It says it does not ban “explorative conversations”. A joint committee is scrutinising it.",
+   "close": "The UK government's draft ban on conversion practices in England and Wales (June 2026) covers sexual orientation and gender identity. The government says it does not seek to ban “explorative conversations”. A joint committee is scrutinising it.",
    "word": null,
    "line": null,
    "draft": true,
    "emblem": "law",
    "chain": "talk",
    "sold": "“And here, the new bill says it won't ban ‘explorative conversations’.”",
-   "soldFrom": "Second Thoughts, the AI in this piece (invented)"
+   "soldFrom": "Second Thoughts, the AI in this piece (invented)",
+   "_docBefore4Dec": {"close": "The UK government's draft ban on conversion practices in England and Wales (June 2026) covers sexual orientation and gender identity. It says it does not ban “explorative conversations”. A joint committee is scrutinising it."},
+   "_docS455": "⚑ S455 (UiB job 43 Part D, 4 Dec 2026; E16 in the source check of 28 Nov, docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md §9) — WHO SAYS IT. “Explorative conversations” is the government's word, not the bill's: its press release of 25 June 2026 says it (“nor is it seeking to ban explorative conversations”, KB TRANS_PRESSURE S25; cited here in lexicon#sources, and beside the bill in data/dossier/links.json e4_offers#21), and the draft bill and its explanatory notes do not contain it. So the subject only: “It says it does not ban” → “The government says it does not seek to ban” (the change of subject UIB_JOB_43 Part D names); nothing else changed. `sold` is left as it is: the AI in the piece (invented) quoting the bill is the system's own voice. The text before is kept in _docBefore4Dec."
   },
   {
    "id": "eligibility",

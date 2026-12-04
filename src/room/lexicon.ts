@@ -88,6 +88,17 @@ const T_BODY = 17, T_SMALL = 14, T_TINY = 13, T_HEAD = 24;
 const STRIP_Y = 236;
 /** the reading face: the period's CD-ROM articles were set in a serif; the chrome keeps the era's bitmap mono */
 function serif(ctx: CanvasRenderingContext2D, size: number, bold = false): void { ctx.font = newsFor(size, bold); ctx.textBaseline = 'top'; }
+/** ⚑ S455 — his 24 Nov rule (no word alone on a last line): a paragraph that would end on one word takes the word before it
+ *  down too, when the two fit and the line above keeps two words; the number of lines never changes (as layout.ts `wrap`'s
+ *  noWidow, S454). The font is the caller's, already set. */
+function noWidow(ctx: CanvasRenderingContext2D, lines: string[], maxW: number): string[] {
+  const n = lines.length;
+  if (n < 2 || lines[n - 1].includes(' ')) return lines;
+  const prev = lines[n - 2], k = prev.lastIndexOf(' ');
+  if (k <= 0 || !prev.slice(0, k).includes(' ')) return lines;
+  const down = `${prev.slice(k + 1)} ${lines[n - 1]}`;
+  return ctx.measureText(down).width <= maxW ? [...lines.slice(0, n - 2), prev.slice(0, k), down] : lines;
+}
 
 /** the plate colour for a status */
 function plateColour(status: string): string {
@@ -326,25 +337,33 @@ export class Lexicon {
     const met = ledger.lexicon.includes(t.id);
     const where = met ? UI.metIn.replace('{place}', PLACES[ledger.lexiconWhere?.[t.id] ?? ''] ?? '').replace(/: $/, '') : UI.notMet;
     let body = T_BODY + 2, small = T_SMALL + 1;
+    // ⚑ S455 (UiB job 43 Part D) — a page too long even at the size floor (14 / 13) no longer runs into the timeline strip:
+    //   its line steps close up first (1.25 → 1.2 for the entry, 1.28 → 1.15 for the 2026 line, its gap 10 → 8), and only then
+    //   is "where you met it" cut to one line, then left out. *just exploring*'s 2026 line grew by a clause (the government's
+    //   word, not the bill's) and its last line lay over the strip's rule. A page that fitted before keeps its sizes and steps;
+    //   its paragraphs only end on two words now (noWidow).
+    let lhC = 1.25, lhL = 1.28, gapL = 10;
     type Measured = { w: string[]; c: string[]; l: string[]; h: number };
     const measure = (): Measured => {
       serif(ctx, T_TINY, true); const w = wrapText(ctx, where, RW);
-      serif(ctx, body); const c = wrapText(ctx, t.close, RW);
-      serif(ctx, small); const l = t.later ? wrapText(ctx, `${UI.in2026}: ${t.later}`, RW) : [];
-      return { w, c, l, h: w.length * 16 + 6 + c.length * Math.round(body * 1.25) + (l.length ? 10 + l.length * Math.round(small * 1.28) : 0) };
+      serif(ctx, body); const c = noWidow(ctx, wrapText(ctx, t.close, RW), RW);
+      serif(ctx, small); const l = t.later ? noWidow(ctx, wrapText(ctx, `${UI.in2026}: ${t.later}`, RW), RW) : [];
+      return { w, c, l, h: w.length * 16 + 6 + c.length * Math.round(body * lhC) + (l.length ? gapL + l.length * Math.round(small * lhL) : 0) };
     };
     let m: Measured = measure();
     while (top + 2 + m.h > bottom && body > 14) { body--; if (small > T_TINY) small--; m = measure(); }
+    if (top + 2 + m.h > bottom) { lhC = 1.2; lhL = 1.15; gapL = 8; m = measure(); }
     if (top + 2 + m.h > bottom && m.w.length > 1) { m.w = [m.w[0].replace(/\s*\S+$/, '…')]; m.h -= 16; }
+    if (top + 2 + m.h > bottom) { m.h -= 16 * m.w.length + 6; m.w = []; }   // S455: the last resort, before any word of the entry is lost
     let y = top + 2;
     serif(ctx, T_TINY, true); ctx.fillStyle = met ? ERA1.tooltip : ERA1.grey;
     for (const l of m.w) { ctx.fillText(l, RX, y); y += 16; }
-    y += 6;
+    if (m.w.length) y += 6;
     serif(ctx, body); ctx.fillStyle = ERA1.white;
-    for (const l of m.c) { ctx.fillText(l, RX, y); y += Math.round(body * 1.25); }
+    for (const l of m.c) { ctx.fillText(l, RX, y); y += Math.round(body * lhC); }
     if (m.l.length) {
-      y += 10;
-      px(ctx, RX, y - 5, 28, 1, ERA1.tooltip);
+      y += gapL;
+      px(ctx, RX, y - Math.ceil(gapL / 2), 28, 1, ERA1.tooltip);
       serif(ctx, small); ctx.fillStyle = ERA1.silver;
       m.l.forEach((l, i) => {
         if (i === 0) {   // the label in gold, the rest in silver
@@ -353,7 +372,7 @@ export class Lexicon {
           const lw = ctx.measureText(lab + ' ').width;
           serif(ctx, small); ctx.fillStyle = ERA1.silver; ctx.fillText(l.slice(lab.length + 1), RX + lw, y);
         } else ctx.fillText(l, RX, y);
-        y += Math.round(small * 1.28);
+        y += Math.round(small * lhL);
       });
     }
 

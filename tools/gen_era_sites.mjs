@@ -1058,7 +1058,7 @@ h3{font-size:1.1rem;margin:28px 0 4px}
 nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}nav.toc a{padding:4px 14px;border:2px solid ${c.price};border-radius:20px;text-decoration:none;font-weight:700}
 .stat{display:inline-block;font-size:.8rem;font-weight:700;border:1px solid ${c.rule};background:${c.card};padding:0 8px;border-radius:3px;margin-left:6px;vertical-align:2px}
 .years{font-size:.9rem;margin:0}
-.later{border-left:4px solid ${c.rule};padding:2px 12px;margin:6px 0}
+.later{border-left:4px solid ${c.rule};padding:2px 12px;margin:6px 0;text-wrap:pretty}
 .aka{font-size:.95rem;margin:0}.srcs{font-size:.88rem}
 ul{padding-left:20px}li{margin:6px 0}
 .foot{font-size:.85rem;margin-top:36px}
