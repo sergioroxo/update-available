@@ -121,6 +121,8 @@ ARTICLE_COMPANION; this file only says where things are.*
 
 ## 5. Images
 
+> **Moved off the Mac, 5 Dec 2026** (the disk was 98% full): the `research/article-images-*` folders from 31 Oct to 29 Nov (both checkouts), the old teaching-tape versions (`output/teaching-tapes/` before v6), the old `out/` test and headset records, `Pc_Simulation/Audio from HEadset/` and `~/Documents/YUHF-research-archive/` (except `main-uncommitted-2026-11-29/`) are now on his external drive **SGR_2025**, in `YUHF—Archive/YUHF-to-drive-2026-12-05/`, each under its old path (README.txt and `moved_paths.txt` inside; copy checked byte for byte, 33 009 650 829 bytes). Still on the Mac: 30 Nov (job 43), the moodboards, the v6 tapes, and git's own files in `out/`. The paths below keep their old names; on the drive, prefix them with the checkout's name.
+
 | folder | what | files | made | note |
 |---|---|---|---|---|
 | `output/article-figures-2026-10-31/` | **the 26 article figures** at 2560×1440, contact sheet, captions | 28 | 31 Oct | ⚠ 2026 has changed since (v3 on 7 Nov, the Commons revamp coming): figs 10–14 need a reshoot before submission. No figure is from a real headset |
