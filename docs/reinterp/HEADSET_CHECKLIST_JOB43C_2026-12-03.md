@@ -37,3 +37,5 @@ Decided here, not asked:
   Close's sky: it would add six stars and a line from 1997 to 2026 behind the year names, in every look. The sky stays
   as you approved it in B2.
 - "Exploring, or changing?", the card's first sentence, is shown as its heading.
+
+Update, 4 Dec: Part C is live (reinterp 4796c066). Your question on the confidence line is overtaken by Part F2.7 of the brief (the card reweighed after your 3–4 Dec answers; drafts waiting for your yes).

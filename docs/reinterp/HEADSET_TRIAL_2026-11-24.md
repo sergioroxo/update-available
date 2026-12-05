@@ -437,3 +437,14 @@ Job 43 Part B4's own list, with your two questions: `HEADSET_CHECKLIST_JOB43B4_2
 | 43-Y3 line breaks | — | cards 4 and 7 in the headset end on two words ("the scandals.”", "more victims."). |
 
 Job 43 Part C's own list, with your one question: `HEADSET_CHECKLIST_JOB43C_2026-12-03.md`.
+
+## Added by S455–S456b (4 Dec): who said it, and the pages of the time
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-Z1 who said it | `e4_offers.json` sources[21]; `lexicon.json` | the bill's card on 2026's website and the Lexicon's *just exploring* and *explorative conversations*: "the government says it does not seek to ban". *just exploring* still clear of its timeline in the Quest's fonts? |
+| 43-Z2 what the screens were modelled on | `era_links.json` `"shelf": "look"` | each year's Images tab, at its end: 31 archived pages, "In the piece:" only beside a neutral screen. Readable? |
+| 43-Z3 2026's pages of the time | `era_links.json` 2026 | NBC News (2023) and Christianity.com (2025). |
+| 43-Z4 2016's website flat | `skins.ts` `flat` | a solid title bar, flat buttons, the red Close. |
+
+Job 43 Parts D and E's own list, with your one question: `HEADSET_CHECKLIST_JOB43DE_2026-12-04.md`.
