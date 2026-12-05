@@ -144,7 +144,8 @@
    "years": "2016",
    "title": "GOVERN",
    "text": "Vera works from her room, correcting other women’s writing for a platform — lesbian women, writing about their own lives — one rule at a time: remove anything unresolved, add the scripture. One afternoon the group chat on her phone is about a law: Malta has just made conversion practices an offence, unanimously. Nobody in the room says anything. Content rules and moderation work were among the tools these networks used to reach people at scale. In this room nobody is treated; the writing is edited.",
-   "status": "contested",
+   "status": "speculative",
+   "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F1 2; his \"All three\", 3 Dec, relayed by the orchestrator): `contested` → `speculative` (on screen \"Inferred\"): Vera's job is the piece's invention (e3_theday#20, \"VERA'S JOB IS OURS\"); the documented parts have their own cards (e3_theday#8, #22). Was contested.",
    "practices": ["arrival", "queue", "places", "moderation", "record"],
    "image": "assets/close/era3.jpg"
   },

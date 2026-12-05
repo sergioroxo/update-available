@@ -250,7 +250,9 @@ const reasonsOf = (year) => Object.entries(lex.reasons).map(([g, rows]) => [g, r
   const m = /^(\d{4})-(\d{4})$/.exec(r.era);
   return m && Number(m[1]) <= Number(year) && Number(year) <= Number(m[2]);
 })]).filter(([, rows]) => rows.length);
-/** period references with no group are "pages of the time" (Images tab); grouped ones (a campaign) sit on the Sources tab */
+/** period references with no group are "pages of the time" (Images tab); grouped ones (a campaign) sit on the Sources tab.
+ * ⚑ S457 (job 43 F4 4): a page of the time may carry `piece` too (his three ex-gay rings → the Walking-Out Ring), printed as on
+ * the screens' shelf. */
 const plainLinksOf = (year) => (eraLinks[year] ?? []).filter((l) => !l.group && !l.shelf);
 /**
  * ⚑ S456 (UiB job 43 Part E; the mood-board research of 28 Nov, items 13–14) — WHAT THE SCREENS WERE MODELLED ON. Rows with
@@ -457,7 +459,7 @@ ${src}
 <figure><img src="${up}assets/close/era${ERA_NO[year]}.jpg" width="980" height="860" alt="${esc(E.imageAlt.plate)}" loading="lazy"><figcaption>${esc(E.imageCaption.plate)}<span class="credit">${esc(C.creditLabel)}: ${esc(C.creditPlate)}</span></figcaption></figure>
 </div>
 <h3>${esc(C.periodTitle)}</h3>
-${period.length ? `<p>${esc(periodLeadOf(year))}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}${look.length ? `
+${period.length ? `<p>${esc(periodLeadOf(year))}</p><ul class="period">${period.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}${l.piece ? `<br><span class="pair">${esc(C.lookInPiece)}: ${esc(l.piece)}.</span>` : ''}</span></li>`).join('')}</ul>` : `<p>${esc(C.periodNone)}</p>`}${look.length ? `
 <h3>${esc(C.lookTitle)}</h3>
 <p>${esc(C.lookLead)}</p><ul class="period look">${look.map((l) => `<li>${ext(l)}<br><span class="refnote">${esc(l.note)}${l.piece ? `<br><span class="pair">${esc(C.lookInPiece)}: ${esc(l.piece)}.</span>` : ''}</span></li>`).join('')}</ul>` : ''}`;
 
@@ -1192,7 +1194,7 @@ function panelsModel(year) {
     { k: 'fig', img: `library/lib_era-${year}.webp`, w: 384, h: 304, alt: E.imageAlt.lib, caption: E.imageCaption.lib, credit: `${C.creditLabel}: ${C.creditLib}` },
     { k: 'fig', img: `assets/close/era${ERA_NO[year]}.jpg`, w: 980, h: 860, alt: E.imageAlt.plate, caption: E.imageCaption.plate, credit: `${C.creditLabel}: ${C.creditPlate}` },
     { k: 'h3', t: C.periodTitle },
-    ...(period.length ? [{ k: 'p', t: periodLeadOf(year) }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.note })) }] : [{ k: 'p', t: C.periodNone }]),
+    ...(period.length ? [{ k: 'p', t: periodLeadOf(year) }, { k: 'links', items: period.map((l) => ({ label: l.label, url: l.url, note: l.piece ? `${l.note}\n${C.lookInPiece}: ${l.piece}.` : l.note })) }] : [{ k: 'p', t: C.periodNone }]),
     // ⚑ S456 — the screens' models: the note, then the screen it pairs with on a line of its own
     ...(look.length ? [{ k: 'h3', t: C.lookTitle }, { k: 'p', t: C.lookLead }, { k: 'links', items: look.map((l) => ({ label: l.label, url: l.url, note: l.piece ? `${l.note}\n${C.lookInPiece}: ${l.piece}.` : l.note })) }] : [])
   ];

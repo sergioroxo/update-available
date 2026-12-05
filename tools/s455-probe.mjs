@@ -14,6 +14,12 @@
  *   in the window at the Close — each year's Images tab, page by page from its top to its end (every frame of it), and 2016's
  *   Story tab top (the 2016 window's skin); as web pages — each year's Images tab, the viewport at its sections and the whole
  *   tab as one element shot.
+ * `--set F` (⚑ S457, Part F: the disputed cards weighed; his web rings; the footer):
+ *   in the window at the Close — 2026's Sources tab at each changed card (#4, #8, #15 and its end, #17, #18 and its end, #21's
+ *   confidence, the ballroom's #3), its Practices tab at the four practices that follow them, the hub's card (#25), the Lexicon's
+ *   *accountability partner* and *affirming* (their plates), 2016's Story tab at Vera's panel (its status), 1997's Images tab at
+ *   the ministries' pages (where the three rings follow, "after") and at WebRing; as web pages, the same places and a footer.
+ *   `--sub before` looks for the words each card had before (its old first words where they moved).
  * `--site <view> --tab <tab> --find "<words>"`: one page of the window (and, off the headset, the same words on its web page),
  *   scrolled so the words stand near the top; `--name` names the still.
  * Looks: computer 1280 × 720 (×2), an upright phone 390 × 844 (×3), the headset's two eyes 2560 × 1440 (saved whole and as
@@ -206,6 +212,20 @@ async function webPages() {
       res[`look${y}`] = await webShot('E', `sites/${y}/index.html`, `w${y}_web_images_look`, `${y}'s page, Images: the screens' models`, prepTab('images', 'What the screens were modelled on'));
     }
   }
+  if (SETS.includes('F')) {
+    const B = SUB === 'before';
+    res.f15 = await webShot('F', 'sites/2026/index.html', 'wf01_web_2026_sources_15', '2026\'s page, Sources: card #15', prepTab('sources', B ? 'is a claim about why more young people' : 'In the piece the AI makes Maya a film'));
+    res.f18 = await webShot('F', 'sites/2026/index.html', 'wf02_web_2026_sources_18', '2026\'s page, Sources: card #18 (the HHS report)', prepTab('sources', 'On 1 May 2025 the US Department'));
+    res.f8 = await webShot('F', 'sites/2026/index.html', 'wf03_web_2026_sources_8', '2026\'s page, Sources: card #8', prepTab('sources', 'is a claim, not a finding'));
+    res.fpr = await webShot('F', 'sites/2026/index.html', 'wf04_web_2026_practices_hhs', '2026\'s page, Practices: the HHS report', prepTab('practices', 'On 1 May 2025 the US Department'));
+    res.fhub = await webShot('F', 'sites/index.html', 'wf05_web_hub_25', 'the hub page: card #25, Exploring, or changing?', prepTab('none', 'Exploring, or changing?'));
+    res.flexA = await webShot('F', 'sites/lexicon/index.html', 'wf06_web_lexicon_accountability', 'the Lexicon\'s page: *accountability partner*', prepAnchor('w-accountability'));
+    res.flexB = await webShot('F', 'sites/lexicon/index.html', 'wf07_web_lexicon_affirming', 'the Lexicon\'s page: *affirming*', prepAnchor('w-affirmation'));
+    res.fvera = await webShot('F', 'sites/2016/index.html', 'wf08_web_2016_story_vera', '2016\'s page, Story: Vera\'s panel', prepTab('story', 'Vera works from her room'));
+    res.frings = await webShot('F', 'sites/1997/index.html', 'wf09_web_1997_images_rings', '1997\'s page, Images: the ministries\' pages, then the rings', prepTab('images', 'New Direction (Canada)'));
+    res.fwebring = await webShot('F', 'sites/1997/index.html', 'wf10_web_1997_images_webring', '1997\'s page, Images: WebRing, mIRC, GeoCities', prepTab('images', 'WebRing, its home page'));
+    res.ffoot = await webShot('F', 'sites/1997/index.html', 'wf11_web_1997_footer', '1997\'s page: the footer', `(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, document.documentElement.scrollHeight); return true; })()`);
+  }
   if (SITE && FIND && SITE !== 'hub' && SITE !== 'lexicon') res.find = await webShot('find', `sites/${SITE}/index.html`, `${NAME || `${SITE}_${TAB}`}_web`, `${SITE}'s page, ${TAB}: "${FIND}"`, prepTab(TAB || 'story', FIND));
   report.web = res;
 }
@@ -363,6 +383,38 @@ try {
     await shot('E', 'e2016_story_skin', '2016\'s Story tab, its top: the window\'s 2016 skin');
     await openAt('1997', 'story');
     await shot('E', 'e1997_story_skin', '1997\'s Story tab, its top: the 1997 skin, for comparison');
+  }
+  // ── Part F (S457) ──
+  if (SETS.includes('F')) {
+    const B = SUB === 'before';
+    const at = async (name, words, note) => { report.found[name] = await toText(words); await shot('F', name, note); };
+    await openAt('2026', 'sources');
+    await at('f01_sources_4', 'In 2022 a gay man', '2026\'s Sources tab in the window: card #4 (BetterHelp)');
+    await at('f02_sources_8', 'is a claim, not a finding', '2026\'s Sources tab: card #8 (social contagion is a claim)');
+    await at('f03_sources_15', B ? 'is a claim about why more young people' : 'In the piece the AI makes Maya a film', '2026\'s Sources tab: card #15 (social contagion and Maya)');
+    await at('f04_sources_15_end', B ? 'Those who dispute it point' : 'The phrase rests on a 2018 survey', '2026\'s Sources tab: card #15, its end');
+    await at('f05_sources_17', 'in the assistant\'s film come from', '2026\'s Sources tab: card #17 (the signs)');
+    await at('f06_sources_18', 'On 1 May 2025 the US Department', '2026\'s Sources tab: card #18 (the HHS report)');
+    await at('f07_sources_18_end', B ? 'Its critics, among them' : 'The American Academy of Pediatrics rejects', '2026\'s Sources tab: card #18, its end');
+    await at('f08_sources_21', 'Stonewall says the word', '2026\'s Sources tab: card #21, its confidence line');
+    await at('f09_sources_ball3', 'The most-cited documentary', '2026\'s Sources tab: the ballroom card #3 (Paris Is Burning)');
+    await openAt('2026', 'practices');
+    await at('f10_practices_hhs', 'On 1 May 2025 the US Department', '2026\'s Practices tab: the HHS report');
+    await openAt('hub');
+    await at('f11_hub_25', 'Exploring, or changing?', 'the hub in the window: card #25');
+    await openAt('lexicon');
+    report.found.f12 = await lexWord('accountability');
+    await shot('F', 'f12_lexicon_accountability', 'the Lexicon in the window: *accountability partner*, its plate');
+    report.found.f13 = await lexWord('affirmation');
+    await shot('F', 'f13_lexicon_affirming', 'the Lexicon in the window: *affirming*, its plate');
+    await openAt('2016', 'story');
+    await at('f14_2016_story_vera', 'Vera works from her room', '2016\'s Story tab: Vera\'s panel, its status');
+    await openAt('1997', 'images');
+    await at('f15_1997_images_rings', 'New Direction (Canada)', '1997\'s Images tab: the ministries\' pages, then (after) the three rings');
+    await at('f16_1997_images_rings2', B ? 'Christianity Today, September 1998' : 'WWW Ex-Gay Links', '1997\'s Images tab: the last ring');
+    await at('f17_1997_images_webring', 'WebRing, its home page', '1997\'s Images tab: WebRing and mIRC (their "In the piece:" lines, before)');
+    const miss = Object.entries(report.found).filter(([k, v]) => /^f\d/.test(k) && !v).map(([k]) => k);
+    check('F1', 'every Part F view was reached in the window', !miss.length, miss.join(', ') || 'all');
   }
   // ── one page asked for ──
   if (SITE) {

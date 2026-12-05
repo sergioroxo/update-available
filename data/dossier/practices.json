@@ -171,7 +171,8 @@
     "termination": {
       "title": "The termination",
       "did": "ended the session for your safety, and named the reason",
-      "status": "contested",
+      "status": "documentary",
+      "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F): follows its card (e4_offers#8), now documentary; was contested",
       "source": {"file": "e4_offers", "index": 8}
     },
     "recommendation": {
@@ -291,7 +292,8 @@
       "_doc": "⚑ S360 (UiB job 13 Part A item 11) — DRAFT. DOSSIER PHRASING IS SÉRGIO'S: the `did` line below is Claude's draft, ⚑ HIS TO WRITE OR REPLACE (his edit wins; compare S356b, where he chose from four). The source text is a draft for his review too. The 'social contagion' debate itself: CONTESTED, both captions, unresolved, never satirised. Turban 2022 and the Cass Review stay out of the text ([VERIFY SOURCE] in the research file). Same filing note as `detransAI`.",
       "title": "The contagion debate",
       "did": "told you it spread to you, as if the question was closed",
-      "status": "contested",
+      "status": "documentary",
+      "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F): follows its card (e4_offers#15), now documentary; was contested",
       "source": {
         "file": "e4_offers",
         "index": 15
@@ -311,7 +313,8 @@
       "_doc": "⚑ S364 (UiB job 14 Part B) — DRAFT. DOSSIER PHRASING IS SÉRGIO'S: the `did` line is Claude's draft, ⚑ HIS TO WRITE OR REPLACE (his edit wins). The source text is a draft for his review too.",
       "title": "The signs",
       "did": "ticked a checklist from parents' reports over her week, and called it a sign",
-      "status": "contested",
+      "status": "documentary",
+      "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F): follows its card (e4_offers#17), now documentary; was contested",
       "source": {
         "file": "e4_offers",
         "index": 17
@@ -321,7 +324,8 @@
       "_doc": "⚑ S364 (UiB job 14 Part B) — DRAFT. DOSSIER PHRASING IS SÉRGIO'S: the `did` line is Claude's draft, ⚑ HIS TO WRITE OR REPLACE (his edit wins). The source text is a draft for his review too.",
       "title": "The HHS report",
       "did": "quoted the government's \"talk first\" to her as permission",
-      "status": "contested",
+      "status": "documentary",
+      "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F): follows its card (e4_offers#18), now documentary; was contested",
       "source": {
         "file": "e4_offers",
         "index": 18

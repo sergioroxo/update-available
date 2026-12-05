@@ -38,6 +38,30 @@
     "verifiedIn": "docs/reinterp/REFERENCE_LINKS_CHECKED_2026-10-31.md"
    },
    {
+    "n": null,
+    "label": "“The GayChange SiteRing”, its member list, December 2001 (Internet Archive capture)",
+    "note": "A site ring on Bravenet’s free service: ex-gay ministries in the UK, Australia, Venezuela and the US, and personal “change” stories, each with the visitors it sent and received.",
+    "piece": "the Walking-Out Ring",
+    "url": "https://web.archive.org/web/20011223075810/http://pub44.bravenet.com/sitering/nav.php?usernum=3709574186&action=list&siteid=35581",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "label": "“Ex-Gay Web-Rings”, a Christian link directory, February 2003 (Internet Archive capture)",
+    "note": "A category that lists three ex-gay rings, beside a public forum and anti-gay news headlines.",
+    "piece": "the Walking-Out Ring",
+    "url": "https://web.archive.org/web/20030228134348/http://freejesus.net/index.php?cat=4",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
+    "n": null,
+    "label": "“WWW Ex-Gay Links”, a GeoCities page, February 2006 (Internet Archive capture)",
+    "note": "A page in the “Zero Defects! Ex-gay Webring”, run by an ex-gay internet ministry: the ring’s bar (Join, Hub, Random, Prev, Next) and a visitor counter “since June 1999”. The page is dated August 2005.",
+    "piece": "the Walking-Out Ring",
+    "url": "https://web.archive.org/web/20060209192557/http://geocities.com/exgaylinks/",
+    "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
+   },
+   {
     "n": 19,
     "label": "Christianity Today, September 1998 — a report on the newspaper ad campaign",
     "note": "A contemporary report. The site shows a cookie banner first.",
@@ -170,7 +194,6 @@
     "ref": "97-15",
     "label": "WebRing, its home page, April 1997 (Internet Archive capture)",
     "note": "The ring service explains itself on a black page: Next, Previous, Random and List.",
-    "piece": "the Walking-Out Ring and its bar",
     "url": "https://web.archive.org/web/19970414080621/http://www.webring.org:80/",
     "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
    },
@@ -180,7 +203,6 @@
     "ref": "97-21",
     "label": "“What does mIRC look like?”, June 1997 (Internet Archive capture)",
     "note": "The chat program’s own screenshots: channel windows, a bar of window buttons, the dialog that sends a file.",
-    "piece": "#stillstruggling, the chat room",
     "url": "https://web.archive.org/web/19970619024605/http://www.mirc.co.uk:80/look.html",
     "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
    },
@@ -190,7 +212,7 @@
     "ref": "97-13, 97-27",
     "label": "GeoCities, the Heartland neighbourhood, July 1997 (Internet Archive capture)",
     "note": "The free host’s neighbourhood for family and faith pages: sponsor ads above the page, an offer of chat rooms.",
-    "piece": "the ring’s home pages, and this site",
+    "piece": "this site",
     "url": "https://web.archive.org/web/19970703000426/http://www15.geocities.com:80/Heartland/",
     "verifiedIn": "docs/reinterp/RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md"
    }
@@ -622,5 +644,6 @@
   ]
  },
  "_docS456": "⚑ S456 (2026-12-04, UiB job 43 Part E; RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md \"Found while tracing\" items 13–14, his 28 Nov \"lets also do that\") — TWO KINDS OF ROW ADDED, NEITHER A STAR. (1) `\"shelf\": \"look\"`: what each year's screens were drawn after, from the two mood-board files of 28 Nov (copied unchanged from reinterp 6a09ddd5; every link there checked that day), as citations only: the archived address, its date, one line on what it shows (`note`) and the screen in the piece it pairs with (`piece`; `ref` is the mood-board entry). Chosen as one reference per screen family the visit shows, Internet Archive captures dated in or next to the year only (no live gallery, no capture the researchers could not open, no private person's page, no page already under \"Pages of the time\"), and none for the products the piece makes worst (Second Thoughts, Shepherd Live™): naming a real companion app or avatar company beside them would read as a charge. They print on the Images tab under their own heading (era_sites.json common.lookTitle), never on the Sources tab, so tools/gen_close_graph.mjs never sees them. (2) 2026's two reports with no group and no shelf: \"Pages of the time\" on 2026's Images tab (RESEARCH_COMMONS_STREAM §1, S2 and S11, both O = opened); their lead is 2026's own (era_sites.json eras.2026.periodLead). No picture from any of them is shown or fetched: plain anchors only.",
- "_docS456b": "⚑ S456b (4 Dec 2026, his answer to the coordinator, \"Only beside neutral screens\") — the \"In the piece:\" line stays only where a row sits beside a neutral screen (the computer itself and its setup, the browser and its directory, the chat, the ring, the desktop, the messages, the update, the clinic portal, Junie and Rae's call, the stream). It is removed where the screen is the programme's or the system's product (the Fellowship Network, the Un-Walk install, Restorify and Restorify Media, Harbor Forums, NetVision's New You Program, HopeRestored Messenger, GracePlatform and its jobs, the places list, L, Lantern, Kettle, Larkpost), so no real company is named beside one. The rows themselves, their links and notes are unchanged: 31 rows, 16 with a pairing (InstallShield's now only \"the update to 2003\"). tools/gen_era_sites.mjs writes the line only when a row has `piece`."
+ "_docS456b": "⚑ S456b (4 Dec 2026, his answer to the coordinator, \"Only beside neutral screens\") — the \"In the piece:\" line stays only where a row sits beside a neutral screen (the computer itself and its setup, the browser and its directory, the chat, the ring, the desktop, the messages, the update, the clinic portal, Junie and Rae's call, the stream). It is removed where the screen is the programme's or the system's product (the Fellowship Network, the Un-Walk install, Restorify and Restorify Media, Harbor Forums, NetVision's New You Program, HopeRestored Messenger, GracePlatform and its jobs, the places list, L, Lantern, Kettle, Larkpost), so no real company is named beside one. The rows themselves, their links and notes are unchanged: 31 rows, 16 with a pairing (InstallShield's now only \"the update to 2003\"). tools/gen_era_sites.mjs writes the line only when a row has `piece`.",
+ "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F4 1 and 4) — his answer of 4 Dec (\"Only beside neutral screens\") on every row: WebRing (97-15) and mIRC (97-21) lose \"In the piece:\" (the Walking-Out Ring and #stillstruggling are the programme's, s1_browser.json \"Christian sites\", irc.fellowship.net); GeoCities keeps \"this site\" only. His three ex-gay web rings (5 Dec: \"I also want to include these links … As they are real Ex-gay webrings\", relayed by the orchestrator, who opened all three in the Internet Archive) on 1997's \"Pages of the time\", after the ministries' pages, each with \"In the piece: the Walking-Out Ring\" (tools/gen_era_sites.mjs now prints `piece` on that shelf too). Images tab only, never Sources: no star. Described, not quoted; no private person named."
 }

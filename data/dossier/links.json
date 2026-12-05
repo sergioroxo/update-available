@@ -980,19 +980,9 @@
   ],
   "e4_offers#15": [
    {
-    "label": "HHS, Treatment for Pediatric Gender Dysphoria: Review of Evidence and Best Practices (1 May 2025 edition, Wayback capture of the same day)",
-    "url": "https://web.archive.org/web/20250501124219/https://opa.hhs.gov/sites/default/files/2025-05/gender-dysphoria-report.pdf",
-    "verifiedIn": "docs/reinterp/LINK_PASS_2026-11-13.md"
-   },
-   {
-    "label": "KFF, HHS Report on Pediatric Gender Dysphoria and Gender Conversion Efforts (6 May 2025)",
-    "url": "https://www.kff.org/mental-health/issue-brief/u-s-department-of-health-and-human-services-report-on-pediatric-gender-dysphoria-and-gender-conversion-efforts/",
-    "verifiedIn": "docs/reinterp/LINK_PASS_2026-11-13.md"
-   },
-   {
-    "label": "American Academy of Pediatrics, statement on the HHS report (1 May 2025)",
-    "url": "https://www.aap.org/en/news-room/news-releases/aap/2025/aap-statement-on-hhs-report-treatment-for-pediatric-gender-dysphoria/",
-    "verifiedIn": "docs/reinterp/LINK_PASS_2026-11-13.md"
+    "label": "TransActual, Trans Lives Survey 2021: Enduring the UK's hostile environment (29 September 2021)",
+    "url": "https://transactual.org.uk/blog/2021/09/29/trans-lives-survey-2021-enduring-the-uks-hostile-environment/",
+    "verifiedIn": "docs/reinterp/RESEARCH_2026_TRANS_PRESSURE_2026-11-07.md"
    },
    {
     "label": "PLOS ONE, Correction (Littman), 19 March 2019",
@@ -1027,6 +1017,21 @@
     "label": "American Academy of Pediatrics, statement on the HHS report (1 May 2025)",
     "url": "https://www.aap.org/en/news-room/news-releases/aap/2025/aap-statement-on-hhs-report-treatment-for-pediatric-gender-dysphoria/",
     "verifiedIn": "docs/reinterp/LINK_PASS_2026-11-13.md"
+   },
+   {
+    "label": "The Trevor Project, New HHS report … encourages conversion therapy (1 May 2025)",
+    "url": "https://www.thetrevorproject.org/blog/new-hhs-report-on-health-care-for-transgender-youth-includes-dangerous-misinformation-encourages-conversion-therapy/",
+    "verifiedIn": "docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md"
+   },
+   {
+    "label": "HHS, Treatment for Pediatric Gender Dysphoria: Review of Evidence and Best Practices (final, 19 Nov 2025), ch. 14.5.2, pp. 260–265",
+    "url": "https://opa.hhs.gov/sites/default/files/2026-06/gender-dysphoria-report.pdf",
+    "verifiedIn": "docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md"
+   },
+   {
+    "label": "Executive Order 14168, Defending Women From Gender Ideology Extremism and Restoring Biological Truth to the Federal Government (20 January 2025), Federal Register 90 FR 8615",
+    "url": "https://www.govinfo.gov/content/pkg/FR-2025-01-30/pdf/2025-02090.pdf",
+    "verifiedIn": "docs/reinterp/SOURCES_JOB43F_2026-12-05.md"
    }
   ],
   "e4_offers#19": [
@@ -1103,6 +1108,11 @@
   ],
   "e4_offers#25": [
    {
+    "label": "UN Independent Expert on SOGI, Practices of so-called “conversion therapy” (A/HRC/44/53, 2020)",
+    "url": "https://documents.un.org/doc/undoc/gen/g20/108/68/pdf/g2010868.pdf",
+    "verifiedIn": "docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md"
+   },
+   {
     "label": "D'Angelo et al. (2021), Archives of Sexual Behavior 50(1) 7–16 — One Size Does Not Fit All: In Support of Psychotherapy for Gender Dysphoria",
     "url": "https://europepmc.org/article/PMC/PMC7878242",
     "verifiedIn": "docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md"
@@ -1137,5 +1147,6 @@
  "_docS454": "⚑ S454 (2026-12-03, UiB job 43 Part C 2) — the six links of the Dossier card on exploring or changing (e4_offers#25, his words of 30 Nov), and only those six, as the job names them: the first position E8, E10, E9; the second E7, E12, E6 (in that order). Every URL is verbatim in the sources table of docs/reinterp/RESEARCH_2026_EXPLORATORY_SESSION_2026-11-28.md (rows E6–E12; checked at their pages 28 Nov, its §9), copied unchanged onto this branch from reinterp (bc6598d3) so the refusal can read it. The labels are the citations as that table gives them; E6 keeps the label it already has in this file (origin_intake_e1#3, pillow#3).",
  "_docS178": "⚑ S178 (2026-09-27) — the 26 Sept run's links, added after Sérgio's approval of group C ('approve almost all of C'), verifiedIn docs/SOURCE_VERIFICATION_RESULTS_2026-09-26.md. Held back: e4_offers#2 (his new search first). The apparatus's own pages are linked by his ruling ('yes it should link to the apparatus'). The Chapter 567 label follows C13: the Act's title, not the bill's.",
  "_docS181": "⚑ S181 (2026-09-27) — round 3's links (his 'approve round 3'), verifiedIn docs/SOURCE_VERIFICATION_RESULTS_2026-09-27.md; e4_offers#2 now linked, LGB Alliance named at his ruling ('You can name the LGB Alliance, this is important information').",
- "_docS384": "⚑ S384 (2026-11-13, UiB job 22 Part C) — THE LINK PASS: the 14 documented/contested sources that had no link, each searched, fetched and read; every link here is verbatim in docs/reinterp/LINK_PASS_2026-11-13.md with the passage that matches the claim. Held back, with the reason: pillow#1 (Cohen's own wording is in his book, which only a lending copy and an unreadable Scribd upload carry). No dossier wording changed."
+ "_docS384": "⚑ S384 (2026-11-13, UiB job 22 Part C) — THE LINK PASS: the 14 documented/contested sources that had no link, each searched, fetched and read; every link here is verbatim in docs/reinterp/LINK_PASS_2026-11-13.md with the passage that matches the claim. Held back, with the reason: pillow#1 (Cohen's own wording is in his book, which only a lending copy and an unreadable Scribd upload carry). No dossier wording changed.",
+ "_docS457": "⚑ S457 (2026-12-05, UiB job 43 Part F) — e4_offers#25: E1 (the UN Independent Expert, A/HRC/44/53) added first, the six kept; #18: the Trevor Project (E12), the final report (E10) and Executive Order 14168 (opened, docs/reinterp/SOURCES_JOB43F_2026-12-05.md) added; #15: the HHS links move out with the HHS paragraph (card 6 carries them), TransActual (S11) and the 2019 correction stay its sources. Every URL is verbatim in the file its row names."
 }
