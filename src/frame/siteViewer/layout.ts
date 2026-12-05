@@ -228,13 +228,18 @@ export function layoutDoc(ctx: CanvasRenderingContext2D, blocks: Block[], width:
       }
       case 'quote': {
         const lines = wrap(ctx, b.t, F(SIZE.body), cw - 5 * U).length;
-        const h = lines * Math.round(SIZE.body * LH) + 3 * U + 44;
+        // ⚑ S457c — the label's line wraps beside its chip, inside the box (it was one line: on the phone it was cut at the box's
+        //   edge, and the Inferred line crossed the edge on the computer and in the headset; his 24 Nov rule)
+        ctx.font = F(TYPE.meta, true);
+        const lx = pad + 3 * U + Math.ceil(ctx.measureText(b.tag.toUpperCase()).width) + 2 * U + 12;
+        const longLines = wrap(ctx, b.long, F(SIZE.small), pad + cw - 2 * U - lx, true);
+        const h = lines * Math.round(SIZE.body * LH) + 3 * U + 44 + (longLines.length - 1) * 28;
         box(pad, y, cw, h, skin.card, skin.cardEdge, 1);
         ops.push({ t: 'rect', x: pad, y, w: 6, h, fill: skin.noteBar });
         y += 2 * U; para(b.t, pad + 3 * U, cw - 5 * U, SIZE.body, skin.ink);
         const yy = y + lines * Math.round(SIZE.body * LH) + U;
         const cwid = chip(b.tag, pad + 3 * U, yy, b.status);
-        ops.push({ t: 'text', x: pad + 3 * U + cwid + 12, y: yy - 2, s: b.long, font: F(SIZE.small), color: skin.dim, lh: 28 });
+        longLines.forEach((l, i) => ops.push({ t: 'text', x: pad + 3 * U + cwid + 12, y: yy - 2 + i * 28, s: l, font: F(SIZE.small), color: skin.dim, lh: 28 }));
         y = y - 2 * U + h + 3 * U;
         break;
       }
