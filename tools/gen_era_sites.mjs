@@ -224,6 +224,8 @@ const mustRead = (year, c, pairs) => {
 
 // ── small helpers ───────────────────────────────────────────────────────────────────────────────────────────
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** ⚑ S457c — the footer's date stays whole on one line ("Updated 5 / December 2026" broke at 1280; his 24 Nov rule) */
+const updatedLine = () => `Updated&nbsp;${esc(S.updated).replace(/ /g, '&nbsp;')}`;
 /** a dossier text as the public reads it: the in-house marker made plain, the flag dropped */
 const pub = (t) => esc(String(t).split(words._verifyMarker).join(words.verifyPublic)).replace(/⚑ ?/g, '').replace(/\*([^*]+)\*/g, '<em>$1</em>');
 const short = (s) => words.short[s] ?? s;
@@ -803,7 +805,7 @@ ${panelsHtml(P)}
 </main>
 </div>
 <p class="ringbar">${esc(S.common.ringTitle)}<br><a href="${eraHref(prev)}">${esc(S.common.ringPrev)} (${prev})</a> | <a href="../index.html">${esc(S.common.ringHub)}</a> | <a href="${eraHref(next)}">${esc(S.common.ringNext)} (${next})</a></p>
-<p class="foot">${esc(S.common.bestViewed1997)}<br>${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · Updated ${esc(S.updated)} · <a href="../../index.html?reinterp=1">${esc(S.playLabel)}</a></p>
+<p class="foot">${esc(S.common.bestViewed1997)}<br>${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · ${updatedLine()} · <a href="../../index.html?reinterp=1">${esc(S.playLabel)}</a></p>
 </div></body></html>
 `;
   return head(`${S.eras[year].heading} | ${S.siteName}`, S.eras[year].tagline, css, gameHeadOf(year)) + body.replace("</body>", gameScriptOf(year) + "</body>");
@@ -856,7 +858,7 @@ ${radios()}
 </aside>
 <main id="main">
 ${panelsHtml(P)}
-<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · Updated ${esc(S.updated)}</p>
+<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · ${updatedLine()}</p>
 </main>
 <aside class="side" aria-label="This year at a glance">
 <div class="box"><h2>This year at a glance</h2><div class="bd"><dl class="glance">${glance(year).map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div></div>
@@ -910,7 +912,7 @@ ${radios()}
 <main id="main">
 ${panelsHtml(P)}
 <ul class="pills" aria-label="The four years">${YEARS.map((y) => y === year ? `<li><span aria-current="page">${y}</span></li>` : `<li><a href="${eraHref(y)}">${y}</a></li>`).join('')}<li><a href="../index.html">${esc(S.hubLabel)}</a></li><li><a href="../../index.html?reinterp=1">${esc(S.playLabel)}</a></li></ul>
-<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · Updated ${esc(S.updated)}</p>
+<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · ${updatedLine()}</p>
 </main>
 </div>
 </div></body></html>
@@ -968,7 +970,7 @@ ${radios()}
 <div class="hero"><h2>${esc(S.eras[year].heading)}</h2><p>${esc(S.eras[year].tagline)}</p></div>
 <main id="main">
 ${panelsHtml(P)}
-<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · Updated ${esc(S.updated)}</p>
+<p class="foot">${esc(S.common.contentNote)}<br>${esc(recordsOf(year))} · ${updatedLine()}</p>
 </main>
 </div>
 </div>
@@ -1036,7 +1038,7 @@ ${[H.film, ...H.sound].map((m) => mediaHtml(m, '../', 'div').replace('<div class
 </section>
 <section aria-labelledby="about"><h2 id="about">${esc(H.aboutTitle)}</h2>${about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}</section>
 <section aria-labelledby="how"><h2 id="how">${esc(H.howTitle)}</h2><ul class="l">${H.how.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></section>
-<p class="foot">${esc(S.common.contentNote)}<br>${esc(S.common.records)} · Updated ${esc(S.updated)}</p>
+<p class="foot">${esc(S.common.contentNote)}<br>${esc(S.common.records)} · ${updatedLine()}</p>
 </main></body></html>
 `;
   return head(`${H.title} | ${S.siteName}`, H.lede, css) + body;
@@ -1104,7 +1106,7 @@ ${['women', 'men', 'trans'].map((g) => `<h3>${esc(lex.groups[g])}</h3><ul>${lex.
 <section aria-labelledby="arc"><h2 id="arc">${esc(T.arc)}</h2><ul>${lex.arc.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>
 <section aria-labelledby="sources"><h2 id="sources">${esc(T.sources)}</h2><p>${esc(lex.sourcesIntro)}</p>
 <ul>${sources.map((l) => `<li>${ext(l)}</li>`).join('')}${(F.unlinked ?? []).map((u) => `<li>${esc(u)}</li>`).join('')}</ul></section>
-<p class="foot"><a href="../index.html">${esc(H.lexiconPageBack)}</a><br>${esc(S.common.contentNote)}<br>${esc(S.common.records)} · Updated ${esc(S.updated)}</p>
+<p class="foot"><a href="../index.html">${esc(H.lexiconPageBack)}</a><br>${esc(S.common.contentNote)}<br>${esc(S.common.records)} · ${updatedLine()}</p>
 </main></body></html>
 `;
   return head(`${H.lexiconPageTitle} | ${S.siteName}`, H.lexiconPageLede, css) + body;
