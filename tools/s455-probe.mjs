@@ -16,7 +16,7 @@
  *   tab as one element shot.
  * `--set F` (⚑ S457, Part F: the disputed cards weighed; his web rings; the footer):
  *   in the window at the Close — 2026's Sources tab at each changed card (#4, #8, #15 and its end, #17, #18 and its end, #21's
- *   confidence, the ballroom's #3), its Practices tab at the four practices that follow them, the hub's card (#25), the Lexicon's
+ *   confidence, the ballroom's #3), its Practices tab at the HHS report and at the practice beside #15 (S457b: its new title), the hub's card (#25), the Lexicon's
  *   *accountability partner* and *affirming* (their plates), 2016's Story tab at Vera's panel (its status), 1997's Images tab at
  *   the ministries' pages (where the three rings follow, "after") and at WebRing; as web pages, the same places and a footer.
  *   `--sub before` looks for the words each card had before (its old first words where they moved).
@@ -218,6 +218,7 @@ async function webPages() {
     res.f18 = await webShot('F', 'sites/2026/index.html', 'wf02_web_2026_sources_18', '2026\'s page, Sources: card #18 (the HHS report)', prepTab('sources', 'On 1 May 2025 the US Department'));
     res.f8 = await webShot('F', 'sites/2026/index.html', 'wf03_web_2026_sources_8', '2026\'s page, Sources: card #8', prepTab('sources', 'is a claim, not a finding'));
     res.fpr = await webShot('F', 'sites/2026/index.html', 'wf04_web_2026_practices_hhs', '2026\'s page, Practices: the HHS report', prepTab('practices', 'On 1 May 2025 the US Department'));
+    res.fpr2 = await webShot('F', 'sites/2026/index.html', 'wf04b_web_2026_practices_contagion', '2026\'s page, Practices: the practice beside card #15', prepTab('practices', B ? 'The contagion debate' : 'The contagion claim'));
     res.fhub = await webShot('F', 'sites/index.html', 'wf05_web_hub_25', 'the hub page: card #25, Exploring, or changing?', prepTab('none', 'Exploring, or changing?'));
     res.flexA = await webShot('F', 'sites/lexicon/index.html', 'wf06_web_lexicon_accountability', 'the Lexicon\'s page: *accountability partner*', prepAnchor('w-accountability'));
     res.flexB = await webShot('F', 'sites/lexicon/index.html', 'wf07_web_lexicon_affirming', 'the Lexicon\'s page: *affirming*', prepAnchor('w-affirmation'));
@@ -400,6 +401,7 @@ try {
     await at('f09_sources_ball3', 'The most-cited documentary', '2026\'s Sources tab: the ballroom card #3 (Paris Is Burning)');
     await openAt('2026', 'practices');
     await at('f10_practices_hhs', 'On 1 May 2025 the US Department', '2026\'s Practices tab: the HHS report');
+    await at('f10b_practices_contagion', B ? 'The contagion debate' : 'The contagion claim', '2026\'s Practices tab: the practice beside card #15 (S457b)');
     await openAt('hub');
     await at('f11_hub_25', 'Exploring, or changing?', 'the hub in the window: card #25');
     await openAt('lexicon');

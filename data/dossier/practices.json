@@ -290,8 +290,10 @@
     },
     "contagion": {
       "_doc": "⚑ S360 (UiB job 13 Part A item 11) — DRAFT. DOSSIER PHRASING IS SÉRGIO'S: the `did` line below is Claude's draft, ⚑ HIS TO WRITE OR REPLACE (his edit wins; compare S356b, where he chose from four). The source text is a draft for his review too. The 'social contagion' debate itself: CONTESTED, both captions, unresolved, never satirised. Turban 2022 and the Cass Review stay out of the text ([VERIFY SOURCE] in the research file). Same filing note as `detransAI`.",
-      "title": "The contagion debate",
-      "did": "told you it spread to you, as if the question was closed",
+      "title": "The contagion claim",
+      "did": "told you it had spread to you, and called a claim a diagnosis",
+      "_docBefore5Dec": {"title": "The contagion debate", "did": "told you it spread to you, as if the question was closed"},
+      "_docS457b": "⚑ S457b (5 Dec 2026, UiB job 43 Part F) — his \"Yes, use yours\" (5 Dec, typed to the orchestrator and relayed) to the orchestrator's proposal for this title and line, which were Claude's S360 drafts (10 Nov; see `_doc`). Why it changed: his 4 Dec \"neutrality is complacency\": \"debate\" and \"as if the question was closed\" kept the question open beside a card (e4_offers#15) that now says the claim is not an established finding. The line matches card 3 (e4_offers#8, \"a claim\") and his 11 Nov question (\"Is it the AI that makes the video of the social contagion to her? as a diagnosis to her feelings?\"): the film as a diagnosis of her feelings. What it was is in _docBefore5Dec.",
       "status": "documentary",
       "_docS457": "⚑ S457 (5 Dec 2026, UiB job 43 Part F): follows its card (e4_offers#15), now documentary; was contested",
       "source": {
