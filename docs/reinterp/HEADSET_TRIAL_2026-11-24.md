@@ -485,3 +485,16 @@ Job 44 Part A's own list: `HEADSET_CHECKLIST_JOB44A_2026-12-06.md`.
 | 44-B6 the labels | fonts.ts `e3` weight 500 | Medium, lighter than the old bold: readable at the desk? |
 
 Job 44 Part B's own list: `HEADSET_CHECKLIST_JOB44B_2026-12-06.md`.
+
+## Added by S466–S469 (6 Dec): the headset's pulse and the controllers drawn
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-C1 the buzz | xrInput `choose`, app.ts `xrPressLit` | Can you feel it on a lit button? Nothing on a miss? |
+| 44-C2 the first moment | xrFrame `setLesson`, app.ts `tickXrLessons` | The yellow card with the trigger lit beside where you point; gone with the first press. |
+| 44-C3 Controls | xrFrame `drawControlsPicture` | Both controllers; each button you press turns dark blue with its words. |
+| 44-C4 How to look | setup.ts `drawWindow` (headset) | The head turning and the controller with its trigger lit. |
+| 44-C5 the grip and the stick | app.ts `tickXrLessons` | The card on the first thing you can pick up (grip) and the first long page (stick); after you carry once, the small hand icon again. |
+| 44-C6 Lamby's Show me | app.ts `lambyLessonKey` | The card with the trigger while Lamby points; B or Y puts it away. |
+
+Job 44 Part C's own list: `HEADSET_CHECKLIST_JOB44C_2026-12-06.md`.
