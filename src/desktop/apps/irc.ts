@@ -4,9 +4,9 @@
  * human speed and WRAP (nothing is cut); Rob's DM arrives by name and even for
  * lurkers. Script in data/dialog/s1_irc.json; this file is mechanics only.
  */
-import decisions from '../../../data/strings/cx3b.json';
 import { ERA1 } from '../theme/era1';
 import * as ui from '../theme/chrome';
+import { withFace } from '../theme/fonts';
 import { ledger } from '../../state/ledger';
 import { playOnce } from '../../audio/tapeAudio';
 import dialog from '../../../data/dialog/s1_irc.json';
@@ -25,6 +25,33 @@ const AMBIENT_START = 1.4;    // s before the room starts talking
 // line is the x-files exchange); otherwise his window covers the channel mid-
 // conversation (Sérgio). This is the one true gate — speaking no longer races it.
 const DM_AFTER_AMBIENT = 2.6; // s of quiet after the room settles, then Rob
+
+/** ⚑ S458c — Relay32's main window, and the channel's height while the private window is tiled under it */
+const MAIN = { x: 8, y: 6, w: 496, h: 350 };
+const CHAN_TILED_H = 100;
+/** the toolbar's pictures, in groups ('|' a separator): the piece's own small shapes, not the client's icon set */
+const TOOL_GLYPHS = ['bolt', 'gear', '|', 'folder', 'book', '|', 'send', 'talk', '|', 'list', 'tile', 'cascade', '|', 'help'] as const;
+function toolGlyph(ctx: CanvasRenderingContext2D, g: string, x: number, y: number, i: number): void {
+  const r = (dx: number, dy: number, w: number, h: number, c: string = ERA1.black) => ui.px(ctx, x + dx, y + dy, w, h, c);
+  if (g === 'bolt') { r(6, 0, 3, 2, ERA1.olive); r(4, 2, 3, 3, ERA1.olive); r(3, 5, 6, 2, ERA1.olive); r(6, 7, 3, 3, ERA1.olive); r(5, 10, 2, 2, ERA1.olive); }
+  else if (g === 'gear') { r(3, 3, 6, 6, ERA1.greyDark); r(5, 1, 2, 10, ERA1.greyDark); r(1, 5, 10, 2, ERA1.greyDark); r(5, 5, 2, 2, ERA1.silver); }
+  else if (g === 'folder') { r(1, 3, 4, 1, ERA1.olive); r(1, 4, 10, 7, ERA1.olive); r(2, 5, 8, 5, ERA1.tooltip); }
+  else if (g === 'book') { r(2, 1, 8, 10, ERA1.navy); r(3, 2, 6, 8, ERA1.titleBlue); r(2, 1, 1, 10, ERA1.black); }
+  else if (g === 'send') { r(5, 1, 2, 8, ERA1.ok); r(3, 3, 6, 2, ERA1.ok); r(4, 2, 4, 1, ERA1.ok); r(2, 10, 8, 1); }
+  else if (g === 'talk') { r(1, 2, 10, 6, ERA1.white); r(1, 2, 10, 1); r(1, 7, 10, 1); r(1, 2, 1, 6); r(10, 2, 1, 6); r(3, 8, 2, 2); }
+  else if (g === 'list') { for (let k = 0; k < 4; k++) { r(1, 1 + k * 3, 2, 2, ERA1.navy); r(4, 1 + k * 3, 7, 2); } }
+  else if (g === 'tile') { r(1, 1, 10, 4, ERA1.titleBlue); r(1, 7, 10, 4, ERA1.titleBlue); r(1, 1, 10, 1, ERA1.navy); r(1, 7, 10, 1, ERA1.navy); }
+  else if (g === 'cascade') { r(1, 1, 7, 6, ERA1.titleBlue); r(4, 4, 7, 6, ERA1.white); r(4, 4, 7, 1, ERA1.navy); r(4, 4, 1, 6); r(10, 4, 1, 6); r(4, 9, 7, 1); }
+  else { r(4, 1, 4, 2, ERA1.navy); r(7, 2, 2, 3, ERA1.navy); r(5, 5, 2, 2, ERA1.navy); r(5, 9, 2, 2, ERA1.navy); }
+  void i;
+}
+/** the switchbar's mini-picture: the status window a screen, a channel a "#", a private window two lines of talk */
+function miniPicture(ctx: CanvasRenderingContext2D, kind: 'status' | 'chan' | 'query', x: number, y: number): void {
+  const r = (dx: number, dy: number, w: number, h: number, c: string) => ui.px(ctx, x + dx, y + dy, w, h, c);
+  if (kind === 'status') { r(0, 0, 9, 7, ERA1.greyDark); r(1, 1, 7, 5, ERA1.teal); r(3, 7, 3, 2, ERA1.greyDark); }
+  else if (kind === 'chan') { r(2, 0, 1, 9, ERA1.navy); r(6, 0, 1, 9, ERA1.navy); r(0, 2, 9, 1, ERA1.navy); r(0, 6, 9, 1, ERA1.navy); }
+  else { r(0, 0, 9, 4, ERA1.ok); r(1, 4, 2, 2, ERA1.ok); r(2, 5, 7, 4, ERA1.olive); r(6, 8, 2, 1, ERA1.olive); }
+}
 
 /** a stream that types queued lines out one character at a time */
 class TypeStream {
@@ -411,7 +438,7 @@ export class IrcApp {
     const p = stream.partial;
     if (p) all.push(p);
     all.forEach((l, idx) => {
-      const prefix = `[21:${String(40 + idx).padStart(2, '0')}] <${l.from}> `;
+      const prefix = `<${l.from}> `;   // ⚑ S458c: the client printed no time stamps by default
       const pw = ctx.measureText(prefix).width;
       const lines = this.wrap(ctx, l.text, bodyW - pw);
       const typingTail = caret && p && idx === all.length - 1;
@@ -446,70 +473,111 @@ export class IrcApp {
     });
   }
 
-  draw(ctx: CanvasRenderingContext2D, caretOn: boolean): void {
-    // the channel is lurk-only — no input field; the chat fills the window
-    // ⚑ S369 (UiB job 16 rule 2, the flow audit: Rob's private window covered seven of the channel's lines for 67 s) — while the
-    //   private window is open the two are TILED: the channel keeps the top (its newest lines), Rob's window the bottom, and
-    //   neither covers the other. Closed, the channel has the whole height again.
-    const chanH = this.dmOpen ? 150 : 290;
-    const c = ui.windowFrame(ctx, 14, 30, 400, chanH, `${dialog.channel} — IRC`, this.focus === 'channel', 'irc');
-    this.closeRect = [{ ...c.closeBox, id: 'irc-close' }];
-    ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.black);
-    const listW = 78;
-    ui.px(ctx, c.x + c.w - listW, c.y, listW, c.h, ERA1.tealDark);
-    ui.px(ctx, c.x, c.y, c.w, 18, ERA1.silver);
-    ctx.font = '9px monospace'; ctx.fillStyle = ERA1.navy;
-    ctx.fillText(decisions.irc.topic, c.x + 4, c.y + 4);
-    ui.px(ctx, c.x, c.y + c.h - 34, c.w, 14, ERA1.beige);
-    ctx.fillStyle = ERA1.greyDark; ctx.fillText(decisions.irc.status, c.x + 4, c.y + c.h - 31);
-    ctx.fillStyle = ERA1.silver; ctx.fillText(decisions.irc.nicks, c.x + c.w - listW + 4, c.y + 22);
-    [...dialog.users, ledger.name].forEach((u, i) => {
-      ctx.fillText(u.slice(0, 11), c.x + c.w - listW + 4, c.y + 36 + i * 11);
-    });
+  /** ⚑ S458c — where the two child windows were drawn (the focus press reads them) */
+  private chanRect = { x: 0, y: 0, w: 0, h: 0 };
+  private dmRect = { x: 0, y: 0, w: 0, h: 0 };
 
+  /**
+   * ⚑ S458c (UiB job 44 Part A item 2; RESEARCH_MOODBOARDS_1997_2003 97-21; data/dialog/s1_irc.json `relay`) — THE CLIENT AT ITS
+   * DEFAULTS. One main window (an invented name, Relay32) holds its menus, a toolbar of small picture buttons and the switchbar,
+   * and inside it the children: the channel (white, black Fixedsys, the nick list on the right with "@" before the operator, the
+   * topic in its title), and once accepted MentorRob's private window, tiled under it so neither covers the other (S369). The join
+   * and topic lines are green with "***", as the client printed them; it printed no time stamps by default.
+   */
+  draw(ctx: CanvasRenderingContext2D, caretOn: boolean): void {
+    const R = dialog.relay;
+    const m = ui.windowFrame(ctx, MAIN.x, MAIN.y, MAIN.w, MAIN.h, `${R.client} - [${R.topicTitle}]`, true, 'irc');
+    this.closeRect = [{ ...m.closeBox, id: 'irc-close' }];
+    ui.px(ctx, m.x, m.y, m.w, m.h, ERA1.beige);
+    // the menus
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+    let mx = m.x + 6;
+    for (const t of R.menus) { ctx.fillText(t, mx, m.y + 2); mx += Math.ceil(ctx.measureText(t).width) + 12; }
+    // the toolbar: small grey picture buttons, in groups (the pictures are the piece's own, not the client's)
+    const ty = m.y + 14;
+    ui.px(ctx, m.x, ty - 1, m.w, 1, ERA1.white);
+    let tx = m.x + 4;
+    TOOL_GLYPHS.forEach((g, i) => {
+      if (g === '|') { ui.px(ctx, tx + 2, ty + 2, 1, 15, ERA1.grey); ui.px(ctx, tx + 3, ty + 2, 1, 15, ERA1.white); tx += 8; return; }
+      ui.bevel(ctx, tx, ty + 1, 18, 18, true);
+      toolGlyph(ctx, g, tx + 3, ty + 4, i);
+      tx += 19;
+    });
+    // the switchbar: a button per open window, its mini-picture, the shown one pressed in
+    const sy = ty + 22;
+    ui.px(ctx, m.x, sy - 1, m.w, 1, ERA1.grey);
+    const wins: Array<[string, 'status' | 'chan' | 'query', boolean]> = [[R.statusWindow, 'status', false], [dialog.channel, 'chan', this.focus === 'channel' || !this.dmOpen]];
+    if (this.dmOpen || this.dmAccepted) wins.push([R.op, 'query', this.focus === 'dm' && this.dmOpen]);
+    let bx = m.x + 3;
     ui.setFont(ctx, 9);
-    ctx.font = '9px monospace';
-    const chFit = Math.max(1, Math.floor((c.h - 24 - 34) / 12));   // S369: 17 at full height, fewer while tiled
-    const chRows = this.rows(ctx, this.channel, c.w - listW - 12,
-      (f) => (f === ledger.name ? ERA1.tooltip : ERA1.ok), ERA1.silver, caretOn).slice(-Math.min(17, chFit));
-    this.renderRows(ctx, chRows, c.x + 4, c.y + 24);
+    for (const [t, kind, on] of wins) {
+      const w = Math.ceil(ctx.measureText(t).width) + 26;
+      ui.bevel(ctx, bx, sy + 1, w, 16, !on);
+      if (on) ui.px(ctx, bx + 2, sy + 3, w - 4, 12, ERA1.silver);
+      miniPicture(ctx, kind, bx + 5, sy + 4);
+      ctx.fillStyle = ERA1.black; ctx.fillText(t, bx + 18, sy + 4);
+      bx += w + 3;
+    }
+    // the children's ground: the client's grey
+    const gy = sy + 19;
+    const G = { x: m.x, y: gy, w: m.w, h: m.y + m.h - gy };
+    ui.px(ctx, G.x, G.y, G.w, G.h, ERA1.grey);
+    // the channel (S369: while the private window is open the two are TILED, the channel on top)
+    const chanH = this.dmOpen ? CHAN_TILED_H : G.h - 4;
+    this.chanRect = { x: G.x + 2, y: G.y + 2, w: G.w - 4, h: chanH };
+    const c = ui.windowFrame(ctx, this.chanRect.x, this.chanRect.y, this.chanRect.w, chanH, R.topicTitle, this.focus === 'channel' || !this.dmOpen);
+    this.closeRect.push({ ...c.closeBox, id: 'irc-close' });
+    ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.white);
+    const listW = 82;
+    // the nick list: its own white pane, the operator first with "@", then the rest in order
+    ui.px(ctx, c.x + c.w - listW - 2, c.y, 2, c.h, ERA1.silver);
+    const nicks = [`@${R.op}`, ...[...dialog.users.filter((u) => u !== R.op), ledger.name].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()))];
+    withFace('mono', () => {
+      ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+      nicks.forEach((n, i) => { if (c.y + 3 + i * 12 < c.y + c.h - 12) ctx.fillText(n.slice(0, 11), c.x + c.w - listW + 3, c.y + 3 + i * 12); });
+      // the channel's lines: the client's own green "***" lines first, then the room
+      const trayH = this.chanAwaitingReply && !this.dmOpen ? 20 : 0;
+      const fit = Math.max(1, Math.floor((c.h - 6 - trayH) / 12));
+      const joined = R.joined.map((t) => ({ prefix: '', prefixColor: ERA1.ok, body: t, bodyColor: ERA1.ok, indent: 0 }));
+      const chRows = [...joined, ...this.rows(ctx, this.channel, c.w - listW - 12, (f) => (f === ledger.name ? ERA1.navy : ERA1.black), ERA1.black, caretOn)].slice(-fit);
+      this.renderRows(ctx, chRows, c.x + 4, c.y + 3);
+    });
     // ⚑ a tray that is not live publishes NOTHING — the first cut left the
     //   channel's rect standing after his line was said, and the walk pressed
     //   the phantom eight times, spending the cap the escalation needed
     if (!this.chanAwaitingReply && !this.escAwaitingReply) this.replyRects = [];
     if (this.chanAwaitingReply && !this.dmOpen) {
-      // S142: his one line, in the channel's own type area — the same grammar as the DM's
-      const rect = { x: c.x, y: c.y + c.h - 20, w: c.w - listW, h: 18, id: 'reply:0' };
+      // S142: his one line, in the channel's own type area at its foot — the same grammar as the DM's
+      const rect = { x: c.x, y: c.y + c.h - 19, w: c.w - listW - 2, h: 18, id: 'reply:0' };
       this.replyRects = [rect];
-      ui.setFont(ctx, 10);
       ui.button(ctx, rect.x, rect.y, rect.w, rect.h, '', { hover: false });
-      ctx.fillStyle = ERA1.navy;
-      ctx.fillText(dialog.channelReply.text, rect.x + 8, rect.y + 5);
+      withFace('mono', () => { ui.setFont(ctx, 10); ctx.fillStyle = ERA1.navy; ctx.fillText(dialog.channelReply.text, rect.x + 8, rect.y + 4); });
     }
 
     if (this.dmOpen) {
       // Park the conversation without losing its pending reply.
       // ⚑ P8 B3 (headset B: "we still don't have a minimizing button on the mentor Rob message") — the DM minimises with the channel
-      const d = ui.windowFrame(ctx, 14, 30 + chanH + 6, 400, 170, dialog.dmTitle, this.focus === 'dm', 'irc');   // S369: tiled under the channel
+      this.dmRect = { x: G.x + 2, y: G.y + 4 + chanH, w: G.w - 4, h: G.h - chanH - 6 };
+      const d = ui.windowFrame(ctx, this.dmRect.x, this.dmRect.y, this.dmRect.w, this.dmRect.h, R.op, this.focus === 'dm');
       this.closeRect.push({ ...d.closeBox, id: 'irc-dm-close' });
-      ui.px(ctx, d.x, d.y, d.w, d.h - 22, ERA1.paper);
-      ui.setFont(ctx, 9);
+      ui.px(ctx, d.x, d.y, d.w, d.h, ERA1.white);
       // the transcript scrolls; the reply takes the type area at the bottom (press-
       // only, no type box — Sérgio). When Rob is mid-line, the area is just empty.
       // R3-28 — SCROLLBACK: the window shows a page of the thread and two arrows
       //   page it; a new line always brings the view back to the end
-      ctx.font = '9px monospace';
-      const all = this.rows(ctx, this.dm, d.w - 24,
-        (f) => (f === ledger.name ? ERA1.navy : ERA1.warnDark), ERA1.black, caretOn);
-      const PAGE = 9;
-      this.dmRowsTotal = all.length; this.dmRowsShown = PAGE;
-      this.dmScroll = Math.max(0, Math.min(this.dmScroll, Math.max(0, all.length - PAGE)));
-      const end = all.length - this.dmScroll;
-      const dmRows = all.slice(Math.max(0, end - PAGE), end);
-      this.renderRows(ctx, dmRows, d.x + 4, d.y + 4);
-      if (this.escAwaitingReply) this.drawReplyTray(ctx, d.x, d.y + d.h - 20, d.w);
+      const PAGE = Math.max(3, Math.floor((d.h - 22 - 6) / 12));
+      withFace('mono', () => {
+        ui.setFont(ctx, 9);
+        const all = this.rows(ctx, this.dm, d.w - 24, (f) => (f === ledger.name ? ERA1.navy : ERA1.black), ERA1.black, caretOn);
+        this.dmRowsTotal = all.length; this.dmRowsShown = PAGE;
+        this.dmScroll = Math.max(0, Math.min(this.dmScroll, Math.max(0, all.length - PAGE)));
+        const end = all.length - this.dmScroll;
+        this.renderRows(ctx, all.slice(Math.max(0, end - PAGE), end), d.x + 4, d.y + 3);
+      });
+      if (this.escAwaitingReply) withFace('mono', () => this.drawReplyTray(ctx, d.x, d.y + d.h - 20, d.w));
       else this.replyRects = [];   // nothing to answer: publish nothing
-      if (all.length > PAGE) {
+      if (this.dmRowsTotal > PAGE) {
+        const end = this.dmRowsTotal - this.dmScroll;
         const ax = d.x + d.w - 14;
         const canUp = end - PAGE > 0; const canDown = this.dmScroll > 0;
         ui.button(ctx, ax, d.y + 2, 12, 12, '^', { disabled: !canUp });
@@ -606,8 +674,9 @@ export class IrcApp {
       const idx = this.replyRects.findIndex(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
       if (idx >= 0) { this.sayInChannel(); return; }
     }
-    if (this.dmOpen && x >= 170 && x <= 470 && y >= 140 && y <= 310) this.focus = 'dm';
-    else if (x >= 14 && x <= 414 && y >= 30 && y <= 320) this.focus = 'channel';
+    const inR = (r: { x: number; y: number; w: number; h: number }): boolean => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    if (this.dmOpen && inR(this.dmRect)) this.focus = 'dm';
+    else if (inR(this.chanRect)) this.focus = 'channel';
     this.dirty = true;
   }
 }
