@@ -35,7 +35,7 @@ import copy from '../../data/strings/gameMenu.json';
 import mapCopy from '../../data/strings/map.json';
 import { DIALOG, FRAME } from '../desktop/theme/chrome';
 import { ERA1 } from '../desktop/theme/era1';
-import { drawController, drawPinch, CONTROLLER_CELLS, PINCH_CELLS, type Part } from './xrControllerArt';
+import { drawController, drawPinch, drawLessonCard, CONTROLLER_CELLS, PINCH_CELLS, type Part } from './xrControllerArt';
 const FRAME_EDGE = FRAME.edge, FRAME_BRIGHT = FRAME.bright, FRAME_DIM = FRAME.dim, FRAME_FAINT = FRAME.faint;
 
 export interface Ray { p0: pc.Vec3; p1: pc.Vec3 }
@@ -400,29 +400,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   let lessonKey = '', lessonKind: LessonKind | null = null;
   const LESSON_WORDS = copy.lesson as Record<LessonKind, string>;
   const drawLesson = (kind: LessonKind, hand: 'left' | 'right'): void => {
-    const g = lctx;
-    g.clearRect(0, 0, LESSON_CW, LESSON_CH);
-    g.fillStyle = ERA1.tooltip; g.fillRect(0, 0, LESSON_CW, LESSON_CH);
-    g.strokeStyle = ERA1.black; g.lineWidth = 4; g.strokeRect(2, 2, LESSON_CW - 4, LESSON_CH - 4);
-    const hands = kind === 'pinch' || kind === 'pinchHold';
-    if (hands) drawPinch(g, 22, 30, 6.5, true);
-    else {
-      const part: Part = kind === 'trigger' ? 'trigger' : kind === 'grip' ? 'grip' : 'stick';
-      drawController(g, 34, (LESSON_CH - CONTROLLER_CELLS.h * 5.4) / 2, 5.4, hand, { lit: [part] }, undefined, false);
-    }
-    // its words: as large as fit two lines in the plate's right part
-    const tx = 250, tw = LESSON_CW - tx - 28;
-    let size = 64, lines: string[] = [];
-    for (; size >= 44; size -= 4) {
-      g.font = `700 ${size}px "Tahoma", "Verdana", sans-serif`;
-      lines = []; let line = '';
-      for (const w of LESSON_WORDS[kind].split(' ')) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > tw && line) { lines.push(line); line = w; } else line = t; }
-      if (line) lines.push(line);
-      if (lines.length <= 2 && lines.every((l) => g.measureText(l).width <= tw)) break;
-    }
-    g.fillStyle = ERA1.black; g.textBaseline = 'middle'; g.textAlign = 'left';
-    const lh = Math.round(size * 1.2), top = LESSON_CH / 2 - (lines.length - 1) * lh / 2;
-    lines.forEach((l, i) => g.fillText(l, tx, top + i * lh));
+    drawLessonCard(lctx, LESSON_CW, LESSON_CH, kind, hand, LESSON_WORDS[kind]);   // ⚑ S469: drawn whole (xrControllerArt.ts)
     lessonTex.upload();
   };
 

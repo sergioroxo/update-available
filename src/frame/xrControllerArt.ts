@@ -147,3 +147,32 @@ export function drawPinch(g: CanvasRenderingContext2D, x: number, y: number, u: 
   g.restore();
   return { x: x + 25 * u, y: y + 12 * u };
 }
+
+/**
+ * ⚑ S469 (UiB job 44 Part C; found on the photo page: "Thumbstick:" ran past the card's edge) — THE FIRST-NEED CARD, drawn whole: the 1997
+ * tooltip (pale yellow, a black line), the controller in the hand that points with its button lit (or the pinching hand), and its words as
+ * large as fit two lines in the card's right part. The largest size whose every line fits is chosen and drawn at that size; and every line
+ * is drawn with its width as the most it may take, so no word is ever cut at the edge, whatever face the browser has.
+ */
+export function drawLessonCard(g: CanvasRenderingContext2D, W: number, H: number, kind: 'trigger' | 'grip' | 'stick' | 'pinch' | 'pinchHold',
+  hand: 'left' | 'right', words: string, pal: { ground: string; ink: string } = { ground: ERA1.tooltip, ink: ERA1.black }): { size: number; lines: string[] } {
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = pal.ground; g.fillRect(0, 0, W, H);
+  g.strokeStyle = pal.ink; g.lineWidth = 4; g.strokeRect(2, 2, W - 4, H - 4);
+  if (kind === 'pinch' || kind === 'pinchHold') drawPinch(g, 22, 30, 6.5, true);
+  else drawController(g, 34, (H - CONTROLLER_CELLS.h * 5.4) / 2, 5.4, hand, { lit: [kind === 'trigger' ? 'trigger' : kind === 'grip' ? 'grip' : 'stick'] }, ART, false);
+  const tx = 236, tw = W - tx - 30;
+  const lay = (size: number): string[] => {
+    g.font = `700 ${size}px "Tahoma", "Verdana", sans-serif`;
+    const out: string[] = []; let line = '';
+    for (const w of words.split(' ')) { const t = line ? `${line} ${w}` : w; if (g.measureText(t).width > tw && line) { out.push(line); line = w; } else line = t; }
+    if (line) out.push(line);
+    return out;
+  };
+  let size = 60, lines = lay(size);
+  while (size > 36 && (lines.length > 2 || lines.some((l) => g.measureText(l).width > tw))) { size -= 4; lines = lay(size); }
+  g.fillStyle = pal.ink; g.textBaseline = 'middle'; g.textAlign = 'left';
+  const lh = Math.round(size * 1.2), top = H / 2 - (lines.length - 1) * lh / 2;
+  lines.forEach((l, i) => g.fillText(l, tx, top + i * lh, tw));
+  return { size, lines };
+}
