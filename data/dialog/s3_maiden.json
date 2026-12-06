@@ -6,6 +6,8 @@
  "group": {
   "name": "Maiden-to-be",
   "meta": "5 members",
+  "dateChip": "TODAY",
+  "_docS461": "⚑ S461 (UiB job 44 Part B; RESEARCH_MOODBOARDS_2016_2026 E3-16, the 2016 group chat: WhatsApp's 2016 screens, EFF's walkthrough of its August 2016 update) — the thread opens with its day in a pale chip (`dateChip`); each bubble carries its sender's name inside its top (the first of a run, in the person's colour) and its time inside at the bottom right; a sender's run sits 2 px apart, runs 6 px; the \"added\" lines sit in the same pale pill. The Malta cards keep their name above (S426e).",
   "unreadLabel": "{n} new",
   "composerHint": "Type a message",
   "composerNote": "You have not written anything here in a while.",
@@ -212,6 +214,8 @@
   "shortGroup": "Maiden",
   "shortStream": "Live",
   "shortFloppy": "Floppy",
+  "floppyLabel": "FloppySheep",
+  "_docS460": "⚑ S460 (UiB job 44 Part B2; his 28 Nov: \"Visually it can be Android yes\") — the home screen's labels are the apps' FULL names, cut by the system as a 2016 Android launcher cut them (\"FloppySh…\", \"GracePl…\", \"Walk With\" whole or cut): `floppyLabel`, `platformLabel` and `walkTitle` are drawn through `fitLabel`; `shortFloppy` and `shortPlatform` (hand-shortened) are no longer drawn. RESEARCH_MOODBOARDS_2016_2026 E3-14.",
   "fCamera": "Camera",
   "fClock": "Clock",
   "fCalendar": "Calendar",

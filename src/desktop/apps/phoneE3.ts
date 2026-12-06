@@ -7,7 +7,7 @@ import mirrorCopy from '../../../data/strings/e3_mirror.json';
 
 import {
   PHONE, phoneFont, phoneWrap, roundRect, statusBar, appBar, bubble, avatar,
-  appTile, wallpaper, furnitureTile, dock, pageDots, dateWidget
+  appTile, wallpaper, furnitureTile, dock, pageDots, dateWidget, fitLabel, notificationHead, personInk
 } from '../theme/phone';
 import { makeE3PhotoSprites } from './e3PhoneSprites';
 import { drawFloppyIcon } from './floppysheep';
@@ -156,7 +156,11 @@ const CASCADE_REPEAT_VOLUME = 0.4;
  *  (156 of the phone's 180): on a phone held upright the Handset Window's column is cut at the screen's edge, and about 162 of the
  *  180 are in view (measured from the seat, 390 × 844), so every bubble, card, "Removed by GracePlatform", the bar's words, the
  *  "removing…" tag and the forward chip end at least 6 px inside it. (As built the bubbles reached 166 and the folded lines 171.) */
-const RIGHT_PAD = 24, NAME_GAP = 8;   // (⚑ S429 — NAME_ROOM, the first message's room under the bar, is retired with the paged window)
+const RIGHT_PAD = 24, NAME_GAP = 8;
+/** ⚑ S461 (job 44 B; research E3-16) — the group's messages start at the thread's left edge: in the 2016 group chat the name in its
+ *  colour inside the bubble says who wrote it, and no avatar column stood beside the bubbles (the column was 30 px: each line now
+ *  holds about a fifth more words in the Handset Window's width) */
+const THREAD_LEFT = 8;   // (⚑ S429 — NAME_ROOM, the first message's room under the bar, is retired with the paged window)
 
 /**
  * ⚑ S429 (UiB job 38 C1 and F1; his 26 Nov: "it should be like a scroll motion, like this is a phone from 2016", "there's like blank
@@ -294,14 +298,41 @@ export class PhoneE3 {
   drawThreadView(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     ctx.fillStyle = PHONE.bg; ctx.fillRect(0, 0, W, H);
     const y = appBar(ctx, W, statusBar(ctx, W, this.clockText), m.personalMessage.from);
-    phoneFont(ctx, 13); ctx.fillStyle = PHONE.ink;
-    let by = y + 18;
-    for (const text of m.personalMessage.thread) {
-      const lines = phoneWrap(ctx, text, W - 40);
-      bubble(ctx, 10, by, W - 20, lines.length * 18 + 20, 'in');
-      ctx.fillStyle = PHONE.ink;
-      lines.forEach((ln, i) => ctx.fillText(ln, 20, by + 10 + i * 18));
-      by += lines.length * 18 + 30;
+    let by = y + 12;
+    m.personalMessage.thread.forEach((text, i) => {
+      const L = this.soloLay(ctx, text, '', W - 20, 13, 18);
+      this.soloDraw(ctx, 10, by, L, 13, 18, i === 0 ? 'top' : 'none');
+      by += L.bh + 4;
+    });
+  }
+
+  /**
+   * ⚑ S461 (UiB job 44 Part B; research E3-16) — A ONE-PERSON THREAD'S BUBBLE, as the group's: as wide as its words (a 2016 chat's
+   * bubble fits its text; these were all the column's width), the time INSIDE at the bottom right (on the last line when it fits,
+   * else on a line of its own; it stood under the bubble), the tail on the first bubble only, at its top.
+   */
+  private soloLay(ctx: CanvasRenderingContext2D, text: string, time: string, maxW: number, size: number, lead: number): {
+    lines: string[]; bw: number; bh: number; timeOwn: boolean; time: string; timeW: number } {
+    phoneFont(ctx, size);
+    const lines = phoneWrap(ctx, text, maxW - 18);
+    let widest = 0;
+    for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln).width);
+    const lastW = lines.length ? ctx.measureText(lines[lines.length - 1]).width : 0;
+    phoneFont(ctx, 10);
+    const timeW = time ? Math.ceil(ctx.measureText(time).width) : 0;
+    const timeOwn = !!time && lastW + 6 + timeW > maxW - 18;
+    const inner = Math.max(widest, timeOwn ? timeW : lastW + (time ? 6 + timeW : 0));
+    return { lines, bw: Math.min(maxW, Math.ceil(inner) + 18), bh: lines.length * lead + 10 + (timeOwn ? 12 : 0), timeOwn, time, timeW };
+  }
+  private soloDraw(ctx: CanvasRenderingContext2D, x: number, y: number, L: ReturnType<PhoneE3['soloLay']>, size: number, lead: number,
+    tail: 'top' | 'none'): void {
+    bubble(ctx, x, y, L.bw, L.bh, 'in', tail);
+    phoneFont(ctx, size); ctx.fillStyle = PHONE.ink;
+    L.lines.forEach((ln, j) => ctx.fillText(ln, x + 9, y + 5 + j * lead));
+    if (L.time) {
+      phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim;
+      const ty = L.timeOwn ? y + 5 + L.lines.length * lead - 1 : y + 5 + (L.lines.length - 1) * lead + Math.max(0, size - 10);
+      ctx.fillText(L.time, x + L.bw - 8 - L.timeW, ty);
     }
   }
 
@@ -882,29 +913,27 @@ export class PhoneE3 {
     const items: { text: string; time: string; photo?: boolean; opens?: string }[] = [];
     for (const b of BACKLOG.filter(b => b.from === this.eveningFrom)) for (const t of b.thread ?? [{ time: b.time, text: b.text }]) items.push({ ...t, opens: b.opens });
     for (const e of this.evening.filter(e => e.from === this.eveningFrom)) items.push({ text: e.text, time: e.time, photo: !!e.photo });
-    phoneFont(ctx, 13);
-    const sized = items.map(it => ({ it, lines: phoneWrap(ctx, it.text, W - 42), h: 0 }));
-    for (const s of sized) s.h = s.lines.length * 17 + 14 + (s.it.photo ? 104 : 0) + 14;
+    // ⚑ S461 — each bubble as the group's (soloLay): as wide as its words, its time inside, the tail on the first only
+    const sized = items.map(it => {
+      const L = this.soloLay(ctx, it.text, it.time, W - 22, 13, 17);
+      return { it, L, h: L.bh + (it.photo ? 106 : 0) + (it.opens === 'photos' ? 16 : 0) + 6 };
+    });
     // ⚑ S429 (C1) — the thread scrolls line by line (layThread), whole lines only, no blank band; its pills as before
     this.layThread(ctx, W, top + 6, H - 8, sized.map((s, i) => ({ key: 'm' + i, h: s.h, draw: (c: CanvasRenderingContext2D, y: number) => {
-      const bh = s.lines.length * 17 + 10;
-      bubble(c, 10, y, W - 22, bh, 'in');
-      phoneFont(c, 13); c.fillStyle = PHONE.ink;
-      s.lines.forEach((ln, j) => c.fillText(ln, 19, y + 5 + j * 17));
-      let yy = y + bh + 2;
+      this.soloDraw(c, 10, y, s.L, 13, 17, i === 0 ? 'top' : 'none');
+      let yy = y + s.L.bh + 2;
       if (s.it.photo) {
         this.photoSprites ??= makeE3PhotoSprites(m.cameraRoll.busText); c.drawImage(this.photoSprites[4], 12, yy, 100, 100);
         this.rects.push({ x: 12, y: yy, w: 100, h: 100, id: 'open-photo-4' });   // ⚑ S362 / H45 — the photo in the thread opens in Photos
         yy += 104;
       }
-      phoneFont(c, 10); c.fillStyle = PHONE.dim; c.fillText(s.it.time, 14, yy);
       // ⚑ S362 / H45 (his headset, 10 Nov: the photo message — "opening Orla goes to the files with the photos") — a message that
       //   is about a photo opens the Photos app on the phone's own camera roll; the bubble is the press, "Photos ›" says so
       if (s.it.opens === 'photos') {
         phoneFont(c, 11, 600); c.fillStyle = PHONE.tint;
         const lab = HOME.openPhotos, lw = c.measureText(lab).width;
-        c.fillText(lab, W - 14 - lw, yy - 1);
-        this.rects.push({ x: 10, y, w: W - 22, h: bh + 18, id: 'open-photos' });
+        c.fillText(lab, W - 14 - lw, yy + 1);
+        this.rects.push({ x: 10, y, w: W - 22, h: s.L.bh + 16, id: 'open-photos' });
       }
     } })), top);
   }
@@ -916,7 +945,7 @@ export class PhoneE3 {
     phoneFont(ctx, 12);
     const lines = previewLines(ctx, b.text, W - 12 - 20, 3);
     const photo = !this.notice && this.bannerPhoto;
-    return 22 + 32 + lines.length * 16 + (photo ? 78 : 0) + 1;
+    return 22 + 42 + lines.length * 16 + (photo ? 78 : 0) + 1;   // ⚑ S460: the heads-up's head line (drawBanner)
   }
   /** ⚑ S434 — inside the group's own link reader (Bea's card's preview) the group's own news, forwards and review notification are not
    *  drawn over the page (as on the open thread: they land in the thread, and Back shows them); the preview stays readable until Back */
@@ -937,14 +966,17 @@ export class PhoneE3 {
     const x = 6, y = 22, w = W - 12;
     const lines = previewLines(ctx, b.text, w - 20, 3);
     const photo = !this.notice && this.bannerPhoto;
-    const h = 32 + lines.length * 16 + (photo ? 78 : 0);
-    roundRect(ctx, x, y + 1, w, h, 10, PHONE.dim);   // a hairline shadow under the card
-    roundRect(ctx, x, y, w, h, 10, PHONE.surface);
-    ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(b.from, x + 10, y + 8);
-    phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(this.notice ? this.notice.time : this.clockShown, x + w - 36, y + 8);
-    phoneFont(ctx, 12); ctx.fillStyle = PHONE.ink; lines.forEach((line, i) => ctx.fillText(line, x + 10, y + 28 + i * 16));
+    // ⚑ S460 (job 44 B2) — Android 7's heads-up notification: the app's head line (its disc, its name, the time), then the
+    //   sender in Medium, then the text; a card with small corners. The time moved into the head line.
+    const h = 42 + lines.length * 16 + (photo ? 78 : 0);
+    roundRect(ctx, x, y + 1, w, h, 4, PHONE.dim);   // a hairline shadow under the card
+    roundRect(ctx, x, y, w, h, 4, PHONE.surface);
+    const app = this.notice?.id === 'notes' ? HOME.fNotes : m.home.messagesLabel;
+    notificationHead(ctx, x + 10, y + 7, app, this.notice ? this.notice.time : this.clockShown, this.notice?.id === 'notes' ? PHONE.tileGame : PHONE.tint);
+    ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(b.from, x + 10, y + 21);
+    phoneFont(ctx, 12); ctx.fillStyle = PHONE.ink; lines.forEach((line, i) => ctx.fillText(line, x + 10, y + 38 + i * 16));
     if (photo) {
-      this.photoSprites ??= makeE3PhotoSprites(m.cameraRoll.busText); ctx.drawImage(this.photoSprites[4], x + 10, y + 32 + lines.length * 16, 72, 72);
+      this.photoSprites ??= makeE3PhotoSprites(m.cameraRoll.busText); ctx.drawImage(this.photoSprites[4], x + 10, y + 42 + lines.length * 16, 72, 72);
     }
     this.rects.unshift({ x, y, w, h, id: 'evening-banner' });
   }
@@ -966,13 +998,15 @@ export class PhoneE3 {
     const cards = [...byFrom.values()].sort((a, b) => b.last - a.last).slice(0, 3);
     let y = top;
     // ⚑ S428 — the phone's own notification waiting is the newest card, on top (her press on it opens what it names)
+    // ⚑ S460 (job 44 B2) — each card is Android 7's: the app's head line (disc, name, time), the sender in Medium, the text
     if (this.notice) {
       phoneFont(ctx, 12); const lines = previewLines(ctx, this.notice.text, W - 40, 2);
-      const h = 30 + lines.length * 16;
-      roundRect(ctx, 10, y, W - 20, h, 8, PHONE.surface);
-      ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(this.notice.from, 20, y + 7);
-      phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(this.notice.time, W - 48, y + 8);
-      phoneFont(ctx, 12); ctx.fillStyle = PHONE.ink; lines.forEach((line, i) => ctx.fillText(line, 20, y + 26 + i * 16));
+      const h = 40 + lines.length * 16;
+      roundRect(ctx, 10, y, W - 20, h, 3, PHONE.surface);
+      const notes = this.notice.id === 'notes';
+      notificationHead(ctx, 20, y + 7, notes ? HOME.fNotes : m.home.messagesLabel, this.notice.time, notes ? PHONE.tileGame : PHONE.tint);
+      ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(this.notice.from, 20, y + 21);
+      phoneFont(ctx, 12); ctx.fillStyle = PHONE.ink; lines.forEach((line, i) => ctx.fillText(line, 20, y + 37 + i * 16));
       this.rects.push({ x: 10, y, w: W - 20, h, id: 'lock-notice' });
       y += h + 6;
     }
@@ -981,12 +1015,12 @@ export class PhoneE3 {
       //   count: it was drawn over the end of Orla's second line ("dee's keeping the corner")
       phoneFont(ctx, 12); const lines = previewLines(ctx, c.text, W - 40 - (c.more ? 26 : 0), 2);
       if (c.photo) lines.push(HOME.photoLine ?? 'Photo');
-      const h = 30 + lines.length * 16;
+      const h = 40 + lines.length * 16;
       if (y + h > H - 48) break;
-      roundRect(ctx, 10, y, W - 20, h, 8, PHONE.surface);
-      ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(c.from, 20, y + 7);
-      phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(c.time, W - 48, y + 8);
-      phoneFont(ctx, 12); lines.forEach((line, i) => { ctx.fillStyle = c.photo && i === lines.length - 1 ? PHONE.dim : PHONE.ink; ctx.fillText(line, 20, y + 26 + i * 16); });
+      roundRect(ctx, 10, y, W - 20, h, 3, PHONE.surface);
+      notificationHead(ctx, 20, y + 7, m.home.messagesLabel, c.time);
+      ctx.fillStyle = PHONE.ink; phoneFont(ctx, 12, 600); ctx.fillText(c.from, 20, y + 21);
+      phoneFont(ctx, 12); lines.forEach((line, i) => { ctx.fillStyle = c.photo && i === lines.length - 1 ? PHONE.dim : PHONE.ink; ctx.fillText(line, 20, y + 37 + i * 16); });
       if (c.more) { phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(`+${c.more}`, W - 34, y + h - 16); }
       this.rects.push({ x: 10, y, w: W - 20, h, id: `lock-card:${c.from}` });
       y += h + 6;
@@ -996,7 +1030,7 @@ export class PhoneE3 {
 
   private drawLock(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     wallpaper(ctx, W, H);
-    statusBar(ctx, W, this.clockText);
+    statusBar(ctx, W, this.clockText, true);
     phoneFont(ctx, 40, 400);
     ctx.fillStyle = PHONE.surface;
     const cw = ctx.measureText(this.clockText).width;
@@ -1009,14 +1043,26 @@ export class PhoneE3 {
     //   nothing showed it (Sérgio: "I need a button to unlock the screen"): a
     //   pill at the bottom of the glass, the phone's own surface on its own
     //   wallpaper, with the hint inside it. Same rect, now a thing you can see.
+    // ⚑ S460 (job 44 B2) — ANDROID 7's LOCK: no pill at the foot (that was iOS), but Android's own padlock, centred, here in
+    //   a ring so it stays the button he asked for (S150: "I need a button to unlock the screen"), with the word under it.
+    //   The press covers the ring and the word.
     const unlockPill = (): void => {
-      phoneFont(ctx, 12, 600);
-      const uw = Math.ceil(ctx.measureText(UNLOCK_HINT).width) + 28;
-      const ux = Math.round((W - uw) / 2), uy = H - 40;
-      roundRect(ctx, ux, uy, uw, 26, 13, PHONE.surface);
-      ctx.fillStyle = PHONE.ink;
-      ctx.fillText(UNLOCK_HINT, ux + 14, uy + 8);
-      this.rects.push({ x: ux, y: uy, w: uw, h: 26, id: 'unlock' });
+      const cx = Math.round(W / 2), cy = H - 34;
+      ctx.save();
+      ctx.globalAlpha = 0.35; ctx.fillStyle = PHONE.ink;
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = PHONE.surface; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = PHONE.surface;
+      ctx.fillRect(cx - 5, cy - 1, 10, 8);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(cx, cy - 2, 3.5, Math.PI, 0); ctx.stroke();
+      phoneFont(ctx, 10, 600);
+      const uw = Math.ceil(ctx.measureText(UNLOCK_HINT).width);
+      ctx.fillText(UNLOCK_HINT, cx - Math.round(uw / 2), cy + 16);
+      const rw = Math.max(44, uw + 12);
+      this.rects.push({ x: cx - Math.round(rw / 2), y: cy - 14, w: rw, h: 42, id: 'unlock' });
     };
     this.drawLockCards(ctx, W, H, 120);
     unlockPill();
@@ -1100,7 +1146,7 @@ export class PhoneE3 {
 
   private drawHome(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     wallpaper(ctx, W, H);
-    statusBar(ctx, W, this.clockText);
+    statusBar(ctx, W, this.clockText, true);
 
     // ⚑ the at-a-glance card, and it is quietly the worst line on the device:
     //   "No events today", on the day the era ends.
@@ -1115,19 +1161,20 @@ export class PhoneE3 {
     const s = compact ? 24 : 32;
     const gap = Math.round((W - s * 4) / 5);
     const col = (i: number): number => gap + i * (s + gap);
+    const labelW = s + gap - 2;   // ⚑ S460: a label may use its column, and the system cuts what does not fit
     const rowY = (r: number): number => (H >= 300 ? 84 : compact ? 24 : 32) + r * (s + (compact ? 16 : 22));
 
     // ⚑ S158 / R3-78 (Sérgio: "I need the home screen and a Messages app to enter the chat"):
     //   the first tile is THE PLATFORM's own app (it says she is signed in on the workstation
     //   and sends her back to it); the group is reached through MESSAGES, where its thread
     //   sits at the top with its unread count over the backlog.
-    appTile(ctx, col(0), rowY(0), s, PHONE.tileGroup, 'chat', HOME.shortPlatform, '');
+    appTile(ctx, col(0), rowY(0), s, PHONE.tileGroup, 'chat', HOME.platformLabel, '', labelW);   // S460: its full name, cut
     this.rects.push({ x: col(0), y: rowY(0), w: s, h: s + 12, id: 'platform' });
 
     // ⚑ S357fr / 16-9 — the badge is what the Messages list itself declares unread (inboxRows), not the backlog alone
     const unreadAll = this.inboxBadge;
     appTile(ctx, col(1), rowY(0), s, PHONE.tileMail, 'mail', m.home.messagesLabel,
-      unreadAll ? String(unreadAll) : '');
+      unreadAll ? String(unreadAll) : '', labelW);
     this.rects.push({ x: col(1), y: rowY(0), w: s, h: s + 12, id: 'inbox' });
 
     // ⚑ FloppySheep gets its OWN icon — the sheep on its hill under its sky,
@@ -1138,13 +1185,10 @@ export class PhoneE3 {
     // ⚑ clipped to the ROUNDED path, not to a square: a square clip left the
     //   sheep's sky with hard corners inside a rounded plate, which is the one
     //   detail that makes an icon look pasted on rather than made.
-    const fx = col(2); const fy = rowY(0); const fr = Math.round(s * 0.24);
+    // ⚑ S460 (job 44 B2) — and round, as Android 2016's launcher drew every app
+    const fx = col(2); const fy = rowY(0);
     ctx.beginPath();
-    ctx.moveTo(fx + fr, fy);
-    ctx.arcTo(fx + s, fy, fx + s, fy + s, fr);
-    ctx.arcTo(fx + s, fy + s, fx, fy + s, fr);
-    ctx.arcTo(fx, fy + s, fx, fy, fr);
-    ctx.arcTo(fx, fy, fx + s, fy, fr);
+    ctx.arc(fx + s / 2, fy + s / 2, s / 2, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
     drawFloppyIcon(ctx, fx, fy, s);
@@ -1154,7 +1198,8 @@ export class PhoneE3 {
     // ⚑ the SHORT label. "FloppySheep" at a 32 px column ran into Messages on
     //   one side and Live on the other — a home screen truncates, it does not
     //   overlap, and the full name is on the game's own screen anyway.
-    const flabel = HOME.shortFloppy;
+    // ⚑ S460 (job 44 B2; research E3-14) — the full name, cut by the system ("FloppySh…"), not one shortened by hand
+    const flabel = fitLabel(ctx, HOME.floppyLabel, labelW);
     const fw = ctx.measureText(flabel).width;
     ctx.fillText(flabel, fx + (s - fw) / 2, fy + s + 3);
     this.rects.push({ x: col(2), y: rowY(0), w: s, h: s + 12, id: 'floppy' });
@@ -1163,7 +1208,7 @@ export class PhoneE3 {
     //   was the piece talking over its own observation; the fact that it is
     //   running and she never opens it is the observation, and it does not
     //   need a label. A live dot is all it gets.
-    appTile(ctx, col(3), rowY(0), s, PHONE.tileLive, 'live', HOME.shortStream, '');
+    appTile(ctx, col(3), rowY(0), s, PHONE.tileLive, 'live', HOME.shortStream, '', labelW);
     ctx.fillStyle = PHONE.badge;
     ctx.beginPath(); ctx.arc(col(3) + s - 5, rowY(0) + 5, 3, 0, Math.PI * 2); ctx.fill();
     // ⚑ S358 / H11 (his headset, 10 Nov: "a 'live' button goes nowhere") — it is not a button any more: no press, no
@@ -1178,7 +1223,7 @@ export class PhoneE3 {
     furniture.forEach(([kind, label], i) => {
       // ⚑ S181 / R5-04 — the last tile is the accountability app: her file, on her phone
       const walk = kind === 'files';
-      furnitureTile(ctx, col(i % 4), rowY(1 + Math.floor(i / 4)), s, kind, walk ? HOME.fWalk : label);
+      furnitureTile(ctx, col(i % 4), rowY(1 + Math.floor(i / 4)), s, kind, walk ? HOME.walkTitle : label, labelW);
       if (kind === 'photos') this.rects.push({ x: col(i % 4), y: rowY(1 + Math.floor(i / 4)), w: s, h: s + 12, id: 'photos' });
       if (kind === 'notes') this.rects.push({ x: col(i % 4), y: rowY(1 + Math.floor(i / 4)), w: s, h: s + 12, id: 'notes' });
       if (walk) this.rects.push({ x: col(i % 4), y: rowY(1 + Math.floor(i / 4)), w: s, h: s + 12, id: 'walk' });
@@ -1244,6 +1289,8 @@ export class PhoneE3 {
     }
 
     const msgs: Live[] = [
+      // ⚑ S461 (job 44 B; research E3-16) — the chat's day, in a pale chip at the head of the thread, as 2016's group chats wore it
+      { from: 'system', time: '', text: m.group.dateChip, key: 'date' } as Live,
       ...BEFORE.map((b, i) => ({ ...b, key: 'b' + i })),
       ...this.evening.filter(e => e.from === m.group.name).map(e => ({ from: e.from, time: e.time, text: e.text, key: 'e' + e.id })),
       ...this.liveMsgs()
@@ -1268,7 +1315,14 @@ export class PhoneE3 {
     //   (and the message in the review's hand says whose it is, its "removing…" tag on that row)
     const named = msgs.map((msg, i) => !this.removed.has(msg.key) && msg.from !== 'system' && msg.from !== VERA
       && (i === 0 || msgs[i - 1].from !== msg.from || this.reviewing?.key === msg.key));
-    const heights = msgs.map((msg, i) => (this.removed.has(msg.key) ? 22 : this.msgHeight(ctx, msg, W)) + 6 + (named[i] ? NAME_GAP : 0));
+    // ⚑ S461 (job 44 B; research E3-16, the 2016 group chat) — A SENDER'S RUN READS AS ONE: 2 px between the bubbles of one run,
+    //   6 between runs; the run's first bubble carries the name (inside it, in the person's colour) and the tail. A link card keeps
+    //   S426e's name above it and its NAME_GAP, as before.
+    const isCard = (msg: Live): boolean => msg.kind === 'link' || msg.kind === 'link2';
+    const sameRunNext = (i: number): boolean => i + 1 < msgs.length && msgs[i + 1].from === msgs[i].from && !named[i + 1] && msgs[i].from !== 'system';
+    const gapAbove = (i: number): number => (isCard(msgs[i]) && named[i] ? NAME_GAP : 0);
+    const gapBelow = (i: number): number => (isCard(msgs[i]) || !sameRunNext(i) ? 6 : 2);
+    const heights = msgs.map((msg, i) => gapAbove(i) + (this.removed.has(msg.key) ? 22 : this.msgHeight(ctx, msg, W, named[i], this.reviewing?.key === msg.key)) + gapBelow(i));
     const listBottom = this.forwardOffered ? cy - 8 : H - 8;
     // ⚑ S426 (beat 13: "one message at a time, slowly enough to watch") — the review takes her to the Malta message in its hand: if
     //   it is not whole in view, the thread scrolls to it, the bottom pill standing down meanwhile. Once the forwards come the thread
@@ -1279,21 +1333,21 @@ export class PhoneE3 {
     //   message's name is drawn at the head of each sender's run, as a 2016 phone does (S426e's name for the first whole message in
     //   view, NAME_ROOM, is retired with the paged window: 282003e0).
     this.layThread(ctx, W, top + 4, listBottom, msgs.map((msg, i) => ({ key: msg.key, h: heights[i], draw: (c: CanvasRenderingContext2D, y: number) => {
-      const my = y + (named[i] ? NAME_GAP : 0), who = named[i];
+      const my = y + gapAbove(i), who = named[i];
       if (this.removed.has(msg.key)) {
         // ⚑ the platform reached into her phone: the bubble stays, emptied, in the system's grey
         // ⚑ S426e — whole inside the column's RIGHT_PAD (as built it reached 171 of 180: "GracePlatfo|rm" on an upright phone)
-        const room = W - RIGHT_PAD - 30;
+        const room = W - RIGHT_PAD - THREAD_LEFT;
         phoneFont(c, 10); if (c.measureText(REMOVED_LINE).width + 14 > room) phoneFont(c, 9);
         const tw = Math.min(room, Math.ceil(c.measureText(REMOVED_LINE).width) + 14);
-        const rx = msg.from === VERA ? W - RIGHT_PAD - tw : 30;
+        const rx = msg.from === VERA ? W - RIGHT_PAD - tw : THREAD_LEFT;
         roundRect(c, rx, my, tw, 18, 9, PHONE.hairline);
         c.fillStyle = PHONE.dim; c.fillText(REMOVED_LINE, rx + 7, my + 4);
         return;
       }
       const rv = this.reviewing?.key === msg.key ? this.reviewing : null;
-      const box = msg.from === VERA ? this.drawMine(c, msg, my, W) : this.drawMsg(c, msg, my, W, who, rv?.phase === 'grey');
-      if (rv && box) this.drawReviewMark(c, box, rv.phase, who ? msg.from : '', W);
+      const box = msg.from === VERA ? this.drawMine(c, msg, my, W) : this.drawMsg(c, msg, my, W, who, rv?.phase === 'grey', !!rv);
+      if (rv && box) this.drawReviewMark(c, box, rv.phase, who ? msg.from : '', W, !isCard(msg));
     } })), top, inHand);
     this.groupView = { keys: this.threadWhole, scrollBack: this.scrollBack, userScrolled: this.userScrolled, unseen: this.unseen };
   }
@@ -1316,7 +1370,7 @@ export class PhoneE3 {
 
   /** ⚑ S426 (beat 13) — the platform's hand on a message: its outline (dashed, marching at OUTLINE_HZ; still under reduced motion),
    *  and from the second step a "removing…" tag at the bubble's top right, both in the platform's blue */
-  private drawReviewMark(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, phase: 'outline' | 'removing' | 'grey', name = '', W = 180): void {
+  private drawReviewMark(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, phase: 'outline' | 'removing' | 'grey', name = '', W = 180, inside = false): void {
     if (phase === 'outline' || phase === 'removing') {
       ctx.save();
       ctx.strokeStyle = ERA3.accent; ctx.lineWidth = 2;
@@ -1327,9 +1381,10 @@ export class PhoneE3 {
     if (phase === 'removing' || phase === 'grey') {
       // ⚑ S426e — on the name's row, right of the name (never over it), inside the column's RIGHT_PAD
       phoneFont(ctx, 10, 600);
-      const nameEnd = name ? b.x + 2 + Math.ceil(ctx.measureText(name).width) + 6 : b.x;
+      // ⚑ S461 — a bubble's name is inside it now, so its tag is too: on the name's row, at the bubble's right (bubbleLay made room)
+      const nameEnd = name ? b.x + (inside ? 9 : 2) + Math.ceil(ctx.measureText(name).width) + 6 : b.x;
       const lw = Math.ceil(ctx.measureText(REVIEW_REMOVING).width) + 12;
-      const tx = Math.round(Math.min(W - RIGHT_PAD - lw, Math.max(b.x + b.w - lw, nameEnd))), ty = Math.round(b.y - 12);
+      const tx = Math.round(Math.min(W - RIGHT_PAD - lw, Math.max(b.x + b.w - lw - (inside ? 4 : 0), nameEnd))), ty = Math.round(inside ? b.y + 3 : b.y - 12);
       roundRect(ctx, tx, ty, lw, 15, 7, ERA3.accent);
       ctx.fillStyle = PHONE.surface; ctx.fillText(REVIEW_REMOVING, tx + 6, ty + 2);
     }
@@ -1346,31 +1401,63 @@ export class PhoneE3 {
     return { x, y, w, h };
   }
 
-  private msgHeight(ctx: CanvasRenderingContext2D, msg: Msg, W: number): number {
+  private msgHeight(ctx: CanvasRenderingContext2D, msg: Msg, W: number, named = false, tagged = false): number {
     if (msg.from === 'system') { phoneFont(ctx, 10); return 17; }
     // ⚑ S426e — a card is as tall as its whole headline (and Bea's, its fact line): nothing on it is cut (cardH)
-    if (msg.kind === 'link' || msg.kind === 'link2') return this.cardH(ctx, msg, msg.from === VERA ? W - 40 - RIGHT_PAD : W - 30 - RIGHT_PAD) + 4;
-    phoneFont(ctx, 13);
-    return 15 + phoneWrap(ctx, msg.text ?? '', this.textW(W)).length * 17;
+    if (msg.kind === 'link' || msg.kind === 'link2') return this.cardH(ctx, msg, msg.from === VERA ? W - 40 - RIGHT_PAD : W - THREAD_LEFT - RIGHT_PAD) + 4;
+    return this.bubbleLay(ctx, msg, W, named, tagged).h;
   }
   /** the width a message's words wrap to (as built W - 62; ⚑ S426e: inside RIGHT_PAD, the bubble's 18 px of padding beside them) */
-  private textW(W: number): number { return W - 30 - RIGHT_PAD - 18; }
+  private textW(W: number): number { return W - THREAD_LEFT - RIGHT_PAD - 18; }
+  /**
+   * ⚑ S461 (UiB job 44 Part B; RESEARCH_MOODBOARDS_2016_2026 E3-16: WhatsApp 2016, EFF's walkthrough of its August 2016 update, Material
+   * Toolbars 2016) — ONE BUBBLE AS A 2016 GROUP CHAT DREW IT: the sender's name INSIDE the bubble's top, in the person's own colour (the
+   * first bubble of a run only), the words, and the time INSIDE at the bottom right in small grey, on the last line when it fits there,
+   * else on a line of its own. The name used to stand above the bubble and no time was shown ("who said what", P16). One layout for the
+   * height and the drawing. `tagged`: the review's "removing…" tag will sit on the name's row, so the bubble is wide enough for both.
+   */
+  private bubbleLay(ctx: CanvasRenderingContext2D, msg: Msg, W: number, named: boolean, tagged: boolean): {
+    lines: string[]; bw: number; h: number; textTop: number; timeOwn: boolean; time: string; timeW: number } {
+    phoneFont(ctx, 13);
+    const lines = phoneWrap(ctx, msg.text ?? '', this.textW(W));
+    let widest = 0;
+    for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln).width);
+    const lastW = lines.length ? ctx.measureText(lines[lines.length - 1]).width : 0;
+    const time = msg.time ?? '';
+    phoneFont(ctx, 10);
+    const timeW = time ? Math.ceil(ctx.measureText(time).width) : 0;
+    const timeOwn = !!time && lastW + 6 + timeW > this.textW(W);
+    let inner = Math.max(widest, timeOwn ? timeW : lastW + (time ? 6 + timeW : 0));
+    if (named) {
+      phoneFont(ctx, 10, 600);
+      const nameW = Math.ceil(ctx.measureText(msg.from).width);
+      phoneFont(ctx, 10, 600);
+      const tagW = tagged ? Math.ceil(ctx.measureText(REVIEW_REMOVING).width) + 12 + 6 : 0;
+      inner = Math.max(inner, nameW + tagW);
+    }
+    const bw = Math.min(W - THREAD_LEFT - RIGHT_PAD, Math.ceil(inner) + 18);
+    const textTop = 6 + (named ? 13 : 0);
+    const h = textTop + lines.length * 17 + (timeOwn ? 12 : 0) + 4;
+    return { lines, bw, h, textTop, timeOwn, time, timeW };
+  }
 
   private drawMsg(
-    ctx: CanvasRenderingContext2D, msg: Msg, y: number, W: number, showWho: boolean, grey = false
+    ctx: CanvasRenderingContext2D, msg: Msg, y: number, W: number, showWho: boolean, grey = false, tagged = false
   ): { x: number; y: number; w: number; h: number } | null {
     if (msg.from === 'system') {
-      // people being ADDED while it happens, in the platform's own grey note
+      // people being ADDED while it happens, in the platform's own grey note; ⚑ S461 — in a pale centred pill, as the chat's day is
       phoneFont(ctx, 10);
+      const t = msg.text ?? '';
+      const tw = Math.ceil(ctx.measureText(t).width);
+      const pw = Math.min(W - 12, tw + 16), px = Math.round((W - pw) / 2);
+      roundRect(ctx, px, y + 1, pw, 15, 7, PHONE.chip);
       ctx.fillStyle = PHONE.dim;
-      const tw = ctx.measureText(msg.text ?? '').width;
-      ctx.fillText(msg.text ?? '', Math.round((W - tw) / 2), y + 3);
+      ctx.fillText(t, Math.round((W - tw) / 2), y + 3);
       return null;
     }
-    const bx = 30;
-    if (showWho) avatar(ctx, 6, y + 2, 20, msg.from);
+    const bx = THREAD_LEFT;   // S461: no avatar column (the name inside the bubble says who)
     // ⚑ S426e — a card that opens a sender's run says who sent it too (as built only a bubble did: Bea's card stood unnamed at the top)
-    if (showWho && (msg.kind === 'link' || msg.kind === 'link2')) { phoneFont(ctx, 10, 600); ctx.fillStyle = PHONE.dim; ctx.fillText(msg.from, bx + 2, y - 10); }
+    if (showWho && (msg.kind === 'link' || msg.kind === 'link2')) { phoneFont(ctx, 10, 600); ctx.fillStyle = grey ? PHONE.dim : personInk(msg.from); ctx.fillText(msg.from, bx + 2, y - 10); }
     if (msg.kind === 'link' || msg.kind === 'link2') {
       const w = W - bx - RIGHT_PAD;
       this.drawLinkCard(ctx, bx, y, w, msg, grey);
@@ -1380,23 +1467,24 @@ export class PhoneE3 {
       if (key && !grey) this.rects.push({ x: bx, y, w, h: this.cardH(ctx, msg, w), id: maltaPress(key) });
       return { x: bx, y, w, h: this.cardH(ctx, msg, w) };
     }
-    phoneFont(ctx, 13);
-    const lines = phoneWrap(ctx, msg.text ?? '', this.textW(W));
-    let widest = 0;
-    for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln).width);
-    const bw = Math.min(W - bx - RIGHT_PAD, widest + 18);
-    const h = 15 + lines.length * 17;
+    const L = this.bubbleLay(ctx, msg, W, showWho, tagged);
     // ⚑ S426 — greyed, the bubble is the system's grey and its words fade, before it folds
-    if (grey) roundRect(ctx, bx, y, bw, h, 9, PHONE.hairline); else bubble(ctx, bx, y, bw, h, 'in');
+    if (grey) roundRect(ctx, bx, y, L.bw, L.h, 9, PHONE.hairline); else bubble(ctx, bx, y, L.bw, L.h, 'in', showWho ? 'top' : 'none');
     if (showWho) {
       phoneFont(ctx, 10, 600);
-      ctx.fillStyle = PHONE.dim;
-      ctx.fillText(msg.from, bx + 2, y - 10);
+      ctx.fillStyle = grey ? PHONE.faint : personInk(msg.from);
+      ctx.fillText(msg.from, bx + 9, y + 6);
     }
     phoneFont(ctx, 13);
     ctx.fillStyle = grey ? PHONE.faint : PHONE.ink;
-    lines.forEach((ln, i) => ctx.fillText(ln, bx + 9, y + 7 + i * 17));
-    return { x: bx, y, w: bw, h };
+    L.lines.forEach((ln, i) => ctx.fillText(ln, bx + 9, y + L.textTop + i * 17));
+    if (L.time) {
+      phoneFont(ctx, 10);
+      ctx.fillStyle = grey ? PHONE.faint : PHONE.dim;
+      const ty = L.timeOwn ? y + L.textTop + L.lines.length * 17 - 1 : y + L.textTop + (L.lines.length - 1) * 17 + 3;
+      ctx.fillText(L.time, bx + L.bw - 8 - L.timeW, ty);
+    }
+    return { x: bx, y, w: L.bw, h: L.h };
   }
 
   /** ⚑ the pretend newspaper carrying the real law (§7.3): invented masthead,
@@ -1527,7 +1615,8 @@ export class PhoneE3 {
         const unread = mine.filter(e => !this.readMessages.has('evening:' + e.id)).length + older(from);
         return { from, text: last.text ?? '', time: last.time, id: 'evening:' + from, read: unread === 0, unread };
       }),
-      ...m.groupPreviews.map(g => ({ from: g.name, text: (g.muted ? m.groupPreviewUI.muted + ' · ' : '') + m.groupPreviewUI.unread.replace('{n}', String(g.unread)), time: '', id: '', read: true, unread: g.unread, muted: g.muted })),
+      // ⚑ S460 (job 44 B2) — muted is a glyph beside the row (drawInbox), not a word in its line (research E3-15)
+      ...m.groupPreviews.map(g => ({ from: g.name, text: m.groupPreviewUI.unread.replace('{n}', String(g.unread)), time: '', id: '', read: true, unread: g.unread, muted: g.muted })),
       { from: m.home.groupLabel, text: groupNew ? m.home.groupUnread.replace('{n}', String(groupNew)) : m.home.groupQuiet, time: '', id: 'group', read: !groupNew, unread: groupNew },
       ...BACKLOG.filter(b => !senders.includes(b.from)).map(b => { const read = this.readMessages.has(b.from + b.time); return { from: b.from, text: b.text, time: b.time, id: 'read-' + b.from + b.time, read, unread: read ? 0 : 1 }; })
     ];
@@ -1555,15 +1644,40 @@ export class PhoneE3 {
     const perPage = Math.max(1, Math.floor((H - y - 36) / 52) - 1);
     const pages = Math.max(1, rows.length);
     this.inboxPage = Math.min(this.inboxPage, pages - 1);
+    // ⚑ S460 (job 44 B2; research E3-15, WhatsApp 2016 and Material Lists 2016) — ANDROID'S CONVERSATION LIST: a round
+    //   avatar with the initial, the name in Medium when something is unread (Regular when read), the time at the right, the
+    //   last line in grey under the name, the unread count in a filled circle under the time, a muted glyph, and dividers
+    //   inset to the text. Same 52 px rows and the same presses (the whole row).
     for (const b of [group, ...rows.slice(this.inboxPage, this.inboxPage + perPage)]) {
-      const h = 52;
-      if (!b.read) { ctx.fillStyle = PHONE.tint; ctx.fillRect(5, y + 13, 4, 4); }
-      phoneFont(ctx, 13, 600); ctx.fillStyle = PHONE.ink; ctx.fillText(b.from, 14, y + 5);
-      phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim;
-      ctx.fillText(b.time, W - 10 - ctx.measureText(b.time).width, y + 20);
-      phoneFont(ctx, 12);
-      ctx.fillText(phoneWrap(ctx, b.text, W - 28)[0], 14, y + 32);
-      ctx.fillStyle = PHONE.hairline; ctx.fillRect(14, y + h - 1, W - 14, 1);
+      const h = 52, tx = 44;
+      avatar(ctx, 9, y + 12, 26, b.from);
+      phoneFont(ctx, 13, b.read ? 400 : 600); ctx.fillStyle = PHONE.ink;
+      const timeW = b.time ? (phoneFont(ctx, 10), ctx.measureText(b.time).width) : 0;
+      phoneFont(ctx, 13, b.read ? 400 : 600);
+      ctx.fillText(fitLabel(ctx, b.from, W - tx - 14 - timeW), tx, y + 9);
+      phoneFont(ctx, 10); ctx.fillStyle = b.read ? PHONE.dim : PHONE.tint;
+      if (b.time) ctx.fillText(b.time, W - 10 - timeW, y + 11);
+      const count = !b.read && b.unread > 0 ? String(b.unread) : '';
+      let cw = 0;
+      if (count) {
+        phoneFont(ctx, 10, 600);
+        cw = Math.max(16, Math.ceil(ctx.measureText(count).width) + 8);
+        roundRect(ctx, W - 10 - cw, y + 27, cw, 16, 8, PHONE.tint);
+        ctx.fillStyle = PHONE.tintInk; ctx.fillText(count, W - 10 - cw + Math.round((cw - ctx.measureText(count).width) / 2), y + 30);
+      }
+      if (b.muted) {
+        // a speaker with a stroke through it, grey, where the count would be
+        const gx = W - 10 - 12 - (cw ? cw + 4 : 0), gy = y + 29;
+        ctx.fillStyle = PHONE.faint;
+        ctx.fillRect(gx, gy + 3, 3, 5);
+        ctx.beginPath(); ctx.moveTo(gx + 3, gy + 3); ctx.lineTo(gx + 7, gy); ctx.lineTo(gx + 7, gy + 11); ctx.lineTo(gx + 3, gy + 8); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = PHONE.faint; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(gx - 1, gy + 11); ctx.lineTo(gx + 11, gy); ctx.stroke();
+        cw += 16;
+      }
+      phoneFont(ctx, 12); ctx.fillStyle = PHONE.dim;
+      ctx.fillText(phoneWrap(ctx, b.text, W - tx - 12 - (cw ? cw + 4 : 0))[0], tx, y + 29);
+      ctx.fillStyle = PHONE.hairline; ctx.fillRect(tx, y + h - 1, W - tx, 1);
       if (b.id) this.rects.push({ x: 0, y, w: W, h, id: b.id }); y += h;
     }
     phoneFont(ctx, 13); ctx.fillStyle = PHONE.dim;
@@ -1959,24 +2073,20 @@ export class PhoneE3 {
     if (!b) return;
     const entries = b.thread ?? [{ time: b.time, text: b.text }];
     let by = top + 8;
-    for (const entry of entries) {
-      phoneFont(ctx, 12);
-      const lines = phoneWrap(ctx, entry.text, W - 42);
-      const bh = lines.length * 15 + 14;
-      bubble(ctx, 10, by, W - 22, bh, 'in');
-      ctx.fillStyle = PHONE.ink;
-      lines.forEach((ln, i) => ctx.fillText(ln, 19, by + 7 + i * 15));
-      by += bh + 3;
-      phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim;
-      ctx.fillText(entry.time, 14, by);
+    entries.forEach((entry, i) => {
+      // ⚑ S461 — each bubble as the group's (soloLay): as wide as its words, its time inside, the tail on the first only
+      const L = this.soloLay(ctx, entry.text, entry.time, W - 22, 12, 15);
+      this.soloDraw(ctx, 10, by, L, 12, 15, i === 0 ? 'top' : 'none');
+      by += L.bh + 3;
       if (b.opens === 'photos') {   // ⚑ S362 / H45 — same press as in the thread (drawEvening)
         phoneFont(ctx, 11, 600); ctx.fillStyle = PHONE.tint;
         const lab = HOME.openPhotos, lw = ctx.measureText(lab).width;
-        ctx.fillText(lab, W - 14 - lw, by - 1);
-        this.rects.push({ x: 10, y: by - bh - 3, w: W - 22, h: bh + 18, id: 'open-photos' });
+        ctx.fillText(lab, W - 14 - lw, by);
+        this.rects.push({ x: 10, y: by - L.bh - 3, w: W - 22, h: L.bh + 16, id: 'open-photos' });
+        by += 14;
       }
-      by += 15;
-    }
+      by += 3;
+    });
     if (b.stampCard) {
       phoneFont(ctx, 13, 600); ctx.fillStyle = PHONE.ink;
       const lines = phoneWrap(ctx, b.stampCard, W - 40);
@@ -1995,11 +2105,19 @@ export class PhoneE3 {
     this.pushBack(y0, top);
     // ⚑ S182 — WHO RECEIVES IT (his intake research: the documented 2016 form is a weekly report
     //   emailed to a named partner — spouse, parent, pastor, mentor; here Deirdre, the group's facilitator)
-    phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim;
-    ctx.fillText(HOME.walkReport, 12, top + 6);
-    ctx.fillStyle = PHONE.hairline; ctx.fillRect(12, top + 18, W - 24, 1);
+    // ⚑ S460 (job 44 B2; research E3-20: the documented form is a weekly report emailed to a partner) — the report as the
+    //   email it is, a small card with an envelope: "Weekly report" over "sent Sundays to Deirdre". As one line it ran past the
+    //   phone's edge ("…to Deirdr").
+    const [rTitle, rSub = ''] = HOME.walkReport.split(' · ');
+    roundRect(ctx, 10, top + 6, W - 20, 34, 3, PHONE.hairline);
+    roundRect(ctx, 11, top + 7, W - 22, 32, 3, PHONE.surface);
+    ctx.strokeStyle = PHONE.dim; ctx.lineWidth = 1.2;
+    ctx.strokeRect(19.5, top + 17.5, 14, 10);
+    ctx.beginPath(); ctx.moveTo(19.5, top + 17.5); ctx.lineTo(26.5, top + 23); ctx.lineTo(33.5, top + 17.5); ctx.stroke();
+    phoneFont(ctx, 11, 600); ctx.fillStyle = PHONE.ink; ctx.fillText(fitLabel(ctx, rTitle, W - 56), 42, top + 11);
+    phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(fitLabel(ctx, rSub, W - 56), 42, top + 25);
     const rows = entriesByEra().e3.slice().reverse();
-    let y = top + 26;
+    let y = top + 50;
     phoneFont(ctx, 11);
     if (!rows.length) { ctx.fillStyle = PHONE.dim; ctx.fillText(HOME.walkEmpty, 14, y + 4); }
     for (const r of rows) {

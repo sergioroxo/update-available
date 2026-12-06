@@ -111,7 +111,7 @@ export function fontsReady(timeoutMs = 6000): Promise<void> {
   if (!fonts?.load) return Promise.resolve();
   const sample = 'AaBbQq 0123 — …';
   const wants = [`16px "${VENDORED.bitmap}"`, `bold 12px "${VENDORED.bitmap}"`,
-    `400 12px "${VENDORED.ui2016}"`, `700 12px "${VENDORED.ui2016}"`,
+    `400 12px "${VENDORED.ui2016}"`, `500 12px "${VENDORED.ui2016}"`, `700 12px "${VENDORED.ui2016}"`,   // S460: the phone's Medium
     `400 12px "${VENDORED.ui2026}"`, `600 12px "${VENDORED.ui2026}"`,
     `400 12px "${VENDORED.news2026}"`, `700 12px "${VENDORED.news2026}"`,
     // S458 — 1997 and 2003's faces by surface
