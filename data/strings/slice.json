@@ -61,8 +61,8 @@
  "desktop": {
   "clock": "1997",
   "iconA": "A:\\",
-  "iconIrc": "mIRC",
-  "taskbarIrc": "mIRC",
+  "iconIrc": "Relay32",
+  "taskbarIrc": "Relay32",
   "taskbarDossier": "placement.txt",
   "taskbarLambyRig": "lamby_rig",
   "taskbarRootCause": "ROOTCAUSE",
