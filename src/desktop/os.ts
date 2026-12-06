@@ -1,5 +1,4 @@
 import { readHold } from './readHold';
-import { runtimeQuery } from '../edition';
 import { GuideWait } from '../narrative/guideWait';
 import { xrRectsOwned, xrTarget, xrOutline, type XrRect } from '../frame/xrTargets';
 import { pathTargets, drawGlow } from '../witness/pathGlow';
@@ -3050,9 +3049,10 @@ export class DesktopOS {
     //   lyric band belongs to the film; it goes with the film (dissolving with its last frame) and the song plays on bare
     if (this.phase === 'desktop' && this.desktopEra === 'e2' && this.e2Jingle && this.e2Stage === 'lambyCartoon') this.drawJingleLyrics(W, H);
     if (this.phase === 'desktop' && this.e2FilmLast && this.e2FilmDissolve > 0) this.drawFilmDissolve(W, H);
-    // ⚑ S219 / W1-B10 (walkthrough 1: "those bars" sat against the windows' close boxes) — the build's dev marker
-    //   is gone from the player's screen; kept for review under ?debug=1 only
-    if (this.reinterp && runtimeQuery().get('debug') === '1') this.drawReinterpMarker(W);
+    // ⚑ S219 / W1-B10 (walkthrough 1: "those bars" sat against the windows' close boxes) — the build's dev marker left
+    //   the player's screen. ⚑ S459 (job 44 B, the orchestrator's check of Part A) — and the review's too: under ?debug=1
+    //   it still sat on the close box of every full-size window (Relay32, Harbor's WebView, the messenger), on his
+    //   headset runs and in every photo page. The debug panel's era chip already says which build is running.
     if (this.paused) this.drawPause(W, H);
     // S281 — Start, when the story waits on it (the update): the taskbar is always on top, so its ring is drawn last
     if (this.phase === 'desktop' && this.glowPath.has('start-menu')) {
@@ -3171,17 +3171,6 @@ export class DesktopOS {
       const ih = this.hitsUnderStart.find((h) => h.id === iid);
       if (ih) { this.hits = this.hitsUnderStart; this.handleClick(ih.x + ih.w / 2, ih.y + ih.h / 2); }
     }
-  }
-
-  private drawReinterpMarker(W: number): void {
-    const { ctx } = this;
-    const x = W - 20;
-    const y = 6;
-    ui.px(ctx, x, y, 14, 10, ERA1.greyDark);
-    ui.px(ctx, x + 1, y + 1, 12, 8, ERA1.black);
-    ui.px(ctx, x + 2, y + 2, 3, 6, ERA1.warn);
-    ui.px(ctx, x + 6, y + 2, 3, 6, ERA1.ok);
-    ui.px(ctx, x + 10, y + 2, 2, 6, ERA1.titleBlue);
   }
 
   private drawSplash(W: number, H: number): void {

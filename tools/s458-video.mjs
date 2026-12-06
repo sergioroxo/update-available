@@ -2,7 +2,7 @@
 /**
  * ⚑ S458 (UiB job 44 Part A) — THE TWO TIMED THINGS PART A RESTYLED, AS SHORT MUTED VIDEOS, in each look: the IRC channel's lines
  * typing into Relay32's window (the room, then Lume's welcome), and the messenger's "caleb is typing a message…" in its new
- * status bar while his next line arrives. The piece's own clock is stopped (`__app.timeScale = 0`) and stepped 1/15 s a frame, so
+ * status bar while his next line arrives (S459: after Daniel's first reply, pressed 1.5 s in). The piece's own clock is stopped (`__app.timeScale = 0`) and stepped 1/15 s a frame, so
  * the video runs at the piece's speed whatever the machine's.
  *
  *     node tools/s458-video.mjs --port 5862 --look desktop|phone|xr [--sub after] [--out <root>]
@@ -62,7 +62,7 @@ async function boot(era) {
 const calm = (page) => page.evaluate(() => { const os = window.__os; os.wotdOpen = null; os.wotdShown?.add?.('e1'); os.wotdShown?.add?.('e2'); os.toast = null; os.saver = null; os.idleSeconds = 0; os.dirty = true; });
 const raf = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 
-async function record(page, id, seconds) {
+async function record(page, id, seconds, pressAt = -1, press = null) {
   const dir = path.join(OUT, `${id}-frames`);
   fs.mkdirSync(dir, { recursive: true });
   await page.evaluate(() => { window.__app.timeScale = 0; });
@@ -70,6 +70,7 @@ async function record(page, id, seconds) {
   const scale = PHONE ? 2 / 3 : 0.5;
   const n = Math.round(seconds * FPS);
   for (let k = 0; k < n; k++) {
+    if (press && k === Math.round(pressAt * FPS)) await page.evaluate(press);   // S459: a press inside the recording
     await page.evaluate((dt) => { window.__app.update(dt); const os = window.__os; os.wotdOpen = null; os.saver = null; os.idleSeconds = 0; }, 1 / FPS);
     await raf(page);
     await page.screenshot({ path: path.join(dir, `f${String(k).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, clip: { x: 0, y: 0, width: v.width, height: v.height, scale } });
@@ -96,9 +97,14 @@ try {
   // ── the messenger: he types (the status bar says so), his line arrives ──
   {
     const page = await boot(2);
-    await page.evaluate(() => window.__os.debugJump('calebChat')); await wait(800);
+    await page.evaluate(() => window.__os.debugJump('calebChat'));
+    await page.waitForFunction(() => window.__os.caleb?.awaiting?.length > 0, { timeout: 60000 });
+    await wait(500);
     await calm(page);
-    await record(page, 'messenger', 12);
+    // ⚑ S459 — the conversation waits on Daniel's reply, so he answers (the first reply, as a press does) 1.5 s in:
+    //   Caleb reads it, types (the status bar says so), and his line arrives. Recorded with the replies merely waiting,
+    //   the typing line never showed (job 44 A's first take).
+    await record(page, 'messenger', 14, 1.5, () => { const c = window.__os.caleb; c.chooseChip(c.awaiting[0]); });
     await page.close();
   }
 } finally {
