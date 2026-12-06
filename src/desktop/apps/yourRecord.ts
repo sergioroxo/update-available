@@ -21,6 +21,7 @@
  */
 import { px, setFont, wrapText } from '../theme/chrome';
 import { ERA3 } from '../theme/era3';
+import { textPx } from '../theme/fonts';
 import { ledger } from '../../state/ledger';
 import { entriesByEra } from '../../witness/record';
 
@@ -48,7 +49,7 @@ const R = (q as unknown as { record: {
   title: string; heading: string; sub: string;
   fields: { name: string; status: string; consent: string; work: string; today: string };
   statusValue: string; consentAllowed: string; consentDeclined: string; workValue: string;
-  todayLabel: string; todayEmpty: string; todayMore: string; footer: string; witness: string;
+  todayLabel: string; todayEmpty: string; todayMore: string; footer: string; witness: string; dayHeader: string;
 } }).record;
 
 export class YourRecordApp implements TaskSurface {
@@ -94,12 +95,22 @@ export class YourRecordApp implements TaskSurface {
     }
     const x = area.x, w = area.w;
     let y = area.y;
-    setFont(ctx, 14); ctx.fillStyle = ERA3.ink;
-    ctx.fillText(R.heading, x, y);
+    // ⚑ S462 (UiB job 44 Part B, E3-07; Google My Activity, 2016) — THE ACCOUNT'S HEADER: her initial in the platform's circle, her name
+    //   in Medium, her role under it, "account · activity · read-only" at the right. The Name and Status rows were this, as a register.
+    ctx.fillStyle = ERA3.accent;
+    ctx.beginPath(); ctx.arc(x + 14, y + 13, 14, 0, Math.PI * 2); ctx.fill();
+    setFont(ctx, 13, 'bold'); ctx.fillStyle = ERA3.white;
+    const ini = (this.name.trim()[0] ?? 'V').toUpperCase();
+    ctx.fillText(ini, x + 14 - Math.round(ctx.measureText(ini).width / 2), y + 6);
+    setFont(ctx, 14, 'bold'); ctx.fillStyle = ERA3.ink;
+    ctx.fillText(this.name, x + 36, y);
     setFont(ctx, 9); ctx.fillStyle = ERA3.grey;
-    ctx.fillText(R.sub, x, y + 18);
-    y += 30;
-    // the account, as fields — the platform's flat register
+    ctx.fillText(R.statusValue, x + 36, y + 18);
+    const sw = ctx.measureText(R.sub).width;
+    ctx.fillText(R.sub, x + w - sw, y + 3);
+    y += 34;
+    px(ctx, x, y - 4, w, 1, ERA3.glassEdge);
+    // the account, as fields — the platform's flat register (what the header does not say)
     const row = (label: string, value: string, warm = false): void => {
       setFont(ctx, 9); ctx.fillStyle = ERA3.grey;
       ctx.fillText(label.toUpperCase(), x, y);
@@ -108,19 +119,19 @@ export class YourRecordApp implements TaskSurface {
       px(ctx, x, y + 14, w, 1, ERA3.glassEdge);
       y += 18;
     };
-    row(R.fields.name, this.name);
-    row(R.fields.status, R.statusValue);
     row(R.fields.consent, ledger.lamby.some((l) => l.id === 'e3_lambient_consent' && l.outcome === 'dismissed') ? R.consentDeclined : R.consentAllowed);
     row(R.fields.work, R.workValue.replace('{n}', String(ledger.graceQueue.length)));
-    // ⚑ S149 — what the platform files TODAY, newest first: hers, and only hers
-    y += 6;
+    // ⚑ S149 — what the platform files TODAY, newest first: hers, and only hers. ⚑ S462 — under the day as a header, its count at
+    //   the right
+    y += 8;
     const bottom = area.y + area.h - 30;
     const rowH = 12;   // ⚑ S357eq: 13 → 12, one more row in the same space (the type is unchanged, 9 px)
     const today = entriesByEra().e3.slice().reverse();
-    setFont(ctx, 9); ctx.fillStyle = ERA3.grey;
-    ctx.fillText(R.fields.today.toUpperCase(), x, y);
-    ctx.fillStyle = ERA3.accent;
-    ctx.fillText(today.length ? R.todayLabel.replace('{n}', String(today.length)) : R.todayEmpty, x + 150, y);
+    setFont(ctx, 11, 'bold'); ctx.fillStyle = ERA3.ink;
+    ctx.fillText(R.dayHeader, x, y - 1);
+    setFont(ctx, 9); ctx.fillStyle = ERA3.accent;
+    const cnt = today.length ? R.todayLabel.replace('{n}', String(today.length)) : R.todayEmpty;
+    ctx.fillText(cnt, x + w - ctx.measureText(cnt).width, y);
     y += 16;
     px(ctx, x, y, w, 1, ERA3.glassEdge);
     y += 6;
@@ -130,15 +141,16 @@ export class YourRecordApp implements TaskSurface {
     const rows = activityRows(today, fit);
     setFont(ctx, 9);
     for (const e of rows) {
-      ctx.fillStyle = ERA3.grey;
-      ctx.fillText('2016', x, y);
+      // ⚑ S462 — a small mark before each line (the platform's blue on what it flagged), where the year stood: the day header dates them
+      ctx.fillStyle = e.flagged ? ERA3.accent : ERA3.glassEdge;
+      ctx.beginPath(); ctx.arc(x + 4, y + Math.round(textPx(9, 'e3') / 2), 2.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = e.flagged ? ERA3.accent : ERA3.greyDk;
-      ctx.save(); ctx.beginPath(); ctx.rect(x + 40, y - 2, w - 40, rowH); ctx.clip();
-      ctx.fillText(e.witness, x + 40, y);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 14, y - 2, w - 14, rowH); ctx.clip();
+      ctx.fillText(e.witness, x + 14, y);
       ctx.restore();
       y += rowH;
     }
-    if (rows.length < today.length) { ctx.fillStyle = ERA3.grey; ctx.fillText(R.todayMore.replace('{n}', String(today.length - rows.length)), x + 40, y); }
+    if (rows.length < today.length) { ctx.fillStyle = ERA3.grey; ctx.fillText(R.todayMore.replace('{n}', String(today.length - rows.length)), x + 14, y); }
     // the footer: continuity of care, in the platform's words
     setFont(ctx, 8); ctx.fillStyle = ERA3.grey;
     const foot = wrapText(ctx, R.footer, w);

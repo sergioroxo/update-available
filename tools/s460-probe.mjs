@@ -108,6 +108,11 @@ try {
     await set(page, (job) => { const q = window.__graceQueue(); q.lessonsFree = true; const s = q.surfaces.get(job); q.veraPage = null; q.mode = 'list'; q.openSurface = s; q.bump?.(); }, job);
     await shot(page, id, note);
   }
+  if (want('c16_activity')) {
+    await beat(page, 'board');
+    await set(page, () => { const q = window.__graceQueue(); q.veraPage = null; q.mode = 'list'; q.openSurface = q.surfaces.get('record'); q.bump?.(); });
+    await shot(page, 'c16_activity', 'My account · activity: her record, from the title bar');
+  }
   for (const [id, pg, note] of [['c08_record', 'record', 'My account · activity (her record)'], ['c09_send', 'send', 'Ready to share'], ['c10_kit', 'kit', 'The campaign kit']]) {
     if (!want(id)) continue;
     await beat(page, 'board');
