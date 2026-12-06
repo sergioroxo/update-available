@@ -296,75 +296,127 @@ export class Web1997App {
     this.hits.push({ x, y, w, h, id: 'web-fitin' });
   }
 
+  /** ⚑ S458b (job 44 A2; 97-10) — the results in the period's grammar: what was found and for what, the category match as its
+   *  colon path, then the web pages — a relevance figure at the left (Excite 1997), the bold title, its line, and its address
+   *  with size and date in small grey; "Result Pages" with Next at the right of the count. Page 3 never loads. */
   private drawResults(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, page: number): void {
-    ui.setFont(ctx, 16);
-    ctx.fillStyle = P.engine; ctx.fillText(D.engine, b.x + 8, b.y + 4);
+    const R = D.resultsPage;
+    ui.setFont(ctx, 18, 'bold'); ctx.fillStyle = P.engine; ctx.fillText(D.engine, b.x + 8, b.y + 4);
+    const fx = b.x + 16 + Math.ceil(ctx.measureText(D.engine).width);
+    ui.setFont(ctx, 10); ctx.fillStyle = ERA1.black; ctx.fillText(R.found, fx, b.y + 10);
+    const qx = fx + Math.ceil(ctx.measureText(`${R.found} `).width);
+    ui.setFont(ctx, 10, 'bold'); ctx.fillText(D.query, qx, b.y + 10);
+    // the category match: its path, one link to the directory
+    ui.setFont(ctx, 10, 'bold'); ctx.fillText(R.categoryMatches, b.x + 8, b.y + 29);
     ui.setFont(ctx, 10);
-    ctx.fillStyle = ERA1.black;
-    ctx.fillText(D.resultsFor.replace('{q}', D.query), b.x + 70, b.y + 6);
-    ui.setFont(ctx, 8);
-    ctx.fillStyle = ERA1.greyDark;
-    ctx.fillText(D.resultsCount.replace('1-6', page === 1 ? '1-6' : '7-12'), b.x + 8, b.y + 22);
-    // ⚑ S343 / T38 — Pages: 1 2 3 sit up here now (3 never loads), so every result has room under it
+    this.link(ctx, this.pathText(), b.x + 20, b.y + 42, 'web-dir', this.visited.has('dir'));
+    ui.px(ctx, b.x + 8, b.y + 57, b.w - 16, 1, ERA1.silver);
+    // the web pages, and the pages of them (3 never loads)
+    const a = page === 1 ? 1 : 7;
+    ui.setFont(ctx, 10, 'bold'); ctx.fillStyle = ERA1.black;
+    ctx.fillText(R.webPages.replace('{a}', String(a)).replace('{b}', String(a + 5)), b.x + 8, b.y + 62);
     ui.setFont(ctx, 9);
-    const px = b.x + b.w - 150, py = b.y + 21;
-    ctx.fillStyle = ERA1.black; ctx.fillText(D.resultsPages, px, py);
-    ctx.fillStyle = page === 1 ? ERA1.black : P.link; ctx.fillText('1', px + 40, py);
-    ctx.fillStyle = page === 2 ? ERA1.black : P.link; ctx.fillText('2', px + 52, py);
-    ctx.fillStyle = ERA1.grey; ctx.fillText('3', px + 64, py);
-    if (page === 1) this.link(ctx, `${D.next} >`, px + 82, py, 'web-next');
-    // S198 — the category match, above the sites (Yahoo, 1998)
-    ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark;
-    ctx.fillText(D.directory.resultsCategory, b.x + 8, b.y + 35);
+    const nw = Math.ceil(ctx.measureText(R.next).width), lw = Math.ceil(ctx.measureText(`${R.resultPages} `).width);
+    const nx = b.x + b.w - 10 - nw, px = nx - 14 - 3 * 12 - lw, py = b.y + 63;
+    ctx.fillStyle = ERA1.black; ctx.fillText(R.resultPages, px, py);
+    ui.setFont(ctx, 9, 'bold'); ctx.fillStyle = ERA1.black; ctx.fillText(String(page), px + lw + (page - 1) * 12, py);
     ui.setFont(ctx, 9);
-    this.link(ctx, [...D.directory.path.slice(-3), D.directory.heading].join(' > '), b.x + 80, b.y + 35, 'web-dir');
-    ui.px(ctx, b.x + 8, b.y + 49, b.w - 16, 1, ERA1.silver);
+    if (page === 1) this.link(ctx, '2', px + lw + 12, py, 'web-next'); else this.link(ctx, '1', px + lw, py, 'web-back');
+    ctx.fillStyle = ERA1.grey; ctx.fillText('3', px + lw + 24, py);
+    if (page === 1) this.link(ctx, R.next, nx, py, 'web-next'); else { ctx.fillStyle = ERA1.grey; ctx.fillText(R.next, nx, py); }
     const rs = page === 1 ? D.results : [...D.results].reverse();   // page 2: the same network, again
+    const rel = R.relevance[page === 1 ? 0 : 1];
     rs.forEach((r, i) => {
-      const y = b.y + 55 + i * 35;
-      ui.setFont(ctx, 10);
-      this.link(ctx, r.title, b.x + 12, y, `web-res:${r.id}`, this.visited.has(r.id));
-      ui.setFont(ctx, 9);
-      ctx.fillStyle = ERA1.black;
-      ctx.fillText(r.snippet, b.x + 20, y + 13);
-      ui.setFont(ctx, 8);
-      ctx.fillStyle = ERA1.ok;
-      ctx.fillText(r.url, b.x + 20, y + 23);
+      const y = b.y + 77 + i * 31;
+      ui.setFont(ctx, 9); ctx.fillStyle = ERA1.greyDark; ctx.fillText(`${rel[i]}%`, b.x + 8, y + 1);
+      ui.setFont(ctx, 10, 'bold');
+      this.link(ctx, r.title, b.x + 36, y, `web-res:${r.id}`, this.visited.has(r.id));
+      ui.setFont(ctx, 10); ctx.fillStyle = ERA1.black; ctx.fillText(r.snippet, b.x + 36, y + 11);
+      ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark;
+      ctx.fillText(`${r.url} - ${R.size} ${r.size} - ${r.date}`, b.x + 36, y + 22);
     });
   }
 
-  /** ⚑ S198 — the directory, Yahoo-style: the path, the sub-categories, the site listings */
+  /** the directory's path as Yahoo wrote it in 1997: its parts joined by colons, ending in the category's own name */
+  private pathText(): string { return [...D.directory.path, D.directory.heading].join(':'); }
+
+  /** ⚑ S198, S458b (job 44 A2; 97-11: Yahoo's "Society and Culture: Religion: Christianity", August 1997, read) — the
+   *  directory: the mark and the search (and where it searches), the path as the heading, the categories in two columns
+   *  (bold, the count in italics, one NEW!), a rule, the site listings (a bullet, the name, " - " and its note; one "cool"),
+   *  and at the foot a one-line text advertisement and the copyright. */
   private drawDir(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
     const T = D.directory;
-    ui.setFont(ctx, 16); ctx.fillStyle = P.engine; ctx.fillText(D.engine, b.x + 8, b.y + 4);
-    ui.setFont(ctx, 8);
+    ui.setFont(ctx, 18, 'bold'); ctx.fillStyle = P.engine; ctx.fillText(D.engine, b.x + 8, b.y + 4);
+    // the search: an empty field (no typing: the law), Search runs tonight's query, Options is the page's word
+    const fx = b.x + 16 + Math.ceil(ctx.measureText(D.engine).width), fy = b.y + 6, fw = 190;
+    ui.bevel(ctx, fx, fy, fw, 16, false); ui.px(ctx, fx + 2, fy + 2, fw - 4, 12, ERA1.white);
+    ui.button(ctx, fx + fw + 4, fy - 1, 52, 18, D.searchButton, { hover: this.hover === 'web-search' });
+    this.hits.push({ x: fx + fw + 4, y: fy - 1, w: 52, h: 18, id: 'web-search' });
+    ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark; ctx.fillText(T.options, fx + fw + 62, fy + 4);
+    // where it searches: two radios, the first chosen
+    const radio = (x: number, y: number, on: boolean): void => {
+      ui.px(ctx, x + 2, y, 5, 1, ERA1.grey); ui.px(ctx, x, y + 2, 1, 5, ERA1.grey); ui.px(ctx, x + 1, y + 1, 1, 1, ERA1.grey);
+      ui.px(ctx, x + 1, y + 1, 7, 7, ERA1.white); ui.px(ctx, x + 2, y + 8, 5, 1, ERA1.silver); ui.px(ctx, x + 8, y + 2, 1, 5, ERA1.silver);
+      if (on) ui.px(ctx, x + 3, y + 3, 3, 3, ERA1.black);
+    };
+    const ry = b.y + 27;
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+    radio(fx, ry, true); ctx.fillText(T.searchAll, fx + 12, ry);
+    const ix = fx + 24 + Math.ceil(ctx.measureText(T.searchAll).width);
+    radio(ix, ry, false); ctx.fillText(`${T.searchIn} `, ix + 12, ry);
+    ui.setFont(ctx, 9, 'bold'); ctx.fillText(T.heading, ix + 12 + Math.ceil(ctx.measureText(`${T.searchIn} `).width) + 2, ry);
+    // the heading IS the path: Top (home) live, the rest as Yahoo set them, bold, one size up
+    ui.setFont(ctx, 12, 'bold');
     let x = b.x + 8;
-    T.path.forEach((p, i) => {
-      if (i === 0) { this.link(ctx, p, x, b.y + 26, 'web-home'); x += ctx.measureText(p).width; }
-      else { ctx.fillStyle = P.link; ctx.fillText(p, x, b.y + 26); x += ctx.measureText(p).width; }
-      ctx.fillStyle = ERA1.black; ctx.fillText(' > ', x, b.y + 26); x += ctx.measureText(' > ').width;
+    const hy = b.y + 44;
+    [...T.path, T.heading].forEach((p, i, all) => {
+      if (i === 0) { this.link(ctx, p, x, hy, 'web-home'); x += ctx.measureText(p).width; }
+      else { ctx.fillStyle = ERA1.black; ctx.fillText(p, x, hy); x += ctx.measureText(p).width; }
+      if (i < all.length - 1) { ctx.fillStyle = ERA1.black; ctx.fillText(':', x, hy); x += ctx.measureText(':').width; }
     });
-    ui.setFont(ctx, 12); ctx.fillStyle = ERA1.black;
-    ctx.fillText(`${T.heading} ${T.count}`, b.x + 8, b.y + 40);
-    ui.px(ctx, b.x + 8, b.y + 56, b.w - 16, 1, ERA1.grey);
-    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.greyDark; ctx.fillText(T.categoriesLabel, b.x + 8, b.y + 62);
+    ui.px(ctx, b.x + 8, b.y + 62, b.w - 16, 1, ERA1.grey);
+    // the categories: two columns, bold, the count in italics
     T.categories.forEach((c, i) => {
-      const cx = b.x + 20 + (i % 2) * 230, cy = b.y + 76 + Math.floor(i / 2) * 14;
-      ui.setFont(ctx, 10);
+      const cx = b.x + 20 + (i % 2) * 230, cy = b.y + 69 + Math.floor(i / 2) * 15;
+      ui.setFont(ctx, 10, 'bold');
       this.link(ctx, c.name, cx, cy, `web-res:${c.page}`, this.visited.has(c.page));
-      ctx.fillStyle = ERA1.black; ctx.fillText(` (${c.n})`, cx + ctx.measureText(c.name).width + 2, cy);
+      let ex = cx + ctx.measureText(c.name).width + 3;
+      ui.setFont(ctx, 10, 'italic'); ctx.fillStyle = ERA1.black; ctx.fillText(`(${c.n})`, ex, cy);
+      ex += ctx.measureText(`(${c.n})`).width + 5;
+      if (c.name === T.newCategory) this.newMark(ctx, ex, cy);
     });
-    const sy = b.y + 76 + Math.ceil(T.categories.length / 2) * 14 + 8;
-    ui.px(ctx, b.x + 8, sy - 4, b.w - 16, 1, ERA1.grey);
-    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.greyDark; ctx.fillText(T.sitesLabel, b.x + 8, sy);
+    const sy = b.y + 69 + Math.ceil(T.categories.length / 2) * 15 + 4;
+    ui.px(ctx, b.x + 8, sy, b.w - 16, 1, ERA1.grey);
+    // the site listings: a bullet, the name, " - " and its note on the same line
     D.list.members.filter((m) => m.page).slice(0, 8).forEach((m, i) => {
-      const y = sy + 14 + i * 14;
+      const y = sy + 7 + i * 13;
+      ui.px(ctx, b.x + 14, y + 4, 3, 3, ERA1.black);
       ui.setFont(ctx, 10);
-      this.link(ctx, m.name, b.x + 20, y, `web-res:${m.page}`, this.visited.has(m.page!));
-      const nw = ctx.measureText(m.name).width;
-      ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
-      ctx.fillText(` - ${m.note}`, b.x + 24 + nw, y + 1);
+      this.link(ctx, m.name, b.x + 22, y, `web-res:${m.page}`, this.visited.has(m.page!));
+      let nx = b.x + 22 + ctx.measureText(m.name).width;
+      if (m.page === T.coolSite) { this.coolMark(ctx, nx + 4, y); nx += 26; }
+      ctx.fillStyle = ERA1.black; ctx.fillText(` - ${m.note}`, nx, y);
     });
+    // the foot: one text advertisement, the copyright
+    const fy2 = sy + 7 + 8 * 13 + 4;
+    ui.px(ctx, b.x + 8, fy2, b.w - 16, 1, ERA1.silver);
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+    ctx.fillText(T.textAd, b.x + Math.round((b.w - ctx.measureText(T.textAd).width) / 2), fy2 + 5);
+    ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark;
+    ctx.fillText(T.copyright, b.x + Math.round((b.w - ctx.measureText(T.copyright).width) / 2), fy2 + 18);
+  }
+
+  /** the period's small "new" picture beside a fresh category (Yahoo's 28 × 11 GIF): red letters on yellow */
+  private newMark(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    ui.px(ctx, x, y, 26, 11, P.construction); ui.px(ctx, x, y + 10, 26, 1, ERA1.warnDark);
+    ui.setFont(ctx, 8, 'bold'); ctx.fillStyle = ERA1.warn;
+    const t = D.styles.geo.new; ctx.fillText(t, x + Math.round((26 - ctx.measureText(t).width) / 2), y + 1);
+  }
+  /** the period's "cool" picture beside a site (Yahoo's sunglasses): two dark lenses on a bar */
+  private coolMark(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    ui.px(ctx, x, y + 3, 20, 1, ERA1.black);
+    ui.px(ctx, x + 1, y + 3, 8, 5, ERA1.black); ui.px(ctx, x + 11, y + 3, 8, 5, ERA1.black);
+    ui.px(ctx, x + 2, y + 4, 2, 1, ERA1.white); ui.px(ctx, x + 12, y + 4, 2, 1, ERA1.white);
   }
 
   /** the ring's list of member sites — the network's scale, seen */

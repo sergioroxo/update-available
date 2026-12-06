@@ -23,37 +23,49 @@
    "id": "directory",
    "title": "Fellowship Links — ministries by state",
    "url": "members.homepage.com/fellowshiplinks/",
-   "snippet": "Ministries of healing from homosexuality, by state."
+   "snippet": "Ministries of healing from homosexuality, by state.",
+   "size": "4K",
+   "date": "14 Jun 97"
   },
   {
    "id": "testimony",
    "title": "Can you change? YES! — testimonies",
    "url": "members.homepage.com/fellowshiplinks/yes.html",
-   "snippet": "Real people who walked out. There IS hope!"
+   "snippet": "Real people who walked out. There IS hope!",
+   "size": "3K",
+   "date": "28 Jun 97"
   },
   {
    "id": "college",
    "title": "Christianity and Homosexuality — referrals",
    "url": "www.faith-college.edu/~staff/h/",
-   "snippet": "Write to us anonymously."
+   "snippet": "Write to us anonymously.",
+   "size": "6K",
+   "date": "30 May 97"
   },
   {
    "id": "chat",
    "title": "#stillstruggling — a confidential chat for strugglers",
    "url": "irc.fellowship.net",
-   "snippet": "A mentor is waiting to talk with you."
+   "snippet": "A mentor is waiting to talk with you.",
+   "size": "1K",
+   "date": "2 Jul 97"
   },
   {
    "id": "ring",
    "title": "The Walking-Out Ring — Christian sites",
    "url": "members.ringsurf.com/walkingout/",
-   "snippet": "212 member sites."
+   "snippet": "212 member sites.",
+   "size": "9K",
+   "date": "6 Jul 97"
   },
   {
    "id": "faq",
    "title": "Healing FAQ — what does the Bible say?",
    "url": "members.homepage.com/fellowshiplinks/faq.html",
-   "snippet": "Find a ministry near you, or abroad."
+   "snippet": "Find a ministry near you, or abroad.",
+   "size": "5K",
+   "date": "14 Jun 97"
   }
  ],
  "ringBar": {
@@ -299,8 +311,7 @@
   "path": [
    "Top",
    "Society and Culture",
-   "Religion and Spirituality",
-   "Faiths and Practices",
+   "Religion",
    "Christianity",
    "Ministries",
    "Sexuality"
@@ -336,7 +347,16 @@
    }
   ],
   "sitesLabel": "Site Listings",
-  "address": "http://www.seekr.com/Society_and_Culture/Religion/Christianity/Ministries/Sexuality/Ex_Gay/"
+  "address": "http://www.seekr.com/Society_and_Culture/Religion/Christianity/Ministries/Sexuality/Ex_Gay/",
+  "_docS458": "⚑ S458b (UiB job 44 Part A item 2; RESEARCH_MOODBOARDS_1997_2003 97-10, 97-11: Yahoo's 1997 category page, read to the label) — the path is the heading, its parts joined by colons, the last the category's own name (Yahoo had no separate heading); it follows the address (Religion, not 2000s Yahoo's 'Religion and Spirituality: Faiths and Practices'). Under the search, Yahoo's two radios; the category names bold, the counts italic; one NEW! beside a fresh category; one 'cool' picture beside a site; the site listings as a bullet, the name, ' - ' and a note; a one-line text advertisement and the copyright at the foot. The 'Categories' and 'Site Listings' labels are retired (Yahoo drew a rule, not a label).",
+  "searchAll": "Search all of Seekr",
+  "searchIn": "Search only in",
+  "options": "Options",
+  "newCategory": "Youth",
+  "coolSite": "testimony",
+  "cool": "cool",
+  "textAd": "Books and tapes on healing: Pure Hearts Tapes & Books",
+  "copyright": "Copyright © 1995-97 Seekr - All Rights Reserved"
  },
  "styles": {
   "_docS343": "⚑ S343 / T38 (his 8 Nov: 'we need a little bit more space… more distance between them', and each page in a distinct period style). Three of the period's page grammars, all invented marks: GEO (a free-homepage personal page: tiled pastel background, centred heading with a shadow, a rainbow rule, a NEW! burst, an LED hit counter, the guestbook links that never load, 'best viewed with'), RING (a webring member's page: a night-sky background, yellow text, cyan links, the ring's linked-circles logo), DIR (a plain listing/directory: white page, left-aligned, a table of states, 'last updated'). The FIT IN advertisement is on the Fellowship Network's portal only (his answer 2).",
@@ -351,5 +371,32 @@
   "dir": {
    "updated": "Last updated: June 14, 1997  ·  send corrections to the webmaster"
   }
+ },
+ "resultsPage": {
+  "_doc": "⚑ S458b (job 44 A2; 97-10): the results in the 1997 grammar — what was found and for what (Yahoo 1999, read), the one category match as its colon path, then the web pages, each with a relevance figure at the left (Excite 1997), a bold title, its line, and its address with size and date in small grey; 'Result Pages' with Next. Page 2 is the same network again; page 3 never loads (a browser error, never a message from Seekr).",
+  "found": "Seekr found 1 category and about 1,240 web pages for",
+  "categoryMatches": "Seekr Category Matches (1 - 1 of 1)",
+  "webPages": "Web Pages ({a} - {b} of about 1,240)",
+  "resultPages": "Result Pages:",
+  "next": "Next >>",
+  "relevance": [
+   [
+    86,
+    81,
+    77,
+    74,
+    70,
+    66
+   ],
+   [
+    61,
+    58,
+    55,
+    52,
+    50,
+    47
+   ]
+  ],
+  "size": "size"
  }
 }

@@ -95,7 +95,7 @@ const press = (page, id) => page.evaluate((want) => {
   return false;
 }, id);
 
-const PAGES97 = ['directory', 'testimony', 'college', 'ring', 'faq', 'root', 'parents', 'weekend', 'intl', 'rainbow', 'observance'];
+const PAGES97 = ['directory', 'testimony', 'college', 'ring', 'faq', 'root', 'parents', 'weekend', 'intl'];
 
 try {
   // ── 1997 ──
@@ -119,14 +119,15 @@ try {
     await view('a07_results', { kind: 'results', page: 1 }, 'Seekr: the results, page 1');
     await view('a08_dir', { kind: 'dir' }, 'Seekr: the directory, Ex-Gay');
     await view('a09_list', { kind: 'list' }, 'the Walking-Out Ring\'s list');
-    for (const [i, p] of PAGES97.entries()) {
-      // the two pages Part A adds (S458f) are in the after build only
-      if (SUB === 'before' && (p === 'rainbow' || p === 'observance')) continue;
-      await view(`a${String(10 + i)}_${p}`, { kind: 'page', id: p }, `the page ${p}`);
+    for (const [i, p] of PAGES97.entries()) await view(`a${String(10 + i)}_${p}`, { kind: 'page', id: p }, `the page ${p}`);
+    // the two pages Part A adds (S458f), in the after build only
+    if (SUB !== 'before') for (const [id, p] of [['a28_rainbow', 'rainbow'], ['a29_observance', 'observance']]) {
+      const has = await page.evaluate((pid) => { const w = window.__os.web; try { w.view = { kind: 'page', id: pid }; return true; } catch { return false; } }, p);
+      if (has) await view(id, { kind: 'page', id: p }, `the page ${p} (new)`);
     }
     // the channel (mIRC), then Rob's request, his window, the DCC send
     if (['a20', 'a21', 'a22', 'a23'].some(want)) {
-      await page.evaluate(() => { const os = window.__os; if (os.web) os.web.open = false; os.joinChannel(); }); await wait(14000);
+      await page.evaluate(() => { const os = window.__os; if (os.web) { os.web.view = { kind: 'portal' }; os.minimiseWindow('web'); } os.joinChannel(); }); await wait(14000);
       if (want('a20')) await shot(page, 'a20_irc_channel', '#stillstruggling, the channel');
       await page.evaluate(() => { const irc = window.__os.irc; irc.chanReplied = true; if (irc.chanAwaitingReply !== undefined) irc.chanAwaitingReply = false; irc.requestPending = true; window.__os.dirty = true; }); await wait(1200);
       if (want('a21')) await shot(page, 'a21_irc_request', 'MentorRob\'s private message request');
@@ -164,7 +165,7 @@ try {
     if (want('b11')) { await page.evaluate(() => window.__os.debugJump('calebMail')); await wait(2500); await shot(page, 'b11_puremail', 'PureMail'); }
     if (want('b12')) { await page.evaluate(() => window.__os.debugJump('netvision')); await wait(3000); await shot(page, 'b12_netvision', 'NetVision Player'); }
     if (want('b13')) {
-      await page.evaluate(() => { const os = window.__os; if (os.netvision) os.netvision.open = false; os.netvisionOpen = false; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'page'; t.dirty = true; os.dirty = true; }); await wait(1500);
+      await page.evaluate(() => { const os = window.__os; if (os.netvision) os.netvision.open = false; os.netvisionOpen = false; if (os.caleb) os.caleb.open = false; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'page'; t.dirty = true; os.dirty = true; }); await wait(1500);
       await shot(page, 'b13_stories', 'Stories of Hope (Restorify Media\'s page, in WebView)');
     }
     if (want('b14')) { await page.evaluate(() => window.__os.debugJump('update3')); await wait(3000); await shot(page, 'b14_update', 'the u3 notice'); }
