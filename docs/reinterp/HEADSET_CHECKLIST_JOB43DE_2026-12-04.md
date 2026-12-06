@@ -42,3 +42,5 @@ Decided here, not asked:
 - 2026's "Pages of the time" has its own opening line: the shared one says the pages come from organisations that
   promoted conversion practices, which is not true of these two reports.
 - Left for later: the sites' footer still says "Updated 12 November 2026".
+
+Update, 5 Dec: Parts D and E are pushed (uib/work adfa2462, your yes). Your question is answered ("yes name it", relayed by the orchestrator): the bill card's confidence line names the press release, built in S457 (Part F), with the footer's date.

@@ -448,3 +448,14 @@ Job 43 Part C's own list, with your one question: `HEADSET_CHECKLIST_JOB43C_2026
 | 43-Z4 2016's website flat | `skins.ts` `flat` | a solid title bar, flat buttons, the red Close. |
 
 Job 43 Parts D and E's own list, with your one question: `HEADSET_CHECKLIST_JOB43DE_2026-12-04.md`.
+
+## Added by S457 (5 Dec): the disputed cards, weighed
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 43-Z5 the cards weighed | `e4_offers.json` sources 4, 8, 15, 17, 18, 21, 25; `e4_ball.json` 3 | 2026's website, The practices and Sources: six cards "Documented", Paris Is Burning disputed; the HHS card longer. Readable in the headset without losing your place? |
+| 43-Z6 the Lexicon and Vera's panel | `lexicon.json` accountability, affirmation; `close_network.json` panels[2] | *accountability partner* "Its use: documented", *affirming* "The community's own word"; 2016's Story tab, Vera's panel "Inferred". |
+| 43-Z7 his three web rings | `era_links.json` 1997 | 1997's Images tab, "Pages of the time": the three rings, each "In the piece: the Walking-Out Ring"; WebRing and mIRC without one. |
+| 43-Z8 the footer | `era_sites.json` `updated` | "Updated 5 December 2026" at the foot of each site. |
+
+Job 43 Part F's own list: `HEADSET_CHECKLIST_JOB43F_2026-12-05.md`.
