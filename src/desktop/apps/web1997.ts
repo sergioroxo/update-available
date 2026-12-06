@@ -540,8 +540,11 @@ export class Web1997App {
   private walkOutLogo(ctx: CanvasRenderingContext2D, x: number, y: number): void {
     ui.px(ctx, x, y, 16, 26, P.ringPanel); ui.px(ctx, x, y, 16, 1, P.ringHeading); ui.px(ctx, x, y, 1, 26, P.ringHeading); ui.px(ctx, x + 15, y, 1, 26, P.ringHeading);
     ui.px(ctx, x + 12, y + 13, 2, 2, P.ringHeading);   // the handle
-    const step = (sx: number, sy: number): void => { ui.px(ctx, sx, sy, 3, 5, P.ringText); ui.px(ctx, sx, sy + 6, 3, 2, P.ringText); };
-    [[20, 18], [27, 13], [34, 18], [41, 13], [48, 18], [55, 13]].forEach(([dx, dy], i) => step(x + dx, y + dy - (i % 2 ? 0 : 0)));
+    // a footprint walking right: the sole ahead, the heel behind it, left and right feet in turn
+    const step = (sx: number, sy: number): void => {
+      ui.px(ctx, sx + 3, sy, 4, 3, P.ringText); ui.px(ctx, sx + 4, sy - 1, 2, 1, P.ringText); ui.px(ctx, sx, sy + 1, 2, 2, P.ringText);
+    };
+    [[19, 20], [26, 15], [34, 20], [41, 15], [49, 20], [56, 15]].forEach(([dx, dy]) => step(x + dx, y + dy));
   }
   private beadRule(ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void {
     for (let i = 0, k = 0; i < w - 4; i += 6, k++) { const c = P.geoBeads[k % P.geoBeads.length]; ui.px(ctx, x + i + 1, y - 2, 3, 5, c); ui.px(ctx, x + i, y - 1, 5, 3, c); }

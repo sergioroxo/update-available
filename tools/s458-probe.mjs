@@ -140,7 +140,7 @@ try {
       await page.evaluate(() => { const os = window.__os; if (os.irc) { os.irc.sendPending = false; os.irc.open = false; } os.dirty = true; });
     }
     if (want('a24')) { await page.evaluate(() => window.__os.debugJump('diary')); await wait(9000); await shot(page, 'a24_diary', 'DIARY.TXT in Notepad (Fixedsys kept)'); }
-    if (want('a25')) { await page.evaluate(() => window.__os.debugJump('packet')); await wait(2500); await shot(page, 'a25_packet', 'the placement letter (Fixedsys kept)'); }
+    if (want('a25')) { await page.evaluate(() => { const os = window.__os; os.diary = null; os.debugJump('packet'); }); await wait(2500); await shot(page, 'a25_packet', 'the placement letter (Fixedsys kept)'); }
     if (want('a26')) { await page.evaluate(() => window.__os.debugJump('update2')); await wait(3000); await shot(page, 'a26_update', 'the update notice'); }
     await page.close();
   }
@@ -158,22 +158,25 @@ try {
     await stage('b03_harbor_rules', 'rules', 'Harbor: the rules');
     await stage('b04_harbor_index', 'index', 'Harbor: the front page');
     await stage('b05_harbor_thread', 'thread', 'Harbor: the recommended thread');
-    if (want('b05b')) { await page.evaluate(() => { const f = window.__os.forum; f.storyReady = true; f.posted = false; }); await stage('b05b_harbor_thread_ready', 'thread', 'Harbor: the thread, his story ready to post'); }
-    if (want('b05c')) { await page.evaluate(() => { const f = window.__os.forum; f.storyReady = true; f.posted = true; }); await stage('b05c_harbor_thread_posted', 'thread', 'Harbor: the thread, his story posted'); }
-    await page.evaluate(() => { const f = window.__os.forum; if (f) { f.storyReady = false; f.posted = false; } });
+    // his story made (the ledger's own record: os.ts sets the board's storyReady from it on every draw), then posted
+    const cut = (on) => page.evaluate(async (v) => { const L = (await import('/src/state/ledger.ts')).ledger; const i = L.records.indexOf('testimony-cut'); if (v && i < 0) L.records.push('testimony-cut'); if (!v && i >= 0) L.records.splice(i, 1); }, on);
+    if (want('b05b')) { await cut(true); await page.evaluate(() => { window.__os.forum.posted = false; }); await stage('b05b_harbor_thread_ready', 'thread', 'Harbor: the thread, his story ready to post'); }
+    if (want('b05c')) { await cut(true); await page.evaluate(() => { window.__os.forum.posted = true; }); await stage('b05c_harbor_thread_posted', 'thread', 'Harbor: the thread, his story posted'); }
+    await cut(false); await page.evaluate(() => { const f = window.__os.forum; if (f) f.posted = false; });
     await stage('b06_harbor_page', 'page:partner', 'Harbor: a Resources page (accountability partner)');
     await stage('b06b_harbor_process', 'page:process', 'Harbor: Resources, Healing is a process');
     await stage('b07_harbor_apply', 'apply', 'Harbor: the Anchor Program application');
     await stage('b08_harbor_books', 'books', 'Harbor: the Bookstore');
     await page.evaluate(() => { const os = window.__os; if (os.forum) os.forum.open = false; os.dirty = true; });
+    if (want('b13')) {
+      await page.evaluate(() => { const os = window.__os; if (os.netvision) os.netvision.open = false; os.netvisionOpen = false; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'page'; t.dirty = true; os.dirty = true; }); await wait(1500);
+      await shot(page, 'b13_stories', 'Stories of Hope (Restorify Media\'s page, in WebView)');
+    }
+    await page.evaluate(() => { const os = window.__os; if (os.testimony) os.testimony.open = false; os.dirty = true; });
     if (want('b09')) { await page.evaluate(() => window.__os.debugJump('calebChat')); await wait(4000); await shot(page, 'b09_caleb', 'HopeRestored Messenger, the conversation'); }
     if (want('b10')) { await page.evaluate(() => window.__os.debugJump('calebAlert')); await wait(2500); await shot(page, 'b10_caleb_alert', 'the accountability alert over the messenger'); }
     if (want('b11')) { await page.evaluate(() => window.__os.debugJump('calebMail')); await wait(2500); await shot(page, 'b11_puremail', 'PureMail'); }
     if (want('b12')) { await page.evaluate(() => window.__os.debugJump('netvision')); await wait(3000); await shot(page, 'b12_netvision', 'NetVision Player'); }
-    if (want('b13')) {
-      await page.evaluate(() => { const os = window.__os; if (os.netvision) os.netvision.open = false; os.netvisionOpen = false; if (os.caleb) os.caleb.open = false; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'page'; t.dirty = true; os.dirty = true; }); await wait(1500);
-      await shot(page, 'b13_stories', 'Stories of Hope (Restorify Media\'s page, in WebView)');
-    }
     if (want('b14')) { await page.evaluate(() => window.__os.debugJump('update3')); await wait(3000); await shot(page, 'b14_update', 'the u3 notice'); }
     await page.close();
   }

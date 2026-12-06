@@ -464,7 +464,7 @@ export function drawWebView(ctx: CanvasRenderingContext2D, o: {
   goArrow(ctx, gx, ay + 2);
   ctx.fillStyle = ERA1.black; ctx.fillText(D.go, gx + 14, ay + 3);
   ui.px(ctx, gx + goW, ay + 1, 1, 13, ERA1.grey); ui.px(ctx, gx + goW + 1, ay + 1, 1, 13, ERA1.white);
-  ctx.fillText(D.links, gx + goW + 6, ay + 3);
+  ctx.fillStyle = ERA1.black; ctx.fillText(D.links, gx + goW + 6, ay + 3);
   // the status bar: the page's picture and Done at the left, the zone with its globe at the right
   const sy = c.y + c.h - 13;
   ui.px(ctx, c.x, sy, c.w, 13, ERA1.beige);
@@ -472,9 +472,9 @@ export function drawWebView(ctx: CanvasRenderingContext2D, o: {
   ui.bevel(ctx, c.x + c.w - 76, sy + 1, 74, 11, false);
   pageIcon(ctx, c.x + 5, sy + 1);
   ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black;
-  ctx.fillText(o.status ?? D.statusDone, c.x + 17, sy + 2);
+  ctx.fillText(o.status ?? D.statusDone, c.x + 17, sy + 2);   // (each picture's pixels set the ink: every text sets its own)
   globe(ctx, c.x + c.w - 72, sy + 2);
-  ctx.fillText(D.statusZone, c.x + c.w - 60, sy + 2);
+  ctx.fillStyle = ERA1.black; ctx.fillText(D.statusZone, c.x + c.w - 60, sy + 2);
   return { page: { x: c.x, y: c.y + 60, w: c.w, h: c.h - 60 - 13 }, hits };
 }
 
