@@ -128,6 +128,7 @@
   "Grip a handheld, or pinch and hold, to carry it. Release to put it back.",
   "Push the thumbstick up or down to scroll whatever scrolls: a chat, a page, a list.",
   "Grip away from a device, or turn your wrist to your face and press the Menu tab there, to open this menu.",
+  "Hands showing instead of controllers? Pick a controller up. Tapping the two together twice switches to hands.",
   "Rooms change through pixels. To recentre, hold the headset's Meta button, or use Recentre here.",
   "Nothing here is timed. Take it off whenever you want."
  ],
@@ -154,5 +155,28 @@
  "_docS432xrHands": "⚑ S432 (UiB job 36, T96; his 26 Nov: \"Yes on the controllers as the intended means of interaction, with hands as backup\") — `xrHandsOnly` is the one line on the frame's plate the first time a hand presses (a pinch or a fingertip) while no controller is present: 8 s, once a visit, never on the headset's own switch to hands (a film watched with the controllers down stays bare; src/engine/app.ts `handsLine`). The lines that teach pressing name the trigger first: `xrHow` (was: 'Point and pinch, or pull the trigger, to press, or touch a button with your fingertip. A controller's grip, away from a device, opens the menu.'), `controlsHeadsetLines[1]` (was: 'Point and pull the trigger, or pinch, to press.') (S432b: the brief's \"Without one, pinch your thumb and finger.\" left \"finger.\" alone on a second line in the Controls view, so it ends \"Without one, pinch.\"; the thumb and finger are named in `xrHandsOnly`), `xrSeat` (was: 'Sit comfortably. To press: point and pinch, pull the trigger, or touch it with a fingertip.'). Claude's words; his edit wins.",
  "highlightsOn": "Navigation highlights: on",
  "highlightsOff": "Navigation highlights: off",
- "_docS436Stick": "⚑ S436 (UiB job 41 B18; his 28 Nov: \"add to the list of controls that you can scroll with the joystick\") — `controlsHeadsetLines[5]`, after carrying: the thumbstick scrolls every surface that scrolls in the headset (1997's DM with Rob, 2003's thread with Caleb, 2016's threads on Vera's phone, 2026's chat with L, Kettle's thread and the mail, the websites, the Lexicon and the Close's pages). Frame voice. Claude's words; his edit wins."
+ "_docS436Stick": "⚑ S436 (UiB job 41 B18; his 28 Nov: \"add to the list of controls that you can scroll with the joystick\") — `controlsHeadsetLines[5]`, after carrying: the thumbstick scrolls every surface that scrolls in the headset (1997's DM with Rob, 2003's thread with Caleb, 2016's threads on Vera's phone, 2026's chat with L, Kettle's thread and the mail, the websites, the Lexicon and the Close's pages). Frame voice. Claude's words; his edit wins.",
+ "controlsAll": "All the controls",
+ "controlsPicture": {
+  "title": "Your controllers",
+  "handsTitle": "Your hands",
+  "trigger": "Trigger: press",
+  "stick": "Thumbstick: scroll",
+  "grip": "Grip: carry; away from a device, this menu",
+  "backKey": "B or Y: close a website",
+  "system": "≡ and the Meta button (the dot) are the headset's own: hold the dot to recentre.",
+  "live": "Press a button: it lights here.",
+  "pinch": "Pinch your thumb and finger: press",
+  "pinchHold": "Pinch and hold: carry",
+  "wrist": "Turn your wrist to your face: the Menu tab",
+  "pickUp": "It is played with a controller. Pick one up and it shows here."
+ },
+ "lesson": {
+  "trigger": "Trigger: press",
+  "grip": "Grip: carry",
+  "stick": "Thumbstick: scroll",
+  "pinch": "Pinch: press",
+  "pinchHold": "Pinch and hold: carry"
+ },
+ "_docS467": "⚑ S467 (UiB job 44 Part C item 2; his 28 Nov run: \"show the controller and the area of the trigger illuminated\"; research RESEARCH_XR_CONTROLLER_ONBOARDING_2026-11-28.md §3.3) — the headset's Controls view opens on the controllers drawn by the piece (`controlsPicture`: what the trigger, the thumbstick and the grip do, B or Y, the headset's own two, and a live line; with no controller, the pinching hand: `pinch`, `pinchHold`, `wrist`, `pickUp`); `controlsAll` opens the list that was the view (`controlsHeadsetLines`, with one line more: how to get back from hands, and what the double tap does). `lesson`: the words on the first-need plate beside the first target of each control (xrFrame.ts `setLesson`). Claude's words from the research's drafts; his edit wins."
 }

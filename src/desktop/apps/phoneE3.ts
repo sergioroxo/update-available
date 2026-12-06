@@ -2065,6 +2065,8 @@ export class PhoneE3 {
   private stickAcc = 0;
   /** ⚑ S429 (C1) — the headset's thumbstick (y down +), read each frame; `tick` steps the thread at ≤ STICK_MAX_RATE lines a second */
   stick(y: number): void { this.stickY = y; this.stickAt = this.clockSec; }
+  /** ⚑ S467 — the thread on the glass is longer than the glass: the stick has something to scroll */
+  get stickRoom(): boolean { const t = this.thread; return !!t && this.threadOnGlass && t.restO - t.minO > 0.5; }
   private tickStick(dt: number): void {
     const live = this.threadOnGlass && Math.abs(this.stickY) > STICK_DEAD && this.clockSec - this.stickAt < 0.3;
     if (!live) { this.stickAcc = 1; return; }   // the first push steps at once

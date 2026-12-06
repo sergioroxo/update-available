@@ -47,6 +47,9 @@ export interface XrViewer {
   /** does this fingertip segment touch the window or the tab? */
   touches(ray: Ray): boolean;
   stick(y: number): void;
+  /** ⚑ S467 — the window is open and has more to read by the stick; a lit control under the ray (the press's pulse) */
+  stickRoom(): boolean;
+  hovered(): boolean;
   /** ⚑ S383 — the scroll marker, grabbed: the ray (trigger held) or a pinch closes on the thumb → true when it was taken */
   grabStart(ray: Ray): boolean;
   /** …carried (once a frame while held; the ray may leave the window, the thumb stops at the ends of its track) */
@@ -253,6 +256,8 @@ export function mountSiteViewerXr(app: pc.Application, head: pc.Entity, opts: {
       if (p && core.grabTo(p.y)) dirty = true;
     },
     grabEnd(): void { core.release(); dirty = true; },
+    stickRoom(): boolean { return open && core.canScroll; },
+    hovered(): boolean { return open && !!core.hover; },
     stick(y: number): void {
       if (!open || Math.abs(y) < STICK_DEAD) return;
       const now = performance.now(), dt = lastStick ? Math.min(0.05, (now - lastStick) / 1000) : 0.016;

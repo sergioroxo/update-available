@@ -782,6 +782,8 @@ export class CalebThreadApp {
 
   /** ⚑ S436 (UiB job 41 B18) — the headset's thumbstick (y down +, −1…1, over `dt` s) scrolls the transcript, STICK_PX a second at full
    *  tilt, as its ▲ ▼ do (SCROLL_STEP a press); at the bottom it follows the newest line again. True when it moved. */
+  /** ⚑ S467 — the thread is longer than its window: the stick has something to scroll */
+  get stickRoom(): boolean { return this.maxScroll > 0; }
   stickScroll(y: number, dt: number): boolean {
     if (this.maxScroll <= 0) return false;
     const was = this.scrollY;

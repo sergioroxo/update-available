@@ -20,6 +20,7 @@ import { playOnce, adoptOneShot, stopClip } from '../../audio/tapeAudio';
 import { ledger } from '../../state/ledger';
 import { currentCut, type Cut } from '../../state/cut';
 import { AdvertEndCard } from './advertEnd';
+import { drawController, drawPinch, CONTROLLER_CELLS, PINCH_CELLS } from '../../frame/xrControllerArt';
 
 export interface SetupHit { x: number; y: number; w: number; h: number; id: string }
 interface SetupHost { setup: LambySetup | null; dirty: boolean }
@@ -73,6 +74,12 @@ export class LambySetup {
   /** ⚑ S407 (UiB job 32, E2) — in a headset, Match my table from the How to look window (the engine wires xrLayer.matchTable) */
   requestTableMatch: (() => void) | null = null;
   tableMatchAvailable = false;
+  /** ⚑ S467 (UiB job 44 Part C item 2) — in a headset (the engine sets it each frame; null elsewhere): the How to look window shows the
+   *  headset's own two pictures, the head turning and the controller in the hand with its trigger lit (the pinch when none is held) */
+  private headset: { controller: boolean } | null = null;
+  setHeadsetLook(v: { controller: boolean } | null): void {
+    if ((v === null) !== (this.headset === null) || (v && this.headset && v.controller !== this.headset.controller)) { this.headset = v; this.dirty = true; }
+  }
 
   constructor() { this.result = new Promise((resolve) => { this.resolve = resolve; }); }
   get ready(): boolean { return this.noteOpened && this.noteClosedAt !== null && this.clock - this.noteClosedAt >= 4; }
@@ -388,7 +395,23 @@ export class LambySetup {
     if (kind === 'session') {
       this.text(ctx, copy.session.body, c.x + 22, c.y + 26, c.w - 44, this.mobile ? 14 : 12);
     } else if (kind === 'look') {
-      for (let i = 0; i < 3; i++) {
+      if (this.headset) {
+        // ⚑ S467 (UiB job 44 Part C item 2; research §3.2: "the setup's How to look window … headset captions only") — IN A HEADSET, ITS
+        //   OWN TWO: turning the head, and the controller in the hand as the thumb sees it, its trigger lit (the press asked for next is
+        //   this window's own button: practising it is what closes the picture, with the window). With no controller held, the pinch.
+        // two columns, wider than the three (180 px each, 40 apart): each caption in at most two lines, none ending on a lone word
+        const CW = 180, x0 = c.x + Math.round((c.w - 2 * CW - 40) / 2), x1 = x0 + CW + 40, mid = x1 + CW / 2;
+        this.picture(ctx, 2, x0 + CW / 2 - 33, c.y + 28);
+        this.text(ctx, copy.look.captions[2], x0, c.y + 103, CW, 10);
+        if (this.headset.controller) {
+          const u = 64 / CONTROLLER_CELLS.h;
+          drawController(ctx, mid - CONTROLLER_CELLS.w * u / 2, c.y + 24, u, 'right', { lit: ['trigger'] }, undefined, false);
+        } else {
+          const u = 60 / PINCH_CELLS.h;
+          drawPinch(ctx, mid - PINCH_CELLS.w * u / 2, c.y + 26, u, true);
+        }
+        this.text(ctx, this.headset.controller ? copy.look.headsetPress : copy.look.headsetPinch, x1, c.y + 103, CW, 10);
+      } else for (let i = 0; i < 3; i++) {
         const x = c.x + 22 + i * 149;
         this.picture(ctx, i, x + 28, c.y + 28);
         this.text(ctx, copy.look.captions[i], x, c.y + 103, 128, 10);

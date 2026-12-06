@@ -34,6 +34,8 @@ export interface RestoreEntrance {
   readonly roomVisibility: number;
   press(ray?: Ray): void;
   hover(ray: Ray): void;
+  /** ⚑ S467 — the setup's window in the stars has a lit button under the ray (the press's pulse) */
+  lit(): boolean;
   cancel(): void;
   update(dt: number): void;
 }
@@ -253,6 +255,7 @@ export function buildRestoreEntrance(app: pc.Application, room: RoomHandles, rig
       setPhase('done'); dispose(); const resolve = resolveFlash; resolveFlash = null; resolve?.();
     },
     hover(ray) { if (phase === 'setup') floating?.hover(ray); },
+    lit() { return phase === 'setup' && !!floating?.hovered(); },
     press(ray) {
       if (gameMenuBus.isOpen) return;
       if (phase === 'setup') { if (ray) floating?.press(ray); return; }

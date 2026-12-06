@@ -71,6 +71,8 @@ export class ViewerCore {
   private docHits: (DocHit & { sx: number; sy: number })[] = [];
   private vp: Rect = { x: 0, y: 0, w: 0, h: 0 };
   private maxScroll = 0;
+  /** ⚑ S467 — the page is longer than the window (the stick has something to scroll) */
+  get canScroll(): boolean { return this.maxScroll > 0; }
   private thumb: Rect = { x: 0, y: 0, w: 0, h: 0 };
   /** ⚑ S383 — the scroll track at the last paint (the thumb's range), and a grab in progress: where on the thumb it was taken */
   private track: Rect = { x: 0, y: 0, w: 0, h: 0 };

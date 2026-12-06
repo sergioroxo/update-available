@@ -9,6 +9,7 @@ import type { Ray } from './xrFrame';
 import { FRAME } from '../desktop/theme/chrome';
 import { ERA1 } from '../desktop/theme/era1';
 import { ERA4 } from '../desktop/theme/era4';
+import { padParts, type Part } from './xrControllerArt';
 
 /** S270f: the stub when the ray lands on nothing — hand, controller */
 const STUB_HAND = 0.12, STUB_PAD = 0.25;
@@ -48,6 +49,10 @@ export interface XrInput {
   /** ⚑ S435 / UiB job 40 C4 — a controller is present now (a `tracked-pointer` source with no hand, in a hand or laid down and still
    *  tracked): the hands' line that waits for a balloon is never said once one is picked up (app.ts `handsLine`) */
   controllerIn(): boolean;
+  /** ⚑ S467 (UiB job 44 Part C item 2) — each controller held now, its hand and what its buttons 0–6 say (the Controls view lights them) */
+  pads(): { hand: 'left' | 'right'; pressed: Part[]; touched: Part[] }[];
+  /** ⚑ S467 — the hand of the source that points now (the first-need plate draws that controller), null with none */
+  primaryHand(): 'left' | 'right' | null;
   /** S270g / VR-08 — 'own' or 'programme': the programme redraws the visitor's hands while the visor is on */
   setStyle(style: 'own' | 'programme'): void;
   /** ⚑ S345 / T29 — the room thing the app's aim names this frame (physical point), or null: the ray ends on it */
@@ -98,6 +103,10 @@ export function mountXrInput(app: pc.Application, opts: {
    *  on a surface or on a held device's key, a pinch that takes or drags) or a controller ('controller': its trigger or its grip).
    *  The frame's one line about hands hangs on it (app.ts); nothing else reads it. */
   onPressBy?: (by: 'hand-alone' | 'hand' | 'controller') => void;
+  /** ⚑ S467 (UiB job 44 Part C item 1) — asked just BEFORE a press is handed on: is the ray on a lit thing (the S406 ring on a screen, a
+   *  named thing in the room, a row of the menu) whose press the moment allows to be felt? Only then does that controller pulse. Absent:
+   *  no pulse (a surface that cannot say what is lit never buzzes on a miss). */
+  lit?: () => boolean;
 }): XrInput {
   const xr = app.xr;
   const meshes = new Map<pc.XrInputSource, pc.Mesh>();
@@ -220,13 +229,21 @@ export function mountXrInput(app: pc.Application, opts: {
   // ⚑ S268 (his: "the beeping of the input is a bit annoying") — no sound on a press in the headset: a controller
   //   gets a short, light pulse; a hand gets nothing (the button's own pressed state is the feedback)
   // ⚑ S269 (his: "need a better confirmation of the action") — every press swells the cursor dot for a moment
+  // ⚑ S467 (UiB job 44 Part C item 1; his "okay" to the research's pulse, 28 Nov) — ONE SHORT PULSE WHEN THE TRIGGER PRESSES THE LIT
+  //   THING, never on a miss. S268's pulse came on every press (0.25 for 12 ms, likely too short to be felt on a Quest's motors), on
+  //   empty air too. Now the press asks first whether the ray is on something lit (`opts.lit`, the app: the S406 ring, a named thing in
+  //   the room, a menu row) and only then pulses that controller (the hand that pressed, never the other), 0.3 for 30 ms: short and light.
+  //   In a felt or respite beat the app answers yes only for that beat's own presses (see app.ts `xrPressLit`). A hand has no motor.
+  const PULSE = { strength: 0.3, ms: 30 };
   const flashUntil = new Map<pc.XrInputSource, number>();
   const choose = (r: Ray, src?: pc.XrInputSource): void => {
     const who = src ?? primary; if (who) flashUntil.set(who, performance.now() + FLASH_MS);
+    const lit = !!opts.lit?.();   // asked before the press acts: the press may close what was lit
     if (opts.menuOpen()) opts.onMenuSelect(r); else opts.onSelect(r);
     if (src) pressedBy(src);   // S432: after the press itself (a hand's pinch or poke, a controller's select): the press works first
-    const pad = src?.gamepad as (Gamepad & { hapticActuators?: { pulse?(v: number, ms: number): void }[] }) | null | undefined;
-    try { pad?.hapticActuators?.[0]?.pulse?.(0.25, 12); } catch { /* no actuator: nothing */ }
+    if (!lit || !src || src.hand) return;
+    const pad = src.gamepad as (Gamepad & { hapticActuators?: { pulse?(v: number, ms: number): void }[] }) | null | undefined;
+    try { pad?.hapticActuators?.[0]?.pulse?.(PULSE.strength, PULSE.ms); } catch { /* no actuator: nothing */ }
   };
   const onSqueeze = (src: pc.XrInputSource): void => {
     primary = src; const r = rayOf(src); const state = gestures.get(src);
@@ -401,6 +418,16 @@ export function mountXrInput(app: pc.Application, opts: {
       return out;
     },
     controllerIn: () => !!xr?.active && controllerIn(),
+    primaryHand() { return !xr?.active || !primary ? null : primary.handedness === pc.XRHAND_LEFT ? 'left' : 'right'; },
+    pads() {
+      const out: { hand: 'left' | 'right'; pressed: Part[]; touched: Part[] }[] = [];
+      if (!xr?.active) return out;
+      for (const src of wands.keys()) {
+        if (src.hand || src.targetRayMode !== pc.XRTARGETRAY_POINTER) continue;
+        out.push({ hand: src.handedness === pc.XRHAND_LEFT ? 'left' : 'right', ...padParts(src.gamepad) });
+      }
+      return out;
+    },
     controllers(): { at: pc.Vec3; touched: boolean }[] {
       const out: { at: pc.Vec3; touched: boolean }[] = [];
       if (!xr?.active) return out;

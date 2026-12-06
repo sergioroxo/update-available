@@ -2431,6 +2431,8 @@ export class GraceQueueLite {
   }
   /** ⚑ S429 (C1) — the headset's thumbstick: the thread on her phone's glass (the Handset Window's, or in her hand) */
   phoneStick(y: number): void { if (!this.floppy.open && this.mirrorAvailable) this.phone.stick(y); }
+  /** ⚑ S467 — the stick would scroll her phone's thread now */
+  get phoneStickRoom(): boolean { return !this.floppy.open && this.mirrorAvailable && this.phone.stickRoom; }
   private drawMirror(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     this.mirrorBox = null; this.mirrorDrewGame = false;
     if (!this.mirrorAvailable) return;

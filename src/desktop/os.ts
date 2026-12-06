@@ -2986,6 +2986,27 @@ export class DesktopOS {
 
   private xrScale = false;
   private xrHover: XrRect | null = null;
+  /**
+   * ⚑ S467 (UiB job 44 Part C item 1) — THE LIT THING ON THIS SCREEN, for the press's pulse: the rect the ray is on (S406's ring), and
+   * whether the moment is a quiet one here (1997's diary or packet open, 2003's thread with Caleb: the person's own pages) and, then,
+   * whether the rect is that window's own (a page, a reply). The orchestrator's ruling (6 Dec): in a felt or respite beat the pulse comes
+   * only on that beat's own presses, never on Lamby's tray, the taskbar or a thing in the room.
+   */
+  xrLit(): { id: string | null; quiet: boolean; own: boolean } {
+    const r = this.xrHover;
+    const felt = this.phase !== 'desktop' ? null : this.desktopEra === 'e1' ? (this.diary?.open ? this.diary : this.packet?.open ? this.packet : null)
+      : this.desktopEra === 'e2' ? (this.caleb?.open ? this.caleb : null) : null;
+    // by value: the hover keeps the rect of the frame it was found in, and a window draws its rects anew each frame
+    const same = (k: XrRect): boolean => !!r && k.id === r.id && k.x === r.x && k.y === r.y && k.w === r.w && k.h === r.h;
+    return { id: r ? r.id ?? '' : null, quiet: !!felt, own: !!r && !!felt && xrRectsOwned(this).some((o) => o.owner === felt && same(o.rect)) };
+  }
+  /** ⚑ S467 — what the stick scrolls here (1997's DM with Rob, 2003's thread with Caleb) has more to read */
+  stickRoom(): boolean {
+    if (this.paused) return false;
+    if (this.desktopEra === 'e1') return !!this.irc?.open && !!this.irc.stickRoom;
+    if (this.desktopEra === 'e2') return !!this.caleb?.open && this.caleb.stickRoom;
+    return false;
+  }
   xrPoint(x: number, y: number): { x: number; y: number } {
     // ⚑ S407 (UiB job 32, 97-13; his headset 20 Nov 21:41:31, frames 214159/214204: "I cannot press the no thanks") — while
     //   "Time's up" forces the form every rect stays aimable (`pressOwnerAt` → undefined), and the rects are tried newest

@@ -858,6 +858,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const authoredRig = xrComfort.authored;
   xrComfort.setWorldReady(!options.restoreEntrance);
   let xrFrame: XrFrame | null = null;
+  /** ⚑ S467 — the first-need plates' frame step (set where the headset's input is mounted; the update loop calls it) */
+  let xrLessonTick: ((dt: number, aimShown: string | null | false | undefined) => void) | null = null;
   let xrInput: XrInput | null = null;
   let siteViewerXr: XrViewer | null = null;   // S291: the four era websites as a window, in the headset
   let grabbingSource: pc.XrInputSource | null = null;
@@ -1598,13 +1600,85 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     siteViewerBus.xrActive = () => !!xr?.active;
     siteViewerBus.atClose = () => !!cloud?.visible;   // ⚑ S448: the Lexicon at the Close carries the machine's toolbar
     let teamSkipPresses: number[] = [];   // S339: the team skip (debug builds only)
+    /**
+     * ⚑ S467 (UiB job 44 Part C item 1; his "okay" to the research's pulse, 28 Nov; the orchestrator's ruling, 6 Dec) — THE PRESS'S PULSE
+     * COMES ONLY ON A LIT THING (frame/xrInput.ts asks this just before a press acts): the menu's row under the ray, the site window's
+     * control, the setup's button in the stars, S406's ring on a screen (1997–2003's desktop, 2016's workstation and phone, 2026's
+     * monitor), or a thing in the room the name tag names (the press resolver takes the same things). Never on a miss. IN A FELT OR
+     * RESPITE BEAT, ONLY THAT BEAT'S OWN PRESSES: 1997's diary or packet and 2003's thread with Caleb (their own window's rects), 2016's
+     * personal moments (her phone: the phone in the hand, the Handset Window's `mirror:` rects), 2026's felt beats and the stream (the
+     * presses the act waits on, `acts.path`, and Kettle's own thread while it is open) — never Lamby's tray, the taskbar or a thing in
+     * the room.
+     */
+    function xrPressLit(): boolean {
+      if (gameMenuBus.isOpen) return !!xrFrame?.hovered();
+      if (siteViewerXr?.isOpen) return siteViewerXr.hovered();
+      if (restoreEntrance?.blocking) return restoreEntrance.lit();
+      const desk = os.xrLit(), dev = era3Devices?.xrLit() ?? null, room = !!aimName;
+      const era = cluster?.era ?? os.era;
+      let quiet = false, own = false;
+      if (era === 'e1' || era === 'e2') { quiet = desk.quiet; own = desk.own; }
+      else if (era === 'e3') { quiet = !!era3Devices?.debugQueue()?.personalQuiet; own = !!dev && (dev.screen === 'phone' || dev.id.startsWith('mirror:')); }
+      else if (era === 'e4') {
+        const b4 = os.e4?.browser;
+        quiet = !!b4 && (b4.acts.feltNow || b4.acts.respite || b4.messenger.felt);
+        own = !!b4 && !!dev && (b4.acts.path.includes(dev.id) || (b4.messenger.felt && b4.messenger.targets.some((t) => t.id === dev.id)));
+      }
+      if (desk.id === null && !dev && !room) return false;
+      return !quiet || own;
+    }
+    /**
+     * ⚑ S467 (UiB job 44 Part C item 2; research RESEARCH_XR_CONTROLLER_ONBOARDING_2026-11-28.md §3.2) — THE FIRST NEED OF EACH CONTROL,
+     * ONCE A VISIT (memory only). The frame's small tooltip plate (xrFrame `setLesson`): the controller in the hand that points, the
+     * button the moment needs lit, beside where the ray already is. Never hung on a look, never over the menu, never while something is
+     * held before the eyes. One at a time, in this order:
+     *   · the trigger: from the first moment in the headset until the first press (that press sets the seat: "Sit comfortably…");
+     *   · Lamby's Show me (the balloon pointing at the step's press): the trigger, until the press, the balloon's end, or B / Y. It is the
+     *     balloon's own picture, not another balloon: inside the eight, silent in felt and respite beats as the guide is;
+     *   · the grip: on a thing that can be picked up, in place of the S359 grip icon, until the first time something is carried;
+     *   · the thumbstick: on a surface whose words go on past its window, until the stick scrolls, or for 8 s in all (a hint about a
+     *     choice, not a press anything waits on).
+     * Hands only (no controller held): the pinch for the trigger, the pinch held for the grip; the stick has no hand form.
+     */
+    const xrLessons = { trigger: false, grip: false, stick: false, stickShown: 0, lambyOff: '' };
+    const STICK_LESSON_S = 8;
+    const lambyLessonKey = (): string => { const v = os.lambyGuide.view; return os.lambyGuide.active && (v.rung === 'show' || v.rung === 'start' || v.rung === 'file') ? `${v.era}|${v.beat}|${v.rung}|${v.targets.join(',')}` : ''; };
+    const xrLessonPressed = (): void => { if (!xr?.active) return; xrLessons.trigger = true; const k = lambyLessonKey(); if (k) xrLessons.lambyOff = k; };
+    function xrStickRoom(): boolean {
+      if (siteViewerXr?.isOpen) return siteViewerXr.stickRoom();
+      if (os.era === 'e3') return !!era3Devices?.phoneStickRoom();
+      if (os.era === 'e4') return !!os.e4?.browser.stickRoom;
+      return os.stickRoom();
+    }
+    function tickXrLessons(dt: number, aimShown: string | null | false | undefined): void {
+      if (!xrFrame) return;
+      if (grabbingSource) xrLessons.grip = true;   // carried once (marked while it is held, before the plate stands down for it)
+      if (!xr?.active || gameMenuBus.isOpen || anythingHeld()) { xrFrame.setLesson(null, null); return; }
+      const hand = xrInput?.primaryHand() ?? 'right', ctl = !!xrInput?.controllerIn();
+      const end = xrInput?.end() ?? null, at = end ? end.point : null;
+      if (!xrLessons.trigger) { xrFrame.setLesson({ kind: ctl ? 'trigger' : 'pinch', hand }, at); return; }
+      const lk = lambyLessonKey();
+      if (lk && lk !== xrLessons.lambyOff) { xrFrame.setLesson({ kind: ctl ? 'trigger' : 'pinch', hand }, at); return; }
+      if (!lk) xrLessons.lambyOff = '';
+      if (!xrLessons.grip && aimShown && aimPick && aimAt) {
+        xrFrame.setGrip(null);
+        xrFrame.setLesson({ kind: ctl ? 'grip' : 'pinchHold', hand }, xrComfort.physicalPoint(new pc.Vec3(aimAt.x, aimAt.y, aimAt.z)), 0.12);
+        return;
+      }
+      if (!xrLessons.stick && ctl && end?.landed && xrStickRoom()) {
+        xrLessons.stickShown += dt; if (xrLessons.stickShown >= STICK_LESSON_S) xrLessons.stick = true;
+        xrFrame.setLesson({ kind: 'stick', hand }, at); return;
+      }
+      xrFrame.setLesson(null, null);
+    }
+    xrLessonTick = tickXrLessons;
     let stickAt = 0; const STICK_PX_2026 = 288;   // S436: the stick's last scroll (ms), and 2026's speed at full tilt (px a second)
     xrInput = mountXrInput(app, {
       // ⚑ S343 / T11 — a ray that lands on the monitor presses where it lands, even with a hand on the desk mouse
-      onSelect: (physicalRay) => { roomBed.retry(); if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
+      onSelect: (physicalRay) => { xrLessonPressed(); roomBed.retry(); if (!xrComfort.calibrated) { xrComfort.calibrate(); xrFrame?.setHint(null); return; } if (xrComfort.busy) return; if (siteViewerXr?.pressRay(physicalRay)) return; const ray = xrComfort.logicalRay(physicalRay); if (xrFrame?.pressTab(physicalRay)) return; if (restoreEntrance?.blocking) { noteHumanInput(); startFirstBed(); restoreEntrance.press(physicalRay); return; } if (document.getElementById('lambyos-home')) return; noteHumanInput(); teachingTvs?.prime(); os.lambyGuide.activity(); if (descentActive || scriptedBusy() || os.paused) return; if (teachingTvs?.pressCard(ray) || (teachingTvs?.holding && teachingTvs.pressHeld(ray))) return; if (!toDesktopR(ray) && xrLayer?.mouseClick()) return; if (xrLayer?.pressLamby(physicalRay, (r) => xrComfort.logicalRay(r))) return; resolveTapRay(ray); },   // A22: the tab first
       // ⚑ S271 (his 31 Oct: "I entered the menu, but I cannot get out") — a press that misses the menu closes it, as
       //   Resume does; the menu is never a room you have to find the door of
-      onMenuSelect: (ray) => { if (document.getElementById('lambyos-home')) return; if (siteViewerXr?.pressRay(ray)) return; noteHumanInput(); if (xrFrame && !xrFrame.press(ray)) gameMenuBus.close(); },
+      onMenuSelect: (ray) => { xrLessonPressed(); if (document.getElementById('lambyos-home')) return; if (siteViewerXr?.pressRay(ray)) return; noteHumanInput(); if (xrFrame && !xrFrame.press(ray)) gameMenuBus.close(); },
       onSqueeze: () => { if (document.getElementById('lambyos-home')) return; noteHumanInput(); roomBed.retry(); if (siteViewerXr?.isOpen) { siteViewerXr.close(); return; } gameMenuBus.toggle(); },
       menuOpen: () => gameMenuBus.isOpen,
       layers: [xrFrame.pointerLayerId],   // S406 / H1: drawn after the frame's planes (the site window, the menu)
@@ -1673,6 +1747,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         return !!target && !target.endsWith(':pick') && !target.endsWith(':drop');
       },
       onKey: key => {
+        if (key === 'b') { const k = lambyLessonKey(); if (k) xrLessons.lambyOff = k; }   // S467: B / Y puts Lamby's picture away
         // ⚑ S376 (his ruling on Part A, 12 Nov: the website a Close panel opens "easy to close") — B / Y is the headset's
         //   back: it closes the website window first, before anything else hears it
         if (key === 'b' && siteViewerXr?.isOpen) { siteViewerXr.close(); return; }
@@ -1704,6 +1779,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       //   frame was 288 px a second at 72 fps and 360 at 90): `stickDt` is the time since the stick last scrolled (≤ 50 ms), so a second
       //   controller's stick in the same frame adds nothing
       onStick: (_x, y) => {
+        if (Math.abs(y) > 0.35 && xrStickRoom()) xrLessons.stick = true;   // S467: the stick used where it scrolls: its lesson is done
         if (siteViewerXr?.isOpen) { siteViewerXr.stick(y); return; }
         if (os.era === 'e3') { if (!gameMenuBus.isOpen) era3Devices?.phoneStick(y); return; }
         if (Math.abs(y) <= 0.2 || gameMenuBus.isOpen || anythingHeld()) return;   // a handheld before the eyes takes the stick as its own
@@ -1719,7 +1795,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       },
       // S271 (his 31 Oct: the hands are "a bit too white… a little bit too garish for your headset") — the frame's
       //   mid grey, not its near-white ink
-      wandColor: new pc.Color().fromString(FRAME.faint)
+      wandColor: new pc.Color().fromString(FRAME.faint),
+      lit: () => xrPressLit()   // S467: the pulse only on a lit thing
     });
     // ⚑ S270g — the headset's own layer: the table, Lamby in the room, the visor's lens (the dollhouse went in S346)
     xrLayer = mountXrLayer(app, {
@@ -1782,7 +1859,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         hintShown: () => xrFrame?.hintShown() ?? null,   // S394 fix: the plate's corners while it is up
         cardShown: () => xrFrame?.cardShown() ?? null,   // S450d: the Close card's corners while it is up, for the probes
         notice: (t: string, sec = 9) => xrFrame?.notice(t, sec),   // S394 fix: a notice, for the probes
-        hit: (p0: number[], p1: number[]) => xrFrame?.debugHit({ p0: new pc.Vec3(p0[0], p0[1], p0[2]), p1: new pc.Vec3(p1[0], p1[1], p1[2]) })
+        hit: (p0: number[], p1: number[]) => xrFrame?.debugHit({ p0: new pc.Vec3(p0[0], p0[1], p0[2]), p1: new pc.Vec3(p1[0], p1[1], p1[2]) }),
+        // ⚑ S467 — read-only, for tools/s467-probe.mjs: the first-need plate (its kind and corners), the lessons' state, the press's lit test
+        lesson: () => xrFrame?.lessonShown() ?? null,
+        lessons: () => ({ ...xrLessons }),
+        pressLit: () => xrPressLit()
       };
     }
     os.onEraShift = (era) => {
@@ -5114,6 +5195,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     //   wands follow the hands and the plane's cursor follows the ray
     xrInput?.tick();
     if (xr?.active && !xrLayer?.mouseEngaged) { const ray = aimRay(); era3Devices?.hoverXr(ray); const at = ray && toDesktopR(ray); if (at) { const target = os.xrPoint(at.x, at.y); os.handleMove(target.x, target.y); } else os.xrPoint(-100, -100); }
+    if (xrFrame && xr?.active) xrFrame.setPads({ controller: !!xrInput?.controllerIn(), pads: xrInput?.pads() ?? [] });   // S467: the Controls view, live
     if (xrFrame && xr?.active) xrFrame.tick(xrInput?.ray() ?? null, xrInput?.wrist() ?? null);
     if (siteViewerXr) siteViewerXr.tick(xr?.active ? xrInput?.ray() ?? null : null, xr?.active ? xrInput?.wrist() ?? null : null);
     tickKeychain();
@@ -5143,6 +5225,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
     xrFrame?.setAim(aimTag, aimTag ? tagEnd ?? xrInput?.end() ?? null : null, xrInput?.ray()?.p0 ?? null);
     // ⚑ S359 / H51 — the grip icon: only while the controller's ray is on a device that can be picked up
     xrFrame?.setGrip(aimShown && aimPick && aimAt ? xrComfort.physicalPoint(new pc.Vec3(aimAt.x, aimAt.y, aimAt.z)) : null);
+    xrLessonTick?.(dt, aimShown);   // ⚑ S467: the first need of each control (after the grip icon: its lesson takes the icon's place)
     if (xrFrame && xr?.active && !gameMenuBus.isOpen) xrFrame.setHint(siteViewerXr?.isOpen || closeStage === 'message' ? null : !xrComfort.calibrated ? menuStrings.xrSeat : deviceInHand ? null : aimName ? null : xrHelperText(helper?.text() ?? null, dt));
     // ⚑ S432 — the hands' line, once it is due and the plate is free (no menu, no site window, no other notice)
     // ⚑ S435 (UiB job 40 C4; his "okay" to job 36's call) — and no balloon of Lamby's (Lambient's, Lamby's card in the room): one voice
@@ -5165,6 +5248,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       if (motionBtn) motionBtn.style.display = 'none';
       os.setup.tableMatchAvailable = !!xr?.active;   // S407 (E2): Match my table, before the room
       os.setup.requestTableMatch = () => xrLayer?.matchTable();
+      os.setup.setHeadsetLook(xr?.active ? { controller: !!xrInput?.controllerIn() } : null);   // S467: the headset's own How to look
     }
     const entranceRay = xrInput?.ray();
     if (entranceRay) restoreEntrance?.hover(entranceRay);
@@ -5691,6 +5775,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       if (motionBtn) motionBtn.style.display = 'none';
       os.setup.tableMatchAvailable = !!xr?.active;   // S407 (E2): Match my table, before the room
       os.setup.requestTableMatch = () => xrLayer?.matchTable();
+      os.setup.setHeadsetLook(xr?.active ? { controller: !!xrInput?.controllerIn() } : null);   // S467: the headset's own How to look
     }
     os.update(dt);
     if (os.e4) e4Room?.setScreenData({ number: os.e4.browser.currentClinicNumber,

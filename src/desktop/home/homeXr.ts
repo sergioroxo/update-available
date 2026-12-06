@@ -102,7 +102,8 @@ export function mountHomeXr(shell: AppShell, opts: {
     onSelect: selected, onMenuSelect: selected,
     onSqueeze: () => { noteHumanInput(); gameMenuBus.toggle(); },
     menuOpen: () => gameMenuBus.isOpen,
-    wandColor: new pc.Color().fromString(FRAME.ink), layers: [layer.id]
+    wandColor: new pc.Color().fromString(FRAME.ink), layers: [layer.id],
+    lit: () => hover !== null   // ⚑ S467 (UiB job 44 Part C item 1): Home's window pulses only on its button under the ray
   });
   registerXrSession({ active: () => !!app.xr?.active, end: () => { if (app.xr?.active) app.xr.end(); } });
 
