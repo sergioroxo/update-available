@@ -126,6 +126,10 @@ const wsInk = (x0, x1, y0, y1) => q(({ x0, x1, y0, y1 }) => {
   return n;
 }, { x0, x1, y0, y1 });
 /** the banner over the phone's screen now: its lower edge (logical), worked out as the banner draws itself (theme/phone.ts) */
+/** ⚑ S461 (job 44 B) — in the group a run's first bubble carries its sender's name INSIDE it (the 2016 group chat), so the band of bare
+ *  thread a whole-lines list may leave at its edge when scrolled is one message's head: its gap (6), the name's row and its first line
+ *  (18 + 15): up to 39 px, where it was a line and its gap (30). Orla's one-person thread keeps 30. */
+const GROUP_BAND = 40;
 const bannerNow = () => q(async () => {
   const g = window.__graceQueue(), p = g.phone, b = p.notice ?? p.banner;
   if (!b || p.bannersHidden || p.screen === 'lock' || p.conductingNotes || g.floppy?.open || !g.mirrorCanvas) return null;
@@ -461,13 +465,13 @@ await ff(page, 0.5);
   await shot('17', 'group-rest');
   const how = await scrollUp();
   const b = await threadCheck('Bea\'s group scrolled up');
-  check('C1', 'Bea\'s group at rest: no blank band', a.band && a.band.band <= 30, `largest empty band ${a.band?.band} px at y ${a.band?.at}`);
+  check('C1', 'Bea\'s group at rest: no blank band', a.band && a.band.band <= GROUP_BAND, `largest empty band ${a.band?.band} px at y ${a.band?.at}`);
   check('C1', `Bea's group scrolled (${how}): it moved`, (b.tv?.O ?? 0) !== (a.tv?.O ?? 0) || b.gv?.scrollBack !== a.gv?.scrollBack, `O ${a.tv?.O} → ${b.tv?.O}; scrollBack ${a.gv?.scrollBack} → ${b.gv?.scrollBack}`);
-  check('C1', 'Bea\'s group scrolled: no blank band', b.band && b.band.band <= 30, `largest empty band ${b.band?.band} px at y ${b.band?.at}`);
+  check('C1', 'Bea\'s group scrolled: no blank band', b.band && b.band.band <= GROUP_BAND, `largest empty band ${b.band?.band} px at y ${b.band?.at}`);
   await shot('18', 'group-up');
   // ▲ by press too (touch's way, on every look-mode), and ▼ back
   const up = await tryPress('mirror:scroll-up'); const c = await threadCheck('Bea\'s group after ▲');
-  check('C1', 'Bea\'s group: ▲ by press goes back, no blank band', !!up && c.band && c.band.band <= 30, `pressed ${!!up}; band ${c.band?.band} px; keys ${c.gv?.keys?.join(',')}`);
+  check('C1', 'Bea\'s group: ▲ by press goes back, no blank band', !!up && c.band && c.band.band <= GROUP_BAND, `pressed ${!!up}; band ${c.band?.band} px; keys ${c.gv?.keys?.join(',')}`);
   if (SHOTS) await shot('19', 'group-up-press');
   const down = await tryPress('mirror:scroll-down'); const d = await threadCheck();
   check('C1', 'Bea\'s group: ▼ back to the newest', !!down && d.gv?.scrollBack === 0, `pressed ${!!down}; scrollBack ${d.gv?.scrollBack}`);
