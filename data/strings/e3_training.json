@@ -4,6 +4,13 @@
  "kicker": "TRAINING · STEP {n} OF {m}",
  "kickerNamed": "TRAINING · STEP {n} OF {m} · {name}",
  "kickerDone": "TRAINING · DONE",
+ "stepper": [
+  "Welcome",
+  "Correct a testimony",
+  "The places list",
+  "Answer the mothers"
+ ],
+ "_docS462stepper": "⚑ S462 (UiB job 44 Part B, E3-01 change 1; Material Design, Steppers, captured 30 May 2016: http://web.archive.org/web/20160530205119/http://www.google.com:80/design/spec/components/steppers.html) — the training on the board and the welcome is a real stepper: four numbered circles joined by a line, the step she is on in Medium, finished steps a check, these four labels (all of them where they fit, else the current one alone). The lessons' pages keep the kicker (`kicker`), the same count in fewer pixels. The tour keeps its own count (`tour.kicker`), so the two counters look different because they count different things.",
  "nowTag": "NOW",
  "hello": {
   "name": "WELCOME",

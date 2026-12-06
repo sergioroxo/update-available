@@ -94,6 +94,14 @@ try {
     ['c04_board', 'board', 'GracePlatform · Today: the board'],
   ];
   for (const [id, b, note] of platform) if (want(id)) { await beat(page, b); await shot(page, id, note); }
+  // the tour's five steps (WELCOME_STEPS: hello 0, board 1, lesson 2, consent 3, lambient 4, phone 5, record 6)
+  for (const [id, i, note] of [['c11_tour_board', 1, 'the tour, 1 of 5: your board'], ['c12_tour_lesson', 2, 'the tour, 2 of 5: a lesson'],
+    ['c13_tour_lambient', 4, 'the tour, 3 of 5: Lambient'], ['c14_tour_phone', 5, 'the tour, 4 of 5: your phone'], ['c15_tour_record', 6, 'the tour, 5 of 5: your record']]) {
+    if (!want(id)) continue;
+    await beat(page, 'welcome');
+    await set(page, (i) => { const q = window.__graceQueue(); q.welcome = i; q.mode = 'board'; q.veraPage = null; q.openSurface = null; q.bump?.(); }, i);
+    await shot(page, id, note);
+  }
   for (const [id, job, note] of [['c05_lesson_testimony', 'testimony', 'Lesson: Correct a testimony'], ['c06_lesson_places', 'places', 'Lesson: The places list'], ['c07_lesson_family', 'family', 'Lesson: Answer the mothers']]) {
     if (!want(id)) continue;
     await beat(page, 'board');

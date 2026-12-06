@@ -156,7 +156,7 @@ import { gameMenuBus } from '../state/gameMenuBus';
 import startCopy from '../../data/strings/slice.json';
 import { StartPanel } from '../desktop/apps/startPanel';   // S229 / W1-A6
 import training from '../../data/strings/e3_training.json';   // ⚑ S433 — the welcome and the training's frame
-import { drawKicker, drawNowRow, kickerHeight, lessonNow, lessonNowMax, lessonStep, lessonTeaches, TRAINING_STEPS, type LessonKey } from '../desktop/apps/trainingPanel';
+import { drawKicker, drawStepper, drawNowRow, kickerHeight, lessonNow, lessonNowMax, lessonStep, lessonTeaches, TRAINING_STEPS, type LessonKey } from '../desktop/apps/trainingPanel';
 
 /** re-exported from its Session-64 home so `era3Devices.ts` keeps its import;
  *  the type moved to `desktop/apps/comments.ts` when that module took over the
@@ -270,6 +270,8 @@ const MALTA_LIFT_AFTER = 2;
  *  ×1.07, a touch larger than the old wide view's type, at one width. */
 export const MIRROR_W = 200;
 const MIRROR_GAP = 4;
+/** ⚑ S462 (job 44 B, E3-02) — a board card's label block under its media area: the title's two lines and the note */
+const TILE_LABELS = 46;
 /* (⚑ S428 — S382's MINIMISED_RETURN_SECONDS, 30 s after which a minimised window came back by itself, and its return whenever the
  *  platform brought something forward, are retired: nothing on the monitor opens by itself. The taskbar button brings it back; the
  *  phone beside it keeps its notifications; the Start map's "Take me there" restores it. 40a59042 holds them.) */
@@ -2639,18 +2641,47 @@ export class GraceQueueLite {
   }
 
   private drawSignIn(ctx: CanvasRenderingContext2D, c: aero.AeroContent): void {
-    const CONTENT_W = Math.min(480, c.w - 48);
-    const cx = c.x + (c.w - CONTENT_W) / 2;
-    setFont(ctx, 26); ctx.fillStyle = ERA3.titleText;
-    ctx.fillText(q.app.signInGreeting, cx, c.y + 40);
-    setFont(ctx, 15); ctx.fillStyle = ERA3.greyDk;   // P8 E6 (headset B: "the text color is too light for this type of background")
-    wrapText(ctx, q.app.signInSub, CONTENT_W).forEach((line, i) => ctx.fillText(line, cx, c.y + 78 + i * 20));
-    setFont(ctx, 12); ctx.fillStyle = ERA3.greyDk;
-    ctx.fillText(q.app.roleBadge, cx, c.y + 138);
+    // ⚑ S462 (UiB job 44 Part B, E3-01 change 3; Material Design's 2016 text fields and the 2016 web sign-in) — A CENTRED SIGN-IN
+    //   CARD on the platform's soft ground: the platform's name, the greeting, her role, two fields the browser has already filled
+    //   (the autofill yellow of the time; drawn, never typed in: R28's input law), and one full-width Sign in. The day's line sits
+    //   quietly under the card. It was the greeting at 26 px, the line, the role and a button on the bare ground. Lambient's lane
+    //   keeps its band at the foot; the card stays clear of the Start panel when that is open.
+    const panel = this.startPanel.open && this.startPanelCalm() ? this.startPanelRect(c) : null;
+    const areaW = panel ? panel.x - c.x - 14 : c.w;
+    const CW = Math.min(300, areaW - 24), CH = 204;
+    const cx = c.x + Math.round((areaW - CW) / 2);
+    const laneTop = c.y + c.h - 82;
+    setFont(ctx, 11);
+    const sub = wrapText(ctx, q.app.signInSub, Math.min(areaW - 24, CW + 80));
+    const subLead = Math.round(textPx(11, 'e3')) + 4;
+    const cy = Math.max(c.y + 10, Math.min(c.y + 24, laneTop - 12 - CH - 10 - sub.length * subLead));
+    px(ctx, cx + 1, cy + CH, CW, 2, ERA3.glassEdge);
+    px(ctx, cx + CW, cy + 1, 1, CH, ERA3.glassEdge);
+    px(ctx, cx, cy, CW, CH, ERA3.white);
+    const ix = cx + 18, iw = CW - 36;
+    let y = cy + 14;
+    setFont(ctx, 11, 'bold'); ctx.fillStyle = ERA3.accent; ctx.fillText(q.app.signInMark, ix, y);
+    y += Math.round(textPx(11, 'e3')) + 8;
+    setFont(ctx, 18); ctx.fillStyle = ERA3.titleText; ctx.fillText(q.app.signInGreeting, ix, y);
+    y += Math.round(textPx(18, 'e3')) + 3;
+    setFont(ctx, 10); ctx.fillStyle = ERA3.grey; ctx.fillText(q.app.roleBadge, ix, y);
+    y += Math.round(textPx(10, 'e3')) + 10;
+    const field = (label: string, value: string): void => {
+      setFont(ctx, 8); ctx.fillStyle = ERA3.accent; ctx.fillText(label, ix, y);
+      const fy = y + Math.round(textPx(8, 'e3')) + 2;
+      px(ctx, ix, fy, iw, 17, ERA3.autofill);
+      setFont(ctx, 11); ctx.fillStyle = ERA3.titleText; ctx.fillText(value, ix + 4, fy + 3);
+      px(ctx, ix, fy + 17, iw, 1, ERA3.accent);
+      y = fy + 24;
+    };
+    field(q.app.signInUser, q.app.signInUserValue);
+    field(q.app.signInPassword, '••••••••');
+    const bh = 30, by = cy + CH - bh - 14;
+    aero.button(ctx, ix, by, iw, bh, q.app.signInButton, { primary: true, tone: 'good', size: 14 });
+    this.rects.push({ x: ix, y: by, w: iw, h: bh, id: 'signin' });
+    setFont(ctx, 11); ctx.fillStyle = ERA3.greyDk;
+    sub.forEach((ln, i) => { const lw = ctx.measureText(ln).width; ctx.fillText(ln, c.x + Math.round((areaW - lw) / 2), cy + CH + 12 + i * subLead); });
     this.drawStartPanel(ctx, c);
-    const bx = cx; const by = c.y + c.h - 88; const bw = 220; const bh = 42;
-    aero.button(ctx, bx, by, bw, bh, q.app.signInButton, { primary: true, tone: 'good', size: 16 });
-    this.rects.push({ x: bx, y: by, w: bw, h: bh, id: 'signin' });
     if (!this.personalQuiet) { drawLambMark(ctx, c.x + c.w - 20, c.y + 10, 1.6); if (!this.lambyGuide?.active) this.drawLambientLane(ctx, c, LAMBIENT.greet); }
   }
 
@@ -2918,7 +2949,9 @@ export class GraceQueueLite {
     //   the lessons), the same kicker each lesson's page wears; "TRAINING · DONE" once the three lessons are done
     const litI = this.litLessonIndex(), litId = litI >= 0 ? this.tasks()[litI]?.id : undefined;
     const step = this.welcome !== null ? 1 : this.trainingDone ? TRAINING_STEPS + 1 : litId ? lessonStep(litId) : 0;
-    if (step > 0) drawKicker(ctx, c.x, c.y + 2, c.w - 120, step);
+    // ⚑ S462 (job 44 B, E3-01 change 1) — the training as a Material 2016 stepper while it runs; its kicker once it is done
+    if (step > 0 && step <= TRAINING_STEPS) drawStepper(ctx, c.x, c.y + 2, c.w - 120, step);
+    else if (step > 0) drawKicker(ctx, c.x, c.y + 2, c.w - 120, step);
     else { setFont(ctx, 10); ctx.fillStyle = ERA3.greyDk; ctx.fillText(q.app.boardHeading, c.x, c.y + 2); }
     setFont(ctx, 11); ctx.fillStyle = ERA3.grey;
     ctx.fillText(q.app.roleBadge, c.x, c.y + 18);
@@ -2946,7 +2979,8 @@ export class GraceQueueLite {
     //   bottom row was running under Lambient's band — reserve it here rather
     //   than discovering the overlap in a screenshot for the fourth time.
     const avail = c.h - 52 - Math.max(82, cardH ? cardH + 18 : 0);
-    const tileH = Math.min(196, Math.floor((avail - GAP * (rows - 1)) / rows));
+    // ⚑ S462 (job 44 B, E3-02 change 1; Material Design, Cards, 2016) — a card is its 16:9 media area and its label block, no taller
+    const tileH = Math.min(196, Math.round(tileW * 9 / 16) + TILE_LABELS, Math.floor((avail - GAP * (rows - 1)) / rows));
     const top = c.y + 52;
     const tileAt: Rect[] = [];
     tasks.forEach((t, i) => {
@@ -3075,6 +3109,7 @@ export class GraceQueueLite {
     const h = 3 + 8 + kH + 5 + replyH + lines.length * lead + 8;
     if (y === null) return Math.max(h, BH + 22);
     const H = Math.max(h, BH + 22), x = c.x;
+    this.tourCardAt = { x, y, w: c.w, h: H };   // ⚑ S462: the tour's dim leaves the card lit
     this.cardFrame(ctx, x, y, c.w, H);
     this.drawNotch(ctx, x, y, c.w, H);
     let ty = y + 3 + 8;
@@ -3148,7 +3183,7 @@ export class GraceQueueLite {
     const CONTENT_W = Math.min(480, c.w - 48);
     const cx = c.x + Math.round((c.w - CONTENT_W) / 2);
     let y = c.y + 14;
-    drawKicker(ctx, cx, y, CONTENT_W, 1, W.name);
+    drawStepper(ctx, cx, y, CONTENT_W, 1);   // ⚑ S462 (E3-01 change 1): the training's stepper, its first step
     y += kickerHeight() + 8;
     setFont(ctx, 24); ctx.fillStyle = ERA3.titleText;
     ctx.fillText(W.heading, cx, y);
@@ -3186,6 +3221,8 @@ export class GraceQueueLite {
   /** ⚑ S433 — the ring round what the welcome's card is showing, drawn last (the Handset Window and Lambient's button are drawn after
    *  the board): the board's tiles, the lit lesson, Lambient's taskbar button, the Handset Window, her record in the title bar. The
    *  warm ring of the path (pathGlow), always drawn here: it is the card's own pointer, not the frame's highlight. */
+  /** ⚑ S462 — where the tour's card was last drawn (the dim leaves it lit) */
+  private tourCardAt: { x: number; y: number; w: number; h: number } | null = null;
   private drawWelcomeRing(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     const t = this.welcomeRing;
     if (!t || this.mode !== 'board' || this.minimised || this.veraPage || this.startMap.active || this.saver || this.lambyGuide?.active) return;
@@ -3195,6 +3232,22 @@ export class GraceQueueLite {
     else if (t === 'mirror') { if (!this.mirrorAvailable || this.mirrorMin) return; r = { x: W - MIRROR_W, y: 0, w: MIRROR_W, h: H - 30 }; pad = -2; }
     else { r = this.rects.find((h) => h.id === t) ?? null; if (t === 'lg-tray' || t === 'account-activity') pad = 1; }   // tight: on the bars
     if (!r) return;
+    // ⚑ S462 (UiB job 44 Part B, E3-01 change 2; Intro.js, captured 19 Nov 2016: http://web.archive.org/web/20161119021937/http://introjs.com:80/,
+    //   and Appcues, captured 1 Dec 2016: http://web.archive.org/web/20161201213330/http://www.appcues.com/) — A 2016 PRODUCT TOUR:
+    //   the rest of the screen sinks under a dark veil and only the thing the card is showing, and the card itself, stay lit. Only
+    //   while the tour runs (not This week after it). The veil only draws: every press under it is as it was (the card's Next moves
+    //   the tour on, S433; Start and Lambient's button stay live, R28's free exploration).
+    if (this.welcome !== null && this.tourCardAt) {
+      const k = this.tourCardAt, p2 = Math.max(pad, 0) + 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.rect(Math.round(r.x - p2), Math.round(r.y - p2), Math.round(r.w + p2 * 2), Math.round(r.h + p2 * 2));
+      ctx.rect(k.x - 1, k.y - 1, k.w + 2, k.h + 4);
+      ctx.globalAlpha = 0.5; ctx.fillStyle = ERA3.deskTop;
+      ctx.fill('evenodd');
+      ctx.restore();
+    }
     ctx.save();
     ctx.strokeStyle = ERA3.amber; ctx.lineWidth = 2; ctx.globalAlpha = 0.95;
     ctx.strokeRect(Math.round(r.x - pad) + 0.5, Math.round(r.y - pad) + 0.5, Math.round(r.w + pad * 2) - 1, Math.round(r.h + pad * 2) - 1);
@@ -3324,6 +3377,10 @@ export class GraceQueueLite {
     px(ctx, x + w, y + 1, 1, h, ERA3.glassEdge);
     px(ctx, x, y, w, h, ERA3.white);
 
+    // ⚑ S462 (job 44 B, E3-02 change 1; Material Design, Cards, captured 3 Jun 2016) — A MATERIAL 2016 CARD: the picture fills the
+    //   card's top edge to edge (its media area, 16:9 when the board has the room), the title under it in Medium, the note in grey,
+    //   and the status chip (NOW, done) at the media's top right. The picture used to sit inset on the white with the NOW tag in
+    //   the label block.
     // ⚑ the LABEL BLOCK is a fixed 44 px and the picture takes the rest. It used
     //   to be the other way round, and at six tiles on two rows that left the
     //   picture 25 px tall and the names running off the side of the tile into
@@ -3331,7 +3388,7 @@ export class GraceQueueLite {
     //   now CLIPPED TO THE TILE: a job's name may be long, and a name that
     //   overflows into its neighbour is worse than a name that ends in a stop.
     const padX = 10;
-    const LABELS = 44;
+    const LABELS = TILE_LABELS;
     const thumbH = Math.max(24, h - LABELS);
     const mounted = this.surfaces.get(t.id);
     // ⚑ S145 — the picture is CLIPPED to its well. With seven tiles on three rows
@@ -3340,19 +3397,18 @@ export class GraceQueueLite {
     //   tour-e3 frame 03. A picture that ends at its edge is the tile's law
     //   already ("clipped to the tile"); this applies it to the picture.
     if (mounted) {
-      ctx.save(); ctx.beginPath(); ctx.rect(x + padX, y + 8, w - padX * 2, thumbH - 12); ctx.clip();
-      mounted.thumb(ctx, x + padX, y + 8, w - padX * 2, thumbH - 12);
+      ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, thumbH); ctx.clip();
+      mounted.thumb(ctx, x, y, w, thumbH);
       ctx.restore();
     }
-    else if (t.surface === 'testimony') this.drawStackThumb(ctx, x + padX, y + 8, w - padX * 2, thumbH - 12);
+    else if (t.surface === 'testimony') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, thumbH); ctx.clip(); this.drawStackThumb(ctx, x, y, w, thumbH); ctx.restore(); }
 
     ctx.save();
     ctx.beginPath(); ctx.rect(x + padX, y + thumbH, w - padX * 2, LABELS); ctx.clip();
     // ⚑ S368 / F02 (his screenshot: "Return the fa…") — a finished job's name wraps short of its "done" tag instead of running
     //   under it, so the name reads whole beside the tag
-    setFont(ctx, 9); const doneW = done ? Math.ceil(ctx.measureText(q.app.boardDoneTag).width) + 6 : 0;
-    setFont(ctx, 11); ctx.fillStyle = ERA3.titleText;
-    wrapText(ctx, t.label, w - padX * 2 - doneW).slice(0, 2).forEach((line, i) => ctx.fillText(line, x + padX, y + thumbH + 3 + i * 12));
+    setFont(ctx, 11, 'bold'); ctx.fillStyle = ERA3.titleText;   // S462: the title in Medium; the done chip is on the picture now
+    wrapText(ctx, t.label, w - padX * 2).slice(0, 2).forEach((line, i) => ctx.fillText(line, x + padX, y + thumbH + 5 + i * 13));
     // ⚑ S424 (call 1) — a lesson's note says where it is in the training: the lit one "Start here", a waiting one "after
     //   Lesson n", a finished one nothing (its "done" tag); a job that is not a lesson keeps its own note
     const lesson = this.lessonState(t.id), li = LESSONS.indexOf(t.id);
@@ -3360,9 +3416,10 @@ export class GraceQueueLite {
       : lesson === 'done' ? '' : t.id === 'testimony' ? polish.queueWaiting.replace('{n}', String(SUBMISSIONS.filter(sb => !this.subComplete(sb)).length)) : t.note;
     // ⚑ S438 (UiB job 41 B11; his run: "Where is it marked now? It says start here.") — the lit lesson is MARKED NOW, with the very tag
     //   the tour promises and the lesson's page carries (trainingPanel drawNowRow): one word for both
-    if (lesson === 'lit') aero.tag(ctx, x + padX, y + thumbH + 28, note, ERA3.white, ERA3.accent);
-    else { setFont(ctx, 10); ctx.fillStyle = ERA3.grey; ctx.fillText(note, x + padX, y + thumbH + 29); }
+    if (lesson !== 'lit') { setFont(ctx, 10); ctx.fillStyle = ERA3.grey; ctx.fillText(note, x + padX, y + thumbH + 31); }
     ctx.restore();
+    // ⚑ S462 — the status chip at the media's top right: NOW on the lit lesson (the tour's word), done on a finished job
+    if (lesson === 'lit') { setFont(ctx, 8); const tw = Math.ceil(ctx.measureText(note).width) + 8; aero.tag(ctx, x + w - tw - 6, y + 6, note, ERA3.white, ERA3.accent); }
     // the lit lesson wears the platform's blue edge; a waiting one is veiled (its picture still shows what it holds)
     if (lesson === 'lit' && LESSONS.length) {
       px(ctx, x, y, w, 2, ERA3.accent); px(ctx, x, y + h - 2, w, 2, ERA3.accent); px(ctx, x, y, 2, h, ERA3.accent); px(ctx, x + w - 2, y, 2, h, ERA3.accent);
@@ -3378,9 +3435,8 @@ export class GraceQueueLite {
       ctx.globalAlpha = 0.62;
       px(ctx, x + 1, y + 1, w - 2, h - 2, ERA3.glass);
       ctx.restore();
-      setFont(ctx, 9); ctx.fillStyle = ERA3.greyDk;
-      const dw = ctx.measureText(q.app.boardDoneTag).width;
-      ctx.fillText(q.app.boardDoneTag, x + w - padX - dw, y + thumbH + 6);
+      setFont(ctx, 8); const dw = Math.ceil(ctx.measureText(q.app.boardDoneTag).width) + 8;
+      aero.tag(ctx, x + w - dw - 6, y + 6, q.app.boardDoneTag, ERA3.white, ERA3.greyDk);
     }
     this.rects.push({ x, y, w, h, id: 'task-' + index });
   }

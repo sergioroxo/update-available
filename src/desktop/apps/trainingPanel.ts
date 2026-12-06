@@ -63,6 +63,45 @@ export function drawKicker(ctx: CanvasRenderingContext2D, x: number, y: number, 
   return pxx - GAP;
 }
 
+/**
+ * ⚑ S462 (UiB job 44 Part B, E3-01 change 1; Material Design, Steppers, 2016) — THE TRAINING AS A STEPPER: four numbered circles
+ * joined by a line, finished steps a check, the step she is on filled in the platform's blue with its label in Medium, the steps ahead
+ * grey. Every label where all four fit in `maxW`, else the current step's alone (Material's compact form). "Step 2 of 4" read as a
+ * stepper, not a small-caps kicker and pips (the welcome and the board; the lessons keep `drawKicker`). Returns its right edge.
+ */
+export function drawStepper(ctx: CanvasRenderingContext2D, x: number, y: number, maxW: number, step: number): number {
+  const labels = (training as { stepper: string[] }).stepper;
+  const D = 12, GAP = 4, LINE = 10;
+  const h = Math.max(D, Math.round(textPx(9, 'e3')));
+  setFont(ctx, 9, 'bold');
+  const widths = labels.map((l) => Math.ceil(ctx.measureText(l).width));
+  const all = labels.reduce((n, _l, i) => n + D + GAP + widths[i], 0) + (labels.length - 1) * (LINE + 2 * GAP) <= maxW;
+  let cx = x;
+  const cy = y + Math.round((h - D) / 2);
+  labels.forEach((label, i) => {
+    const n = i + 1, done = n < step, here = n === step;
+    // the circle: blue when done or here, grey ahead; a check when done, else its number
+    ctx.fillStyle = done || here ? ERA3.accent : ERA3.grey;
+    ctx.beginPath(); ctx.arc(cx + D / 2, cy + D / 2, D / 2, 0, Math.PI * 2); ctx.fill();
+    if (done) {
+      ctx.strokeStyle = ERA3.white; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(cx + 3, cy + 6.5); ctx.lineTo(cx + 5.2, cy + 8.6); ctx.lineTo(cx + 9, cy + 4); ctx.stroke();
+    } else {
+      setFont(ctx, 8, 'bold'); ctx.fillStyle = ERA3.white;
+      const nw = ctx.measureText(String(n)).width;
+      ctx.fillText(String(n), cx + Math.round((D - nw) / 2), cy + 2);
+    }
+    cx += D;
+    if (all || here) {
+      setFont(ctx, 9, here ? 'bold' : 'regular'); ctx.fillStyle = here ? ERA3.titleText : done ? ERA3.greyDk : ERA3.grey;
+      ctx.fillText(label, cx + GAP, y + Math.max(0, Math.round((h - textPx(9, 'e3')) / 2)));
+      cx += GAP + Math.ceil(ctx.measureText(label).width);
+    }
+    if (n < labels.length) { px(ctx, cx + GAP, cy + Math.round(D / 2), LINE, 1, ERA3.glassEdge); cx += LINE + 2 * GAP; }
+  });
+  return cx;
+}
+
 /** the NOW row's lines at width `w` (the tag's width taken off the first) */
 function nowLines(ctx: CanvasRenderingContext2D, w: number, text: string): { lines: string[]; tagW: number; lead: number } {
   setFont(ctx, 8);

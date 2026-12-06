@@ -133,7 +133,9 @@ const bannerNow = () => q(async () => {
   const c = document.createElement('canvas').getContext('2d'); phoneFont(c, 12);
   const lines = phoneWrap(c, b.text, 180 - 12 - 20).slice(0, 3);
   const photo = !p.notice && p.evening?.some?.((e) => e === b && e.photo === true);
-  return { from: b.from, text: b.text.slice(0, 40), screen: p.screen, bottom: 22 + 32 + lines.length * 16 + (photo ? 78 : 0) + 1 };
+  // ⚑ S460 (job 44 B) — the banner's foot as the phone itself measures it (`bannerBottom`): Android 7's heads-up has a head line, so
+  //   it is 10 px taller than the 22 + 32 + 16n this probe used to recompute
+  return { from: b.from, text: b.text.slice(0, 40), screen: p.screen, bottom: typeof p.bannerBottom === 'function' ? p.bannerBottom(c, 180) : 22 + 42 + lines.length * 16 + (photo ? 78 : 0) + 1 };
 });
 const bannerCheck = async (label, must = false) => {
   await wait(300);
@@ -154,7 +156,7 @@ const bannerCheck = async (label, must = false) => {
     const all = phoneWrap(c, bb.text, 180 - 12 - 20);
     window.__phoneText = []; G.phoneV = (G.phoneV ?? 0) + 1; G.bump?.();
     await new Promise((r) => setTimeout(r, 350));
-    const drawn = window.__phoneText.filter((t) => t.y > 40 && t.y < 22 + 32 + 3 * 16 + 2).map((t) => t.s); window.__phoneText = null;
+    const drawn = window.__phoneText.filter((t) => t.y > 40 && t.y < 22 + 42 + 3 * 16 + 2).map((t) => t.s); window.__phoneText = null;   // S460: the head line
     return { long: all.length > 3, drawn };
   });
   const last = pv.drawn[pv.drawn.length - 1] ?? '';

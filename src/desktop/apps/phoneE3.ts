@@ -1092,14 +1092,29 @@ export class PhoneE3 {
       ctx.fillText(this.photoDate(this.photoIndex), Math.max(52, x), y + size + 12);
     } else {
       const sprites = this.photoSprites.slice(0, this.evening.some(e => e.id === 'after') ? 5 : 4);
-      // ⚑ S439 — all of them on the one page: two to a row, a row's photo and its date (18 px) fitting the glass under the app bar
-      const rows = Math.ceil(sprites.length / 2), ROW_GAP = 18;
-      const size = Math.max(20, Math.min(72, Math.floor((H - top - 12 - 10) / rows) - ROW_GAP));
-      sprites.forEach((sprite, i) => {
-        const x = 12 + (i % 2) * (size + 12), y = top + 12 + Math.floor(i / 2) * (size + ROW_GAP);
-        ctx.drawImage(sprite, x, y, size, size);
-        phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim; ctx.fillText(this.photoDate(i), x, y + size + 5);
-        this.rects.push({ x, y, w: size, h: size + 14, id: 'photo-' + i });
+      // ⚑ S439 — all of them on the one page, two to a row, fitting the glass under the app bar.
+      // ⚑ S462 (UiB job 44 Part B, E3-18; Google Photos, captured 6 Dec 2016: http://web.archive.org/web/20161206215419/https://www.google.com/photos/about/)
+      //   — THE DATE ONCE, AS A SECTION'S HEADER, the photos close under it (3 px apart), as a 2016 camera roll grouped them; the date
+      //   was under every photo. A photo with no date in the data (the bus ticket) starts a section of its own with no header.
+      const sections: { date: string; idx: number[] }[] = [];
+      sprites.forEach((_s, i) => {
+        const d = this.photoDate(i), last = sections[sections.length - 1];
+        if (last && last.date === d && d) last.idx.push(i); else sections.push({ date: d, idx: [i] });
+      });
+      const GAP = 3, HEAD = 18, SECT = 8;
+      const rowsAll = sections.reduce((n, sc) => n + Math.ceil(sc.idx.length / 2), 0);
+      const fixed = sections.reduce((n, sc) => n + (sc.date ? HEAD : 0), 0) + (sections.length - 1) * SECT + (rowsAll - 1) * GAP;
+      const size = Math.max(20, Math.min(72, Math.floor((H - top - 12 - 10 - fixed) / rowsAll)));
+      let y = top + 10;
+      sections.forEach((sc, k) => {
+        if (k) y += SECT;
+        if (sc.date) { phoneFont(ctx, 11, 600); ctx.fillStyle = PHONE.ink; ctx.fillText(sc.date, 12, y + 2); y += HEAD; }
+        sc.idx.forEach((i, j) => {
+          const x = 12 + (j % 2) * (size + GAP), yy = y + Math.floor(j / 2) * (size + GAP);
+          ctx.drawImage(sprites[i], x, yy, size, size);
+          this.rects.push({ x, y: yy, w: size, h: size, id: 'photo-' + i });
+        });
+        y += Math.ceil(sc.idx.length / 2) * (size + GAP) - GAP;
       });
     }
     ctx.restore();
@@ -1436,7 +1451,7 @@ export class PhoneE3 {
       inner = Math.max(inner, nameW + tagW);
     }
     const bw = Math.min(W - THREAD_LEFT - RIGHT_PAD, Math.ceil(inner) + 18);
-    const textTop = 6 + (named ? 13 : 0);
+    const textTop = named ? 18 : 6;   // the name's row: 5 px of padding, the name, 3 px to the words
     const h = textTop + lines.length * 17 + (timeOwn ? 12 : 0) + 4;
     return { lines, bw, h, textTop, timeOwn, time, timeW };
   }
@@ -1473,7 +1488,7 @@ export class PhoneE3 {
     if (showWho) {
       phoneFont(ctx, 10, 600);
       ctx.fillStyle = grey ? PHONE.faint : personInk(msg.from);
-      ctx.fillText(msg.from, bx + 9, y + 6);
+      ctx.fillText(msg.from, bx + 9, y + 5);
     }
     phoneFont(ctx, 13);
     ctx.fillStyle = grey ? PHONE.faint : PHONE.ink;

@@ -55,7 +55,9 @@ export const FACES: Record<FaceEra, Face> = {
   //   fonts") — 2016 is ONE family: the platform sans its own pages (the testimony editor, the record, the send page)
   //   already used, so the board, the buttons, the sign-in and the notices stop being monospace beside them. The
   //   smallest sizes take a heavier weight so they hold up at headset distance.
-  e3: { family: SANS_2016, boldBelow: 10, weight: '600' },
+  // ⚑ S462 (UiB job 44 Part B, cause 3 "weights that differ"; Material Typography 2016) — 2016's heavy text is Roboto MEDIUM (500,
+  //   vendored S460), Material's weight for labels, titles and buttons; it was Bold (the 700 file), so every small label shouted
+  e3: { family: SANS_2016, boldBelow: 10, weight: '500' },
   // ⚑ S321 — 2026 v3's presentation rules (DESIGN_2026_V3_PRESSURE §"Presentation rules" 5): "a bolder face. Replace
   //   the thin monospace with the era's bolder UI face. Monospace only for system lines" (`monoFor` below).
   e4: { family: SANS_2026, boldBelow: 99, weight: '600' },
