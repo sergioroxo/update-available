@@ -2262,3 +2262,16 @@ Also: 03-09's `tbn.org` (Jan 2003) is only a Flash-detect splash; 03-11's Window
 archive never kept their images. When a date was not captured, the archive served the nearest one: the manifest gives the
 date actually served. Not captured: zonelabs.com 2003 (refused), a login wall (2001 webmail), and blank pages (listed in the
 manifest).
+
+---
+
+## 9. His three ex-gay web rings (5 Dec)
+
+His words of 5 Dec, relayed by the orchestrator: "I also want to include these links … As they are real Ex-gay webrings". The orchestrator opened all three in the Internet Archive on 5 Dec and found each is what he says (UIB_JOB_43 Part F4 4). Built in S457 on 1997's "Pages of the time" (data/dossier/era_links.json), each with "In the piece: the Walking-Out Ring". The captures are later than 1997, and their dates say so. Rules kept: no forum post quoted, no private owner named; described, not reproduced. Not reopened by the builder (its tools cannot reach web.archive.org).
+
+- https://web.archive.org/web/20011223075810/http://pub44.bravenet.com/sitering/nav.php?usernum=3709574186&action=list&siteid=35581
+  — "The GayChange SiteRing", its member list, 23 Dec 2001: a site ring on Bravenet's free service; ex-gay ministries (UK, Australia, Venezuela, US) and personal "change" stories, each with the visitors it sent and received.
+- https://web.archive.org/web/20030228134348/http://freejesus.net/index.php?cat=4
+  — "Ex-Gay Web-Rings", a category of a Christian link directory, 28 Feb 2003: three ex-gay rings, with a public forum and anti-gay news headlines beside it.
+- https://web.archive.org/web/20060209192557/http://geocities.com/exgaylinks/
+  — "WWW Ex-Gay Links", 9 Feb 2006 (page dated Aug 2005): a GeoCities page in the "Zero Defects! Ex-gay Webring", run by an ex-gay internet ministry and hosted by WebRing (its bar: Join, Hub, Random, Prev, Next), with a visitor counter "since June 1999". 2003's list already has this site's links page (captured 2008); this is its front page.

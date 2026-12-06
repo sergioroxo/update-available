@@ -2,7 +2,8 @@
  "_doc": "⚑ S283 (2026-11-01) — THE WORDS OF THE FOUR ERA WEBSITES (tools/gen_era_sites.mjs → public/sites/). His ask, 1 Nov: 'make them into webpages of the time, and the multiple tabs can contain all the information … think like that, it includes all the ideas, the texts, the information, the sources, images all of it that we wanted to add but got lost.' This file holds only what the sites SAY IN THEIR OWN VOICE (the frame's plain voice: short sentences). Everything that already lives elsewhere is read from there, not copied: the practices and their sources from data/provotypes + data/dossier, the status words from status_words.json, the beats from map.json, the terms from lexicon.json, the references from close_network.json, the links from links.json + era_links.json. Build-time input only: nothing here is read by src/ (check-spec C9 skips it by name). Frame voice, never the fiction's: no joke at anyone in it. Every organisation and product named inside the piece is invented; real organisations are named only where the knowledge base documents them.",
  "siteName": "YOUR UPDATE HAS FAILED",
  "projectLine": "SurvivingSOGICE · University of Bergen · Center for Digital Narrative",
- "updated": "12 November 2026",
+ "updated": "5 December 2026",
+ "_docBefore5DecUpdated": "12 November 2026",
  "playLabel": "Play the piece",
  "hubLabel": "All four years",
  "skipLabel": "Skip to the page",
@@ -45,8 +46,13 @@
   "refsTitle": "References this year drew on",
   "periodTitle": "Pages of the time",
   "periodLead": "Archived pages and contemporary reports, so that you can see how the period looked. This site shows no picture from them. Each link opens in a new tab. They come from organisations that promoted conversion practices. Read them as evidence of what was said, never as advice.",
-  "periodNone": "No archived reference is listed for this year yet. The verified sources are on the Sources tab.",
+  "periodNone": "The archived pages and the news this year draws on are on the Sources tab.",
+  "_docBefore4DecPeriodNone": "No archived reference is listed for this year yet. The verified sources are on the Sources tab.",
   "imagesLead": "Pictures made for this project. Nothing here is a photograph of a real person or a real place.",
+  "lookTitle": "What the screens were modelled on",
+  "lookLead": "Every screen in the piece is invented, with its names and its words. Each was drawn after real software and web pages of the time. They are listed here for their look only: nothing here says they took part in what the piece shows. The pages are kept in the Internet Archive; this site shows no picture from them, and each link opens in a new tab.",
+  "lookInPiece": "In the piece",
+  "_docS456": "⚑ S456 (2026-12-04, UiB job 43 Part E; the mood-board research of 28 Nov, \"Found while tracing\" items 13–14, his 28 Nov \"lets also do that\") — THE IMAGES TAB'S SECOND LIST. `lookTitle` / `lookLead` head the screens' models (data/dossier/era_links.json rows with `\"shelf\": \"look\"`), after \"Pages of the time\"; each row ends with `lookInPiece`: the screen it pairs with. `periodNone` was \"No archived reference is listed for this year yet…\" (kept in _docBefore4DecPeriodNone): after S456 only 2016 has no \"Pages of the time\" row, and its archived pages and its news are on its Sources tab. Claude's words, plain, frame voice.",
   "mediaLead": "Sound and film made for this project. They play only when you press play. Nothing loads before that.",
   "mediaNone": "No file is published for this year. What the piece plays on its screens is described here instead.",
   "_docMediaIndex": "⚑ S448 (UiB job 43 Part B, item 3; his headset run of 28 Nov: 'the media panel should have … a subsection so you can jump quickly') — the Media tab in sections, with a short index at its top that jumps to each (only the sections a year has). Tapes: the teaching tapes; Songs: the songs, jingles and loops; Films: the other films, and the ones described, not played; Sources: each tape's references, moved under the players so a tape reads as a player and its text (the [n] numbers on the page still lead to them). Claude's words (17 Aug rule); his edit wins.",
@@ -715,6 +721,8 @@
      "Your file: the record read back across all four people"
     ]
    ],
+   "periodLead": "Reports from the time on real AI Jesus products: a stream that answered viewers day and night (2023), and a study of five Jesus chatbots (2025). Neither shows such a product trying to change who someone is: Shepherd Live™ is the piece's invention. Each link opens in a new tab.",
+   "_docS456": "⚑ S456 (UiB job 43 Part E 2) — 2026's \"Pages of the time\", its own lead (the common one says the pages \"come from organisations that promoted conversion practices\", untrue here). The two reports are RESEARCH_COMMONS_STREAM_2026-11-10.md §1 S2 (NBC News, 15 Jun 2023, opened) and S11 (Christianity.com, 12 Aug 2025, opened); its §1.1–1.2 and §1.7 found no documented case of a Jesus bot steering an LGBTQ+ user to change, hence the second sentence. The site said before: \"No archived reference is listed for this year yet.\"",
    "imageAlt": {
     "lib": "A cartoon of a modern desk: a wide purple-lit monitor, a keyboard, a mouse and a white and purple VR headset beside it.",
     "plate": "A low-poly room in dim evening light. A headset on a box, a monitor with a pale screen, an open laptop, an October calendar with party lights on its picture, a dark window, a bed at the edge."

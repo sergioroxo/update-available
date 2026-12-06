@@ -11,7 +11,7 @@
    "1997": 30,
    "2003": 13,
    "2016": 53,
-   "2026": 79
+   "2026": 80
   },
   "nodes": {
    "1997": 22,
@@ -6528,7 +6528,7 @@
    "cite": {
     "tab": "2026",
     "kind": "card",
-    "status": "contested",
+    "status": "documentary",
     "links": 2
    },
    "at": [23.413, 19.113, 3.555],
@@ -6584,7 +6584,7 @@
    "cite": {
     "tab": "2026",
     "kind": "card",
-    "status": "contested",
+    "status": "documentary",
     "links": 2
    },
    "at": [16.398, 18.113, 3.563],
@@ -6668,8 +6668,8 @@
    "cite": {
     "tab": "2026",
     "kind": "card",
-    "status": "contested",
-    "links": 4
+    "status": "documentary",
+    "links": 2
    },
    "at": [22.058, 18.645, 3.557],
    "atC": [22.434, 22.436, 3.4],
@@ -6682,7 +6682,7 @@
    "cite": {
     "tab": "2026",
     "kind": "card",
-    "status": "contested",
+    "status": "documentary",
     "links": 2
    },
    "at": [19.721, 23.253, 3.554],
@@ -6696,8 +6696,8 @@
    "cite": {
     "tab": "2026",
     "kind": "card",
-    "status": "contested",
-    "links": 3
+    "status": "documentary",
+    "links": 6
    },
    "at": [17.817, 18.31, 3.562],
    "atC": [17.634, 22.089, 3.4],
