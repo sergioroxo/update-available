@@ -39,7 +39,9 @@ async function boot(era) {
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => /Log in/i.test(b.textContent || '') && !b.disabled) || (window.__os && window.__app), { timeout: 180000 });
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Log in/i.test(x.textContent || '')); b?.click(); });
   }
-  await page.waitForFunction(() => window.__app && (era !== 3 || window.__graceQueue?.()) && window.__camPose, { timeout: 180000 });
+  // ⚑ S466 (UiB job 44 Part C, carried from Part B): `era` is passed INTO the page; the wait read a page-side `era` that does not exist,
+  //   so the boot threw a ReferenceError and the tool never recorded (Part B's videos came from a scratch copy with this fix)
+  await page.waitForFunction((era) => window.__app && (era !== 3 || window.__graceQueue?.()) && window.__camPose, { timeout: 180000 }, era);
   await wait(4000);
   for (let i = 0; i < 40; i++) { const p = await page.evaluate(() => window.__camPose()); if (!p.driven && !p.descent) break; await wait(1000); }
   await page.addStyleTag({ content: '#debug-panel, .debug-panel, #motion-diagnostic, #debug-toggle { display: none !important; }' });
