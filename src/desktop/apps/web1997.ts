@@ -16,7 +16,7 @@
  */
 import * as ui from '../theme/chrome';
 import { ERA1 } from '../theme/era1';
-import { WEB97 as P } from '../theme/web1997';
+import { WEB97 as P, RAINBOW97 } from '../theme/web1997';
 import { withFace, type FaceSurface } from '../theme/fonts';
 import { practiceOf } from '../../witness/record';
 import D from '../../../data/dialog/s1_browser.json';
@@ -27,7 +27,10 @@ import fixes from '../../../data/strings/visitorFixes.json';
 interface Hit { x: number; y: number; w: number; h: number; id: string }
 type PageId = keyof typeof D.pages;
 type View = { kind: 'portal' } | { kind: 'results'; page: number } | { kind: 'page'; id: PageId } | { kind: 'list' } | { kind: 'dir' };
-type PageDef = { heading: string; byline?: string; lines: string[]; counter?: boolean; practice?: string; style?: string; badge?: boolean };
+type PageDef = { heading: string; byline?: string; lines: string[]; counter?: boolean; practice?: string; style?: string; badge?: boolean;
+  /** ⚑ S458f — the page's own rule ('rainbow': its models drew one, RAINBOW97) and the line it sits under; its own logo; its
+   *  own address; one more link at its foot */
+  rule?: string; rainbowAfter?: number; logo?: string; url?: string; link?: { text: string; to: string } };
 type Ink = { link: string; visited: string };
 /** ⚑ S343 / T38 — the three page grammars (data/dialog/s1_browser.json `styles`) */
 type Style = 'geo' | 'ring' | 'dir';
@@ -190,7 +193,7 @@ export class Web1997App {
     if (this.view.kind === 'dir') return D.directory.address;
     const id = this.view.id;
     const r = D.results.find((x) => x.id === id);
-    return `http://${r?.url ?? `members.homepage.com/fellowshiplinks/${id}.html`}`;
+    return `http://${r?.url ?? (D.pages[id] as PageDef).url ?? `members.homepage.com/fellowshiplinks/${id}.html`}`;
   }
 
   private link(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, id: string, visited = false, ink: Ink = P): void {
@@ -324,7 +327,9 @@ export class Web1997App {
     if (page === 1) this.link(ctx, '2', px + lw + 12, py, 'web-next'); else this.link(ctx, '1', px + lw, py, 'web-back');
     ctx.fillStyle = ERA1.grey; ctx.fillText('3', px + lw + 24, py);
     if (page === 1) this.link(ctx, R.next, nx, py, 'web-next'); else { ctx.fillStyle = ERA1.grey; ctx.fillText(R.next, nx, py); }
-    const rs = page === 1 ? D.results : [...D.results].reverse();   // page 2: the same network, again
+    // page 2: the same network, again (⚑ S458f: with the rainbow page in college's place)
+    const ids = page === 1 ? R.page1 : R.page2;
+    const rs = ids.map((id) => D.results.find((r) => r.id === id)!).filter(Boolean);
     const rel = R.relevance[page === 1 ? 0 : 1];
     rs.forEach((r, i) => {
       const y = b.y + 77 + i * 31;
@@ -354,17 +359,20 @@ export class Web1997App {
     this.hits.push({ x: fx + fw + 4, y: fy - 1, w: 52, h: 18, id: 'web-search' });
     ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark; ctx.fillText(T.options, fx + fw + 62, fy + 4);
     // where it searches: two radios, the first chosen
+    // a period radio button, drawn round in pixels: the dark rim above, the light rim below, a white well, the dot
+    const RADIO = ['..####..', '.#....#.', '#......#', '#......#', '#......#', '#......#', '.%....%.', '..%%%%..'];
     const radio = (x: number, y: number, on: boolean): void => {
-      ui.px(ctx, x + 2, y, 5, 1, ERA1.grey); ui.px(ctx, x, y + 2, 1, 5, ERA1.grey); ui.px(ctx, x + 1, y + 1, 1, 1, ERA1.grey);
-      ui.px(ctx, x + 1, y + 1, 7, 7, ERA1.white); ui.px(ctx, x + 2, y + 8, 5, 1, ERA1.silver); ui.px(ctx, x + 8, y + 2, 1, 5, ERA1.silver);
-      if (on) ui.px(ctx, x + 3, y + 3, 3, 3, ERA1.black);
+      ui.px(ctx, x + 1, y + 1, 6, 6, ERA1.white); ui.px(ctx, x + 2, y, 4, 8, ERA1.white); ui.px(ctx, x, y + 2, 8, 4, ERA1.white);
+      RADIO.forEach((row, j) => [...row].forEach((ch, k) => { if (ch !== '.') ui.px(ctx, x + k, y + j, 1, 1, ch === '#' ? ERA1.grey : ERA1.silver); }));
+      if (on) { ui.px(ctx, x + 3, y + 2, 2, 4, ERA1.black); ui.px(ctx, x + 2, y + 3, 4, 2, ERA1.black); }
     };
     const ry = b.y + 27;
-    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
-    radio(fx, ry, true); ctx.fillText(T.searchAll, fx + 12, ry);
+    ui.setFont(ctx, 9);
+    radio(fx, ry + 1, true); ctx.fillStyle = ERA1.black; ctx.fillText(T.searchAll, fx + 12, ry);
     const ix = fx + 24 + Math.ceil(ctx.measureText(T.searchAll).width);
-    radio(ix, ry, false); ctx.fillText(`${T.searchIn} `, ix + 12, ry);
-    ui.setFont(ctx, 9, 'bold'); ctx.fillText(T.heading, ix + 12 + Math.ceil(ctx.measureText(`${T.searchIn} `).width) + 2, ry);
+    radio(ix, ry + 1, false); ctx.fillStyle = ERA1.black; ctx.fillText(`${T.searchIn} `, ix + 12, ry);
+    const inW = Math.ceil(ctx.measureText(`${T.searchIn} `).width);
+    ui.setFont(ctx, 9, 'bold'); ctx.fillStyle = ERA1.black; ctx.fillText(T.heading, ix + 12 + inW, ry);
     // the heading IS the path: Top (home) live, the rest as Yahoo set them, bold, one size up
     ui.setFont(ctx, 12, 'bold');
     let x = b.x + 8;
@@ -414,9 +422,11 @@ export class Web1997App {
   }
   /** the period's "cool" picture beside a site (Yahoo's sunglasses): two dark lenses on a bar */
   private coolMark(ctx: CanvasRenderingContext2D, x: number, y: number): void {
-    ui.px(ctx, x, y + 3, 20, 1, ERA1.black);
-    ui.px(ctx, x + 1, y + 3, 8, 5, ERA1.black); ui.px(ctx, x + 11, y + 3, 8, 5, ERA1.black);
-    ui.px(ctx, x + 2, y + 4, 2, 1, ERA1.white); ui.px(ctx, x + 12, y + 4, 2, 1, ERA1.white);
+    ui.px(ctx, x, y + 2, 1, 2, ERA1.black); ui.px(ctx, x + 19, y + 2, 1, 2, ERA1.black);        // the arms
+    ui.px(ctx, x + 1, y + 3, 18, 1, ERA1.black);                                                  // the bar
+    ui.px(ctx, x + 2, y + 4, 7, 3, ERA1.black); ui.px(ctx, x + 3, y + 7, 5, 1, ERA1.black);       // a lens, rounded below
+    ui.px(ctx, x + 11, y + 4, 7, 3, ERA1.black); ui.px(ctx, x + 12, y + 7, 5, 1, ERA1.black);
+    ui.px(ctx, x + 3, y + 4, 2, 1, ERA1.titleBlue); ui.px(ctx, x + 12, y + 4, 2, 1, ERA1.titleBlue);   // the shine
   }
 
   /** the ring's list of member sites — the network's scale, seen */
@@ -456,30 +466,35 @@ export class Web1997App {
     if (style === 'geo' && pg.badge) this.newBurst(ctx, hx + hw + 10, b.y + 4, S.geo.new);
     if (style === 'ring') { this.ringLogo(ctx, hx - 34, b.y + 6); this.ringLogo(ctx, hx + hw + 8, b.y + 6); }
     let top = b.y + 36;
+    if (pg.logo === 'walkout') { this.walkOutLogo(ctx, b.x + Math.round(b.w / 2) - 28, b.y + 34); top += 34; }
     if (pg.byline) {
       ui.setFont(ctx, 9); ctx.fillStyle = K.dim;
-      ctx.fillText(pg.byline, left ? b.x + 24 : b.x + Math.round((b.w - ctx.measureText(pg.byline).width) / 2), b.y + 34);
+      ctx.fillText(pg.byline, left ? b.x + 24 : b.x + Math.round((b.w - ctx.measureText(pg.byline).width) / 2), top - 2);
       top += 12;
     }
-    if (style === 'geo') this.beadRule(ctx, b.x + 40, top, b.w - 80);
+    if (pg.rule === 'rainbow') { /* the rainbow rule sits under the promise line (below) */ }
+    else if (style === 'geo') this.beadRule(ctx, b.x + 40, top, b.w - 80);
     else ui.px(ctx, b.x + 20, top, b.w - 40, 1, style === 'ring' ? P.ringHeading : P.dirEdge);
     // the links block at the foot: the channel (every page), the game (the Root page), then the dossier mark and the ring
     const links: Array<[string, string]> = [[D.join, 'web-join']];
     if (id === 'root') links.push([fixes.rootLink, 'web-rootcause']);
+    if (pg.link) links.push([pg.link.text, `web-res:${pg.link.to}`]);
     const linksY = b.y + b.h - 62 - links.length * 17;
     const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - 4;
     const step = Math.max(12, Math.min(16, Math.floor(room / Math.max(1, pg.lines.length))));
     ui.setFont(ctx, 10);
     let y = top + 10;
-    for (const l of pg.lines) {
+    pg.lines.forEach((l, k) => {
       if (style === 'dir' && l.includes(' · ') && l === l.toUpperCase()) this.cellRow(ctx, b.x + 30, y - 2, l.split(' · '), step);
       else {
         ctx.fillStyle = K.text;
         const lx = style === 'geo' ? b.x + Math.round((b.w - ctx.measureText(l).width) / 2) : b.x + 30;
         ctx.fillText(l, lx, y);
       }
+      // ⚑ S458f — the rainbow rule, under the promise line, as the page's models drew it
+      if (pg.rule === 'rainbow' && k === (pg.rainbowAfter ?? 0)) this.rainbowRule(ctx, b.x + 20, y + 15, b.w - 40);
       y += step;
-    }
+    });
     if (pg.counter) {
       ui.setFont(ctx, 9);
       const w = ctx.measureText(D.counter).width + 12, cx = b.x + Math.round((b.w - w) / 2);
@@ -512,6 +527,21 @@ export class Web1997App {
       ui.px(ctx, b.x, b.y, b.w, b.h, P.ringBg);
       for (let i = 0; i < 70; i++) { const sx = (i * 97 + 13) % b.w, sy = (i * 53 + 7) % b.h; ui.px(ctx, b.x + sx, b.y + sy, 1, 1, i % 5 ? ERA1.grey : ERA1.white); }
     } else ui.px(ctx, b.x, b.y, b.w, b.h, ERA1.white);
+  }
+  /** ⚑ S458f — the period's rainbow bar GIF: thin, red to violet in hard steps, from the palette's own colours (RAINBOW97) */
+  private rainbowRule(ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void {
+    const n = RAINBOW97.length;
+    for (let k = 0; k < n; k++) {
+      const x0 = x + Math.round((k * w) / n), x1 = x + Math.round(((k + 1) * w) / n);
+      ui.px(ctx, x0, y, x1 - x0, 4, RAINBOW97[k]);
+    }
+  }
+  /** ⚑ S458f — Walk-Out Day's logo, drawn by the piece: a dark door, and footprints walking out of it */
+  private walkOutLogo(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+    ui.px(ctx, x, y, 16, 26, P.ringPanel); ui.px(ctx, x, y, 16, 1, P.ringHeading); ui.px(ctx, x, y, 1, 26, P.ringHeading); ui.px(ctx, x + 15, y, 1, 26, P.ringHeading);
+    ui.px(ctx, x + 12, y + 13, 2, 2, P.ringHeading);   // the handle
+    const step = (sx: number, sy: number): void => { ui.px(ctx, sx, sy, 3, 5, P.ringText); ui.px(ctx, sx, sy + 6, 3, 2, P.ringText); };
+    [[20, 18], [27, 13], [34, 18], [41, 13], [48, 18], [55, 13]].forEach(([dx, dy], i) => step(x + dx, y + dy - (i % 2 ? 0 : 0)));
   }
   private beadRule(ctx: CanvasRenderingContext2D, x: number, y: number, w: number): void {
     for (let i = 0, k = 0; i < w - 4; i += 6, k++) { const c = P.geoBeads[k % P.geoBeads.length]; ui.px(ctx, x + i + 1, y - 2, 3, 5, c); ui.px(ctx, x + i, y - 1, 5, 3, c); }

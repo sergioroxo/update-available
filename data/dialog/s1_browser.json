@@ -66,6 +66,14 @@
    "snippet": "Find a ministry near you, or abroad.",
    "size": "5K",
    "date": "14 Jun 97"
+  },
+  {
+   "id": "rainbow",
+   "title": "Reclaiming the Rainbow — Covenant Bow Ministries",
+   "url": "members.homepage.com/covenantbow/rainbow.html",
+   "snippet": "The rainbow was God's promise first. It is time we took it back.",
+   "size": "5K",
+   "date": "22 Jun 97"
   }
  ],
  "ringBar": {
@@ -123,7 +131,10 @@
     "this year."
    ],
    "practice": "referral",
-   "style": "dir"
+   "style": "dir",
+   "rule": "rainbow",
+   "rainbowAfter": 0,
+   "_docS458f": "⚑ S458f (UiB job 44 Part A item 3; his 28 Nov ruling, after the archived page: 'Maybe we can allow here … they used on purpose LGBT+ visual culture references'; RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005 §3.1) — the page modelled on the documented faculty page carries its models' rainbow rule, a thin period bar from red to violet in hard steps, under its promise line. It says nothing about it: whether it was on purpose is not known (the faculty page's own alt text was a row of '=' signs)."
   },
   "ring": {
    "heading": "The Walking-Out Ring",
@@ -213,6 +224,44 @@
    ],
    "practice": "referral",
    "style": "dir"
+  },
+  "rainbow": {
+   "_doc": "⚑ S458f (job 44 A3 (b); RESEARCH_RAINBOW_AND_SYMBOLS §1 #1, §3.2) — an INVENTED ministry's page reclaiming the rainbow, in its own invented words, modelled on the form of a documented 1999 ministry page (a retold history of the flag, a call to take it back, a plan for prayer teams); no text copied. Reached from Seekr's second page of results and the ring's bar; it sends you to Walk-Out Day. Operable: the programme's self-presentation, played straight.",
+   "heading": "Reclaiming the Rainbow",
+   "byline": "Covenant Bow Ministries · for those leaving homosexuality, and their families",
+   "lines": [
+    "In 1978 a flag of eight colours was sewn for a parade in San Francisco.",
+    "Since then our children have been taught the rainbow means pride.",
+    "",
+    "But the rainbow was God's first: His promise to Noah (Genesis 9:13).",
+    "It is time we took it back.",
+    "",
+    "Our prayer teams pray through one family, one church, one city each week.",
+    "Write to us to join a team. We will send you this week's list."
+   ],
+   "practice": "media",
+   "style": "geo",
+   "url": "members.homepage.com/covenantbow/rainbow.html",
+   "link": {
+    "text": "Walk out with us on October 11",
+    "to": "observance"
+   }
+  },
+  "observance": {
+   "_doc": "⚑ S458f (job 44 A3 (c); RESEARCH_RAINBOW_AND_SYMBOLS §1 #5, §3.3) — an INVENTED counter-observance set on National Coming Out Day's date, in the 1997 web: its logo (footprints walking out of a dark door) drawn by the piece; its words its own, modelled on a documented 1998 ministry project that said it 'coincides with' the day. The kit's own language (Un-Walk, walkingout.mid). Reached from the rainbow page and the ring's bar.",
+   "heading": "Walk-Out Day · October 11",
+   "byline": "a day to walk out of homosexuality",
+   "lines": [
+    "On October 11 the world keeps its own day for coming out.",
+    "We keep the same day. We walk out.",
+    "",
+    "Light a candle in your window. Tell one person your story.",
+    "Pray for one who is still inside."
+   ],
+   "practice": "media",
+   "style": "ring",
+   "logo": "walkout",
+   "url": "members.ringsurf.com/walkingout/october11.html"
   }
  },
  "ringOrder": [
@@ -222,8 +271,10 @@
   "parents",
   "weekend",
   "college",
+  "rainbow",
   "intl",
   "faq",
+  "observance",
   "ring"
  ],
  "filing": "search history kept — referral pages returned",
@@ -397,6 +448,23 @@
     47
    ]
   ],
-  "size": "size"
+  "size": "size",
+  "page1": [
+   "directory",
+   "testimony",
+   "college",
+   "chat",
+   "ring",
+   "faq"
+  ],
+  "page2": [
+   "faq",
+   "ring",
+   "chat",
+   "rainbow",
+   "testimony",
+   "directory"
+  ],
+  "_docS458f": "⚑ S458f — page 2 is the same network again, with one more of its members in college's place: the rainbow page (job 44 A3 (b): reached from Seekr's results)."
  }
 }

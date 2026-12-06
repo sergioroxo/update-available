@@ -122,7 +122,9 @@ try {
     for (const [i, p] of PAGES97.entries()) await view(`a${String(10 + i)}_${p}`, { kind: 'page', id: p }, `the page ${p}`);
     // the two pages Part A adds (S458f), in the after build only
     if (SUB !== 'before') for (const [id, p] of [['a28_rainbow', 'rainbow'], ['a29_observance', 'observance']]) {
-      const has = await page.evaluate((pid) => { const w = window.__os.web; try { w.view = { kind: 'page', id: pid }; return true; } catch { return false; } }, p);
+      // a page this build does not have draws nothing and throws: try it on a spare canvas first, and leave the view as it was
+      const has = await page.evaluate((pid) => { const w = window.__os.web, was = w.view; w.view = { kind: 'page', id: pid }; let ok = true;
+        try { w.draw(document.createElement('canvas').getContext('2d')); } catch { ok = false; } w.view = was; window.__os.dirty = true; return ok; }, p);
       if (has) await view(id, { kind: 'page', id: p }, `the page ${p} (new)`);
     }
     // the channel (mIRC), then Rob's request, his window, the DCC send
@@ -156,7 +158,11 @@ try {
     await stage('b03_harbor_rules', 'rules', 'Harbor: the rules');
     await stage('b04_harbor_index', 'index', 'Harbor: the front page');
     await stage('b05_harbor_thread', 'thread', 'Harbor: the recommended thread');
+    if (want('b05b')) { await page.evaluate(() => { const f = window.__os.forum; f.storyReady = true; f.posted = false; }); await stage('b05b_harbor_thread_ready', 'thread', 'Harbor: the thread, his story ready to post'); }
+    if (want('b05c')) { await page.evaluate(() => { const f = window.__os.forum; f.storyReady = true; f.posted = true; }); await stage('b05c_harbor_thread_posted', 'thread', 'Harbor: the thread, his story posted'); }
+    await page.evaluate(() => { const f = window.__os.forum; if (f) { f.storyReady = false; f.posted = false; } });
     await stage('b06_harbor_page', 'page:partner', 'Harbor: a Resources page (accountability partner)');
+    await stage('b06b_harbor_process', 'page:process', 'Harbor: Resources, Healing is a process');
     await stage('b07_harbor_apply', 'apply', 'Harbor: the Anchor Program application');
     await stage('b08_harbor_books', 'books', 'Harbor: the Bookstore');
     await page.evaluate(() => { const os = window.__os; if (os.forum) os.forum.open = false; os.dirty = true; });
