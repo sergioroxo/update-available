@@ -17,6 +17,7 @@
 import * as ui from '../theme/chrome';
 import { ERA1 } from '../theme/era1';
 import { WEB97 as P } from '../theme/web1997';
+import { withFace, type FaceSurface } from '../theme/fonts';
 import { practiceOf } from '../../witness/record';
 import D from '../../../data/dialog/s1_browser.json';
 import decisions from '../../../data/strings/cx3b.json';
@@ -157,13 +158,29 @@ export class Web1997App {
     //   more space") — the full-width banner that sat under every page, and squeezed every page to make room for
     //   itself, is gone; FIT IN is a small advertisement on the Fellowship Network's own page (drawPortal)
     ctx.save(); ctx.beginPath(); ctx.rect(body.x, body.y, body.w, body.h); ctx.clip();
-    if (this.view.kind === 'portal') this.drawPortal(ctx, body);
-    else if (this.view.kind === 'results') this.drawResults(ctx, body, this.view.page);
-    else if (this.view.kind === 'list') this.drawList(ctx, body);
-    else if (this.view.kind === 'dir') this.drawDir(ctx, body);
-    else this.drawPage(ctx, body, this.view.id);
+    const v = this.view;
+    withFace(this.pageFace(), () => {
+      if (v.kind === 'portal') this.drawPortal(ctx, body);
+      else if (v.kind === 'results') this.drawResults(ctx, body, v.page);
+      else if (v.kind === 'list') this.drawList(ctx, body);
+      else if (v.kind === 'dir') this.drawDir(ctx, body);
+      else this.drawPage(ctx, body, v.id);
+    });
     ctx.restore();
     this.hits.push({ ...c.closeBox, id: 'web-close' });
+  }
+
+  /** ⚑ S458 (job 44 A1) — the page's face: the browser's default Times (Seekr, the directories, the home pages), the
+   *  Verdana an author set (the portal, the ring's pages and its list), and the plain-text FAQ in Fixedsys (a `<PRE>` page:
+   *  the one web page where monospace is right). The browser's own chrome stays in the OS's face. */
+  private pageFace(): FaceSurface {
+    const v = this.view;
+    if (v.kind === 'results' || v.kind === 'dir') return 'serif';
+    if (v.kind === 'portal' || v.kind === 'list') return 'sans';
+    if (v.kind !== 'page') return 'serif';
+    if (v.id === 'faq') return 'mono';
+    const st = (D.pages[v.id] as PageDef).style;
+    return st === 'ring' ? 'sans' : 'serif';
   }
 
   private address(): string {

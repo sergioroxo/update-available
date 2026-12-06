@@ -40,6 +40,7 @@ import T from '../../../data/dialog/s2_testimony.json';
 import mediaCopy from '../../../data/dialog/s2_media.json';
 import guidedCopy from '../../../data/strings/extras.json';
 import { drawWebView } from './web2003';
+import { withFace } from '../theme/fonts';
 
 interface Hit { x: number; y: number; w: number; h: number; id: string }
 type Stage = 'prep' | 'release' | 'tapes' | 'player' | 'cut' | 'online';
@@ -801,7 +802,7 @@ export class TestimonyApp {
     this.hits.push(...wv.hits);
     const b = wv.page;
     const rect = { x: b.x, y: b.y, w: b.w, h: b.h, closeBox: { x: 0, y: 0, w: 0, h: 0 } } as ui.ContentRect;
-    this.drawOnline(ctx, rect);
+    withFace('sans', () => this.drawOnline(ctx, rect));   // ⚑ S458 (job 44 A1): a 2003 page, in its author's Verdana
   }
 
   /** ⚑ S342 (his 9 Nov answer 4: "while Caleb speaks, it must show Caleb… in a 2003 video-player look") — the teaser

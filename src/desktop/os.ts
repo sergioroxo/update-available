@@ -56,7 +56,7 @@ import { drawPixelIcon, hasPixelIcon } from './theme/icons';
 import { drawProfilePicture } from './theme/profileIcons';
 import { drawRestorifyWallpaper } from './theme/restorifyWallpaper';
 import { CAL_2003 } from './theme/calendar';
-import { setFaceEra } from './theme/fonts';
+import { setFaceEra, withFace } from './theme/fonts';
 import { IrcApp } from './apps/irc';
 import { KitApp } from './apps/kit';
 import kitStrings from '../../data/dialog/s1_kit.json';
@@ -3001,7 +3001,9 @@ export class DesktopOS {
     if (JSON.stringify(rect) !== JSON.stringify(this.xrHover)) { this.xrHover = rect; this.dirty = true; }
     return rect ? { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 } : { x, y };
   }
-  private draw(): void {
+  /** ⚑ S458 (UiB job 44 A1) — the desktop draws in its OS's face (theme/fonts.ts `withFace`); its pages and Notepad name theirs */
+  private draw(): void { withFace('ui', () => this.drawScreen()); }
+  private drawScreen(): void {
     this.needsDraw = false;   // S406 / H4 (set again below if the draw itself changes the canvas's size)
     const immersive = !!pc.Application.getApplication()?.xr?.active;
     if (immersive !== this.xrScale) {
@@ -3023,7 +3025,7 @@ export class DesktopOS {
     switch (this.phase) {
       case 'warning': this.drawWarning(W, H); break;
       case 'off': ui.px(this.ctx, 0, 0, W, H, ERA1.black); break;
-      case 'boot': this.drawBoot(); break;
+      case 'boot': withFace('mono', () => this.drawBoot()); break;   // ⚑ S458 (job 44 A1): the boot text keeps Fixedsys
       case 'splash': this.drawSplash(W, H); break;
       case 'name': this.drawName(W, H); break;
       case 'desktop':
@@ -3039,7 +3041,7 @@ export class DesktopOS {
         break;
       case 'left': this.drawLeft(W, H); break;
       case 'r_dark': ui.px(this.ctx, 0, 0, W, H, ERA1.black); break; // O1: monitor off
-      case 'r_boot': this.drawReinterpBoot(W, H); break;             // O2
+      case 'r_boot': withFace('mono', () => this.drawReinterpBoot(W, H)); break;   // O2 (S458: in Fixedsys)
       case 'r_splash': this.drawSplash(W, H); break;                 // S156: the OS coming up, and its chime
       case 'r_profile': this.drawReinterpProfile(W, H); break;       // O3
       case 'r_recap': this.drawReinterpRecap(W, H); break;           // O3 close

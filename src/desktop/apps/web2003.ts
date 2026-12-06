@@ -17,6 +17,7 @@ import { WEB2003 as P } from '../theme/web1997';
 import D from '../../../data/dialog/s2_forum.json';
 import fixes from '../../../data/strings/visitorFixes.json';
 import { ledger } from '../../state/ledger';
+import { withFace } from '../theme/fonts';
 
 interface Hit { x: number; y: number; w: number; h: number; id: string }
 const WX = 8, WY = 8, WW = 496, WH = 344;
@@ -89,8 +90,12 @@ export class Web2003App {
       status: this.stage.startsWith('page:') ? (D.pages as Record<string, { status?: string }>)[this.stage.slice(5)]?.status : undefined
     });
     this.hits.push(...wv.hits);
-    // the page
+    // the page — ⚑ S458 (job 44 A1): in the face its author set, Verdana (phpBB 2003: Verdana 11 px)
     const b = wv.page;
+    withFace('sans', () => this.drawBody(ctx, b));
+  }
+
+  private drawBody(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
     ui.px(ctx, b.x, b.y, b.w, b.h, P.page);
     // the board's banner
     ui.px(ctx, b.x, b.y, b.w, 30, P.banner);

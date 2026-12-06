@@ -12,6 +12,7 @@
  */
 import { ERA1 } from '../theme/era1';
 import * as ui from '../theme/chrome';
+import { withFace } from '../theme/fonts';
 import { ledger } from '../../state/ledger';
 import end from '../../../data/dialog/s1_end.json';
 import pauseCopy from '../../../data/strings/pauses.json';
@@ -200,6 +201,10 @@ export class DiaryApp {
   private drawNotepad(ctx: CanvasRenderingContext2D): void {
     const c = ui.windowFrame(ctx, PAD.x, PAD.y, PAD.w, PAD.h, end.diary.fileTitle, true);
     ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.white);
+    withFace('mono', () => this.drawPage(ctx, c));   // ⚑ S458 (job 44 A1): Notepad's own face was Fixedsys
+  }
+
+  private drawPage(ctx: CanvasRenderingContext2D, c: ui.ContentRect): void {
 
     if (this.phase === 'prompt') {
       // the "before you go" note already gives the assignment — the diary file
