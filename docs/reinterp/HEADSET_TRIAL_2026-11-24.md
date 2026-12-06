@@ -459,3 +459,16 @@ Job 43 Parts D and E's own list, with your one question: `HEADSET_CHECKLIST_JOB4
 | 43-Z8 the footer | `era_sites.json` `updated` | "Updated 5 December 2026" at the foot of each site. |
 
 Job 43 Part F's own list: `HEADSET_CHECKLIST_JOB43F_2026-12-05.md`.
+
+## Added by S458 (6 Dec): 1997 and 2003 matched to their real period
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-A1 the letters | `theme/fonts.ts` `withFace`; `public/assets/fonts/` | 1997 and 2003: windows in their year's face, pages in Times or Verdana, the typewriter face in Notepad, the IRC chat, the boot, the letter, the FAQ. Readable at the desk? |
+| 44-A2 Seekr | `s1_browser.json` `resultsPage`, `directory` | The results' figures, sizes and dates; the directory's colon path, bold categories, italic counts. |
+| 44-A3 Relay32 | `s1_irc.json` `relay`; `irc.ts` | The white channel, the green "***" lines, "@MentorRob" first, Rob's window under it (9 lines). |
+| 44-A4 Harbor | `s2_forum.json` `_docS458d`; `web2003.ts` | The picture buttons, the photo squares, Who is Online, the three choices. |
+| 44-A5 the messenger | `s2_caleb.json` `window` | The bubbles inside "caleb - Conversation"; "caleb is typing a message…" in the status bar. |
+| 44-A6 the rainbow | `s1_browser.json` `college.rule`, `pages.rainbow`, `pages.observance` | The college page's thin bar; the two new pages, from Seekr's second page and the ring. |
+
+Job 44 Part A's own list: `HEADSET_CHECKLIST_JOB44A_2026-12-06.md`.
