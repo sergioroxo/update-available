@@ -2604,3 +2604,4 @@ R4-24…R4-32 opened; R4-23 dropped.
 - S357jz (docs, 5 Dec): T113 — his ask to keep every SOGICE address and PDF the models read, for his archival project; the logs hold them (first count 935 addresses, 735 searches); one list later, at his word.
 - S357ka (docs, 5 Dec): T113 — the list in two parts, narrative and technical (his word); his reminder for the web chats' export after the disk cleanup.
 - S357kb (docs, 5 Dec): 55 old folders (29.4 GB: research archive, tape versions before v6, article images 31 Oct–29 Nov, old out/ records, the headset audio) moved to his drive SGR_2025 (YUHF—Archive), copied by him, bytes matched; the Mac's folder is in the Bin; ARTICLE_MATERIALS §5 notes where.
+- S357kc (docs, 6 Dec): `out/trial-2026-11-28/` (his 28 Nov headset trial) brought back from SGR_2025 by him — the suite test s436 reads its pads-table.jsonl and failed without it; bytes matched; ARTICLE_MATERIALS §5 notes it.
