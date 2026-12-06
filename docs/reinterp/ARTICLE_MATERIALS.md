@@ -310,6 +310,41 @@ OneDrive folder, §8):
 | `08_…_S449_headset_beside_fig3.jpg`, `09_…_computer_beside_fig3.jpg`, `10_…_computer_whole_ball_beside_fig3.jpg`, `11_…_phone_beside_fig3.jpg` | 1 Dec | S449 + S449b, the built network (walked at cd74e861 on job43/net; **not live yet**), each beside fig3: 08 the headset's two eyes at rest, 09 a computer where the camera takes him, 10 a computer zoomed out to the whole ball, 11 an upright phone. Real lines baked from the four Sources tabs (115 entries, 175 links); the people's dots never joined. Photo page [The Close's Network, Job 43](https://claude.ai/artifact/K4Pqt28RZRLcaBEPrCpGGW) |
 | `12_2026-12-01_sketch_B_his_choice.html`, `12a`–`12h_…_sketch_B.png` | 1 Dec | **08–11 rejected by him 1 Dec** ("a nest"; "all smooshed togetther … there is not flow"); never live. 12: the sketch he chose instead ("B is closer, that draws year by year" + the Lexicon star alone in the middle with its own focus), the reference for job 43 Part B2; the .html plays it (~43 s), 12a–12h its eight moments. Dots placed by the sketch; counts real |
 
+## 5g. The screens matched to their real period: the before-and-after reports (job 44, T111)
+
+His words: in the headset, 28 Nov: "all of the visual cultural references that we have on the project, we need to match
+it with real examples and the mood boards of those real examples. This is something that is lost." On 6 Dec: "make sure
+these before anf after reports can be connect to the article MD so I can use. We can even later include the moodboard
+that will have to make with the links ands the objects. Almost like an accompaning website to the article".
+
+**How to use a report.** Each part of job 44 ends with one, in three forms:
+1. the photo page on claude.ai (private to his account; he shares it from the page's menu);
+2. **a copy that opens in any browser, offline**: `index.html` with its `img/` and `video/` beside it, on OneDrive in
+   `Material for Article/research/article-images-2026-11-30/job44/photo-page/part<X>/`, and on the Mac in
+   `~/update-available-uib/research/article-images-2026-11-30/job44/photo-page/part<X>/` (only its two typefaces come
+   from the web; offline, the computer's own fonts stand in);
+3. the full pictures behind it, on the Mac: `…/job44/<X>/before/` (the live version) and `after/`, each look (computer,
+   phone, headset), plus `video/`, `probes/` and `regressions/`.
+
+| part | what changes | photo page | offline copy | state |
+|---|---|---|---|---|
+| A | 1997 and 2003: a typeface per surface; Seekr in 1997's search grammar; the IRC client (Relay32); Harbor as a 2003 browser and board; the messenger's 2003 window; the rainbow bar on the college page; "Reclaiming the Rainbow" and "Walk-Out Day · October 11" | [Screens of 1997 and 2003, Job 44 A](https://claude.ai/artifact/FhNepQMiqLGqrgs4Nv2twr) | `photo-page/partA/` | pushed to uib/work 6 Dec (d805ccf7) at his typed yes; not live |
+| B | 2016: the panes at their real widths, the Handset Window as Android 2016, the research's E3 entries | — | — | building (his "Yes, start B", 6 Dec) |
+| C | the headset: one haptic pulse; the controller drawn with the button to press lit | — | — | waits on his word |
+| D | 1997 and 2003: eleven period details (start-up screen, Welcome screen, webcam light, print dialog …) | — | — | waits |
+| F | 2016: nine period details (video end card, Trending row if sourced, Vera's room in 2016 light …) | — | — | waits |
+| E | the "before" pictures from old versions | — | — | moved to the before-and-after through time (T63), 6 Dec |
+
+**The mood boards behind the reports** (the "real examples" each screen was matched to): `RESEARCH_MOODBOARDS_1997_2003_2026-11-28.md`
+and `RESEARCH_MOODBOARDS_2016_2026_2026-11-28.md` (every screen's archived period references, and §6 the lineage of each
+screen), `RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005_2026-11-29.md` (the rainbow and LGBT+ symbols on ministry pages), and
+the saved pictures in `research/moodboards-2026-11-28/` (MANIFEST.md; §6 below).
+
+**Later: a companion website to the article** (his 6 Dec idea; TODO T114). One page per era: each object of the piece,
+its real period references (the archived address and the saved picture) and its before and now. Built from the offline
+copies and the mood-board files, never from the claude.ai pages. Nothing is published before his rights check on every
+period picture (archived pages are other people's work); invented marks only for the piece's side.
+
 ## 6. Sources and archives outside the repo
 
 | where | what |
