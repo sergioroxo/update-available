@@ -472,3 +472,16 @@ Job 43 Part F's own list: `HEADSET_CHECKLIST_JOB43F_2026-12-05.md`.
 | 44-A6 the rainbow | `s1_browser.json` `college.rule`, `pages.rainbow`, `pages.observance` | The college page's thin bar; the two new pages, from Seekr's second page and the ring. |
 
 Job 44 Part A's own list: `HEADSET_CHECKLIST_JOB44A_2026-12-06.md`.
+
+## Added by S459–S464 (6 Dec): 2016 matched to its real period
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-B1 the phone | `theme/phone.ts`; phoneE3 `drawLock`, `drawHome`, `drawInbox` | Android 2016 to look at: the bar, the arrow, round icons, the padlock still a button. Readable at the desk in Roboto? |
+| 44-B2 the chat | phoneE3 `bubbleLay`; `s3_maiden.json` `_docS461` | TODAY at the top, the names in colour inside the bubbles, the times inside: who said what? |
+| 44-B3 the review | phoneE3 `drawReviewMark` | "removing…" on the name's row inside the bubble it removes. |
+| 44-B4 GracePlatform | graceQueueLite `drawSignIn`, `drawTile`; trainingPanel `drawStepper` | The sign-in card, the stepper, the cards with their pictures across the top. |
+| 44-B5 the tour | graceQueueLite `drawWelcomeRing` | The screen darkens around what the card shows. Too dark? |
+| 44-B6 the labels | fonts.ts `e3` weight 500 | Medium, lighter than the old bold: readable at the desk? |
+
+Job 44 Part B's own list: `HEADSET_CHECKLIST_JOB44B_2026-12-06.md`.
