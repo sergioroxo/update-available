@@ -249,6 +249,58 @@ not artifacts. **Rule from now on:** every new photo page gets a row here when i
 | [2016 from the History, Job 44 F](https://claude.ai/artifact/Y13B94bfHwPVgx36jQdRrr) | 2016 from the history (job 44 Part F; RESEARCH_MOODBOARDS_2016_2026 "Found while tracing" 3–9, 16, 17): the campaign cut's end screen, the report and its Trending row (sourced), the group's gather page in the review, Bea's story ring, the source chip, 2016's golden-pink light (his S179 kept over M3's pastel, both sketched), Lambient's period pair (mood board only), the three screens that had no still; each before (Part D's build) and now, the other looks, the archived references per section; muted videos per look (the end screen, the review's glimpse) | job 44 · S485–S487 | 7 Dec | `article-images-2026-11-30/job44/F/` |
 | [The Camp's TV Spot, Job 45 A](https://claude.ai/artifact/FjRWBreYC8QyeBk73JdTNf) | the camp's TV spot (1997), for his eye and ear before anything is built (job 45 Part A; his 7 Dec "Will you make a Camp TV spot?" and his note on the shave): eight stills in two manners (low-poly, 1997 video paint) at real size and Double Size; the script with its changes and why; the sound sampler (Tape B's jingle, the sung words on their beats with a guide tune, music made in code; three announcer voices); the movie box on the camp page in each look (three fits); the references as archived links only | job 45 · S489 | 7 Dec | `article-images-2026-11-30/job45/A/` |
 
+### 5b-1. Where each photo page is saved as files (his ask, 7 Dec: "can you point out the Photo-pages files on the article Md? so I can later check the path")
+
+Each folder below holds the page as files: `index.html` with its `img/` (and `video/`) folders beside it. **To open a
+page, double-click its `index.html`.** It opens in the browser without the internet (some pages take their typefaces from
+the web; offline, the computer's own fonts stand in).
+
+**Where they all are: OneDrive.** Start at this folder:
+
+`~/Library/CloudStorage/OneDrive-UniversityofBergen/Literature Review/Interactive Digital Narrative/Material for Article/research/`
+
+In Finder: **your University of Bergen OneDrive → Literature Review → Interactive Digital Narrative → Material for Article →
+research**, then the folder in the table.
+
+**Also on the Mac:** jobs 43 and 44, in the same folders under `~/update-available-uib/research/`. The Mac copies of
+jobs 36 to 42 went to the external drive on 5 Dec, with the other article images of 31 Oct to 29 Nov; use their OneDrive
+copies. Checked 7 Dec: every folder below has its `index.html`, with the number of files shown.
+
+| photo page (claude.ai) | folder under `research/` (open `index.html`) | files |
+|---|---|---|
+| [Controllers First, Job 36](https://claude.ai/artifact/3PvwH5GnkjsAx6zqvehjD9) | `article-images-2026-11-27/job36/photo-page/` | 10 |
+| [Vera's File, Job 37](https://claude.ai/artifact/Fkk6WX2Wo8BhCM2bM5rPEP) | `article-images-2026-11-26/job37/photo-page/` | 9 |
+| [2016 Never Stuck, Job 38](https://claude.ai/artifact/WiDs4gvQwtwcsEsVhjvAio) | `article-images-2026-11-26/job38/photo-page/` | 31 |
+| [Headset Fixes, Job 39](https://claude.ai/artifact/7gQqQUpCiiYye7BSADsn2r) | `article-images-2026-11-27/job39/photo-page/` | 20 |
+| [The Welcome, Job 40](https://claude.ai/artifact/9F6TKKkDgT4suki3mC9Khp) | `article-images-2026-11-27/job40/photo-page/` | 28 |
+| [Your Run, Job 41](https://claude.ai/artifact/LLh3LRDcmukt1MiKuK2sqp) | `article-images-2026-11-28/job41/photo-page/` | 28 |
+| [L at the Side, Job 42 A](https://claude.ai/artifact/F2Xv6iEPTU6ZJTAtDYPbw9) | `article-images-2026-11-29/job42/photo-page/partA/` | 29 |
+| [Second Thoughts, Gentle, Job 42 B](https://claude.ai/artifact/2Y3sDph2sdb2RzSBcisXFJ) | `article-images-2026-11-29/job42/photo-page/partB/` | 33 |
+| [Shepherd's Session, Job 42 C](https://claude.ai/artifact/XmAUKocnYkmw91HXLCNcx9) | `article-images-2026-11-29/job42/photo-page/partC/` | 38 |
+| [Junie and Rae, Job 42 D](https://claude.ai/artifact/LZfvec2TPbu8WnZbH8iGbN) | `article-images-2026-11-29/job42/photo-page/partD/` | 50 |
+| [Less on the Way, Job 42 E](https://claude.ai/artifact/2jM8wDh7w4EN71GVhVRDga) | `article-images-2026-11-29/job42/photo-page/partE/` | 23 |
+| [2026's Desk, Job 42 G](https://claude.ai/artifact/9WFvXt8H4Kh9khvqoNA12P) | `article-images-2026-11-29/job42/photo-page/partG/` | 15 |
+| [The Close's Room, Job 43 A](https://claude.ai/artifact/DSP1G5yrpmsFXu6RN7t4Km) | `article-images-2026-11-30/job43/photo-page/partA/` | 30 |
+| [The Close's Players, Job 43 B](https://claude.ai/artifact/Mqs4cFgzExK18R3y4BEyvP) | `article-images-2026-11-30/job43/photo-page/partB/` | 30 |
+| [The Close's Sky, Job 43 B2](https://claude.ai/artifact/K3g1exQ2M5RkyVaoLCKJMP) | `article-images-2026-11-30/job43/photo-page/partB2/` | 39 |
+| [The Way In, Job 43 B3](https://claude.ai/artifact/Vfg3aNypHAyUKiCxFVLKrR) | `article-images-2026-11-30/job43/photo-page/partB3/` | 15 |
+| [Turning Over Her Bed, Job 43 B3](https://claude.ai/artifact/WWQtPwV3cWQfFYNmCUEdzM) | `article-images-2026-11-30/job43/photo-page/partB3c/` | 15 |
+| [No Fades, No Cuts, Job 43 B4](https://claude.ai/artifact/Fv5oL9TKDXpYHd9akjoVd6) | `article-images-2026-11-30/job43/photo-page/partB4/` | 22 |
+| [The Cards, Your Words, Job 43 C](https://claude.ai/artifact/Uy1RH9Ueyn8utgUDtEfUQb) | `article-images-2026-11-30/job43/photo-page/partC/` | 15 |
+| [Pages of the Time, Job 43 D and E](https://claude.ai/artifact/HffmvxjeK1Bem9z18h1nnV) | `article-images-2026-11-30/job43/photo-page/partDE/` | 15 |
+| [The Cards Weighed, Job 43 F](https://claude.ai/artifact/QNqCUqoq3nDTonZdbUbLCQ) | `article-images-2026-11-30/job43/photo-page/partF/` | 51 |
+| [Screens of 1997 and 2003, Job 44 A](https://claude.ai/artifact/FhNepQMiqLGqrgs4Nv2twr) | `article-images-2026-11-30/job44/photo-page/partA/` | 63 |
+| [Screens of 2016, Job 44 B](https://claude.ai/artifact/3FuDumvLHtvmVPHxEJj3x3) | `article-images-2026-11-30/job44/photo-page/partB/` | 59 |
+| [The controllers drawn, Job 44 C](https://claude.ai/artifact/RJzJnkJNfHrS6MmvqGb5k8) | `article-images-2026-11-30/job44/photo-page/partC/` | 20 |
+| [From the History, Job 44 D](https://claude.ai/artifact/QKiwWkNTVDR2UV1naVp39B) | `article-images-2026-11-30/job44/photo-page/partD/` | 55 |
+
+Not in the table:
+1. **Pages before job 36 (9 to 25 Nov):** no saved copy was found on the Mac or in OneDrive. They exist only as the
+   claude.ai pages above, with their photos in the folders named in the "photos in" column.
+2. **The Close's Network (the sky he rejected on 1 Dec, S449):** a saved copy on the Mac only, kept as a research state:
+   `~/update-available-uib/research/article-images-2026-11-30/job43/photo-page/partN/`. It is not on OneDrive.
+3. **New parts** (job 44 F onwards) are added here when their photo page is made.
+
 ## 5c. TransJesus: the trials (his ask, 12 Nov: "to be added to the research document as one of the trials for TransJesus")
 
 The full chain, with what carried, is ARTICLE_COMPANION §7s.
