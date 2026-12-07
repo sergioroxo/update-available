@@ -199,13 +199,14 @@ try {
         await page.evaluate(() => { const os = window.__os; os.web.view = { kind: 'portal' }; os.dirty = true; }); await wait(1000);
         const st6 = await spotState();
         check('d11m', 'S490: leaving the page stops it and takes it back to its start', st6.paused === true && st6.t === 0 && st6.loop === 'fellowship_loop_1997.mp3', st6);
-        if (XR) {   // the box against the headset's size floor: its width, and a caption letter's height, in degrees from the seat
-          const m = await page.evaluate(() => { const app = window.__app, e = app.root.findByName('desktop-screen'), head = app.root.findByName('camera');
-            const mi = e?.render?.meshInstances?.[0]; if (!mi) return null; const a = mi.aabb, c = a.center, h = a.halfExtents, p = head.getPosition();
-            const L = c.clone(), R = c.clone(); L.x -= h.x; R.x += h.x;
-            const ang = (u, v) => { const x = u.clone().sub(p).normalize(), y = v.clone().sub(p).normalize(); return Math.acos(Math.max(-1, Math.min(1, x.dot(y)))) * 180 / Math.PI; };
-            const glassDeg = ang(L, R);   // the 1997 canvas is 512 px across the glass
-            return { glassDeg: +glassDeg.toFixed(2), distance: +c.clone().sub(p).length().toFixed(3), degPerCanvasPx: +(glassDeg / 512).toFixed(4), boxDeg: +(glassDeg / 512 * 160).toFixed(2), captionCapDeg: +(glassDeg / 512 * 6).toFixed(3) }; }).catch((e) => ({ error: String(e) }));
+        if (XR) {   // the box against the headset's size floor, from the SEAT (the seat plus xrComfort's 0.15 m lean, as tools/text-angle.mjs measures)
+          const m = await page.evaluate(() => { const a = window.__app, e = a.root.findByName('desktop-screen'); if (!e) return null;
+            const seat = window.__poses().seats?.r1 ?? window.__poses().r1, yaw = (seat.yaw ?? 0) * Math.PI / 180;
+            const eye = { x: seat.x - Math.sin(yaw) * 0.15, y: seat.y, z: seat.z - Math.cos(yaw) * 0.15 };
+            const V = e.getPosition().constructor, X = e.getWorldTransform().getX(new V()), c = e.getPosition();
+            const glassW = Math.hypot(X.x, X.y, X.z), dist = Math.hypot(c.x - eye.x, c.y - eye.y, c.z - eye.z);
+            const deg = (px) => 2 * Math.atan((px / 512 * glassW) / (2 * dist)) * 180 / Math.PI;   // the 1997 canvas: 512 px across the glass
+            return { glassM: +glassW.toFixed(3), eyeM: +dist.toFixed(2), degPerPx: +deg(1).toFixed(4), boxDeg: +deg(160).toFixed(1), captionEmDeg: +deg(9).toFixed(2), floorDeg: 0.8 }; }).catch((x) => ({ error: String(x) }));
           report.scenes.d11_measure = m; console.log('  d11 headset:', JSON.stringify(m));
         }
       }

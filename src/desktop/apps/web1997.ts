@@ -593,10 +593,12 @@ export class Web1997App {
       if (this.spotPlaying) { ui.px(ctx, x + 5, by + 4, 2, 7, ERA1.black); ui.px(ctx, x + 9, by + 4, 2, 7, ERA1.black); }
       else for (let i = 0; i < 4; i++) ui.px(ctx, x + 5 + i, by + 4 + i, 1, 7 - 2 * i, ERA1.black);
       this.hits.push({ x: x + 1, y: by + 2, w: 14, h: 11, id: 'web-spot' });
-      const lx = x + 21, lw = 78;
+      // the movie's name at the bar's right end, measured (a headset draws it larger); the line takes the room that is left
+      ui.setFont(ctx, 8); const fx = x + w - 3 - Math.ceil(ctx.measureText(T.file).width);
+      const lx = x + 21, lw = Math.max(30, fx - 8 - lx);
       ui.px(ctx, lx, by + 7, lw, 1, ERA1.greyDark);
       ui.px(ctx, lx + Math.round(lw * Math.max(0, Math.min(1, this.spotProgress))) - 2, by + 4, 5, 7, ERA1.navy);
-      ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black; ctx.fillText(T.file, lx + lw + 8, by + 3);
+      ctx.fillStyle = ERA1.black; ctx.fillText(T.file, fx, by + 3);
     });
     // the spoken line, under the bar, while it is said
     const cap = this.spotShown && this.spotLoading === null ? T.captions.find((c) => this.spotTime >= c.at && this.spotTime < c.end) : undefined;
