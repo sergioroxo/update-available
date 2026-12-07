@@ -1202,8 +1202,8 @@ export class PhoneE3 {
     // ⚑ S485 (UiB job 44 Part F item 4) — and beside it, Bea's story ring (posted 21 h ago; gone by tomorrow). Not pressable.
     if (H >= 300) {
       const sw = 60, sg = 6;
-      dateWidget(ctx, 10, 24, W - 20 - sw - sg, HOME.widgetWeekday, HOME.widgetDate, HOME.widgetNote);
-      this.drawStoryRing(ctx, W - 10 - sw, 24, sw, 46);
+      const dh = dateWidget(ctx, 10, 24, W - 20 - sw - sg, HOME.widgetWeekday, HOME.widgetDate, HOME.widgetNote);
+      this.drawStoryRing(ctx, W - 10 - sw, 24, sw, dh);
     }
 
 
