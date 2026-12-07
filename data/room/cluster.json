@@ -162,9 +162,9 @@
   },
   "e3": {
    "ambient": [
-    0.21,
-    0.17,
-    0.15
+    0.225,
+    0.18,
+    0.18
    ],
    "zoneFill": 0.64,
    "lights": {
@@ -193,7 +193,7 @@
      "intensity": 0.0
     },
     "r2Lamp": {
-     "intensity": 1.9,
+     "intensity": 1.5,
      "range": 2.6,
      "color": "#EFA13F"
     },
@@ -201,8 +201,13 @@
      "intensity": 0.5,
      "color": "#8899BB",
      "range": 2.4
+    },
+    "zoneW": {
+     "intensity": 0.85,
+     "color": "#F6DDE2"
     }
    },
+   "_docS485": "⚑ S485 (UiB job 44 Part F item 7; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 16: 'Today 2016 is the same warm orange as 1997'). The brief asked for STYLE_PROPOSAL M3's 'platform pastel' (27 Sep; its pictures were not kept). His S179 ruling the same day (below) stands over it: never daylight, the lamp the warm source, the interface an accent and never the light, 2016 'golden-pink'. A runtime sketch of M3's pastel (Vera's lamp a leftover, the screens lighting the room) broke that ruling and was not built. What is built is S179's own 2016 made to read: Room 2's fill (`zoneW`, named here so it takes a colour) in the 2016 palette's pale rose (ERA3.alarmBand, #F6DDE2) at 0.85; the ambient a little pinker (0.21, 0.17, 0.15 → 0.225, 0.18, 0.18); Vera's lamp still the warm source, a little lower (1.9 → 1.5); the screens unchanged. Gold at the lamp, pink across the room. Malta's lift still lifts it (E3_LIFT zoneW 1.4). The sketches: research/article-images-2026-11-30/job44/F/light-sketch/.",
    "_docS179": "⚑ S179 / R5-01 — Sérgio, 2026-09-27: 'I don't want daylight, this is always about the intimacy of later in day, where you have time for yourself'; warmer tones for the players' ease; tonality per era, never daylight; 2026 'cannot be fully just a screen-lit one, needs like a small beacon of light'. Each era is a different hour of the same private evening; the interface's colour is an accent, never the light. 2016: EARLY EVENING, golden-pink — Vera's lamp the warm source, the platform's glass on her face rather than on the room."
   },
   "_docE4RoomOneDark": "⛑ ROOM 1 GOES DARK PAST ITS OWN ERA (Sérgio, 2026-08-28: 'The room should go dark'). Under the frozen-in-time model each room keeps the era it was left in, which would have put Daniel's lit 1997 desk in 2026; his ruling is that you see the SHAPE of the room and not its objects. So Room 1's own two lights are off here: `roomFill` sits at [0,1.9,0.9] with range 5, which is Daniel's centre room, and `screenGlow` is the glow of a monitor that is switched off by E4 anyway (era3Devices: the last update draws on the workstation and Daniel's Era-3 monitor stays off) — it was lighting an empty room from a dead screen. ⛑ WHAT REPLACES IT, and why the numbers moved rather than just dropping: `roomFill` had been widened to range 8 and recoloured cold in E4, so it was doing double duty as the cluster-wide wash. Zeroing it alone would have taken Room 3 down with Room 1. The wash moves to the per-room accents instead — `zoneFill` 0.28 → 0.52 (light-zoneE/W at x=±3.88) and `mayaGlow` 1.35 → 1.55 — which light Rooms 2 and 3 from inside themselves and leave the centre unlit. ⛑ The travelling lamp is NOT touched: by E4 it has already moved to Maya's desk (cluster.ts: 'the lamp lives in Room 1 for E1-E3; at E4 its props move'), so it is Room 3's warmth here, not Room 1's.",

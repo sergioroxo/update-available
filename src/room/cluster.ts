@@ -117,7 +117,9 @@ const E3_LIFT = {
     roomFill: 1.35,
     lamp: 2.4,
     screenGlow: 0.8,
-    witnessCold: 0.8
+    witnessCold: 0.8,
+    /** ⚑ S485 — Room 2's own fill, now named in the e3 rig (its colour): it lifts as the unnamed zone fill does */
+    zoneW: 1.4
   } as Record<string, number | undefined>,
   /** the lamp reaches further too — the only range change in the beat */
   lampRange: 1.5
@@ -925,6 +927,10 @@ export function buildClusterShell(
 
   // ── zone accent lights (rig-driven; the two rooms' own temperatures) ──
   const zoneLights: pc.Entity[] = [];
+  /** ⚑ S485 (UiB job 44 Part F item 7) — each zone light's own colour, by rig key: a rig may name a zone light with a colour of its
+   *  era (2016's Room 2 fill takes the platform's pastel); a rig that does not name one, or names it without a colour, gives it back
+   *  its own, so an era's colour never carries into the next */
+  const zoneColour = new Map<string, string>();
   const mkLight = (name: string, pos: number[], color: string, range: number): pc.Entity => {
     const e = new pc.Entity(name);
     e.addComponent('light', { type: 'omni', color: hex(color), intensity: 0, range, castShadows: false });
@@ -934,6 +940,7 @@ export function buildClusterShell(
   };
   zoneLights.push(mkLight('light-zoneE', [3.88, 2.15, 0.7], '#E8B7C8', 5.4)); // Room 3 (east): the trans room / Maya
   zoneLights.push(mkLight('light-zoneW', [-3.88, 2.15, 0.7], '#D9A8A0', 5.4)); // Room 2 (west): the lesbian room / Vera
+  for (const zl of zoneLights) if (zl.light) zoneColour.set(zl.name.replace(/^light-/, ''), zl.light.color.toString(false));
   /**
    * ⚑ ROOM 2'S OWN LIGHT (Session 65, Sérgio: *"there's a lot of clipping
    * objects in this room and has no lights"* — the second half was exactly
@@ -1153,7 +1160,8 @@ export function buildClusterShell(
     };
     for (const [id, target] of Object.entries(rig.lights)) {
       const e = app.root.findByName(`light-${id}`);
-      if (e instanceof pc.Entity && e.light) fadeLight(e.light, target);
+      const own = zoneColour.get(id);   // ⚑ S485 — a zone light named without a colour takes its own back
+      if (e instanceof pc.Entity && e.light) fadeLight(e.light, own && !target.color ? { ...target, color: own } : target);
     }
     /**
      * ⚑ 2026-09-05 — A RIG THAT NAMES A ZONE LIGHT NOW WINS, and until today it
@@ -1168,7 +1176,7 @@ export function buildClusterShell(
     for (const zl of zoneLights) {
       const key = zl.name.replace(/^light-/, '');
       if (rig.lights[key] !== undefined) continue; // the rig spoke for this one
-      if (zl.light) fadeLight(zl.light, { intensity: rig.zoneFill });
+      if (zl.light) fadeLight(zl.light, { intensity: rig.zoneFill, color: zoneColour.get(key) });   // ⚑ S485 — and its own colour
     }
     ambTo = new pc.Color(rig.ambient[0], rig.ambient[1], rig.ambient[2]);
     if (animate) {

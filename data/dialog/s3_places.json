@@ -9,11 +9,13 @@
  "post": {
   "who": "Áine",
   "when": "Sunday · New Hope Stories",
+  "source": "from: a public post",
   "before": "If anyone's ever in town on a Tuesday there's a quiz at ",
   "place": "The Wick, upstairs on Fenn Street",
   "after": ". A lesbian bar, all welcome. I went once and nobody asked me anything.",
   "removed": "[location removed]"
  },
+ "_docS485Source": "⚑ S485 (UiB job 44 Part F item 5; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 8, E3-02): THE CROSS-PLATFORM QUEUE. In June, 2016's moderation inbox showed posts from a Facebook-like group, a forum and a microblog (ORIG/ERA3_SPEC_LOCKED §3), the most period-true picture of 2016 moderation, lost when the board became lessons. Lesson 2 has one post, so one chip: where the platform found it (`post.source`, on her card's top right). Áine posted on New Hope Stories, the network's public page (the channel that ends Renata's film, S485), so 'from: a public post'. The places already on the list carry no chip: four more lines would push the Trending panel off the page (nothing crowds a screen). Claude's words; his edit wins.",
  "rule": "Add the place to the list",
  "ruleWhy": "",
  "teach": "Some places aren't safe to show. We keep a list.",

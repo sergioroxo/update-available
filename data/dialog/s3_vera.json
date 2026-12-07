@@ -45,7 +45,19 @@
   "_docS403b": "⚑ S403b (UiB job 30 B4; Sérgio, 17 Nov: \"Yes, change it\"; brief at reinterp 4bbc666a): in the DEFAULT visit Renata's editor no longer says \"all four\" (the page that named the four is ?cut=full's only): its button is `editorPress` and its receipt `editorSent`. Old (S403, the editor read `press` and `sent`): the button \"Send to all four\", the receipt \"Sent to all four. Shared across the network: 38 ministries in 9 countries.\" The ?cut=full page keeps `press` (\"Send to all four\", its four previews) and `sent`, unchanged.",
   "_docS403": "⚑ S403 (UiB job 30 B2; his 17 Nov: \"What if instead of seen by 1211, since that would require time passing, why isnt this a sent to the network with a X number of organizations, that way expand the scope of influence of SOGICE?\"). `sent` was \"Sent to all four · seen by 1,211 · 0 comments\" (the only place 1,211 appeared): a view count needs time to pass, and the network's reach widens the practice's influence. 38 ministries and 9 countries are the fiction's figures (the network is invented), not a documented count. In the default visit this page (\"Ready to share\", `intro` \"So she is not alone. One story, four places.\") is folded into Renata's editor: when her last rule is applied the editor offers `press` (\"Send to all four\", her press) and shows `sent` before \"Back to today\" (graceQueueLite `sendInEditor`). The page itself stays in ?cut=full, unchanged.",
   "loop": "New story received. Awaiting review.",
-  "back": "Back to today"
+  "back": "Back to today",
+  "report": {
+   "link": "View report",
+   "back": "Back to the film",
+   "title": "Report · Renata's story",
+   "sub": "Campaign cut · 0:20 · sent today",
+   "reachLabel": "Estimated reach this week",
+   "reach": "2,400 – 6,100 people",
+   "countriesLabel": "Ministries by country",
+   "countries": [["United States", 11], ["United Kingdom", 8], ["Ireland", 6], ["Canada", 4], ["Australia", 3], ["Germany", 2], ["Netherlands", 2], ["New Zealand", 1], ["Poland", 1]],
+   "trending": { "label": "Trending in your network", "line": "the bathroom petition · 4x average engagement", "ask": "Pair with this week's story?" }
+  },
+  "_docS485Report": "⚑ S485 (UiB job 44 Part F items 6 and 3; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 9 and 5; E3-09 change 2, B3 of RESEARCH_2016_VERA_APPARATUS §5b). REACH AS A PICTURE: 'View report' under the editor's receipt turns the film's place into the platform's report, and back ('Back to the film'). Its grammar is the 2016 campaign report and the boost estimate (Mailchimp's report, captured 7 Dec 2016; the social network's 'Estimated people reached', a range): an ESTIMATE for the week, never a count that needs time to pass (his 17 Nov S403: 'seen by 1211 … would require time passing'). 38 ministries and 9 countries are the fiction's figures (the network is invented); the countries are places where conversion practices are documented, named as places only, no organisation. THE TRENDING ROW (his ask 5, 'trans as trigger'): the platform's own suggestion at the report's foot, with no answer to press (B3 had two chips that changed nothing; a press that does nothing is left out). Sourced before it went on screen (BUILD_LOG S485): the 2016 bathroom-bill wave (North Carolina's House Bill 2, Session Law 2016-3, 23 Mar 2016), the April 2016 boycott petition over a retailer's bathroom policy (NPR 25 Apr 2016; ABC11, more than a million signatures by 29 Apr 2016), and the law in the news on 5 Dec 2016, the day before the fiction's Tuesday (Fortune, NBC News: the governor who signed it conceded). 'in your network' (the research wrote 'in your group'): the 38 ministries, not the five women of Maiden-to-be, so the row blames neither lesbians nor trans women (B3's own rule); the retailer and the petition's sponsor are not named; no commentary. '4x' is the fiction's figure, the piece's inference that a platform's numbers reward wedge content. Claude's words; his edit wins."
  },
  "record": {
   "_retiredS425": {

@@ -6,6 +6,12 @@
  "group": {
   "name": "Maiden-to-be",
   "meta": "5 members",
+  "gather": {
+   "platform": "gather",
+   "meta": "Closed group · 5 members",
+   "seen": "Seen by 4"
+  },
+  "_docS485Gather": "⚑ S485 (UiB job 44 Part F item 2; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 4, E3-11): ONE GLIMPSE OF THE GROUP'S PAGE. The 2016 closed-group page on the social network (gather: its cover photo at about 3:1, the name over it at the bottom left, 'Closed group · 5 members', a post 'Seen by 4') was only in the frozen full cut (S399/S405). When the review reaches Maiden-to-be (she has opened the group from its notice, phoneE3 `startReview`), the platform's bar carries the group's page header under it, as GracePlatform has the group on file: the cover, the name, `meta`, and `seen` (the check-in's own count, s3_group.json post.seen). It stays while the bar is read (the lead, now counting these words too) and folds up under the bar as the first message is outlined. Nothing in it is pressable; gather's own hue (GATHER), not the period network's blue bar (trade dress). Claude's words; his edit wins.",
   "dateChip": "TODAY",
   "_docS461": "⚑ S461 (UiB job 44 Part B; RESEARCH_MOODBOARDS_2016_2026 E3-16, the 2016 group chat: WhatsApp's 2016 screens, EFF's walkthrough of its August 2016 update) — the thread opens with its day in a pale chip (`dateChip`); each bubble carries its sender's name inside its top (the first of a run, in the person's colour) and its time inside at the bottom right; a sender's run sits 2 px apart, runs 6 px; the \"added\" lines sit in the same pale pill. The Malta cards keep their name above (S426e).",
   "unreadLabel": "{n} new",
@@ -211,6 +217,9 @@
   "widgetWeekday": "Tue, Dec",
   "widgetDate": "Dec 6",
   "widgetNote": "No events today",
+  "storyName": "Bea",
+  "storyAge": "21h",
+  "_docS485Story": "⚑ S485 (UiB job 44 Part F item 4; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 6, E3-10): BEA'S STORY RING. Stories that vanish after a day came to the period's photo app on 2 Aug 2016 (Instagram's own announcement, 'Introducing Instagram Stories', about.instagram.com, dated 2 August 2016; RESEARCH_2016_VERA_APPARATUS row 17's [VERIFY SOURCE] is checked here). On the Handset Window's home, beside the at-a-glance card, Bea's round picture wears the ring of an unseen story, posted 21 hours ago (`storyAge`): it will be gone by tomorrow. On the workstation, Kindredraft keeps Vera's 2014 story, and it never goes. Nobody points at the pair. It is not pressable (like the Live tile, S358): the piece builds no story viewer. A ring on a home screen is the piece's (the period kept rings inside the app); the round picture is Android's 1×1 contact shortcut. No face (as every body in the piece). Claude's words; his edit wins.",
   "shortGroup": "Maiden",
   "shortStream": "Live",
   "shortFloppy": "Floppy",

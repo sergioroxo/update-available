@@ -180,6 +180,16 @@
     "editLabel": "Campaign cut · {d}",
     "publishedLabel": "As GracePlatform publishes it · 0:20",
     "publishedCaption": "Free from dependency",
+    "endScreen": {
+     "seconds": 5,
+     "title": "Does any of this sound familiar?",
+     "tiles": [
+      { "title": "Can a Christian woman be gay?", "length": "4:38" },
+      { "title": "I thought loving women was who I was", "length": "7:12" }
+     ],
+     "subscribe": "Subscribe"
+    },
+    "_docS485EndScreen": "⚑ S485 (UiB job 44 Part F item 1; RESEARCH_MOODBOARDS_2016_2026 'Found while tracing' 3, E3-12): the campaign cut ends on the platform's end screen, the period form of October 2016 (YouTube Creator Blog, 'Keep 'Em Watching with End Screens'): the published version's last `seconds` darken and three elements lie over them, a video, the channel's Subscribe, a video. The title is S192's end card (s3_recommend.json `endCard`); the two videos are S192's chain (theology, then pastoral advice), lengths as there. Nothing on it is pressable; her last subtitle stays bright at the foot (src/desktop/apps/e3EndScreen.ts). Claude's words; his edit wins.",
     "cutting": "Cutting…",
     "cues": [
      { "from": 0, "to": 4.5, "text": "I was nineteen when I stopped calling myself a lesbian," },
