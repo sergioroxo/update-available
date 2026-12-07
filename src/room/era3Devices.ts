@@ -834,6 +834,10 @@ export interface Era3Devices {
   phoneWheel(ray: { p0: pc.Vec3; p1: pc.Vec3 } | null, dy: number): boolean;
   /** ⚑ S429 (C1) — the headset's thumbstick in 2016 (y down +): her open thread scrolls a line at a time */
   phoneStick(y: number): void;
+  /** ⚑ S467 (UiB job 44 Part C) — the stick would scroll her phone's thread now (2016); and the lit control under the headset's ray on
+   *  one of these screens (S406's ring: 2016's workstation and phone, 2026's monitor), for the press's pulse */
+  phoneStickRoom(): boolean;
+  xrLit(): { screen: string; id: string } | null;
   /** ?debug=1 review aid only (like __os/__tapes) — the raw offscreen
    *  canvases, for pixel-probing the shell content/lamb-marks without
    *  screenshot-chasing the 3D projection. */
@@ -2047,6 +2051,12 @@ export function buildEra3Devices(app: pc.Application): Era3Devices {
       return !!p && graceQueueLite.phoneWheelAt(p.x, p.y, dy);
     },
     phoneStick(y: number): void { if (eraNow === 'e3') graceQueueLite.phoneStick(y); },
+    phoneStickRoom(): boolean { return eraNow === 'e3' && graceQueueLite.phoneStickRoom; },
+    xrLit(): { screen: string; id: string } | null {
+      if (!app.xr?.active) return null;
+      for (const s of screens) if (s.entity.enabled && s.xrHover) return { screen: s.name, id: s.xrHover.id ?? '' };
+      return null;
+    },
     handleWorkstationPointer(ray: { p0: pc.Vec3; p1: pc.Vec3 }): boolean {
       const test = (name: 'workstation' | 'phone' | 'laptop' | 'monitor'): { x: number; y: number } | null => {
         const s = screens.find(sc => sc.name === name);

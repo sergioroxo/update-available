@@ -32,6 +32,7 @@
 import { isSpeedrun, extraOn, markExtraPassed } from '../../state/cut';
 import { ERA1, ERA1_CANVAS } from '../theme/era1';
 import * as ui from '../theme/chrome';
+import { withFace } from '../theme/fonts';
 import { ledger } from '../../state/ledger';
 import { readHold } from '../readHold';
 import kit from '../../../data/dialog/s1_kit.json';
@@ -249,10 +250,13 @@ export class KitApp {
 
     if (this.phase === 'autorun') {
       ui.px(ctx, c.x + 8, c.y + 8, c.w - 16, c.h - 16, ERA1.black);
-      ui.setFont(ctx, 10);
-      ctx.fillStyle = ERA1.silver;
-      const shown = Math.min(kit.autorun.length, 1 + Math.floor(this.t / AUTORUN_LINE_EVERY));
-      for (let i = 0; i < shown; i++) ctx.fillText(kit.autorun[i], c.x + 16, c.y + 16 + i * 14);
+      // ⚑ S458 (job 44 A1): the disk's console lines keep the machine's text face, as the boot does
+      withFace('mono', () => {
+        ui.setFont(ctx, 10);
+        ctx.fillStyle = ERA1.silver;
+        const shown = Math.min(kit.autorun.length, 1 + Math.floor(this.t / AUTORUN_LINE_EVERY));
+        for (let i = 0; i < shown; i++) ctx.fillText(kit.autorun[i], c.x + 16, c.y + 16 + i * 14);
+      });
       return;
     }
 

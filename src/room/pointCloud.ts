@@ -53,7 +53,7 @@ import { ERA1 } from '../desktop/theme/era1';
 import { ERA3 } from '../desktop/theme/era3';
 import { ERA4 } from '../desktop/theme/era4';
 import { px, setFont, FRAME } from '../desktop/theme/chrome';
-import { setFaceEra, faceEra, type FaceEra, FACES, fontsReady } from '../desktop/theme/fonts';
+import { setFaceEra, faceEra, swapFace, type FaceEra, FACES, fontsReady } from '../desktop/theme/fonts';
 import { buildCloseCrt, setCrtTextScale, crtTextSizes, type CloseCrt } from './closeCrt';
 import { isPhone } from './teachingTv';
 
@@ -690,6 +690,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         const S = 3, W = SRC_BTN.w / S, H = SRC_BTN.h / S;
         const was = faceEra();
         setFaceEra(`e${Math.min(4, Math.max(1, era))}` as FaceEra);
+        const wasFace = swapFace('mono');   // ⚑ S458: the Close keeps 1997 and 2003's typewriter face on its buttons
         pc2.save();
         pc2.translate(SRC_BTN.x, y0 + SRC_BTN.y);
         pc2.scale(S, S);
@@ -728,7 +729,7 @@ export function buildPointCloud(app: pc.Application, viewCamera?: () => pc.Entit
         pc2.fillText(label, Math.round((W - tw) / 2), Math.round(H / 2));
         pc2.restore();
         pc2.textBaseline = 'middle';
-        setFaceEra(was);
+        setFaceEra(was); swapFace(wasFace);
       };
       /**
        * ⚑ S175 — THE ROOM'S DOSSIER, ON ITS OWN PANEL. Sérgio: "the sources open

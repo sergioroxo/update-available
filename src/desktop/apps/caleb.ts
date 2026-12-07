@@ -78,6 +78,26 @@ const SIDE_W = 100;
 const TRAY_H = 38;
 /** the scroll bar's width and the step of one press */
 const SB_W = 12;
+/** ⚑ S458e — the format row, the status bar, the Send button */
+const FORMAT_H = 14, STATUS_H = 13, SEND_W = 52;
+/** the toolbar row's pictures (the piece's own shapes): invite, send files, video, voice, activities, games */
+function imGlyph(ctx: CanvasRenderingContext2D, i: number, x: number, y: number): void {
+  const r = (dx: number, dy: number, w: number, h: number, c: string) => ui.px(ctx, x + dx, y + dy, w, h, c);
+  if (i === 0) { r(1, 3, 6, 6, ERA1.ok); r(7, 5, 5, 2, ERA1.navy); r(9, 3, 2, 6, ERA1.navy); }
+  else if (i === 1) { r(2, 1, 7, 9, ERA1.white); r(2, 1, 7, 1, ERA1.grey); r(2, 9, 7, 1, ERA1.grey); r(8, 5, 4, 2, ERA1.ok); r(10, 4, 1, 4, ERA1.ok); }
+  else if (i === 2) { r(1, 3, 8, 6, ERA1.greyDark); r(9, 4, 3, 4, ERA1.greyDark); r(3, 5, 2, 2, ERA1.titleBlue); }
+  else if (i === 3) { r(2, 1, 3, 6, ERA1.greyDark); r(1, 6, 5, 1, ERA1.greyDark); r(3, 7, 1, 3, ERA1.greyDark); r(7, 3, 1, 3, ERA1.titleBlue); r(9, 2, 1, 5, ERA1.titleBlue); }
+  else if (i === 4) { r(1, 2, 10, 7, ERA1.olive); r(3, 4, 6, 3, ERA1.tooltip); }
+  else { r(1, 4, 10, 5, ERA1.greyDark); r(3, 5, 1, 3, ERA1.white); r(2, 6, 3, 1, ERA1.white); r(8, 5, 1, 1, ERA1.warn); r(9, 6, 1, 1, ERA1.titleBlue); }
+}
+/** the format row's pictures: a letter for Font, a smile for Emoticons, a small landscape for Backgrounds */
+function fmtGlyph(ctx: CanvasRenderingContext2D, i: number, x: number, y: number): void {
+  const r = (dx: number, dy: number, w: number, h: number, c: string) => ui.px(ctx, x + dx, y + dy, w, h, c);
+  if (i === 0) { r(2, 1, 2, 8, ERA1.navy); r(6, 1, 2, 8, ERA1.navy); r(3, 1, 4, 2, ERA1.navy); r(3, 5, 4, 1, ERA1.navy); r(1, 10, 9, 1, ERA1.warn); }
+  else if (i === 1) { r(2, 0, 6, 1, ERA1.olive); r(1, 1, 8, 8, ERA1.tooltip); r(0, 2, 1, 6, ERA1.olive); r(9, 2, 1, 6, ERA1.olive); r(2, 9, 6, 1, ERA1.olive);
+    r(3, 3, 1, 2, ERA1.black); r(6, 3, 1, 2, ERA1.black); r(3, 6, 1, 1, ERA1.black); r(4, 7, 2, 1, ERA1.black); r(6, 6, 1, 1, ERA1.black); }
+  else { r(0, 0, 10, 10, ERA1.titleBlue); r(0, 6, 10, 4, ERA1.ok); r(6, 2, 2, 2, ERA1.tooltip); r(0, 0, 10, 1, ERA1.grey); }
+}
 const SCROLL_STEP = 36;
 /** ⚑ S436 — the thumbstick's speed at full tilt, px a second (seven ▲ ▼ steps) */
 const STICK_PX = SCROLL_STEP * 7;
@@ -422,37 +442,50 @@ export class CalebThreadApp {
   }
 
   // ── drawing ────────────────────────────────────────────────────────────
+  /**
+   * ⚑ S458e (UiB job 44 Part A item 4; RESEARCH_MOODBOARDS 03-10; s2_caleb.json `_docS458e`) — the bubbles stay (his 28 Nov) and
+   * the period's window grows around them: the conversation's title, a toolbar row, the "To:" line with his address, the format
+   * row (no nudge, no wink: 2005), Send beside the replies, and the status bar that says he is typing. Furniture is drawn dead.
+   */
   draw(ctx: CanvasRenderingContext2D): void {
     this.hits = [];
-    const c = ui.windowFrame(ctx, WIN.x, WIN.y, WIN.w, WIN.h, caleb.window.title, true);
+    const W = caleb.window;
+    const c = ui.windowFrame(ctx, WIN.x, WIN.y, WIN.w, WIN.h, W.conversation.replace('{name}', W.contact), true);
     this.hits.push({ ...c.closeBox, id: 'caleb-close' });
     ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.beige);
+    const lw = c.w - SIDE_W - 4;   // the left part: the toolbar, the transcript, the replies
 
-    // the "To:" strip and the dead toolbar (Nudge · Wink · Font — the era's furniture, not this piece's inputs)
-    const CT = caleb.window.contacts;
-    ui.setFont(ctx, 10);
-    ui.px(ctx, c.x + 4, c.y + 3, 14, 13, ERA1.navy);
+    // the toolbar row: the period's picture buttons, drawn dead (this window is for him, not for its features)
+    ui.setFont(ctx, 9);
+    let bx = c.x + 4;
+    W.toolbar.forEach((t, i) => {
+      imGlyph(ctx, i, bx, c.y + 3);
+      ctx.fillStyle = ERA1.grey; ctx.fillText(t, bx + 15, c.y + 4);
+      bx += 15 + Math.ceil(ctx.measureText(t).width) + 10;
+    });
+    ui.px(ctx, c.x + 2, c.y + 18, lw, 1, ERA1.grey); ui.px(ctx, c.x + 2, c.y + 19, lw, 1, ERA1.white);
+
+    // the "To:" line: his name, his address, his status
+    ui.px(ctx, c.x + 4, c.y + 22, 14, 13, ERA1.navy);
     ctx.fillStyle = ERA1.white; ui.setFont(ctx, 9);
-    ctx.fillText(CT.mark, c.x + 5, c.y + 5);
+    ctx.fillText(W.contacts.mark, c.x + 5, c.y + 24);
     ui.setFont(ctx, 10);
     ctx.fillStyle = ERA1.greyDark;
-    ctx.fillText(caleb.window.to, c.x + 24, c.y + 5);
-    const toW = ctx.measureText(caleb.window.to).width;
-    ctx.fillStyle = ERA1.navy;
-    ctx.fillText(caleb.window.contact, c.x + 28 + toW, c.y + 5);
-    const nameW = ctx.measureText(caleb.window.contact).width;
-    ui.px(ctx, c.x + 34 + toW + nameW, c.y + 8, 6, 6, ERA1.ok);
-    ctx.fillStyle = ERA1.grey;
-    ctx.fillText(`(${caleb.window.status})`, c.x + 44 + toW + nameW, c.y + 5);
-    [CT.nudge, CT.wink, CT.font].forEach((v, i) => ui.button(ctx, c.x + c.w - SIDE_W - 168 + i * 56, c.y + 2, 52, 15, v, { disabled: true }));
+    ctx.fillText(W.to, c.x + 24, c.y + 24);
+    let sx = c.x + 28 + ctx.measureText(W.to).width;
+    ctx.fillStyle = ERA1.navy; ctx.fillText(W.contact, sx, c.y + 24);
+    sx += ctx.measureText(W.contact).width + 4;
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.greyDark; ctx.fillText(`<${W.address}>`, sx, c.y + 25);
+    sx += ctx.measureText(`<${W.address}>`).width + 6;
+    ui.px(ctx, sx, c.y + 27, 6, 6, ERA1.ok);
 
     // the right column: his display picture with his personal message, Daniel's below
-    this.drawSide(ctx, c.x + c.w - SIDE_W, c.y + 2, SIDE_W - 4, c.h - 4);
+    this.drawSide(ctx, c.x + c.w - SIDE_W, c.y + 2, SIDE_W - 4, c.h - STATUS_H - 4);
 
     // the transcript
-    const tx = c.x + 4; let ty = c.y + 22;
+    const tx = c.x + 4; let ty = c.y + 40;
     const tw = c.w - SIDE_W - 8 - SB_W;
-    const full = c.h - 22 - TRAY_H - 4;
+    const full = c.h - 40 - FORMAT_H - TRAY_H - STATUS_H - 8;
     let th = this.coverFromY !== null ? Math.max(40, Math.min(full, this.coverFromY - 4 - ty)) : full;
     // ⚑ S369 (the after-run: Caleb's "i still have the tape…" under the media player for 35 s) — while the player is up over the
     //   top of the window, the transcript is drawn below it
@@ -462,8 +495,27 @@ export class CalebThreadApp {
     this.drawTranscript(ctx, tx, ty, tw, th);
     this.drawScrollBar(ctx, tx + tw, ty, SB_W, th);
 
-    // the tray
-    this.drawTray(ctx, c.x + 4, c.y + c.h - TRAY_H - 2, c.w - SIDE_W - 8, TRAY_H);
+    // the format row: Font, Emoticons, Backgrounds (drawn dead)
+    const fy = c.y + 40 + full + 3;
+    ui.setFont(ctx, 9);
+    let fx = c.x + 4;
+    W.format.forEach((t, i) => {
+      fmtGlyph(ctx, i, fx, fy + 1);
+      ctx.fillStyle = ERA1.grey; ctx.fillText(t, fx + 14, fy + 2);
+      fx += 14 + Math.ceil(ctx.measureText(t).width) + 12;
+    });
+
+    // the replies (pressed, never typed), and Send beside them, drawn dead
+    const ry = c.y + c.h - STATUS_H - TRAY_H - 2;
+    this.drawTray(ctx, c.x + 4, ry, c.w - SIDE_W - 8 - SEND_W - 4, TRAY_H);
+    ui.button(ctx, c.x + c.w - SIDE_W - 4 - SEND_W, ry, SEND_W, TRAY_H, W.send, { disabled: true });
+
+    // the status bar: he is typing, or when his last message came
+    const sy = c.y + c.h - STATUS_H;
+    ui.bevel(ctx, c.x + 2, sy, c.w - 4, STATUS_H, false);
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+    const typing = this.stream.pending && (this.phase === 'chat' || this.phase === 'returning' || this.phase === 'answer');
+    ctx.fillText(typing ? W.typing.replace('{name}', W.contact) : W.lastReceived, c.x + 6, sy + 2);
   }
 
   /** two framed pictures, no faces (no likenesses): his is the window's own colour field, Daniel's the desk's */
@@ -661,12 +713,9 @@ export class CalebThreadApp {
       this.hits.push({ x: bx, y: y + 8, w: bw, h: 22, id: 'residue' });
       return;
     }
-    // finding C10: while he types, the tray offers nothing — ⚑ S408 / 03-16: and says that he is typing
-    if (this.stream.pending && (this.phase === 'chat' || this.phase === 'returning' || this.phase === 'answer')) {
-      ui.setFont(ctx, 9); ctx.fillStyle = ERA1.grey;
-      ctx.fillText(caleb.window.typing.replace('{name}', caleb.window.contact), x + 6, y + 13);
-      return;
-    }
+    // finding C10: while he types, the tray offers nothing — ⚑ S408 / 03-16: the status bar says that he is typing (S458e: where
+    //   the period's messenger said it)
+    if (this.stream.pending && (this.phase === 'chat' || this.phase === 'returning' || this.phase === 'answer')) return;
     if (!this.awaiting || this.phase !== 'chat') return;
     if (this.awaitingCommit) {
       // THE COMMIT-PRESS: one chip, no alternative, no hint over it
@@ -733,6 +782,8 @@ export class CalebThreadApp {
 
   /** ⚑ S436 (UiB job 41 B18) — the headset's thumbstick (y down +, −1…1, over `dt` s) scrolls the transcript, STICK_PX a second at full
    *  tilt, as its ▲ ▼ do (SCROLL_STEP a press); at the bottom it follows the newest line again. True when it moved. */
+  /** ⚑ S467 — the thread is longer than its window: the stick has something to scroll */
+  get stickRoom(): boolean { return this.maxScroll > 0; }
   stickScroll(y: number, dt: number): boolean {
     if (this.maxScroll <= 0) return false;
     const was = this.scrollY;

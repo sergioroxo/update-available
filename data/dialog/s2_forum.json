@@ -22,12 +22,16 @@
  "go": "Go",
  "statusDone": "Done",
  "statusZone": "Internet",
+ "_docS458d": "⚑ S458d (UiB job 44 Part A item 2; RESEARCH_MOODBOARDS_1997_2003 03-05: Harbor as a 2003 browser with a bulletin-board page) — WebView 6 drawn as the period's browser on XP drew itself: picture buttons with words only on Back, Search and Favorites (its default), a green Go and 'Links »', its own turning mark at the menu bar's end (the piece's shape, not the real browser's), a page picture and 'Done' at the status bar's left, a globe and the zone at its right. Harbor's front page in a 2003 ministry site's grammar (photo squares of places, never people; picture buttons down the left), its board in the forum software's (folder pictures beside the topics, Who is Online, the 'Powered by' line, a path at the top of a thread), its rules as the software's agreement page. Left out for room: the e-newsletter pop-up on a first visit (a window over a window, his 24 Nov rule).",
+ "toolbarText": {"back": "Back", "search": "Search", "favorites": "Favorites"},
+ "links": "Links »",
  "_docS342": "⚑ S342 — the browser's status bar (src/desktop/apps/web2003.ts drawWebView), shared by Harbor and Restorify Media's site.",
  "address": "http://www.harborforums.org/",
  "banner": "HARBOR",
  "bannerSub": "a confidential, free, moderated message board",
+ "pending": {"title": "Registration — awaiting approval", "lines": ["Thank you for registering.", "Your registration is awaiting approval by a moderator. A person will verify it before you can post."], "go": "Return to the board", "approvedStatus": "Your registration has been approved by a moderator.", "_docS476": "⚑ S476 (UiB job 44 Part D item 7; RESEARCH_MOODBOARDS_1997_2003 §7 item 7) — the gate after I Agree (web2003.ts `drawPending`): the forum software's pending page, the documented 2003 forum's \"a person will verify\" (§3 03-05, read), June's planned two-day wait (PS2 2.1, 10 Jun) without a timer: its one link goes on, and `approvedStatus` stands in the browser's status bar on the board. Claude's words; his edit wins."},
  "rules": {
-  "title": "Before you enter",
+  "title": "Registration Agreement Terms",
   "lines": [
    "Confidentiality — what is said here stays here.",
    "No exchanging personal contact information.",
@@ -35,9 +39,12 @@
    "No sexually explicit material.",
    "Accountability is an act of love."
   ],
-  "agree": "I Agree",
-  "disagree": "I Do Not Agree",
-  "note": "A moderator reviews every new member."
+  "agree": "I Agree to these terms and am over or exactly 13 years of age",
+  "agreeUnder": "I Agree to these terms and am under 13 years of age",
+  "disagree": "I do not agree to these terms",
+  "pledge": "WHAT IS SAID HERE STAYS HERE. BEFORE YOU QUOTE A POST ANYWHERE ELSE, ASK ITS AUTHOR. NO EXCEPTIONS!",
+  "note": "A moderator reviews every new member.",
+  "_docS458d": "⚑ S458d (03-05: the forum software's own agreement page, its three choices; a confidentiality pledge in capitals in the manner of a documented 2003 forum's, in the piece's own words): only the first choice is live, the other two are drawn dead, as 'I Do Not Agree' always was here."
  },
  "rooms": [
   "Under 27",
@@ -119,18 +126,22 @@
   "audiences": [
    {
     "label": "Individuals",
+    "picture": "road",
     "to": "page:wayout"
    },
    {
     "label": "Family",
+    "picture": "porch",
     "to": "page:families"
    },
    {
     "label": "Support Groups",
+    "picture": "chairs",
     "to": "page:directory"
    },
    {
     "label": "Pastors & Counsellors",
+    "picture": "lectern",
     "to": "page:conference"
    }
   ],
@@ -209,7 +220,14 @@
    }
   ],
   "featured": "Featured: When Your Son Comes Home — for parents",
-  "forumsLabel": "Forum summary"
+  "forumsLabel": "Forum summary",
+  "featuredLabel": "Featured book",
+  "featuredShort": ["When Your Son", "Comes Home"],
+  "online": {"title": "Who is Online", "posted": "Our users have posted a total of 18,402 messages", "now": "In total there are 15 users online: 3 members and 12 guests"},
+  "pageViews": {"label": "Page views:", "count": "0048213"}, "_docS480counter": "⚑ S480 (UiB job 44 Part D item 11; RESEARCH_MOODBOARDS_1997_2003 §7 item 18) — a page-view counter on Harbor's front page (web2003.ts drawIndex), as a 2002 ministry home page had one (the International Healing Foundation, 12 Oct 2002, era_links.json: https://web.archive.org/web/20021012123343/http://www.gaytostraight.org/, listed, not read; layout only). The number is invented.", "poweredBy": "Powered by TackBoard 2.0.4 © 2001, 2002 the TackBoard Group",
+  "crumbRoot": "Harbor Forum Index",
+  "moreResources": "More in Resources:",
+  "_docS458d": "⚑ S458d — the front page's four audiences as photo squares (pictures of places, never people: a road, a porch, a circle of chairs, a lectern), the left column's links as picture buttons with the featured book under them, the board's summary with a folder picture beside each topic (lit where there are new posts), Who is Online and the board engine's line (an invented engine). The Resources row moved off the front page for room: the Resources button opens the first, and each Resources page lists the others at its foot."
  },
  "pages": {
   "parents": {
@@ -412,7 +430,7 @@
   "optionA": "Anchor Youth — two weeks, with a parent · $1,500",
   "optionB": "eight weeks · $2,500",
   "fee": "$80 processing fee — paid",
-  "submit": "Submit application",
+  "submit": "Submit application", "print": {"link": "Print this page for your records", "title": "Print", "printerLabel": "Name:", "printer": "Printer on LPT1:", "status": "Status: Ready", "range": "Print range: All", "copies": "Number of copies: 1", "ok": "OK", "cancel": "Cancel", "pendingStatus": "Printing… 1 document pending", "_docS477": "⚑ S477 (UiB job 44 Part D item 8; RESEARCH_MOODBOARDS_1997_2003 §7 item 8; June's printer, PS2 2.3) — the received application's \"Print this page for your records\", the period's Print dialog (web2003.ts `drawPrintDialog`), and after OK the browser's status line and a printer in the 2003 tray (os.ts). The printer's name is the generic one a home machine showed. Claude's words; his edit wins."},
   "received": "Received. A member of staff will contact your parents.",
   "none": "—"
  },

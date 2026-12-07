@@ -14,7 +14,7 @@ const DIST = 2.2;
 const { width: W, height: H } = ERA1_CANVAS;
 export function mountSetupWindow(app: pc.Application, camera: pc.Entity, frame: HTMLElement, opts: {
   canvas: HTMLCanvasElement; setup(): LambySetup | null; update(dt: number): boolean;
-}): { press(ray: Ray): void; hover(ray: Ray): void; update(dt: number, progress: number): void; fold(k: number, reduced: boolean, target: pc.Vec3): void; destroy(): void } {
+}): { press(ray: Ray): void; hover(ray: Ray): void; hovered(): boolean; update(dt: number, progress: number): void; fold(k: number, reduced: boolean, target: pc.Vec3): void; destroy(): void } {
   // Paint before the very first GPU upload: never present an uninitialised white map.
   opts.update(0);
   const tex = makeScreenTexture(app, opts.canvas, 'screen');
@@ -94,6 +94,7 @@ export function mountSetupWindow(app: pc.Application, camera: pc.Entity, frame: 
       const r = app.xr?.active ? xrTarget(opts.setup()?.hits ?? [], p.x, p.y, W * 0.04 / width) : null;
       opts.setup()?.handleClick(r ? r.x + r.w / 2 : p.x, r ? r.y + r.h / 2 : p.y);
     } },
+    hovered() { return !!xrHover; },   // ⚑ S467: a lit button under the ray (the press's pulse)
     hover(ray) {
       const p = point(ray);
       xrHover = p && app.xr?.active ? xrTarget(opts.setup()?.hits ?? [], p.x, p.y, W * 0.04 / width) : null;

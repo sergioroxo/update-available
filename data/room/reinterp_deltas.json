@@ -589,6 +589,9 @@
     "color": "#3A9AFF",
     "emissive": true
    },
+   {"id": "webcam2003", "pos": [0.0, 1.276, -0.012], "size": [0.05, 0.042, 0.034], "color": "#2E2E36", "_docS473": "⚑ S473 (UiB job 44 Part D item 3; RESEARCH_MOODBOARDS_1997_2003 §7 item 3; June's 2003 desk, BL-main Round 34, and its alert's \"● REC\", Round 27) — a clip-on webcam on the monitor's top edge, the 2003 surveillance object people remember: a dark body, its lens, and its LED (`webcam2003Led`, unbatched: cluster.ts UNBATCHED_IDS), lit only while the accountability alert is up (app.ts, from accountability `alerting`) and dark after. A prop: never camera access, never a permission (CLAUDE.md)."},
+   {"id": "webcam2003Lens", "pos": [0.0, 1.278, 0.007], "size": [0.018, 0.018, 0.004], "color": "#0A0A0E"},
+   {"id": "webcam2003Led", "pos": [0.017, 1.287, 0.007], "size": [0.006, 0.006, 0.004], "color": "#C42020", "emissive": true},
    {
     "id": "tower2003",
     "pos": [
@@ -2775,6 +2778,9 @@
    "crtLcdStem",
    "crtLcdFoot",
    "crtLcdLed",
+   "webcam2003",
+   "webcam2003Lens",
+   "webcam2003Led",
    "tower2003",
    "tower2003Drive",
    "tower2003Led",

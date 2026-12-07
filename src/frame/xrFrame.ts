@@ -35,11 +35,16 @@ import copy from '../../data/strings/gameMenu.json';
 import mapCopy from '../../data/strings/map.json';
 import { DIALOG, FRAME } from '../desktop/theme/chrome';
 import { ERA1 } from '../desktop/theme/era1';
+import { drawController, drawPinch, drawLessonCard, CONTROLLER_CELLS, PINCH_CELLS, type Part } from './xrControllerArt';
 const FRAME_EDGE = FRAME.edge, FRAME_BRIGHT = FRAME.bright, FRAME_DIM = FRAME.dim, FRAME_FAINT = FRAME.faint;
 
 export interface Ray { p0: pc.Vec3; p1: pc.Vec3 }
 
-type View = 'main' | 'map' | 'controls' | 'restartConfirm' | 'jumpConfirm';
+type View = 'main' | 'map' | 'controls' | 'controlsList' | 'restartConfirm' | 'jumpConfirm';
+/** ⚑ S467 — what the Controls view shows: the controllers held now (each hand's buttons 0–6), or none (the hands) */
+export interface PadsNow { controller: boolean; pads: { hand: 'left' | 'right'; pressed: Part[]; touched: Part[] }[] }
+/** ⚑ S467 — a first-need picture (xrFrame `setLesson`): the control the moment needs, lit */
+export type LessonKind = 'trigger' | 'grip' | 'stick' | 'pinch' | 'pinchHold';
 interface Hit { x: number; y: number; w: number; h: number; id: string }
 
 const W = 1024, H = 768;
@@ -91,6 +96,15 @@ export interface XrFrame {
   setAim(text: string | null, end: { point: pc.Vec3 } | null, from?: pc.Vec3 | null): void;
   /** ⚑ S359 / H51 — the grip icon beside a holdable thing the ray is on (null: none). `extent` = its half-size, m. */
   setGrip(at: pc.Vec3 | null, extent?: number): void;
+  /** ⚑ S467 (UiB job 44 Part C item 2) — the first need of a control: a small tooltip plate with the controller (or the pinching hand)
+   *  and the button to press lit, beside `at` (where the ray is, or the holdable thing: then `extent` is its half-size). null: down. */
+  setLesson(lesson: { kind: LessonKind; hand: 'left' | 'right' } | null, at: pc.Vec3 | null, extent?: number): void;
+  /** ⚑ S467 — the plate is up, its kind and its four corners (the probes read it) */
+  lessonShown(): { kind: LessonKind; corners: number[][] } | null;
+  /** ⚑ S467 — the controllers held now and their buttons: the Controls view lights what is pressed, live */
+  setPads(p: PadsNow): void;
+  /** ⚑ S467 — the menu row under the ray (null: none, or the menu shut): a lit row, for the press's pulse */
+  hovered(): string | null;
   /** S270g — a line that wins over the helper's for `seconds` (the table match, its result) */
   notice(text: string | null, seconds?: number, aboveDeg?: number): void;
   /** ⚑ S394 fix (his: "in Headset the white bar is in front of the buttons") — something is held before the eyes (a Lamby set,
@@ -369,7 +383,29 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
   gripPlane.enabled = false;
   app.root.addChild(gripPlane);
 
+  // ── ⚑ S467 (UiB job 44 Part C item 2; RESEARCH_XR_CONTROLLER_ONBOARDING §3.2) — THE FIRST NEED OF A CONTROL: the grip icon's
+  //   grammar (the 1997 tooltip: pale yellow, a black line; one plane, one draw call, drawn only when what it says changes) with the
+  //   controller in the hand that points, its button to press lit, and two words for what it does. Hung beside the ray's end (or the
+  //   holdable thing), square to the eye, a little below and to the left (the name tag takes the upper right). Never on a look. ──
+  const LESSON_CW = 640, LESSON_CH = 320, LESSON_H = 0.08;   // 8 cm at a metre (≈ 4.6°); its words ≈ 0.9°
+  const lessonCanvas = document.createElement('canvas');
+  lessonCanvas.width = LESSON_CW; lessonCanvas.height = LESSON_CH;
+  const lctx = lessonCanvas.getContext('2d');
+  if (!lctx) throw new Error('2D context unavailable');
+  const lessonTex = makeScreenTexture(app, lessonCanvas);
+  const lessonPlane = makeScreenEntity('xr-lesson', lessonTex, LESSON_H * LESSON_CW / LESSON_CH, LESSON_H, true);
+  overRoom(lessonPlane);
+  lessonPlane.enabled = false;
+  app.root.addChild(lessonPlane);
+  let lessonKey = '', lessonKind: LessonKind | null = null;
+  const LESSON_WORDS = copy.lesson as Record<LessonKind, string>;
+  const drawLesson = (kind: LessonKind, hand: 'left' | 'right'): void => {
+    drawLessonCard(lctx, LESSON_CW, LESSON_CH, kind, hand, LESSON_WORDS[kind]);   // ⚑ S469: drawn whole (xrControllerArt.ts)
+    lessonTex.upload();
+  };
+
   let view: View = 'main';
+  let pads: PadsNow = { controller: true, pads: [] }, padsKey = '';
   let jumpTarget: { era: 'e1' | 'e2' | 'e3' | 'e4' | 'close'; label: string } | null = null;
   let hits: Hit[] = [];
   let cursor: { x: number; y: number } | null = null;
@@ -437,8 +473,8 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     hits.push({ x, y, w, h, id });
     return y + rowH;
   };
-  const wrap = (text: string, px: number, maxW: number): string[] => {
-    uiFont(px);
+  const wrap = (text: string, px: number, maxW: number, bold = false): string[] => {
+    uiFont(px, bold);   // ⚑ S467: measured in the weight it is drawn in (bold words measured light ran past the panel's edge)
     const out: string[] = []; let line = '';
     for (const word of text.split(' ')) {
       const t = line ? `${line} ${word}` : word;
@@ -447,6 +483,89 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     if (line) out.push(line);
     return out;
   };
+  /** ⚑ S467 (his 24 Nov rule: no lone word on a last line; S454's rule for the Close's cards) — a wrap that would end on one word alone
+   *  takes the word before it down too, when the two fit and the line above keeps two words */
+  const wrapWhole = (text: string, px: number, maxW: number, bold = false): string[] => {
+    const out = wrap(text, px, maxW, bold), n = out.length;
+    if (n >= 2 && !out[n - 1].includes(' ')) {
+      const prev = out[n - 2], k = prev.lastIndexOf(' ');
+      const down = k > 0 && prev.slice(0, k).includes(' ') ? `${prev.slice(k + 1)} ${out[n - 1]}` : '';
+      if (down && ctx.measureText(down).width <= maxW) { out[n - 2] = prev.slice(0, k); out[n - 1] = down; }
+    }
+    return out;
+  };
+
+  /**
+   * ⚑ S467 (UiB job 44 Part C item 2; his 28 Nov: "show the controller and the area of the trigger illuminated"; research §3.1–§3.3) —
+   * THE CONTROLS VIEW OPENS ON THE CONTROLLERS. Both, as the thumb sees them, front at the top; between them the three the piece uses
+   * (the trigger, the thumbstick, the grip), each word on a line to that part of both; under them B or Y, and the headset's own two.
+   * Live: whatever is pressed now is filled, a finger resting on a part rings it, and the word of a pressed part lights with it, so a
+   * visitor can find each button by trying it. With no controller held (hands only), the pinching hand and what a hand does.
+   * Words: gameMenu.json `controlsPicture` (Claude's, from the research's §3.3 drafts; his edit wins).
+   */
+  const drawControlsPicture = (top: number): void => {
+    const P = copy.controlsPicture;
+    const pressed = new Set<Part>(), touched = new Set<Part>();
+    for (const p of pads.pads) { p.pressed.forEach((x) => pressed.add(x)); p.touched.forEach((x) => touched.add(x)); }
+    const label = (text: string, cx: number, cy: number, maxW: number, on: boolean): { x0: number; x1: number } => {
+      // a label with a clause after a semicolon breaks there first ("Grip: carry;" over "away from a device, this menu")
+      const k = text.indexOf('; ');
+      const whole = wrap(text, 24, maxW, true);
+      const lines = whole.length > 1 && k > 0 ? [text.slice(0, k + 1), ...wrapWhole(text.slice(k + 2), 24, maxW, true)] : whole;
+      uiFont(24, true);
+      const w = Math.max(...lines.map((l) => ctx.measureText(l).width)), h = lines.length * 30;
+      const x0 = Math.round(cx - w / 2), y0 = Math.round(cy - h / 2);
+      if (on) { ctx.fillStyle = DIALOG.titleBar; ctx.fillRect(x0 - 8, y0 - 4, w + 16, h + 6); }
+      ctx.fillStyle = on ? DIALOG.titleInk : DIALOG.ink; ctx.textAlign = 'center';
+      lines.forEach((l, i) => ctx.fillText(l, cx, y0 + i * 30));
+      ctx.textAlign = 'left';
+      return { x0: x0 - 10, x1: x0 + w + 10 };
+    };
+    const leader = (xa: number, xb: number, yy: number): void => {
+      if (xb - xa < 6) return;
+      ctx.fillStyle = DIALOG.ink; ctx.fillRect(Math.round(xa), Math.round(yy) - 1, Math.round(xb - xa), 2);
+    };
+    if (!pads.controller) {
+      // the hands: the pinch, large, and what a hand does beside it; the two together in the middle of the room above the rows
+      const u = 9, ph = PINCH_CELLS.h * u, tx = 440, tw = W - tx - 72, rowsTop = H - 44 - rowH * 2;
+      const blocks: { lines: string[]; px: number; bold: boolean; after: number }[] = [
+        ...[P.pinch, P.pinchHold, P.wrist].map((t) => ({ lines: wrapWhole(t, 26, tw, true), px: 26, bold: true, after: 16 })),
+        { lines: wrapWhole(P.pickUp, 22, tw), px: 22, bold: false, after: 0 }];
+      const textH = blocks.reduce((a, b) => a + b.lines.length * (b.px + 8) + b.after, 0);
+      const blockH = Math.max(ph, textH), y0 = top + Math.max(0, Math.round((rowsTop - 24 - top - blockH) / 2));
+      drawPinch(ctx, 120, y0 + Math.round((blockH - ph) / 2), u, true);
+      let yy = y0 + Math.round((blockH - textH) / 2);
+      for (const b of blocks) {
+        for (const l of b.lines) { uiFont(b.px, b.bold); ctx.fillStyle = b.bold ? DIALOG.ink : DIALOG.dim; ctx.fillText(l, tx, yy); yy += b.px + 8; }
+        yy += b.after;
+      }
+      return;
+    }
+    const u = 7, cw = CONTROLLER_CELLS.w * u, lx = 112, rx = W - 112 - cw, py = top;
+    const side = (hand: 'left' | 'right'): { pressed: Part[]; touched: Part[] } => {
+      const p = pads.pads.find((q) => q.hand === hand);
+      return p ? { pressed: p.pressed, touched: p.touched } : { pressed: [], touched: [] };
+    };
+    const L = drawController(ctx, lx, py, u, 'left', side('left'));
+    const R = drawController(ctx, rx, py, u, 'right', side('right'));
+    const mid = W / 2, colW = rx - (lx + cw) - 40;
+    // the three the piece uses, each at its part's height, its line reaching that part of both controllers
+    const rows: [Part, string, number][] = [['trigger', P.trigger, py + 2.5 * u], ['stick', P.stick, L.stick.y], ['grip', P.grip, L.grip.y]];
+    for (const [part, text, yy] of rows) {
+      const span = label(text, mid, yy, colW - 40, pressed.has(part));
+      leader(L[part].edge, span.x0, yy); leader(span.x1, R[part].edge, yy);
+    }
+    // under them: B or Y, and the headset's own two (the letters and the dot are on the drawing)
+    let yy = py + CONTROLLER_CELLS.h * u + 26;
+    for (const [t, on, px, bold] of [[P.backKey, pressed.has('b'), 24, true], [P.system, false, 22, false], [P.live, false, 20, false]] as [string, boolean, number, boolean][]) {
+      for (const l of wrapWhole(t, px, W - 128, bold)) {
+        uiFont(px, bold);
+        if (on) { ctx.fillStyle = DIALOG.titleBar; ctx.fillRect(56, yy - 4, ctx.measureText(l).width + 16, px + 10); }
+        ctx.fillStyle = on ? DIALOG.titleInk : t === P.live ? DIALOG.dim : DIALOG.ink; ctx.fillText(l, 64, yy); yy += px + 8;
+      }
+      yy += 4;
+    }
+  };
 
   const draw = (): void => {
     hits = [];
@@ -454,7 +573,8 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     ctx.fillStyle = DIALOG.panel; ctx.fillRect(0, 0, W, H);
     bevel(ctx, 0, 0, W, H, false, 4);
     // the title bar carries the view's title; the body starts under it
-    const title = view === 'main' ? copy.title : view === 'controls' ? copy.controlsTitle : view === 'restartConfirm' ? copy.restartConfirmTitle
+    const title = view === 'main' ? copy.title : view === 'controls' ? (pads.controller ? copy.controlsPicture.title : copy.controlsPicture.handsTitle)
+      : view === 'controlsList' ? copy.controlsTitle : view === 'restartConfirm' ? copy.restartConfirmTitle
       : view === 'jumpConfirm' ? copy.jumpConfirmTitle.replace('{era}', jumpTarget?.label ?? '') : mapCopy.title;
     ctx.fillStyle = DIALOG.titleBar; ctx.fillRect(8, 8, W - 16, 48);
     uiFont(26, true); ctx.fillStyle = DIALOG.titleInk; ctx.fillText(title, 24, 18);
@@ -474,8 +594,14 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       ctx.fillStyle = DIALOG.dim;
       wrap(copy.xrHow, 19, W - 128).forEach((l, i) => ctx.fillText(l, 64, H - 70 + i * 24));
     } else if (view === 'controls') {
+      drawControlsPicture(y);
+      let ry = H - 44 - rowH * 2;
+      ry = drawRow(copy.controlsAll, 'controls-list', ry);
+      drawRow(copy.back, 'back', ry);
+    } else if (view === 'controlsList') {
+      // ⚑ S467 — the list that was the Controls view, a page behind the picture (the 1024 × 768 plane cannot hold both); no lone word
       for (const line of copy.controlsHeadsetLines) {
-        for (const l of wrap(line, 22, W - 128)) { ctx.fillStyle = DIALOG.ink; ctx.fillText(l, 64, y); y += 30; }
+        for (const l of wrapWhole(line, 22, W - 128)) { ctx.fillStyle = DIALOG.ink; ctx.fillText(l, 64, y); y += 30; }
         y += 8;
       }
       drawRow(copy.back, 'back', H - 44 - rowH);
@@ -626,6 +752,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       case 'resume': gameMenuBus.close(); gameMenuBus.showHint?.(); return;
       case 'map': view = 'map'; break;
       case 'controls': view = 'controls'; break;
+      case 'controls-list': view = 'controlsList'; break;   // S467
       case 'restart': view = 'restartConfirm'; break;
       case 'restart-yes': opts.onRestart(); return;
       case 'leave': gameMenuBus.close(); opts.onLeave(); return;
@@ -642,7 +769,7 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
     suspend(on: boolean): void { suspended = on; plane.enabled = open && !on; if (!on) dirty = true; },
     open(): void {
       open = true; suspended = false; view = 'main'; hover = null; cursor = null;
-      tabPlane.enabled = false; tagPlane.enabled = false;
+      tabPlane.enabled = false; tagPlane.enabled = false; lessonPlane.enabled = false; lessonKind = null;   // S467: no plate over the menu
       hang(plane, PLANE_DIST, PLANE_DROP);
       plane.enabled = true;
       hintPlane.enabled = false;
@@ -760,6 +887,38 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       gripPlane.setPosition(at.clone().add(left));
       gripPlane.enabled = true;
     },
+    setLesson(lesson: { kind: LessonKind; hand: 'left' | 'right' } | null, at: pc.Vec3 | null, extent = 0): void {
+      if (!lesson || !at || open || !app.xr?.active) { lessonPlane.enabled = false; lessonKind = null; return; }
+      const key = `${lesson.kind}|${lesson.kind === 'pinch' || lesson.kind === 'pinchHold' ? '' : lesson.hand}`;
+      if (key !== lessonKey) { lessonKey = key; drawLesson(lesson.kind, lesson.hand); }
+      lessonKind = lesson.kind;
+      const eye = head.getPosition();
+      const d = Math.max(0.25, at.distance(eye));
+      const h = LESSON_H * d, w = h * LESSON_CW / LESSON_CH, gap = TAG_GAP * d;
+      lessonPlane.setLocalScale(w, 1, h);
+      lessonPlane.setPosition(at);
+      lessonPlane.lookAt(at.clone().add(at.clone().sub(eye)), head.up);   // square to the eye, never rolled
+      lessonPlane.rotateLocal(90, 0, 0);
+      // ⚑ S471 (UiB job 44 Part D, carry (a)) — on the side AWAY from the hand that points: a right hand's ray comes from the lower right,
+      //   so the card hangs lower left (as before); a left hand's from the lower left, where the card lay under its own ray
+      const away = lesson.hand === 'left' ? 1 : -1;
+      const left = lessonPlane.right.clone().mulScalar(away * (extent + gap + w / 2)), down = lessonPlane.forward.clone().mulScalar(-(gap + h / 2));
+      lessonPlane.setPosition(at.clone().add(left).add(down));
+      lessonPlane.enabled = true;
+    },
+    lessonShown(): { kind: LessonKind; corners: number[][] } | null {
+      if (!lessonPlane.enabled || !lessonKind) return null;
+      const m = lessonPlane.getWorldTransform().data;
+      const at = (u: number, v: number): number[] => [m[12] + u * m[0] + v * m[8], m[13] + u * m[1] + v * m[9], m[14] + u * m[2] + v * m[10]];
+      return { kind: lessonKind, corners: [at(-0.5, -0.5), at(0.5, -0.5), at(-0.5, 0.5), at(0.5, 0.5)] };
+    },
+    setPads(p: PadsNow): void {
+      const key = `${p.controller ? 1 : 0}|${p.pads.map((q) => `${q.hand}:${q.pressed.join(',')}/${q.touched.join(',')}`).sort().join(';')}`;
+      if (key === padsKey) return;
+      padsKey = key; pads = p;
+      if (open && view === 'controls') dirty = true;   // drawn on the next tick, only when what it shows has changed
+    },
+    hovered(): string | null { return open && !suspended ? hover : null; },
     debugHit(ray: Ray): { x: number; y: number } | null { return planeHit(plane, ray, PLANE_W, PLANE_H, W, H); },
     tick(ray: Ray | null, wrist?: { at: pc.Vec3; palm: pc.Vec3 | null } | null): void {
       followCard();   // S446

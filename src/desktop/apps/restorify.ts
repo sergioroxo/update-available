@@ -183,6 +183,15 @@ export class RestorifyApp {
     ctx.fillText(lamby.streakLabel, L, c.y + 30);
     ctx.fillStyle = ERA1.greyDark;
     ctx.fillText(`(${lamby.streakNote})`, L, c.y + 44);
+    // ⚑ S480 (UiB job 44 Part D item 11; RESEARCH_MOODBOARDS_1997_2003 §7 item 16: workbook software and a twenty-lesson change
+    //   curriculum on CD, 2007–08 captures, for layout only) — the course beside the streak: "Lesson 7 of 20" over twenty cells, seven
+    //   filled. Beside, not under it: the check-in's question sits right under the streak's rule, and the strip would push it down.
+    {
+      const LS = (lamby as unknown as { lessonStrip: { label: string; done: number; of: number } }).lessonStrip;
+      const sx = L + 150;
+      ui.setFont(ctx, 9); ctx.fillStyle = ERA1.navy; ctx.fillText(LS.label, sx, c.y + 12);
+      for (let i = 0; i < LS.of; i++) ui.px(ctx, sx + i * 6, c.y + 26, 5, 8, i < LS.done ? ERA1.navy : ERA1.silver);
+    }
 
     // ⚑ S272 (his 31 Oct: "the personalising Lamby can be also a button [on] the Streak") — after the first check-in
     //   the guide's settings live beside the streak they serve, never as a popup of their own

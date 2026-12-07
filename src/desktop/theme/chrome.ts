@@ -3,7 +3,7 @@
  * pixel-integer rects from the ERA1 palette only.
  */
 import { ERA1 } from './era1';
-import { fontFor } from './fonts';
+import { fontFor, type FaceStyle } from './fonts';
 
 export function px(
   ctx: CanvasRenderingContext2D,
@@ -16,8 +16,8 @@ export function px(
 /** ⚑ 2026-09-13: the face is the ERA's (theme/fonts.ts) — bold under 13 px in
  *  1997/2003, the way a bitmap UI had no thin strokes; `os.setDesktopEra`
  *  sets which era is drawing. Every text site in the piece goes through here. */
-export function setFont(ctx: CanvasRenderingContext2D, size = 12): void {
-  ctx.font = fontFor(size);
+export function setFont(ctx: CanvasRenderingContext2D, size = 12, style?: FaceStyle): void {
+  ctx.font = fontFor(size, undefined, style);
   ctx.textBaseline = 'top';
 }
 
@@ -127,7 +127,7 @@ export function windowFrame(
   const half = Math.floor((w - 6) / 2);
   px(ctx, x + 3, y + 3, half, barH, active ? ERA1.navy : ERA1.grey);
   px(ctx, x + 3 + half, y + 3, w - 6 - half, barH, active ? ERA1.titleBlue : ERA1.grey);
-  setFont(ctx, 10);
+  setFont(ctx, 10, 'bold');   // S458: the title bar is where the period's face was bold
   ctx.fillStyle = ERA1.white;
   ctx.fillText(title, x + 8, y + 6);
   // close box
@@ -164,7 +164,7 @@ export function button(
   if (opts.primary && !opts.disabled) {
     ctx.strokeStyle = ERA1.navy; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
   }
-  setFont(ctx, 10);
+  setFont(ctx, 10, opts.primary && !opts.disabled ? 'bold' : undefined);   // S458: the default button's label was bold
   ctx.fillStyle = opts.disabled ? ERA1.grey : opts.hover ? ERA1.navy : ERA1.black;
   const tw = ctx.measureText(label).width;
   ctx.fillText(label, Math.round(x + (w - tw) / 2), Math.round(y + (h - 10) / 2));
@@ -277,7 +277,7 @@ function xpFrame(
   px(ctx, x + 1, y + barH + 2, w - 2, 2, deep);                // its deeper foot
   ctx.save(); ctx.globalAlpha = 0.45; px(ctx, x + 2, y + 1, w - 4, 2, ERA1.white); ctx.restore();   // its light top edge
   px(ctx, x, y, 2, 2, ERA1.black); px(ctx, x + w - 2, y, 2, 2, ERA1.black);   // rounded-looking corners
-  setFont(ctx, 10);
+  setFont(ctx, 10, 'bold');   // S458: XP's title bars were bold
   ctx.fillStyle = ERA1.white;
   ctx.fillText(title, x + 8, y + 6);
   const cb = { x: x + w - 17, y: y + 5, w: 12, h: 12 };

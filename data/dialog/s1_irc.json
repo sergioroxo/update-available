@@ -33,9 +33,17 @@
   "there's a group of us who meet. strugglers, like you and me.",
   "no pressure at all. i just thought of you."
  ],
- "dcc": {"_doc": "⚑ S186 — yes.gif, SENT (Sérgio, 2026-09-28: 'the poster using the YES online, as something sent to Daniel'; 'you have to accept, it's not optional (pressure)'). Once Rob's private message has landed, he sends an image over DCC — how pictures travelled in mIRC in 1997. Accept is the only live answer; Ignore is drawn dead (R3-26's convention: shown to be dead, not hidden). The image opens in a viewer that owns the screen until closed (os.ts); then Rob says one more line, and only then does the channel hand on (the hook). src/desktop/apps/yesPoster.ts draws it.", "title": "DCC Send", "text": "MentorRob is sending you yes.gif (48 KB).", "from": "From: MentorRob  ·  #stillstruggling", "accept": "Accept", "ignore": "Ignore", "viewerTitle": "yes.gif - Image Viewer", "viewerFoot": "96 x 150  ·  256 colours  ·  from MentorRob", "afterSend": "that's us, at the summer weekend. every one of them was where you are."},
+ "dcc": {"_doc": "⚑ S186 — yes.gif, SENT (Sérgio, 2026-09-28: 'the poster using the YES online, as something sent to Daniel'; 'you have to accept, it's not optional (pressure)'). Once Rob's private message has landed, he sends an image over DCC — how pictures travelled in mIRC in 1997. Accept is the only live answer; Ignore is drawn dead (R3-26's convention: shown to be dead, not hidden). The image opens in a viewer that owns the screen until closed (os.ts); then Rob says one more line, and only then does the channel hand on (the hook). src/desktop/apps/yesPoster.ts draws it.", "title": "DCC Get", "text": "MentorRob has sent you yes.gif (48K).", "from": "From: MentorRob  ·  #stillstruggling", "accept": "Accept", "ignore": "Cancel", "viewerTitle": "yes.gif - 96x150x256", "_docS458c": "⚑ S458c (UiB job 44 A2; RESEARCH_MOODBOARDS 97-21): the receiving client's own box, DCC Get, in its grammar; Accept stays the only live answer, Cancel is drawn dead; the viewer's title in the period's form (name - width x height x colours).", "viewerFoot": "96 x 150  ·  256 colours  ·  from MentorRob", "afterSend": "that's us, at the summer weekend. every one of them was where you are."},
+ "relay": {
+  "_doc": "⚑ S458c (UiB job 44 Part A item 2; RESEARCH_MOODBOARDS_1997_2003 97-21: mIRC's own 1997 pages, 'What does mIRC look like?', read) — the client at its DEFAULTS, as a sixteen-year-old first saw it: one main window holding its children (the channel; MentorRob's private window tiled under it once accepted), its menus, a toolbar of small picture buttons, the switchbar of window buttons; the channel's window white, its text black in Fixedsys, the nick list on the right with '@' before the operator, the topic in the window's title rather than a strip; the join and topic lines green with '***'. The client's name is invented (Relay32: 'Relay' is the R in IRC); the real one's name, logo and icons are not copied. The black window it had before was a user's own theme, not 1997's first sight of the client.",
+  "client": "Relay32",
+  "menus": ["File", "Tools", "DCC", "Commands", "Window", "Help"],
+  "statusWindow": "Status",
+  "topicTitle": "#stillstruggling [+nt]: one day at a time",
+  "joined": ["*** Now talking in #stillstruggling", "*** Topic is 'one day at a time'", "*** Set by MentorRob on Thu Jul 03 21:02:11"],
+  "op": "MentorRob"
+ },
  "dmReply": "you don't have to decide anything tonight. i'm always here.",
- "dmTitle": "MentorRob — private message",
  "request": {
   "_doc": "R3-26 (S151): Rob's DM arrives as a request the player accepts — Sérgio: 'Rob a pop-up you accept'. The other answer is drawn dead: the mentor always finds you.",
   "title": "Private message",

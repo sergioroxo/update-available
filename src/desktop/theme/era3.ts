@@ -21,6 +21,7 @@
  * LAW (as Eras 1 & 2): import these colors, don't invent per call-site.
  */
 import { px, setFont } from './chrome';
+import { textPx } from './fonts';
 export { px } from './chrome';
 
 export const ERA3 = {
@@ -57,6 +58,9 @@ export const ERA3 = {
   grey: '#7f8a97',
   greyDk: '#4a5560',
   white: '#ffffff',
+  /** ⚑ S462 (job 44 B, E3-01) — a sign-in field the browser has filled itself: the pale yellow the desktop browsers of 2016 painted
+   *  autofilled fields with [VERIFY SOURCE] */
+  autofill: '#faffbd',
   ink: '#1c2a38',
   field: '#ffffff',
   fieldEdge: '#9fb4cc',
@@ -119,11 +123,13 @@ export function taskbar(ctx: CanvasRenderingContext2D, W: number, H: number, clo
   ctx.fillStyle = ERA3.white;
   setFont(ctx, 10);
   const tw2 = ctx.measureText(clock).width;
-  ctx.fillText(clock, W - cw - 6 + Math.round((cw - tw2) / 2), ty + 6);
+  ctx.fillText(clock, W - cw - 6 + Math.round((cw - tw2) / 2), ty + 5);
   setFont(ctx, 9);
   ctx.fillStyle = ERA3.phoneMeta;
   const dw2 = ctx.measureText(TASKBAR_DATE).width;
-  ctx.fillText(TASKBAR_DATE, W - cw - 6 + Math.round((cw - dw2) / 2), ty + 16);
+  // ⚑ S462 (job 44 B, cause 4) — the date's step follows the clock's own size: in the headset both are lifted to 10 px, and on the old
+  //   10 px step the two lines touched (tools/s462-steps.mjs)
+  ctx.fillText(TASKBAR_DATE, W - cw - 6 + Math.round((cw - dw2) / 2), ty + 5 + Math.round(textPx(10, 'e3')) + 2);
 }
 
 /** ⚑ the date under the clock, the way Windows 7 stacked them. Kept beside the

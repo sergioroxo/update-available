@@ -11,11 +11,22 @@ export const WEB97 = {
   logoBg: '#1a2a6c', logoInk: '#e8e8f0', iconInk: '#1a2a6c',   // S197 — the browser's mark and its toolbar pictures
   // ⚑ S343 / T38 — three period page grammars, web-safe colours of the free-homepage years
   geoBg: '#ffffcc', geoTile: '#ffcc99', geoHeading: '#cc0066', geoShade: '#ff99cc', geoText: '#330033',
-  geoBeads: ['#cc0066', '#ff99cc', '#ffcc99'],   // a beaded rule (never a rainbow: these are ministry pages)
+  geoBeads: ['#cc0066', '#ff99cc', '#ffcc99'],   // the home pages' beaded rule (⚑ S458f: a rainbow only where the real models drew one, RAINBOW97)
   ringBg: '#000033', ringText: '#ffff00', ringLink: '#00ffff', ringVisited: '#ff99ff', ringHeading: '#ff9900', ringPanel: '#000066',
   dirHeading: '#003366', dirCell: '#eeeeee', dirEdge: '#999999',
   adSky: '#99ccff', adGrass: '#66cc33'   // the FIT IN advertisement's little field
 } as const;
+
+/**
+ * ⚑ S458f (UiB job 44 Part A item 3) — THE RAINBOW RULE IS LIFTED. The 1997 style said "never a rainbow: these are ministry
+ * pages". The documented faculty page that models our college page used a rainbow bar as its rule (`rainban.gif`, 600 × 5, red
+ * to violet), and so did the best-known ex-gay front door and a Catholic ministry's page, 1998–2000 (the same file:
+ * RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005 §1). His ruling, 28 Nov: "Maybe we can allow here, because it than becomes a research
+ * aspect they used on purpose LGBT+ visual culture references". So a ministry page whose real model used one may draw it — a thin
+ * period GIF in hard steps, red to violet, from this palette's own colours only. The page says nothing about it: whether it was on
+ * purpose is not known (a rainbow bar was ordinary clip-art; the faculty page's alt text was a row of "=").
+ */
+export const RAINBOW97 = [WEB97.engine, WEB97.ringHeading, WEB97.construction, WEB97.adGrass, WEB97.engineAlt, WEB97.heading] as const;
 
 /** ⚑ S191 — the 2003 forum (src/desktop/apps/web2003.ts): a UBB/phpBB-era board, navy banner, pale panels */
 export const WEB2003 = {

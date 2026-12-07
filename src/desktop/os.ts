@@ -1,5 +1,4 @@
 import { readHold } from './readHold';
-import { runtimeQuery } from '../edition';
 import { GuideWait } from '../narrative/guideWait';
 import { xrRectsOwned, xrTarget, xrOutline, type XrRect } from '../frame/xrTargets';
 import { pathTargets, drawGlow } from '../witness/pathGlow';
@@ -56,7 +55,7 @@ import { drawPixelIcon, hasPixelIcon } from './theme/icons';
 import { drawProfilePicture } from './theme/profileIcons';
 import { drawRestorifyWallpaper } from './theme/restorifyWallpaper';
 import { CAL_2003 } from './theme/calendar';
-import { setFaceEra } from './theme/fonts';
+import { setFaceEra, withFace } from './theme/fonts';
 import { IrcApp } from './apps/irc';
 import { KitApp } from './apps/kit';
 import kitStrings from '../../data/dialog/s1_kit.json';
@@ -137,7 +136,7 @@ import { voiceHeld, filmAudible, gameAudible } from '../state/voiceHold';
  * Dismissal works at BOTH beats and files at both; dismissing the
  * introduction skips the program beat entirely (the era does not chase).
  */
-type E2Stage = 'silence' | 'post' | 'splash' | 'osBoot' | 'lambyBoot' | 'lambyCartoon' | 'lambyIntro' | 'lambyProgram' | 'active';
+type E2Stage = 'silence' | 'post' | 'welcome' | 'splash' | 'osBoot' | 'lambyBoot' | 'lambyCartoon' | 'lambyIntro' | 'lambyProgram' | 'active';
 /** S156 / R3-48 — the black beat before the splash (the POST beep and the drive), and the black
  *  beat before Lamby's panel: a 2003 machine goes dark between the things it shows you */
 const E2_POST_SECONDS = 2.0;
@@ -194,7 +193,7 @@ const DESKTOP_RETURN_FADE = 1.8;
 // monitor sits in `r_dark`; O2 boot + O3 profile/recap render on the monitor.
 type Phase =
   | 'warning' | 'off' | 'boot' | 'splash' | 'name' | 'desktop' | 'left'
-  | 'r_dark' | 'r_boot' | 'r_splash' | 'r_profile' | 'r_recap';
+  | 'r_dark' | 'r_post' | 'r_boot' | 'r_splash' | 'r_profile' | 'r_recap';
 type DesktopEra = 'e1' | 'e2' | 'e3' | 'e4';
 
 const SPLASH_SECONDS = 4.6;        // hold the loading screen long enough to read
@@ -206,6 +205,15 @@ const R_BOOT_HOLD = Math.max(3.2, readHold((opening.o2_boot_lines as string[]).s
 /** S156 (Sérgio: "we are missing the chime of the boot-up… it jumps to the profile setup"): the
  *  OS splash between the crawl and the profile, with the era's own startup chime */
 const R_SPLASH_SECONDS = 4.2;
+/**
+ * ⚑ S472 (UiB job 44 Part D item 1; the lineage pass, RESEARCH_MOODBOARDS_1997_2003 §7 item 1; his 20 Sep "we only see the registry") —
+ * A 1997 START WAS TEXT, THEN THE SPLASH, THEN THE LOG-ON. The June BIOS screen (`slice.json` boot.lines, unused since the reinterp)
+ * comes back before "LambyOS — starting up", its maker renamed to LambyOS's (opening.json `o2_post_lines`): the memory count, the
+ * keyboard and the modem, and the two lines that say the machine is filing before anyone types (PROFILE SERVICES … STANDBY,
+ * CLASSIFICATION … STANDBY). A line a beat, then a short hold; a press (or Enter) goes straight to the LambyOS crawl, as a press there
+ * skips it to the splash. The opening's Leave stays where it is on the boot screens.
+ */
+const R_POST_LINE_S = 0.22, R_POST_HOLD = 2.4;   // the two STANDBY lines stand ~3 s before the crawl
 
 const WARNING_ARM_DELAY = 4; // s before CONTINUE becomes active (ethics)
 // ⚑ S343 / T17 (his 8 Nov, answer 4: "the summer-weekend wait is too long because the desktop version uses the blue
@@ -281,6 +289,8 @@ export class DesktopOS {
 
   // reinterp opening (O2/O3, ?reinterp=1 only — see the r_* phases)
   private rBootChars = 0;
+  /** ⚑ S472 — the POST's lines shown so far */
+  private rPostLines = 0;
   private readonly rBootTotal = (opening.o2_boot_lines as string[])
     .reduce((n, l) => n + Math.max(l.length, 1), 0);
   private profileGroup = 0;
@@ -904,7 +914,8 @@ export class DesktopOS {
   beginReinterpOpening(): void {
     if (!this.reinterp || this.phase !== 'r_dark') return;
     ledger.name = opening.o3_prefilled_name; // "they already know your name"
-    this.setPhase('r_boot');
+    this.rPostLines = 0;
+    this.setPhase('r_post');   // S472: the BIOS screen first, then the LambyOS crawl
     playOnce('startup_1997.mp3'); // T33: heard with the first LambyOS screen
     // (S156: the machine's own start is heard EARLIER now — app.ts plays it during the
     //  descent, "as we travel", so the crawl arrives on a machine already running)
@@ -976,6 +987,14 @@ export class DesktopOS {
       this.web.onClose = () => this.minimiseWindow('web');
       this.web.onRootCause = () => this.openRootCause();
       this.web.onFitIn = () => this.onFitIn?.();
+      // ⚑ S479 (job 44 Part D item 10) — the anonymous mailer's press is filed
+      this.web.onMailer = () => { if (!ledger.records.includes('mailer-anonymous')) ledger.records.push('mailer-anonymous'); this.dirty = true; };
+      // ⚑ S479 (item 11) — the camp's TV spot: the 1997 radio spot, played and stopped from the plugin's bar
+      this.web.onSpot = (play) => {
+        if (this.spotAudio) { stopClip(this.spotAudio); this.spotAudio = null; }
+        if (play) { this.spotAudio = playOnce('discover_the_new_you_tape97_radio.mp3'); }
+        this.dirty = true;
+      };
       this.web.onSearch = () => { if (!ledger.records.includes('search-1997')) ledger.records.push('search-1997'); this.dirty = true; };
       this.web.onJoin = () => { this.minimiseWindow('web'); this.joinChannel(); this.dirty = true; };
       this.dirty = true;
@@ -1365,6 +1384,8 @@ export class DesktopOS {
       return;
     }
     if (this.e2Stage === 'post') return;   // the machine is starting; nothing to press
+    // ⚑ S472 — the Welcome screen: his tile is the one press (anywhere else on the screen does nothing, as on the real one)
+    if (this.e2Stage === 'welcome') { if (id === 'e2-welcome-daniel') this.startE2Cartoon(); return; }
     /**
      * ⚑ NOT SKIPPABLE (Sérgio, 2026-09-04: *"not skipable"*). A press during
      * the splash does nothing at all — and that is the beat, not an oversight:
@@ -1843,7 +1864,19 @@ export class DesktopOS {
   /** ⚑ S351 / T34 — Release Work (the racket, pillow.json) is up and its programme is speaking: never under the
    *  person's felt line, the close or the hold (provotype.programmeVoice) */
   private get releaseWorkUp(): boolean { return !!this.provotype?.open && this.provotype.id === 'pillow' && this.provotype.programmeVoice; }
+  /** ⚑ S479 — the TV spot's audio (one sound at a time: the page's MIDI yields to it); it stops when its page is left */
+  private spotAudio: HTMLAudioElement | null = null;
+  private syncSpot(): void {
+    const w = this.web;
+    if (!w) return;
+    const onPage = w.onSpotPage && !this.paused && !this.pauseOpen;
+    if (this.spotAudio && (!onPage || this.spotAudio.ended)) { if (!this.spotAudio.ended) stopClip(this.spotAudio); this.spotAudio = null; }
+    const playing = !!this.spotAudio;
+    const p = this.spotAudio && this.spotAudio.duration > 0 ? this.spotAudio.currentTime / this.spotAudio.duration : playing ? w.spotProgress : 0;
+    if (w.spotPlaying !== playing || Math.abs(w.spotProgress - p) > 0.01) { w.spotPlaying = playing; w.spotProgress = p; this.dirty = true; }
+  }
   private sync1997Loop(): void {
+    this.syncSpot();   // S479
     let want: string | null = null;
     const quiet = this.phase === 'desktop' && !this.paused && !this.pauseOpen && !this.saver && !this.updateApp?.visible
       && !filmAudible()   // S390: the programme's own music yields to the fellowship's video on the TV
@@ -1858,8 +1891,9 @@ export class DesktopOS {
       if (this.startMap.rootOpen) want = 'rootcause_loop_1997.mp3';
       else if (this.provotype?.open && this.provotype.id === 'origin_intake_e1' && this.provotype.programmeVoice) want = 'familyform_loop_1997.mp3';
       else if (this.web?.open && this.web.onFellowshipPage && !this.kit?.open && !this.irc?.open && !this.provotype && !this.yesOpen
-        && !this.packet?.open && !this.diary?.open) want = 'fellowship_loop_1997.mp3';
+        && !this.packet?.open && !this.diary?.open && !this.web.midiStopped && !this.web.spotPlaying) want = 'fellowship_loop_1997.mp3';   // S474: its player's ■; S479: the spot
     }
+    if (this.web) { const on = want === 'fellowship_loop_1997.mp3'; if (this.web.midiPlaying !== on) { this.web.midiPlaying = on; this.dirty = true; } }
     if (want === this.e1LoopName && (!this.e1Loop || !this.e1Loop.ended)) return;
     if (this.e1Loop) { stopClip(this.e1Loop); this.e1Loop = null; }
     this.e1LoopName = want;
@@ -2487,7 +2521,7 @@ export class DesktopOS {
   }
 
   openingProfileSnapshot(): OpeningProfileSnapshot {
-    const stage = this.phase === 'r_boot' || this.phase === 'r_splash' ? 'boot'
+    const stage = this.phase === 'r_post' || this.phase === 'r_boot' || this.phase === 'r_splash' ? 'boot'
       : this.phase === 'r_profile' ? 'profile'
         : this.phase === 'r_recap' ? 'recap'
           : 'inactive';
@@ -2584,6 +2618,12 @@ export class DesktopOS {
       if (this.bootChars >= this.bootTotal && this.phaseT > BOOT_HOLD) this.setPhase('splash');
     }
     if (this.phase === 'splash' && this.phaseT >= SPLASH_SECONDS) this.setPhase('name');
+    if (this.phase === 'r_post') {
+      const lines = (opening.o2_post_lines as string[]).length;
+      const next = Math.min(Math.floor(this.phaseT / R_POST_LINE_S) + 1, lines);
+      if (next !== this.rPostLines) { this.rPostLines = next; this.dirty = true; }
+      if (this.phaseT >= lines * R_POST_LINE_S + R_POST_HOLD) { this.rBootChars = 0; this.setPhase('r_boot'); }
+    }
     if (this.phase === 'r_boot') {
       const next = Math.min(Math.floor(this.phaseT / BOOT_CPS), this.rBootTotal);
       if (next !== this.rBootChars) { this.rBootChars = next; this.dirty = true; }
@@ -2753,7 +2793,8 @@ export class DesktopOS {
       //   at "Welcome back, Daniel": after the return press and the machine's own beep, the programme's film. The crawl and
       //   the second "finishing installation" are gone from the visit (their words are the rising installer's, updates.json
       //   u2); `e2Crawl` still reviews the crawl.
-      if (this.e2Stage === 'post' && this.e2StageT >= E2_POST_SECONDS) this.startE2Cartoon();
+      // ⚑ S472 (UiB job 44 Part D item 2) — and the machine comes up on its Welcome screen: one tile, one press, then the film
+      if (this.e2Stage === 'post' && this.e2StageT >= E2_POST_SECONDS) { this.e2Stage = 'welcome'; this.e2StageT = 0; this.dirty = true; }
       if (this.e2Stage === 'lambyBoot' && e2Before < E2_LAMBY_BLACK && this.e2StageT >= E2_LAMBY_BLACK) this.dirty = true;
       if (this.e2Stage === 'splash') {
         // the surface only re-uploads when something on it has actually moved
@@ -2882,7 +2923,7 @@ export class DesktopOS {
     if (guideTextBefore !== (this.guide?.activeText ?? null)) this.dirty = true;
 
     // the caret — 2.2 Hz, and only where one is actually drawn
-    const caretDrawn = this.phase === 'boot' || this.phase === 'name' || this.phase === 'r_boot'
+    const caretDrawn = this.phase === 'boot' || this.phase === 'name' || this.phase === 'r_post' || this.phase === 'r_boot'
       || (this.phase === 'desktop'
           && (this.irc?.open === true
               || (this.desktopEra === 'e2' && this.e2Stage === 'osBoot')));
@@ -2987,6 +3028,27 @@ export class DesktopOS {
 
   private xrScale = false;
   private xrHover: XrRect | null = null;
+  /**
+   * ⚑ S467 (UiB job 44 Part C item 1) — THE LIT THING ON THIS SCREEN, for the press's pulse: the rect the ray is on (S406's ring), and
+   * whether the moment is a quiet one here (1997's diary or packet open, 2003's thread with Caleb: the person's own pages) and, then,
+   * whether the rect is that window's own (a page, a reply). The orchestrator's ruling (6 Dec): in a felt or respite beat the pulse comes
+   * only on that beat's own presses, never on Lamby's tray, the taskbar or a thing in the room.
+   */
+  xrLit(): { id: string | null; quiet: boolean; own: boolean } {
+    const r = this.xrHover;
+    const felt = this.phase !== 'desktop' ? null : this.desktopEra === 'e1' ? (this.diary?.open ? this.diary : this.packet?.open ? this.packet : null)
+      : this.desktopEra === 'e2' ? (this.caleb?.open ? this.caleb : null) : null;
+    // by value: the hover keeps the rect of the frame it was found in, and a window draws its rects anew each frame
+    const same = (k: XrRect): boolean => !!r && k.id === r.id && k.x === r.x && k.y === r.y && k.w === r.w && k.h === r.h;
+    return { id: r ? r.id ?? '' : null, quiet: !!felt, own: !!r && !!felt && xrRectsOwned(this).some((o) => o.owner === felt && same(o.rect)) };
+  }
+  /** ⚑ S467 — what the stick scrolls here (1997's DM with Rob, 2003's thread with Caleb) has more to read */
+  stickRoom(): boolean {
+    if (this.paused) return false;
+    if (this.desktopEra === 'e1') return !!this.irc?.open && !!this.irc.stickRoom;
+    if (this.desktopEra === 'e2') return !!this.caleb?.open && this.caleb.stickRoom;
+    return false;
+  }
   xrPoint(x: number, y: number): { x: number; y: number } {
     // ⚑ S407 (UiB job 32, 97-13; his headset 20 Nov 21:41:31, frames 214159/214204: "I cannot press the no thanks") — while
     //   "Time's up" forces the form every rect stays aimable (`pressOwnerAt` → undefined), and the rects are tried newest
@@ -3001,7 +3063,9 @@ export class DesktopOS {
     if (JSON.stringify(rect) !== JSON.stringify(this.xrHover)) { this.xrHover = rect; this.dirty = true; }
     return rect ? { x: rect.x + rect.w / 2, y: rect.y + rect.h / 2 } : { x, y };
   }
-  private draw(): void {
+  /** ⚑ S458 (UiB job 44 A1) — the desktop draws in its OS's face (theme/fonts.ts `withFace`); its pages and Notepad name theirs */
+  private draw(): void { withFace('ui', () => this.drawScreen()); }
+  private drawScreen(): void {
     this.needsDraw = false;   // S406 / H4 (set again below if the draw itself changes the canvas's size)
     const immersive = !!pc.Application.getApplication()?.xr?.active;
     if (immersive !== this.xrScale) {
@@ -3023,7 +3087,7 @@ export class DesktopOS {
     switch (this.phase) {
       case 'warning': this.drawWarning(W, H); break;
       case 'off': ui.px(this.ctx, 0, 0, W, H, ERA1.black); break;
-      case 'boot': this.drawBoot(); break;
+      case 'boot': withFace('mono', () => this.drawBoot()); break;   // ⚑ S458 (job 44 A1): the boot text keeps Fixedsys
       case 'splash': this.drawSplash(W, H); break;
       case 'name': this.drawName(W, H); break;
       case 'desktop':
@@ -3039,7 +3103,8 @@ export class DesktopOS {
         break;
       case 'left': this.drawLeft(W, H); break;
       case 'r_dark': ui.px(this.ctx, 0, 0, W, H, ERA1.black); break; // O1: monitor off
-      case 'r_boot': this.drawReinterpBoot(W, H); break;             // O2
+      case 'r_post': withFace('mono', () => this.drawReinterpPost(W, H)); break;   // S472: the BIOS screen (Fixedsys)
+      case 'r_boot': withFace('mono', () => this.drawReinterpBoot(W, H)); break;   // O2 (S458: in Fixedsys)
       case 'r_splash': this.drawSplash(W, H); break;                 // S156: the OS coming up, and its chime
       case 'r_profile': this.drawReinterpProfile(W, H); break;       // O3
       case 'r_recap': this.drawReinterpRecap(W, H); break;           // O3 close
@@ -3048,9 +3113,10 @@ export class DesktopOS {
     //   lyric band belongs to the film; it goes with the film (dissolving with its last frame) and the song plays on bare
     if (this.phase === 'desktop' && this.desktopEra === 'e2' && this.e2Jingle && this.e2Stage === 'lambyCartoon') this.drawJingleLyrics(W, H);
     if (this.phase === 'desktop' && this.e2FilmLast && this.e2FilmDissolve > 0) this.drawFilmDissolve(W, H);
-    // ⚑ S219 / W1-B10 (walkthrough 1: "those bars" sat against the windows' close boxes) — the build's dev marker
-    //   is gone from the player's screen; kept for review under ?debug=1 only
-    if (this.reinterp && runtimeQuery().get('debug') === '1') this.drawReinterpMarker(W);
+    // ⚑ S219 / W1-B10 (walkthrough 1: "those bars" sat against the windows' close boxes) — the build's dev marker left
+    //   the player's screen. ⚑ S459 (job 44 B, the orchestrator's check of Part A) — and the review's too: under ?debug=1
+    //   it still sat on the close box of every full-size window (Relay32, Harbor's WebView, the messenger), on his
+    //   headset runs and in every photo page. The debug panel's era chip already says which build is running.
     if (this.paused) this.drawPause(W, H);
     // S281 — Start, when the story waits on it (the update): the taskbar is always on top, so its ring is drawn last
     if (this.phase === 'desktop' && this.glowPath.has('start-menu')) {
@@ -3169,17 +3235,6 @@ export class DesktopOS {
       const ih = this.hitsUnderStart.find((h) => h.id === iid);
       if (ih) { this.hits = this.hitsUnderStart; this.handleClick(ih.x + ih.w / 2, ih.y + ih.h / 2); }
     }
-  }
-
-  private drawReinterpMarker(W: number): void {
-    const { ctx } = this;
-    const x = W - 20;
-    const y = 6;
-    ui.px(ctx, x, y, 14, 10, ERA1.greyDark);
-    ui.px(ctx, x + 1, y + 1, 12, 8, ERA1.black);
-    ui.px(ctx, x + 2, y + 2, 3, 6, ERA1.warn);
-    ui.px(ctx, x + 6, y + 2, 3, 6, ERA1.ok);
-    ui.px(ctx, x + 10, y + 2, 2, 6, ERA1.titleBlue);
   }
 
   private drawSplash(W: number, H: number): void {
@@ -3580,7 +3635,15 @@ export class DesktopOS {
       // the tray: the clock in a darker well
       ui.px(ctx, W - 47, H - 20, 47, 20, ERA1.tealDark); ui.px(ctx, W - 47, H - 20, 1, 20, ERA1.titleBlue);
       ui.setFont(ctx, 10); ctx.fillStyle = ERA1.white;
-      ctx.fillText(skin.clock, W - 42, H - 16);
+      // ⚑ S477 (job 44 Part D item 8) — a document waits at the printer: the application he sent to print, for the rest of 2003
+      const printing = this.desktopEra === 'e2' && !!this.forum?.printed;
+      if (printing) {
+        const gx = W - 44, gy = H - 15;
+        ui.px(ctx, gx + 2, gy, 6, 3, ERA1.white); ui.px(ctx, gx, gy + 3, 10, 5, ERA1.silver); ui.px(ctx, gx, gy + 3, 10, 1, ERA1.white);
+        ui.px(ctx, gx + 2, gy + 7, 6, 3, ERA1.white); ui.px(ctx, gx + 8, gy + 4, 1, 1, ERA1.ok);
+        ctx.fillStyle = ERA1.white;   // the year in the tray's own white again
+      }
+      ctx.fillText(skin.clock, printing ? W - 31 : W - 42, H - 16);
     } else {
       ui.bevel(ctx, 0, H - 22, W, 22, true);
       ui.button(ctx, 3, H - 19, 50, 16, strings.desktop.startMenu.button, { hover: this.startOpen });
@@ -3854,6 +3917,7 @@ export class DesktopOS {
       return;
     }
     if (this.e2Stage === 'post') return;   // black: the machine is starting (the sound says so)
+    if (this.e2Stage === 'welcome') { this.drawE2Welcome(W, H); return; }   // S472
     if (this.e2Stage === 'splash') { drawE2Splash(ctx, this.e2StageT); return; }
     if (this.e2Stage === 'osBoot') {
       this.drawE2Boot(H);
@@ -3884,6 +3948,38 @@ export class DesktopOS {
       lambyStrings.programLine1, lambyStrings.programLine2,
       { label: lambyStrings.programBegin, id: 'lamby-begin' },
       { label: lambyStrings.programDismiss, id: 'lamby-dismiss' });
+  }
+
+  /**
+   * ⚑ S472 (UiB job 44 Part D item 2; RESEARCH_MOODBOARDS_1997_2003 §7 item 2; June's log-on, BL-main Round 15) — THE WELCOME SCREEN, as
+   * 2003's machines came up on it: two dark bands, the lighter middle split by a soft line, the system's name and "To begin, click your
+   * name" at the left, the accounts at the right. One account, his, and under his name the line that makes the watching part of the
+   * furniture before Restorify speaks: "· accountability on ·". One press on his tile starts the programme's film. No "Turn off" (a
+   * press that would do nothing), no logo (the name in type). The 1997 palette, as 2003's windows use it. s2_lamby.json `welcomeScreen`.
+   */
+  private drawE2Welcome(W: number, H: number): void {
+    const { ctx } = this, Wc = lambyStrings.welcomeScreen as { wordmark: string; prompt: string; user: string; under: string };
+    const band = 58, mid = Math.round(W / 2);
+    ui.px(ctx, 0, 0, W, H, ERA1.titleBlue);
+    ui.px(ctx, 0, 0, W, band, ERA1.navy); ui.px(ctx, 0, band, W, 1, ERA1.silver);
+    ui.px(ctx, 0, H - band, W, band, ERA1.navy); ui.px(ctx, 0, H - band - 1, W, 1, ERA1.silver);
+    ui.px(ctx, mid, band + 40, 1, H - 2 * band - 80, ERA1.silver);
+    ctx.textAlign = 'right'; ctx.fillStyle = ERA1.white;
+    ui.setFont(ctx, 20, 'bold'); ctx.fillText(Wc.wordmark, mid - 22, Math.round(H / 2) - 26);
+    ui.setFont(ctx, 11); ctx.fillText(Wc.prompt, mid - 22, Math.round(H / 2) + 6);
+    ctx.textAlign = 'left';
+    // his tile: the picture, the name, the line under it; the tile lit while the pointer is on it
+    const tx = mid + 20, ty = Math.round(H / 2) - 30, tw = 200, th = 60;
+    if (this.hover === 'e2-welcome-daniel') { ui.px(ctx, tx, ty, tw, th, ERA1.navy); ui.px(ctx, tx, ty, tw, 1, ERA1.silver); }
+    const px0 = tx + 6, py0 = ty + 6;
+    ui.px(ctx, px0 - 2, py0 - 2, 52, 52, ERA1.white);
+    ui.px(ctx, px0, py0, 48, 48, ERA1.titleBlue);              // the sky
+    ui.px(ctx, px0 + 30, py0 + 8, 10, 10, ERA1.tooltip);       // the sun
+    ui.px(ctx, px0, py0 + 30, 48, 18, ERA1.ok);                // the hill
+    ui.px(ctx, px0 + 8, py0 + 26, 22, 4, ERA1.ok);
+    ui.setFont(ctx, 14, 'bold'); ctx.fillStyle = ERA1.white; ctx.fillText(Wc.user, tx + 64, ty + 12);
+    ui.setFont(ctx, 10); ctx.fillStyle = ERA1.silver; ctx.fillText(Wc.under, tx + 64, ty + 34);
+    this.hits.push({ x: tx, y: ty, w: tw, h: th, id: 'e2-welcome-daniel' });
   }
 
   /** S2R.0b — the LambyOS 2003 boot crawl (finding A2). Same typewriter
@@ -4208,6 +4304,19 @@ export class DesktopOS {
   }
 
   /** O2 — the LambyOS boot: this computer was made FOR you (spec §1 O2) */
+  /** ⚑ S472 — the BIOS screen before the LambyOS crawl: silver on black, a line at a time, the caret under the last */
+  private drawReinterpPost(W: number, H: number): void {
+    const { ctx } = this;
+    ui.px(ctx, 0, 0, W, H, ERA1.black);
+    ui.setFont(ctx, 12);
+    ctx.fillStyle = ERA1.silver;
+    const lines = (opening.o2_post_lines as string[]).slice(0, this.rPostLines);
+    let y = 22;
+    for (const line of lines) { if (line) ctx.fillText(line, 22, y); y += 18; }
+    if (this.caretOn()) ui.px(ctx, 22, y, 7, 12, ERA1.silver);
+    this.drawOpeningLeave(W, H);
+  }
+
   private drawReinterpBoot(W: number, H: number): void {
     const { ctx } = this;
     ui.px(ctx, 0, 0, W, H, ERA1.black);
@@ -4404,6 +4513,7 @@ export class DesktopOS {
       if (this.t - this.leaveArmedAt < LEAVE_CONFIRM_SECONDS) { this.leave(); return; }
       this.leaveArmedAt = this.t; this.dirty = true; return;
     }
+    if (this.phase === 'r_post') { this.rBootChars = 0; this.setPhase('r_boot'); return; }   // S472: a press goes on to the crawl
     if (this.phase === 'r_boot') { this.startReinterpSplash(); return; } // any click skips the crawl
     if (this.phase === 'r_splash') { this.setPhase('r_profile'); return; } // …and the splash
     if (this.phase === 'r_profile') {
@@ -5022,7 +5132,7 @@ export class DesktopOS {
       return;
     }
     // reinterp opening beats (O2/O3) own the monitor's clicks
-    if (this.phase === 'r_boot' || this.phase === 'r_splash' || this.phase === 'r_profile' || this.phase === 'r_recap') {
+    if (this.phase === 'r_post' || this.phase === 'r_boot' || this.phase === 'r_splash' || this.phase === 'r_profile' || this.phase === 'r_recap') {
       this.handleOpeningClick(hit ? hit.id : '');
       return;
     }
@@ -5230,7 +5340,7 @@ export class DesktopOS {
     if (this.setup?.open) return true; // the frame menu owns Esc; setup has no keyboard input
     if (key === 'Escape') {
       if (this.phase === 'desktop' || this.phase === 'name'
-          || this.phase === 'r_boot' || this.phase === 'r_splash' || this.phase === 'r_profile' || this.phase === 'r_recap') {
+          || this.phase === 'r_post' || this.phase === 'r_boot' || this.phase === 'r_splash' || this.phase === 'r_profile' || this.phase === 'r_recap') {
         this.paused = !this.paused;
         this.dirty = true;
         return true;
@@ -5239,6 +5349,7 @@ export class DesktopOS {
     }
     if (this.paused) return true;
 
+    if (this.phase === 'r_post' && key === 'Enter') { this.rBootChars = 0; this.setPhase('r_boot'); return true; }   // S472
     if (this.phase === 'r_boot' && key === 'Enter') { this.startReinterpSplash(); return true; }
     if (this.phase === 'r_splash' && key === 'Enter') { this.setPhase('r_profile'); return true; }
 

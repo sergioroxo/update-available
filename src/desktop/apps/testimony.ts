@@ -40,6 +40,7 @@ import T from '../../../data/dialog/s2_testimony.json';
 import mediaCopy from '../../../data/dialog/s2_media.json';
 import guidedCopy from '../../../data/strings/extras.json';
 import { drawWebView } from './web2003';
+import { withFace } from '../theme/fonts';
 
 interface Hit { x: number; y: number; w: number; h: number; id: string }
 type Stage = 'prep' | 'release' | 'tapes' | 'player' | 'cut' | 'online';
@@ -73,6 +74,13 @@ const EXPORT_SECONDS = 4;
 const FADE_SECONDS = 0.35;
 /** ⚑ S408 / 03-8 — broadband (300k), not dial-up: the stream opens in 2 s (was 4.5 s at 56k) */
 const BUFFER_SECONDS = 2.0;
+/**
+ * ⚑ S481 (UiB job 44 Part D item 11; RESEARCH_MOODBOARDS_1997_2003 §7 item 14: the Flash intro, the 2003 web's signature — the
+ * "Interview With Jesus" Flash movie site, June 2004, era_links.json, listed, not read; layout only) — STORIES OF HOPE OPENS ON ITS
+ * INTRO: "Loading… n%", then the title coming in; "Skip Intro" live from the first frame to the last (the period's own escape). It ends
+ * by itself on the page; nothing waits on it. Drawn inside the page (an animation on the glass, never a fade or a cut of the view).
+ */
+const INTRO_LOAD = 2.2, INTRO_SECONDS = 4.6;
 
 export class TestimonyApp {
   open = true;
@@ -98,7 +106,7 @@ export class TestimonyApp {
   /** ⚑ S339 (his 8 Nov answers 8, 11, 12; T45/T49/T22): 'saved' — the cut is in his "1997" folder, to be uploaded
    *  from there; 'notice'…'done' — his page; then the parents' form leads to 'dvd' — the "Discover the New You"
    *  collection — where 'teaser' plays Caleb's interview, cut on Daniel's name */
-  private web: 'saved' | 'notice' | 'page' | 'buffer' | 'play' | 'done' | 'dvd' | 'teaser' = 'saved';
+  private web: 'saved' | 'notice' | 'intro' | 'page' | 'buffer' | 'play' | 'done' | 'dvd' | 'teaser' = 'saved';
   private teaserSeen = false;
   /** os.ts — the folder's upload finished: his page is next */
   uploaded(): void { if (this.web === 'saved') { this.web = 'notice'; this.stage = 'online'; this.dirty = true; } }
@@ -241,6 +249,10 @@ export class TestimonyApp {
         this.bedTail = Math.max(0, left);
       }
     }
+    if (this.stage === 'online' && this.web === 'intro') {   // S481
+      this.webT += dt; moving = true;
+      if (this.webT >= INTRO_SECONDS) { this.web = 'page'; this.webT = 0; this.dirty = true; }
+    }
     if (this.stage === 'online' && this.web === 'teaser') {
       this.webT += dt; moving = true;
       if (this.webT >= TEASER.endSeconds) { this.web = 'dvd'; this.webT = 0; this.teaserSeen = true; this.dirty = true; }
@@ -297,7 +309,8 @@ export class TestimonyApp {
       case 'ts-apply-next': this.applyOpen = false; this.web = 'dvd'; return true;
       case 'ts-teaser': this.web = 'teaser'; this.webT = 0; return true;
       case 'ts-webback': this.web = 'done'; return true;
-      case 'ts-see': this.web = 'page'; return true;
+      case 'ts-see': this.web = 'intro'; this.webT = 0; return true;   // S481: the intro first
+      case 'ts-skipintro': if (this.web === 'intro') this.web = 'page'; return true;
       case 'ts-watch': this.web = 'buffer'; this.webT = 0; return true;
       case 'ts-apply': this.applyOpen = true; return true;   // nothing is filed: it is the next family's form, not his
       case 'ts-apply-close': this.applyOpen = false; return true;
@@ -621,6 +634,31 @@ export class TestimonyApp {
     }
   }
 
+  /** ⚑ S481 — the Flash intro: the page's banner colour as the stage, the loader, then the title stepping in; Skip Intro, always live */
+  private drawIntro(ctx: CanvasRenderingContext2D, c: ui.ContentRect): void {
+    const O = T.online, I = (O as unknown as { intro: { loading: string; skip: string; tagline: string } }).intro;
+    ui.px(ctx, c.x, c.y, c.w, c.h, F.banner);
+    const t = this.webT, cx = c.x + Math.round(c.w / 2), cy = c.y + Math.round(c.h / 2);
+    if (t < INTRO_LOAD) {
+      const k = Math.min(1, t / INTRO_LOAD), bw = 160;
+      ui.setFont(ctx, 10); ctx.fillStyle = F.bannerInk; ctx.textAlign = 'center';
+      ctx.fillText(I.loading.replace('{p}', String(Math.floor(k * 100))), cx, cy - 16); ctx.textAlign = 'left';
+      ui.px(ctx, cx - bw / 2, cy, bw, 6, ERA1.black); ui.px(ctx, cx - bw / 2, cy, Math.round(bw * k), 6, F.bannerInk);
+    } else {
+      // the title comes in from the left in steps (the period's frame-by-frame movie, no smooth tween), then the tagline
+      const k = Math.min(1, (t - INTRO_LOAD) / 1.2), steps = 8, ks = Math.floor(k * steps) / steps;
+      ui.setFont(ctx, 26, 'bold'); ctx.fillStyle = F.bannerInk;
+      const tw = ctx.measureText(O.header).width, x0 = c.x - tw, x1 = cx - tw / 2;
+      ctx.fillText(O.header, Math.round(x0 + (x1 - x0) * ks), cy - 24);
+      if (t >= INTRO_LOAD + 1.4) { ui.setFont(ctx, 11); ctx.fillStyle = ERA1.white; ctx.textAlign = 'center'; ctx.fillText(I.tagline, cx, cy + 12); ctx.textAlign = 'left'; }
+    }
+    // Skip Intro: bottom right, live from the first frame
+    ui.setFont(ctx, 9); ctx.fillStyle = F.bannerInk;
+    const sw = ctx.measureText(I.skip).width, sx = c.x + c.w - sw - 14, sy = c.y + c.h - 20;
+    ctx.fillText(I.skip, sx, sy); ui.px(ctx, sx, sy + 10, Math.ceil(sw), 1, F.bannerInk);
+    this.hits.push({ x: sx - 4, y: sy - 4, w: Math.ceil(sw) + 8, h: 18, id: 'ts-skipintro' });
+  }
+
   private drawOnline(ctx: CanvasRenderingContext2D, c: ui.ContentRect): void {
     const O = T.online;
     if (this.web === 'saved') {
@@ -646,6 +684,7 @@ export class TestimonyApp {
       this.button(ctx, nx + 300 - 90, ny + 50, O.see, 'ts-see', 80);
       return;
     }
+    if (this.web === 'intro') { this.drawIntro(ctx, c); return; }   // S481
     // ⚑ S342 — the ministry's page, inside WebView (drawSite draws the browser around this rect)
     const px0 = c.x, py0 = c.y, pw = c.w, ph = c.h;
     ui.px(ctx, px0, py0, pw, ph, ERA1.white);
@@ -801,7 +840,7 @@ export class TestimonyApp {
     this.hits.push(...wv.hits);
     const b = wv.page;
     const rect = { x: b.x, y: b.y, w: b.w, h: b.h, closeBox: { x: 0, y: 0, w: 0, h: 0 } } as ui.ContentRect;
-    this.drawOnline(ctx, rect);
+    withFace('sans', () => this.drawOnline(ctx, rect));   // ⚑ S458 (job 44 A1): a 2003 page, in its author's Verdana
   }
 
   /** ⚑ S342 (his 9 Nov answer 4: "while Caleb speaks, it must show Caleb… in a 2003 video-player look") — the teaser

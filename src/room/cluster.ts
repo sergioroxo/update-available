@@ -81,7 +81,7 @@ const BELONGINGS_IDS = new Set(
 // Maya's bedding, rug and curtains are tinted by the v3 room; keep their materials private too.
 // ⚑ S382 — Vera's notebook moves now (src/room/veraDesk.ts): a batched prop cannot. ⚑ S386 (job 24 A1): Nuala's mug and its
 //   painted N no longer move (his "it is just a mug"), so they are batched with the room again.
-const UNBATCHED_IDS = new Set(['terminalFrame', 'w_wickCard', 'e_bed', 'e_rug', 'e_curtL', 'e_curtR', 'w_notepad']);
+const UNBATCHED_IDS = new Set(['terminalFrame', 'w_wickCard', 'e_bed', 'e_rug', 'e_curtL', 'e_curtR', 'w_notepad', 'webcam2003Led', 'poster2']);   // S473: the webcam's LED is switched; S475: 1997's band poster turns
 
 const RIG_FADE_SECONDS = 2.5;
 /**

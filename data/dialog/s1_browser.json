@@ -23,37 +23,57 @@
    "id": "directory",
    "title": "Fellowship Links — ministries by state",
    "url": "members.homepage.com/fellowshiplinks/",
-   "snippet": "Ministries of healing from homosexuality, by state."
+   "snippet": "Ministries of healing from homosexuality, by state.",
+   "size": "4K",
+   "date": "14 Jun 97"
   },
   {
    "id": "testimony",
    "title": "Can you change? YES! — testimonies",
    "url": "members.homepage.com/fellowshiplinks/yes.html",
-   "snippet": "Real people who walked out. There IS hope!"
+   "snippet": "Real people who walked out. There IS hope!",
+   "size": "3K",
+   "date": "28 Jun 97"
   },
   {
    "id": "college",
    "title": "Christianity and Homosexuality — referrals",
    "url": "www.faith-college.edu/~staff/h/",
-   "snippet": "Write to us anonymously."
+   "snippet": "Write to us anonymously.",
+   "size": "6K",
+   "date": "30 May 97"
   },
   {
    "id": "chat",
    "title": "#stillstruggling — a confidential chat for strugglers",
    "url": "irc.fellowship.net",
-   "snippet": "A mentor is waiting to talk with you."
+   "snippet": "A mentor is waiting to talk with you.",
+   "size": "1K",
+   "date": "2 Jul 97"
   },
   {
    "id": "ring",
    "title": "The Walking-Out Ring — Christian sites",
    "url": "members.ringsurf.com/walkingout/",
-   "snippet": "212 member sites."
+   "snippet": "212 member sites.",
+   "size": "9K",
+   "date": "6 Jul 97"
   },
   {
    "id": "faq",
    "title": "Healing FAQ — what does the Bible say?",
    "url": "members.homepage.com/fellowshiplinks/faq.html",
-   "snippet": "Find a ministry near you, or abroad."
+   "snippet": "Find a ministry near you, or abroad.",
+   "size": "5K",
+   "date": "14 Jun 97"
+  },
+  {
+   "id": "rainbow",
+   "title": "Reclaiming the Rainbow — Covenant Bow Ministries",
+   "url": "members.homepage.com/covenantbow/rainbow.html",
+   "snippet": "The rainbow was God's promise first. It is time we took it back.",
+   "size": "5K",
+   "date": "22 Jun 97"
   }
  ],
  "ringBar": {
@@ -111,7 +131,10 @@
     "this year."
    ],
    "practice": "referral",
-   "style": "dir"
+   "style": "dir",
+   "rule": "rainbow",
+   "rainbowAfter": 0,
+   "_docS458f": "⚑ S458f (UiB job 44 Part A item 3; his 28 Nov ruling, after the archived page: 'Maybe we can allow here … they used on purpose LGBT+ visual culture references'; RESEARCH_RAINBOW_AND_SYMBOLS_1996_2005 §3.1) — the page modelled on the documented faculty page carries its models' rainbow rule, a thin period bar from red to violet in hard steps, under its promise line. It says nothing about it: whether it was on purpose is not known (the faculty page's own alt text was a row of '=' signs)."
   },
   "ring": {
    "heading": "The Walking-Out Ring",
@@ -201,6 +224,44 @@
    ],
    "practice": "referral",
    "style": "dir"
+  },
+  "rainbow": {
+   "_doc": "⚑ S458f (job 44 A3 (b); RESEARCH_RAINBOW_AND_SYMBOLS §1 #1, §3.2) — an INVENTED ministry's page reclaiming the rainbow, in its own invented words, modelled on the form of a documented 1999 ministry page (a retold history of the flag, a call to take it back, a plan for prayer teams); no text copied. Reached from Seekr's second page of results and the ring's bar; it sends you to Walk-Out Day. Operable: the programme's self-presentation, played straight.",
+   "heading": "Reclaiming the Rainbow",
+   "byline": "Covenant Bow Ministries · for those leaving homosexuality, and their families",
+   "lines": [
+    "In 1978 a flag of eight colours was sewn for a parade in San Francisco.",
+    "Since then our children have been taught the rainbow means pride.",
+    "",
+    "But the rainbow was God's first: His promise to Noah (Genesis 9:13).",
+    "It is time we took it back.",
+    "",
+    "Our prayer teams pray through one family, one church, one city each week.",
+    "Write to us to join a team. We will send you this week's list."
+   ],
+   "practice": "media",
+   "style": "geo",
+   "url": "members.homepage.com/covenantbow/rainbow.html",
+   "link": {
+    "text": "Walk out with us on October 11",
+    "to": "observance"
+   }
+  },
+  "observance": {
+   "_doc": "⚑ S458f (job 44 A3 (c); RESEARCH_RAINBOW_AND_SYMBOLS §1 #5, §3.3) — an INVENTED counter-observance set on National Coming Out Day's date, in the 1997 web: its logo (footprints walking out of a dark door) drawn by the piece; its words its own, modelled on a documented 1998 ministry project that said it 'coincides with' the day. The kit's own language (Un-Walk, walkingout.mid). Reached from the rainbow page and the ring's bar.",
+   "heading": "Walk-Out Day · October 11",
+   "byline": "a day to walk out of homosexuality",
+   "lines": [
+    "On October 11 the world keeps its own day for coming out.",
+    "We keep the same day. We walk out.",
+    "",
+    "Light a candle in your window. Tell one person your story.",
+    "Pray for one who is still inside."
+   ],
+   "practice": "media",
+   "style": "ring",
+   "logo": "walkout",
+   "url": "members.ringsurf.com/walkingout/october11.html"
   }
  },
  "ringOrder": [
@@ -210,8 +271,10 @@
   "parents",
   "weekend",
   "college",
+  "rainbow",
   "intl",
   "faq",
+  "observance",
   "ring"
  ],
  "filing": "search history kept — referral pages returned",
@@ -299,8 +362,7 @@
   "path": [
    "Top",
    "Society and Culture",
-   "Religion and Spirituality",
-   "Faiths and Practices",
+   "Religion",
    "Christianity",
    "Ministries",
    "Sexuality"
@@ -336,7 +398,16 @@
    }
   ],
   "sitesLabel": "Site Listings",
-  "address": "http://www.seekr.com/Society_and_Culture/Religion/Christianity/Ministries/Sexuality/Ex_Gay/"
+  "address": "http://www.seekr.com/Society_and_Culture/Religion/Christianity/Ministries/Sexuality/Ex_Gay/",
+  "_docS458": "⚑ S458b (UiB job 44 Part A item 2; RESEARCH_MOODBOARDS_1997_2003 97-10, 97-11: Yahoo's 1997 category page, read to the label) — the path is the heading, its parts joined by colons, the last the category's own name (Yahoo had no separate heading); it follows the address (Religion, not 2000s Yahoo's 'Religion and Spirituality: Faiths and Practices'). Under the search, Yahoo's two radios; the category names bold, the counts italic; one NEW! beside a fresh category; one 'cool' picture beside a site; the site listings as a bullet, the name, ' - ' and a note; a one-line text advertisement and the copyright at the foot. The 'Categories' and 'Site Listings' labels are retired (Yahoo drew a rule, not a label).",
+  "searchAll": "Search all of Seekr",
+  "searchIn": "Search only in",
+  "options": "Options",
+  "newCategory": "Youth",
+  "coolSite": "testimony",
+  "cool": "cool",
+  "textAd": "Books and tapes on healing: Pure Hearts Tapes & Books",
+  "copyright": "Copyright © 1995-97 Seekr - All Rights Reserved"
  },
  "styles": {
   "_docS343": "⚑ S343 / T38 (his 8 Nov: 'we need a little bit more space… more distance between them', and each page in a distinct period style). Three of the period's page grammars, all invented marks: GEO (a free-homepage personal page: tiled pastel background, centred heading with a shadow, a rainbow rule, a NEW! burst, an LED hit counter, the guestbook links that never load, 'best viewed with'), RING (a webring member's page: a night-sky background, yellow text, cyan links, the ring's linked-circles logo), DIR (a plain listing/directory: white page, left-aligned, a table of states, 'last updated'). The FIT IN advertisement is on the Fellowship Network's portal only (his answer 2).",
@@ -351,5 +422,56 @@
   "dir": {
    "updated": "Last updated: June 14, 1997  ·  send corrections to the webmaster"
   }
- }
+ },
+ "resultsPage": {
+  "_doc": "⚑ S458b (job 44 A2; 97-10): the results in the 1997 grammar — what was found and for what (Yahoo 1999, read), the one category match as its colon path, then the web pages, each with a relevance figure at the left (Excite 1997), a bold title, its line, and its address with size and date in small grey; 'Result Pages' with Next. Page 2 is the same network again; page 3 never loads (a browser error, never a message from Seekr).",
+  "found": "Seekr found 1 category and about 1,240 web pages for",
+  "categoryMatches": "Seekr Category Matches (1 - 1 of 1)",
+  "webPages": "Web Pages ({a} - {b} of about 1,240)",
+  "resultPages": "Result Pages:",
+  "next": "Next >>",
+  "relevance": [
+   [
+    86,
+    81,
+    77,
+    74,
+    70,
+    66
+   ],
+   [
+    61,
+    58,
+    55,
+    52,
+    50,
+    47
+   ]
+  ],
+  "size": "size",
+  "page1": [
+   "directory",
+   "testimony",
+   "college",
+   "chat",
+   "ring",
+   "faq"
+  ],
+  "page2": [
+   "faq",
+   "ring",
+   "chat",
+   "rainbow",
+   "testimony",
+   "directory"
+  ],
+  "_docS458f": "⚑ S458f — page 2 is the same network again, with one more of its members in college's place: the rainbow page (job 44 A3 (b): reached from Seekr's results)."
+ },
+ "mailer": { "button": "Write to us anonymously", "sent": "Sent. Your message did not include your name." },
+ "spot": { "link": "Watch our TV spot (QuickTime movie, 2.1 MB)", "file": "weekend.mov" },
+ "_docS479": "⚑ S479 (UiB job 44 Part D items 10 and 11) — `mailer`: the college page's anonymous mailer as a button (web1997.ts `drawMailer`), its press filed (slice.json recordLines `mailer-anonymous`: \"anonymous enquiry — address kept\"; SOURCES_1997_WEB §3.3, the faculty page's 1996 change log). `spot`: Summer Youth Weekend's TV spot as a named download with its kind and size (OUTPOST Inc., January 1998, its commercial as a QuickTime file: https://web.archive.org/web/19980111045714/http://outpost-inc.com/video/outpost.mov, listed, not read), then the QuickTime plugin's bar playing the 1997 radio spot (`drawSpot`). File names invented. Claude's words; his edit wins.",
+ "parentsAd": { "title": "8 tapes + workbook for parents", "line": "A step-by-step course for the whole family. $99", "tag": "AD" },
+ "_docS478parentsAd": "⚑ S478 (UiB job 44 Part D item 9; RESEARCH_MOODBOARDS_1997_2003 §7 item 9) — one invented advertisement at the foot of A Letter to Parents (web1997.ts `drawParentsAd`): the family as a market, the documented one (SOURCES_1997_WEB_2026-09-27.md §4.4: a $99 set of CDs and a book \"for parents of homosexual children\", 2000–04), in 1997's medium (tapes). Generic: no title, no maker. Not a control. Claude's words; his edit wins.",
+ "midi": { "file": "walkingout.mid", "nowPlaying": "now playing:", "stopped": "stopped:" },
+ "_docS474midi": "⚑ S474 (UiB job 44 Part D item 5; RESEARCH_MOODBOARDS_1997_2003 §7 item 5) — the Fellowship Network's background MIDI made visible (web1997.ts `drawMidi`): a small grey player (► ■) with the file's name, on the portal (beside its counter) and the testimony page (under its words); ■ stops the music, ► starts it again. June's kit drew \"♪ hymn.mid — now playing\" (ce7d227c, 13 Jun); his 8 Nov: \"we need some sort of MIDI song for the fellowship network\". The file's name is invented. Claude's words; his edit wins."
 }

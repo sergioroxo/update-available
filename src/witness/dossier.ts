@@ -26,7 +26,7 @@ import { ERA1 } from '../desktop/theme/era1';
 import { px, setFont, bevel, wrapText, windowFrame, DIALOG } from '../desktop/theme/chrome';
 import { ERA3, windowFrame as aeroFrame } from '../desktop/theme/era3';
 import { ERA4 } from '../desktop/theme/era4';
-import { setFaceEra, faceEra, type FaceEra } from '../desktop/theme/fonts';
+import { setFaceEra, faceEra, swapFace, type FaceEra } from '../desktop/theme/fonts';
 
 /** documented / disputed / inferred — the public word for a dossier status */
 export function statusShort(s: string): string {
@@ -99,6 +99,7 @@ export function drawDossier(
 ): { pages: number; page: number } {
   const was = faceEra();
   setFaceEra(era === 0 ? 'e1' : (`e${era}` as FaceEra));
+  const wasFace = swapFace('mono');   // ⚑ S458: the record keeps its typewriter face (1997 and 2003's windows changed, not it)
   const { title, lines } = dossierLines(era, label);
   let area: { x: number; y: number; w: number; h: number };
   let ink: string = ERA1.black, dim: string = ERA1.greyDark, head: string = ERA1.navy, mine: string = ERA1.warnDark;
@@ -151,6 +152,6 @@ export function drawDossier(
   }
   setFont(ctx, 9);
   ctx.fillText(footer(pg, pages), area.x + 6, fy + 4);
-  setFaceEra(was);
+  setFaceEra(was); swapFace(wasFace);
   return { pages, page: pg };
 }

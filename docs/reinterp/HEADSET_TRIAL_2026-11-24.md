@@ -459,3 +459,56 @@ Job 43 Parts D and E's own list, with your one question: `HEADSET_CHECKLIST_JOB4
 | 43-Z8 the footer | `era_sites.json` `updated` | "Updated 5 December 2026" at the foot of each site. |
 
 Job 43 Part F's own list: `HEADSET_CHECKLIST_JOB43F_2026-12-05.md`.
+
+## Added by S458 (6 Dec): 1997 and 2003 matched to their real period
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-A1 the letters | `theme/fonts.ts` `withFace`; `public/assets/fonts/` | 1997 and 2003: windows in their year's face, pages in Times or Verdana, the typewriter face in Notepad, the IRC chat, the boot, the letter, the FAQ. Readable at the desk? |
+| 44-A2 Seekr | `s1_browser.json` `resultsPage`, `directory` | The results' figures, sizes and dates; the directory's colon path, bold categories, italic counts. |
+| 44-A3 Relay32 | `s1_irc.json` `relay`; `irc.ts` | The white channel, the green "***" lines, "@MentorRob" first, Rob's window under it (9 lines). |
+| 44-A4 Harbor | `s2_forum.json` `_docS458d`; `web2003.ts` | The picture buttons, the photo squares, Who is Online, the three choices. |
+| 44-A5 the messenger | `s2_caleb.json` `window` | The bubbles inside "caleb - Conversation"; "caleb is typing a message…" in the status bar. |
+| 44-A6 the rainbow | `s1_browser.json` `college.rule`, `pages.rainbow`, `pages.observance` | The college page's thin bar; the two new pages, from Seekr's second page and the ring. |
+
+Job 44 Part A's own list: `HEADSET_CHECKLIST_JOB44A_2026-12-06.md`.
+
+## Added by S459–S464 (6 Dec): 2016 matched to its real period
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-B1 the phone | `theme/phone.ts`; phoneE3 `drawLock`, `drawHome`, `drawInbox` | Android 2016 to look at: the bar, the arrow, round icons, the padlock still a button. Readable at the desk in Roboto? |
+| 44-B2 the chat | phoneE3 `bubbleLay`; `s3_maiden.json` `_docS461` | TODAY at the top, the names in colour inside the bubbles, the times inside: who said what? |
+| 44-B3 the review | phoneE3 `drawReviewMark` | "removing…" on the name's row inside the bubble it removes. |
+| 44-B4 GracePlatform | graceQueueLite `drawSignIn`, `drawTile`; trainingPanel `drawStepper` | The sign-in card, the stepper, the cards with their pictures across the top. |
+| 44-B5 the tour | graceQueueLite `drawWelcomeRing` | The screen darkens around what the card shows. Too dark? |
+| 44-B6 the labels | fonts.ts `e3` weight 500 | Medium, lighter than the old bold: readable at the desk? |
+
+Job 44 Part B's own list: `HEADSET_CHECKLIST_JOB44B_2026-12-06.md`.
+
+## Added by S466–S469 (6 Dec): the headset's pulse and the controllers drawn
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-C1 the buzz | xrInput `choose`, app.ts `xrPressLit` | Can you feel it on a lit button? Nothing on a miss? |
+| 44-C2 the first moment | xrFrame `setLesson`, app.ts `tickXrLessons` | The yellow card with the trigger lit beside where you point; gone with the first press. |
+| 44-C3 Controls | xrFrame `drawControlsPicture` | Both controllers; each button you press turns dark blue with its words. |
+| 44-C4 How to look | setup.ts `drawWindow` (headset) | The head turning and the controller with its trigger lit. |
+| 44-C5 the grip and the stick | app.ts `tickXrLessons` | The card on the first thing you can pick up (grip) and the first long page (stick); after you carry once, the small hand icon again. |
+| 44-C6 Lamby's Show me | app.ts `lambyLessonKey` | The card with the trigger while Lamby points; B or Y puts it away. |
+
+Job 44 Part C's own list: `HEADSET_CHECKLIST_JOB44C_2026-12-06.md`.
+
+## Added by S471–S483 (7 Dec): 1997 and 2003, from the history
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-D1 the BIOS screen | os.ts `drawReinterpPost` | Long enough to read its last two lines (PROFILE SERVICES, CLASSIFICATION … STANDBY)? |
+| 44-D2 the Welcome screen and the webcam | os.ts `drawE2Welcome`; app.ts the LED on `accountability.alerting` | The tile reads; the camera on the monitor's top edge, its light red during the alert. |
+| 44-D3 the poster | app.ts `turnPoster` | After the pledge, turn round and back: do you notice the pledge card? |
+| 44-D4 sound: the MIDI and the TV spot | os.ts `sync1997Loop`, `syncSpot` | ■ stops the music; the spot plays in the headset while the music waits. |
+| 44-D5 the 2003 pages | web2003.ts `drawPending`, `drawPrintDialog`; testimony.ts `drawIntro` | Harbor's gate, the Print dialog (not in the headset), the counter, the Flash intro and Skip Intro. |
+| 44-D6 the carries | xrFrame `setLesson` (the side), app.ts `tickXrLessons` (felt) | Left hand: the card on the right of where you point. Diary open: no grip or stick card. |
+| 44-D7 the frame rate | tools/s396-drawcalls-probe.mjs: 1997 worst 37 → 38, 2003 45 → 45 (one more while the webcam's light is on); budget 75 | Does 1997 or 2003 stutter when you turn? |
+
+Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.

@@ -520,6 +520,12 @@ export class E4Browser {
     };
   }
   /** wheel, drag, thumbstick, touch on the monitor: Kettle's open thread scrolls (time by scroll, his ruling) */
+  /** ⚑ S467 — what the headset's stick would scroll (scrollAt with no point) has more to read */
+  get stickRoom(): boolean {
+    if (this.step === 'acts') return this.acts.screen.pageScrolls || this.acts.screen.chatScrolls;
+    if (!this.lay || this.phase !== 'open' && !e4Has('terminated')) return false;
+    return this.messenger.canScroll || this.mailCanScroll;
+  }
   scrollAt(x: number | null, y: number | null, dy: number): boolean {
     // ⚑ S412 — the AI's conversation scrolls back (26-14: let him scroll the chat)
     if (this.step === 'acts') {

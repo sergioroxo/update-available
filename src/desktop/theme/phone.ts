@@ -48,7 +48,14 @@ export const PHONE = {
   faint: '#b8b8c0',
   /** the one saturated accent a phone of this period spends everywhere */
   tint: '#0b7be8',
+  /** ⚑ S460 (job 44 B2, Android 2016) — the status bar over an app: the app bar's own colour a step darker (Material's
+   *  "primary dark"), with the bar's white icons on it */
+  tintDark: '#0a5fb6',
   tintInk: '#ffffff',
+  /** the app bar's 2016 elevation: a soft line under it instead of a hairline */
+  barShadow: '#9fb6cf',
+  /** ⚑ S461 (job 44 B; the 2016 group chat's grammar) — the pale pill a chat's date and its "added" lines sit in */
+  chip: '#dce6f0',
   bubbleIn: '#e7e7ec',
   bubbleOut: '#0b7be8',
   badge: '#e0362c',
@@ -78,12 +85,26 @@ export const PHONE = {
 // ⚑ S374 / J18-B1 — iOS "Larger Text" in a headset: nothing on the phone under 10 px (shown ×1.07 in the Handset Window,
 //   that is 10.7 px of 2016's desk: 0.88° from the seat). The browser keeps its sizes (fonts.ts `largeText`).
 export const PHONE_LARGE_MIN = 10;
+// ⚑ S460 (UiB job 44 Part B2; his 28 Nov: "Visually it can be Android yes, but they borrow a lot of similarities") — ONE
+//   SYSTEM: the phone is Android 7 (2016) to look at, so its face is ANDROID'S OWN, Roboto (vendored, public/assets/fonts/,
+//   SIL OFL 1.1). The stack above was `-apple-system`: San Francisco on a Mac, the Quest's own sans in a headset, so the phone
+//   changed face with the device it was seen on. Material 2016's two weights: Regular for reading, MEDIUM for titles, names
+//   and buttons (RESEARCH_MOODBOARDS_2016_2026 E3-13, Material Typography 2016). `600` here has always meant "the title
+//   weight", so it is drawn as Medium (500). Sizes are unchanged (S362 raised them for the headset; the floor stays).
 export function phoneFont(
   ctx: CanvasRenderingContext2D, size = 12, weight: 400 | 600 = 400
 ): void {
   const s = largeText() ? Math.max(size, PHONE_LARGE_MIN) : size;
-  ctx.font = `${weight} ${s}px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif`;
+  ctx.font = `${weight === 600 ? 500 : 400} ${s}px Roboto, "Helvetica Neue", Arial, sans-serif`;
   ctx.textBaseline = 'top';
+}
+
+/** ⚑ S460 — a label the SYSTEM cuts, as a 2016 launcher did ("FloppySh…"), never one shortened by hand */
+export function fitLabel(ctx: CanvasRenderingContext2D, label: string, maxW: number): string {
+  if (ctx.measureText(label).width <= maxW) return label;
+  let t = label;
+  while (t.length > 1 && ctx.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+  return t.replace(/\s+$/, '') + '…';
 }
 
 /** word-wrap against the CURRENT font — `chrome.ts`'s wrapText assumes nothing
@@ -119,60 +140,80 @@ export function roundRect(
   ctx.fill();
 }
 
-/** ⚑ the top strip every phone of the period had: time on the left, a little
- *  signal, a battery on the right. It is furniture and it is exactly why a
- *  screen reads as a phone rather than as a window. */
-export function statusBar(ctx: CanvasRenderingContext2D, W: number, time: string): number {
+/** ⚑ the top strip every phone of the period had. ⚑ S460 (job 44 B2) — ANDROID 7's (2016): the time at the RIGHT, the
+ *  wi-fi fan, the signal's wedge and an upright battery beside it; over an app the bar is the app bar's colour a step
+ *  darker (`tintDark`), over the wallpaper (the lock screen, the home screen) it is clear and its icons white. It was iOS's
+ *  (the time on the left, rising bars, a sideways battery). Same height, so nothing under it moves. */
+export function statusBar(ctx: CanvasRenderingContext2D, W: number, time: string, onWall = false): number {
   const h = 18;
-  ctx.fillStyle = PHONE.bar;
-  ctx.fillRect(0, 0, W, h);
+  if (!onWall) { ctx.fillStyle = PHONE.tintDark; ctx.fillRect(0, 0, W, h); }
+  const ink = PHONE.tintInk;
   phoneFont(ctx, 11, 600);
-  ctx.fillStyle = PHONE.ink;
-  ctx.fillText(time, 8, 4);
-  // signal: three rising bars
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = PHONE.ink;
-    ctx.fillRect(W - 42 + i * 4, 10 - i * 2, 3, 5 + i * 2);
-  }
-  // battery: a body, a nub, and a fill that is not quite full
-  ctx.fillStyle = PHONE.ink;
-  ctx.fillRect(W - 24, 5, 18, 9);
-  ctx.fillStyle = PHONE.bar;
-  ctx.fillRect(W - 23, 6, 16, 7);
-  ctx.fillStyle = PHONE.ink;
-  ctx.fillRect(W - 5, 8, 2, 3);
-  ctx.fillStyle = PHONE.good;
-  ctx.fillRect(W - 22, 7, 11, 5);
+  ctx.fillStyle = ink;
+  const tw = ctx.measureText(time).width;
+  const tx = Math.round(W - 7 - tw);
+  ctx.fillText(time, tx, 4);
+  // the battery, upright: a nub on top, the body, most of it full
+  const bx = tx - 9;
+  ctx.fillStyle = ink;
+  ctx.fillRect(bx + 2, 4, 3, 1);
+  ctx.fillRect(bx, 5, 7, 10);
+  ctx.fillStyle = onWall ? PHONE.wallTop : PHONE.tintDark;
+  ctx.fillRect(bx + 1, 6, 5, 3);
+  // the signal: a filled wedge rising to the right
+  const sx = bx - 14;
+  ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.moveTo(sx, 15); ctx.lineTo(sx + 10, 15); ctx.lineTo(sx + 10, 5); ctx.closePath(); ctx.fill();
+  // the wi-fi: a quarter fan, point down
+  const wx = sx - 8, wy = 15;
+  ctx.beginPath(); ctx.moveTo(wx, wy); ctx.arc(wx, wy, 10, -Math.PI * 0.75, -Math.PI * 0.25); ctx.closePath(); ctx.fill();
   return h;
 }
 
-/** the app bar: a back chevron, a centred title, an optional subtitle under it.
- *  Returns the y the content may start at. */
+/** the app bar. ⚑ S460 (job 44 B2) — MATERIAL 2016's: the app's colour, the back arrow (←) at the left, the title LEFT-aligned
+ *  in Medium, white, a subtitle under it, and a soft shadow for its elevation (Material spec, Toolbars and Typography, 2016;
+ *  RESEARCH_MOODBOARDS_2016_2026 E3-16). It was iOS's (a centred title on a pale bar, a blue chevron). Same heights (30, or
+ *  40 with a subtitle) and the back press is where it was (`pushBack`: the bar's left 44 px). Returns the y the content may
+ *  start at. */
 export function appBar(
   ctx: CanvasRenderingContext2D, W: number, y: number, title: string, sub = ''
 ): number {
   const h = sub ? 40 : 30;
-  ctx.fillStyle = PHONE.bar;
+  ctx.fillStyle = PHONE.tint;
   ctx.fillRect(0, y, W, h);
-  ctx.fillStyle = PHONE.hairline;
-  ctx.fillRect(0, y + h - 1, W, 1);
-  // chevron, drawn rather than typed so it is never a font's idea of one
-  ctx.strokeStyle = PHONE.tint;
+  ctx.fillStyle = PHONE.barShadow;
+  ctx.fillRect(0, y + h, W, 1);
+  // the back arrow, drawn rather than typed so it is never a font's idea of one
+  const ay = y + Math.round(h / 2);
+  ctx.strokeStyle = PHONE.tintInk;
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(14, y + 10); ctx.lineTo(9, y + 15); ctx.lineTo(14, y + 20);
+  ctx.moveTo(19, ay); ctx.lineTo(8, ay);
+  ctx.moveTo(13, ay - 5); ctx.lineTo(8, ay); ctx.lineTo(13, ay + 5);
   ctx.stroke();
   phoneFont(ctx, 14, 600);
-  ctx.fillStyle = PHONE.ink;
-  const tw = ctx.measureText(title).width;
-  ctx.fillText(title, Math.round((W - tw) / 2), y + (sub ? 6 : 9));
+  ctx.fillStyle = PHONE.tintInk;
+  ctx.fillText(fitLabel(ctx, title, W - 40), 30, y + (sub ? 6 : 9));
   if (sub) {
     phoneFont(ctx, 11);
-    ctx.fillStyle = PHONE.dim;
-    const sw = ctx.measureText(sub).width;
-    ctx.fillText(sub, Math.round((W - sw) / 2), y + 24);
+    ctx.save(); ctx.globalAlpha = 0.8;
+    ctx.fillText(fitLabel(ctx, sub, W - 40), 30, y + 24);
+    ctx.restore();
   }
   return y + h;
+}
+
+/** ⚑ S460 (job 44 B2) — THE HEAD OF AN ANDROID 7 NOTIFICATION (2016): a small disc in the app's colour, then the app's
+ *  name and the time, small and grey, on one line above the sender (Android 7.0 Nougat's notifications; RESEARCH_MOODBOARDS
+ *  E3-13). The lock screen's cards and the heads-up banner wear it. */
+export function notificationHead(
+  ctx: CanvasRenderingContext2D, x: number, y: number, app: string, time: string, plate: string = PHONE.tint
+): void {
+  ctx.fillStyle = plate;
+  ctx.beginPath(); ctx.arc(x + 4, y + 5, 4, 0, Math.PI * 2); ctx.fill();
+  phoneFont(ctx, 10);
+  ctx.fillStyle = PHONE.dim;
+  ctx.fillText(time ? `${app} · ${time}` : app, x + 12, y);
 }
 
 /** a message bubble with a tail. `side` decides which edge the tail hangs off.
@@ -180,13 +221,19 @@ export function appBar(
  *  oversight — see phoneE3's note on the empty right-hand side. */
 export function bubble(
   ctx: CanvasRenderingContext2D,
-  x: number, y: number, w: number, h: number, side: 'in' | 'out'
+  x: number, y: number, w: number, h: number, side: 'in' | 'out', tail: 'bottom' | 'top' | 'none' = 'bottom'
 ): void {
   const fill = side === 'in' ? PHONE.bubbleIn : PHONE.bubbleOut;
   roundRect(ctx, x, y, w, h, 9, fill);
+  if (tail === 'none') return;
   ctx.fillStyle = fill;
   ctx.beginPath();
-  if (side === 'in') {
+  if (tail === 'top') {
+    // ⚑ S461 (job 44 B; research E3-16) — the 2016 group chat's tail: on the FIRST bubble of a sender's run only, at its top
+    //   corner, the bubbles under it in the same run tailless
+    if (side === 'in') { ctx.moveTo(x + 8, y); ctx.lineTo(x - 5, y); ctx.lineTo(x + 2, y + 8); ctx.lineTo(x + 8, y + 8); }
+    else { ctx.moveTo(x + w - 8, y); ctx.lineTo(x + w + 5, y); ctx.lineTo(x + w - 2, y + 8); ctx.lineTo(x + w - 8, y + 8); }
+  } else if (side === 'in') {
     ctx.moveTo(x + 2, y + h - 10);
     ctx.lineTo(x - 4, y + h);
     ctx.lineTo(x + 10, y + h);
@@ -197,6 +244,15 @@ export function bubble(
   }
   ctx.closePath();
   ctx.fill();
+}
+
+/** ⚑ S461 — a person's name in a group chat wears their own colour (the 2016 group chat's grammar), the avatar's plate a step
+ *  darker so it reads on the grey bubble; the same hash as `avatar`, so a person keeps one colour everywhere */
+export function personInk(name: string): string {
+  const inks = ['#1f7a37', '#0a5fb6', '#a3641a', '#a3344d'];
+  let n = 0;
+  for (let i = 0; i < name.length; i++) n = (n + name.charCodeAt(i)) % 997;
+  return inks[n % inks.length];
 }
 
 /** a round avatar with an initial in it — one of four plates, picked from the
@@ -223,9 +279,10 @@ export function avatar(
 export function appTile(
   ctx: CanvasRenderingContext2D,
   x: number, y: number, s: number, plate: string, glyph: 'chat' | 'mail' | 'game' | 'live',
-  label: string, badge = ''
+  label: string, badge = '', labelW = s + 12
 ): void {
-  roundRect(ctx, x, y, s, s, Math.round(s * 0.24), plate);
+  // ⚑ S460 (job 44 B2) — Android 2016's launcher drew its apps as ROUND icons; the rounded square is iOS's
+  roundRect(ctx, x, y, s, s, Math.round(s / 2), plate);
   ctx.fillStyle = PHONE.tintInk;
   if (glyph === 'chat') {
     roundRect(ctx, x + 8, y + 10, s - 16, s - 22, 4, PHONE.tintInk);
@@ -252,10 +309,11 @@ export function appTile(
     ctx.moveTo(x + 12, y + 12); ctx.lineTo(x + s - 11, y + s / 2); ctx.lineTo(x + 12, y + s - 12);
     ctx.closePath(); ctx.fill();
   }
-  phoneFont(ctx, 10);
+  phoneFont(ctx, 9);   // S460: the launcher's one label size, the furniture's too (the headset's floor lifts both to 10)
   ctx.fillStyle = PHONE.tintInk;
-  const lw = ctx.measureText(label).width;
-  ctx.fillText(label, x + (s - lw) / 2, y + s + 4);
+  const shown = fitLabel(ctx, label, labelW);   // S460: the system cuts a long name
+  const lw = ctx.measureText(shown).width;
+  ctx.fillText(shown, x + (s - lw) / 2, y + s + 3);
   if (badge) {
     phoneFont(ctx, 10, 600);
     const bw = Math.max(14, ctx.measureText(badge).width + 8);
@@ -279,7 +337,7 @@ export type Furniture =
   | 'phone' | 'browser' | 'music' | 'maps';
 
 export function furnitureTile(
-  ctx: CanvasRenderingContext2D, x: number, y: number, s: number, kind: Furniture, label = ''
+  ctx: CanvasRenderingContext2D, x: number, y: number, s: number, kind: Furniture, label = '', labelW = s + 12
 ): void {
   const plate: Record<Furniture, string> = {
     camera: '#59606e', clock: '#22252c', calendar: '#e8e8ee', settings: '#7b8290',
@@ -291,7 +349,7 @@ export function furnitureTile(
     photos: PHONE.surface, weather: PHONE.surface, notes: '#6b6540', files: PHONE.surface,
     phone: PHONE.surface, browser: PHONE.surface, music: PHONE.surface, maps: PHONE.surface
   };
-  roundRect(ctx, x, y, s, s, Math.round(s * 0.24), plate[kind]);
+  roundRect(ctx, x, y, s, s, Math.round(s / 2), plate[kind]);   // S460: round, as Android 2016's launcher drew them
   const c = s / 2; const k = ink[kind];
   ctx.fillStyle = k; ctx.strokeStyle = k; ctx.lineWidth = 1.5;
   switch (kind) {
@@ -365,8 +423,9 @@ export function furnitureTile(
   if (label) {
     phoneFont(ctx, 9);
     ctx.fillStyle = PHONE.surface;
-    const lw = ctx.measureText(label).width;
-    ctx.fillText(label, x + (s - lw) / 2, y + s + 3);
+    const shown = fitLabel(ctx, label, labelW);   // S460: the system cuts a long name
+    const lw = ctx.measureText(shown).width;
+    ctx.fillText(shown, x + (s - lw) / 2, y + s + 3);
   }
 }
 

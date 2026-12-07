@@ -32,7 +32,12 @@ export const VENDORED = {
   bitmap: 'Fixedsys Excelsior',   // Era 1/2: the machine's own bitmap face, public domain (shipped S373)
   ui2016: 'Roboto',               // Era 3: the 2016 platform sans (Apache 2.0)
   ui2026: 'Inter',                // Era 4: the 2026 product sans (OFL)
-  news2026: 'Newsreader'          // ⚑ S440 — Era 4's news serif (OFL; Production Type), vendored so the Quest stops falling back
+  news2026: 'Newsreader',         // ⚑ S440 — Era 4's news serif (OFL; Production Type), vendored so the Quest stops falling back
+  // ⚑ S458 (UiB job 44 Part A item 1) — 1997 and 2003, a face by SURFACE (`withFace` below): free look-alikes only
+  ui1997: 'Arimo',                   // 1997's windows: MS Sans Serif's place (OFL; Arial's metrics)
+  ui2003: 'DejaVu Sans Condensed',   // 2003's windows: Tahoma's place (Bitstream Vera licence; Verdana's narrow sibling)
+  webSerif: 'Tinos',                 // the pages' default face, Times New Roman's place (OFL; Times metrics)
+  webSans: 'DejaVu Sans'             // the pages that set Verdana (Bitstream Vera licence)
 } as const;
 
 const MONO_HEAVY = `"${VENDORED.bitmap}", "Lucida Console", Menlo, Consolas, "Courier New", monospace`;
@@ -40,7 +45,8 @@ const MONO_2016 = `Menlo, Consolas, "DejaVu Sans Mono", "Courier New", monospace
 const SANS_2016 = `"${VENDORED.ui2016}", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
 const SANS_2026 = `"${VENDORED.ui2026}", -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif`;
 
-export interface Face { family: string; /** weight for text at or under `boldBelow` px */ boldBelow: number; /** the weight used under `boldBelow` (default bold) */ weight?: string }
+export interface Face { family: string; /** weight for text at or under `boldBelow` px */ boldBelow: number; /** the weight used under `boldBelow` (default bold) */ weight?: string;
+  /** ⚑ S458 — and at or over `boldFrom` px (a page's headings: a browser's default H1–H3 are bold) */ boldFrom?: number }
 
 export const FACES: Record<FaceEra, Face> = {
   e1: { family: MONO_HEAVY, boldBelow: 13 },
@@ -49,12 +55,54 @@ export const FACES: Record<FaceEra, Face> = {
   //   fonts") — 2016 is ONE family: the platform sans its own pages (the testimony editor, the record, the send page)
   //   already used, so the board, the buttons, the sign-in and the notices stop being monospace beside them. The
   //   smallest sizes take a heavier weight so they hold up at headset distance.
-  e3: { family: SANS_2016, boldBelow: 10, weight: '600' },
+  // ⚑ S462 (UiB job 44 Part B, cause 3 "weights that differ"; Material Typography 2016) — 2016's heavy text is Roboto MEDIUM (500,
+  //   vendored S460), Material's weight for labels, titles and buttons; it was Bold (the 700 file), so every small label shouted
+  e3: { family: SANS_2016, boldBelow: 10, weight: '500' },
   // ⚑ S321 — 2026 v3's presentation rules (DESIGN_2026_V3_PRESSURE §"Presentation rules" 5): "a bolder face. Replace
   //   the thin monospace with the era's bolder UI face. Monospace only for system lines" (`monoFor` below).
   e4: { family: SANS_2026, boldBelow: 99, weight: '600' },
   close: { family: MONO_HEAVY, boldBelow: 13 }
 };
+
+/**
+ * ⚑ S458 (UiB job 44 Part A item 1; RESEARCH_MOODBOARDS_1997_2003 §1.1; his "sure", 28 Nov) — 1997 AND 2003: A FACE BY
+ * SURFACE, NOT BY ERA. One monospace bitmap face drew every 1997 and 2003 surface, and that is period-true in only a few
+ * places: Notepad and mIRC (Fixedsys was their default), the boot text, the printouts, a plain-text FAQ. Everywhere else
+ * it read as costume. So in e1 and e2 the face follows the SURFACE being drawn:
+ *   · `ui` (the desktop's default): the OS's face in windows, dialogs, menus, the taskbar — MS Sans Serif in 1997, Tahoma in 2003,
+ *     regular weight, bold only where the period was (title bars, a default button: `setFont(…, 'bold')`);
+ *   · `serif` / `sans`: a web page's body — Times (the browser's default) or the Verdana its author set; a page's
+ *     headings bold, as a browser's default sheet drew them;
+ *   · `mono`: Fixedsys, kept for Notepad, the IRC channel, the boot text, the printed letter and form, the FAQ.
+ * A drawing names its surface with `withFace`; nothing else changes (sizes, the headset's floors, every other era).
+ * The faces are free look-alikes, vendored (assets/LICENSES.md): Microsoft's own faces may not be repackaged.
+ */
+export type FaceSurface = 'ui' | 'mono' | 'serif' | 'sans';
+const UI_1997 = `"${VENDORED.ui1997}", Arial, Helvetica, sans-serif`;
+const UI_2003 = `"${VENDORED.ui2003}", Tahoma, Verdana, sans-serif`;
+const WEB_SERIF = `"${VENDORED.webSerif}", "Times New Roman", Times, serif`;
+const WEB_SANS = `"${VENDORED.webSans}", Verdana, Geneva, sans-serif`;
+const PERIOD: Record<Exclude<FaceSurface, 'mono'>, { e1: Face; e2: Face }> = {
+  ui: { e1: { family: UI_1997, boldBelow: 0 }, e2: { family: UI_2003, boldBelow: 0 } },
+  serif: { e1: { family: WEB_SERIF, boldBelow: 0, boldFrom: 14 }, e2: { family: WEB_SERIF, boldBelow: 0, boldFrom: 14 } },
+  sans: { e1: { family: WEB_SANS, boldBelow: 0, boldFrom: 14 }, e2: { family: WEB_SANS, boldBelow: 0, boldFrom: 14 } }
+};
+/** `mono` outside the desktop's canvas (the Lexicon, the TVs, the record, the Close keep the face they had); the desktop's
+ *  own draw (os.ts) sets `ui`, and its pages and its Notepad name theirs */
+let surface: FaceSurface = 'mono';
+/** draw with `s` as the surface's face (1997 and 2003 only; every other era keeps its one face) */
+export function withFace<T>(s: FaceSurface, draw: () => T): T {
+  const was = surface; surface = s;
+  try { return draw(); } finally { surface = was; }
+}
+export function faceSurface(): FaceSurface { return surface; }
+/** set the surface and get the one it replaces (for a drawing that sets its era the same way: dossier.ts, the Close) */
+export function swapFace(s: FaceSurface): FaceSurface { const was = surface; surface = s; return was; }
+/** the face a size is drawn in: in 1997 and 2003, the surface's */
+function faceOf(era: FaceEra): Face {
+  if ((era === 'e1' || era === 'e2') && surface !== 'mono') return PERIOD[surface][era];
+  return FACES[era];
+}
 
 /** ⚑ S373 — THE FIRST PAINT WAITS FOR THE FACES. A canvas draws once and keeps its pixels: text drawn before a face has
  *  loaded is drawn in the fallback and stays that way until something repaints it. So nothing draws until every weight the
@@ -65,9 +113,13 @@ export function fontsReady(timeoutMs = 6000): Promise<void> {
   if (!fonts?.load) return Promise.resolve();
   const sample = 'AaBbQq 0123 — …';
   const wants = [`16px "${VENDORED.bitmap}"`, `bold 12px "${VENDORED.bitmap}"`,
-    `400 12px "${VENDORED.ui2016}"`, `700 12px "${VENDORED.ui2016}"`,
+    `400 12px "${VENDORED.ui2016}"`, `500 12px "${VENDORED.ui2016}"`, `700 12px "${VENDORED.ui2016}"`,   // S460: the phone's Medium
     `400 12px "${VENDORED.ui2026}"`, `600 12px "${VENDORED.ui2026}"`,
-    `400 12px "${VENDORED.news2026}"`, `700 12px "${VENDORED.news2026}"`];
+    `400 12px "${VENDORED.news2026}"`, `700 12px "${VENDORED.news2026}"`,
+    // S458 — 1997 and 2003's faces by surface
+    `400 12px "${VENDORED.ui1997}"`, `700 12px "${VENDORED.ui1997}"`, `400 12px "${VENDORED.ui2003}"`, `700 12px "${VENDORED.ui2003}"`,
+    `400 12px "${VENDORED.webSerif}"`, `700 12px "${VENDORED.webSerif}"`, `italic 400 12px "${VENDORED.webSerif}"`,
+    `400 12px "${VENDORED.webSans}"`, `700 12px "${VENDORED.webSans}"`];
   const loads = Promise.all(wants.map((w) => fonts.load(w, sample).catch(() => []))).then(() => fonts.ready).then(() => undefined);
   return Promise.race([loads, new Promise<void>((r) => setTimeout(r, timeoutMs))]);
 }
@@ -111,11 +163,15 @@ export function textPx(size: number, era: FaceEra = current): number {
   return largeText() ? Math.max(size, Math.round(LARGE_TEXT_MIN[era] / textScale * 100) / 100) : size;
 }
 
+/** ⚑ S458 — a size's style when the caller names one: `bold` (a title bar, a default button, a name), `italic` (a count in
+ *  a directory), `regular` (never bold, whatever the size); unnamed, the face's own rule by size */
+export type FaceStyle = 'bold' | 'italic' | 'regular';
 /** the CSS font string for `size` px in the current era (raised to the headset's minimum when large text is on) */
-export function fontFor(size: number, era: FaceEra = current): string {
-  const f = FACES[era];
+export function fontFor(size: number, era: FaceEra = current, style?: FaceStyle): string {
+  const f = faceOf(era);
   const s = textPx(size, era);
-  const weight = s <= f.boldBelow ? `${f.weight ?? 'bold'} ` : '';
+  const heavy = style ? style === 'bold' : (s <= f.boldBelow || (f.boldFrom !== undefined && size >= f.boldFrom));
+  const weight = heavy ? `${f.weight ?? 'bold'} ` : style === 'italic' ? 'italic ' : '';
   return `${weight}${s}px ${f.family}`;
 }
 

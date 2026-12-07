@@ -7,6 +7,7 @@
  */
 import { ERA1, ERA1_CANVAS } from '../theme/era1';
 import * as ui from '../theme/chrome';
+import { withFace } from '../theme/fonts';
 import { ledger } from '../../state/ledger';
 import end from '../../../data/dialog/s1_end.json';
 import { readHold } from '../readHold';
@@ -66,14 +67,17 @@ export class PacketApp {
     const c = ui.windowFrame(ctx, dx + jitter, dy, DW, DH, end.packet.windowTitle, true);
     ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.paper);
 
-    ui.setFont(ctx, 10);
-    (this.page === 0 ? end.packet.lines : end.packet.page2).forEach((line, i) => {
-      const filled = this.fill(line);
-      // the signed-consent line and the title read darker; the rest is the form
-      ctx.fillStyle = line.includes('already signed') ? ERA1.warnDark
-        : line.startsWith('TRIEDPATH') || line === 'ROOM ASSIGNMENT' || line === 'HOUSE RULES' ? ERA1.navy
-        : ERA1.black;
-      ctx.fillText(filled, c.x + 10, c.y + 8 + i * 14);
+    // ⚑ S458 (job 44 A1): the typed letter keeps the typewriter face (a printout: one of the places Fixedsys was right)
+    withFace('mono', () => {
+      ui.setFont(ctx, 10);
+      (this.page === 0 ? end.packet.lines : end.packet.page2).forEach((line, i) => {
+        const filled = this.fill(line);
+        // the signed-consent line and the title read darker; the rest is the form
+        ctx.fillStyle = line.includes('already signed') ? ERA1.warnDark
+          : line.startsWith('TRIEDPATH') || line === 'ROOM ASSIGNMENT' || line === 'HOUSE RULES' ? ERA1.navy
+          : ERA1.black;
+        ctx.fillText(filled, c.x + 10, c.y + 8 + i * 14);
+      });
     });
 
     // buttons: the dead one first (left), the live OK on the right

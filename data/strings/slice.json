@@ -61,8 +61,8 @@
  "desktop": {
   "clock": "1997",
   "iconA": "A:\\",
-  "iconIrc": "mIRC",
-  "taskbarIrc": "mIRC",
+  "iconIrc": "Relay32",
+  "taskbarIrc": "Relay32",
   "taskbarDossier": "placement.txt",
   "taskbarLambyRig": "lamby_rig",
   "taskbarRootCause": "ROOTCAUSE",
@@ -236,6 +236,7 @@
    "rootcause-opened": "root cause digger opened by subject",
    "harbor-partner": "accountability partner requested — matched by the board",
    "harbor-parents": "parents' thread read — home rules on file",
+   "mailer-anonymous": "anonymous enquiry — address kept",
    "yes-received": "testimony image accepted from mentor — delivered"
   }
  },
