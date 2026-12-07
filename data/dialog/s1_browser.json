@@ -466,5 +466,7 @@
    "directory"
   ],
   "_docS458f": "⚑ S458f — page 2 is the same network again, with one more of its members in college's place: the rainbow page (job 44 A3 (b): reached from Seekr's results)."
- }
+ },
+ "midi": { "file": "walkingout.mid", "nowPlaying": "now playing:", "stopped": "stopped:" },
+ "_docS474midi": "⚑ S474 (UiB job 44 Part D item 5; RESEARCH_MOODBOARDS_1997_2003 §7 item 5) — the Fellowship Network's background MIDI made visible (web1997.ts `drawMidi`): a small grey player (► ■) with the file's name, on the portal (beside its counter) and the testimony page (under its words); ■ stops the music, ► starts it again. June's kit drew \"♪ hymn.mid — now playing\" (ce7d227c, 13 Jun); his 8 Nov: \"we need some sort of MIDI song for the fellowship network\". The file's name is invented. Claude's words; his edit wins."
 }

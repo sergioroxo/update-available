@@ -1,3 +1,4 @@
+import { attachPrintToBox } from '../room/calendarPage';
 import { buildE4Room } from '../room/e4Room';
 import { xrAccessAllowed } from '../frame/xrAccess';
 import { runtimeQuery, festivalEdition } from '../edition';
@@ -2282,6 +2283,15 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   }
   let tween: number | null = null; // yaw target while the ⟲ swing runs
   let facingBack = false;
+  /** ⚑ S475 — 1997's band poster has turned into the programme's pledge card (once a visit) */
+  let posterTurned = false;
+  function turnPoster(): void {
+    const e = room.props.get('poster2')?.entity;
+    if (!e) return;
+    posterTurned = true;
+    e.findByName(`${e.name}-print`)?.destroy();
+    attachPrintToBox(e, 'pledge1997', 0.02);   // the band poster's own depth (data/room/era1.json poster2: 0.02 m)
+  }
   /**
    * ⚑ S70 — WHICH DEVICE IS IN HER HANDS (null = none). Set by the seat cut
    * below, and read by `isBackYaw()`.
@@ -4573,6 +4583,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   /** ⚑ S188/S189 — the devices you can pick up and play (src/room/handheld.ts, src/games/) */
   const devices = options.reinterp === true ? buildDevices(room) : null;
   if (debugOn) (window as unknown as { __heldDevices: unknown }).__heldDevices = devices;
+  if (debugOn) (window as unknown as { __posterTurned: () => boolean }).__posterTurned = () => posterTurned;   // S475: read only, for the probe
   devices?.tick(0, 'e1', () => false, 0); // initialise its glass before entrance captures the image
   os.onFitIn = () => { if (os.era === 'e1') devices?.take('e1', xr?.active ? logicalHead() : camera); };
   // ⚑ S408 / 03-19 — Lamby's "Play CLEAR" after the 2003 update is put off hands him the phone, as a press on it does; and
@@ -5625,6 +5636,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       // unlike the guide thread's pure condition polling) — os.paused freezes
       // it exactly like it freezes everything else (Esc/pause law).
       syncKitLoop();
+      // ⚑ S473 (UiB job 44 Part D item 3) — the 2003 webcam's LED: lit only while the accountability alert is up, dark before and after.
+      //   A drawn light on a prop (data/room/reinterp_deltas.json webcam2003Led); the piece never asks for a camera.
+      {
+        const led = room.props.get('webcam2003Led')?.entity;
+        if (led && (cluster?.era ?? os.era) === 'e2') { const on = !!os.accountability?.alerting; if (led.enabled !== on) led.enabled = on; }
+      }
       if (tapes) {
         tapes.update(dt, os.paused);
         syncTapeAudio();
@@ -5729,6 +5746,12 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
 
     const nowBack = isBackYaw();
     os.screenFacing = !nowBack;   // S226 — the desktop's corner lines wait while she is turned away
+    // ⚑ S475 (UiB job 44 Part D item 6; RESEARCH_MOODBOARDS_1997_2003 §7 item 6; planned 13 Jun, E1L §6.5, never built) — THE POSTER
+    //   CONVERSION: once the pledge has been answered (signed or set aside: the kit's last act), the band poster on his wall becomes the
+    //   programme's pledge card, while his back is turned (the room changes in the story's order, never in view; nothing waits on it).
+    //   1997 only: 2003's morph takes the wall's posters away.
+    if (!posterTurned && nowBack && (cluster?.era ?? os.era) === 'e1'
+      && (ledger.records.includes('pledge-signed') || ledger.records.includes('pledge-declined'))) turnPoster();
     if (nowBack !== facingBack) {
       facingBack = nowBack;
       if (facingBack && options.reinterp !== true) os.markWitnessSeen(); // turning around answers the nudge (S401: not in the visit — no look starts a beat)

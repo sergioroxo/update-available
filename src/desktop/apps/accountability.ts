@@ -178,6 +178,8 @@ export class AccountabilityApp {
   /** while true the beat owns the monitor's clicks (over the chat, under the
    *  system-modal update ritual) */
   get modal(): boolean { return this.step !== 'closed' || this.mailOpen; }
+  /** ⚑ S473 (UiB job 44 Part D item 3) — the alert itself is up (its steps, not the letter after it): the room's webcam lights */
+  get alerting(): boolean { return this.step !== 'closed'; }
   /** the stamp outlives the alert: it sits on the chat until the block lifts */
   get stampVisible(): boolean { return this.stamped; }
   get alertRunning(): boolean { return this.step !== 'closed'; }
@@ -579,7 +581,8 @@ export class AccountabilityApp {
   }
 
   /** the envelope's rect, shared by the entrance and the card itself */
-  private static readonly MAILBOX = { w: 300, h: 116, y: 60 } as const;
+  /** ⚑ S473 (item 4): 116 → 150 tall, for the inbox's two rows (the report under the team's letter) */
+  private static readonly MAILBOX = { w: 330, h: 150, y: 52 } as const;
 
   /**
    * THE ENTRANCE (S2R.5). Two movements, one grammar:
@@ -681,21 +684,36 @@ export class AccountabilityApp {
     const c = ui.windowFrame(ctx, dx, dy, dw, dh, caleb.pureMail.inboxTitle, true);
     if (interactive) this.hits.push({ ...c.closeBox, id: 'mail-continue' });
     ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.paper);
+    /**
+     * ⚑ S473 (UiB job 44 Part D item 4; RESEARCH_MOODBOARDS_1997_2003 §7 item 4; June's PARTNER VIEW, BL-main Round 17b, gone with the back
+     * wall in S401) — THE INBOX AS A LIST, as 2003's mail programs drew it: a header strip (From, Subject), the team's letter selected,
+     * and under it, unopened and in bold, the week's report on him, sent to his accountability partner with him in copy. Someone else
+     * reads this. The report row is not a control (nothing opens it); the letter's Open is the press, as before. s2_caleb.json pureMail.
+     */
+    const PM = caleb.pureMail as unknown as { unreadTwo: string; listFrom: string; listSubject: string; reportFrom: string; reportSubject: string; reportCc: string };
     ui.setFont(ctx, 9);
     ctx.fillStyle = ERA1.warnDark;
-    ctx.fillText(caleb.pureMail.unread, c.x + 8, c.y + 6);
-    ctx.fillStyle = ERA1.greyDark;
-    ctx.fillText(caleb.pureMail.fromLabel, c.x + 8, c.y + 24);
-    ctx.fillText(caleb.pureMail.subjectLabel, c.x + 8, c.y + 40);
-    ui.setFont(ctx, 10);
-    ctx.fillStyle = ERA1.black;
-    ctx.fillText(caleb.pureMail.from, c.x + 60, c.y + 23);
-    ctx.fillText(caleb.pureMail.subject, c.x + 60, c.y + 39);
+    ctx.fillText(PM.unreadTwo, c.x + 8, c.y + 5);
+    const lx = c.x + 6, lw = c.w - 12, col = lx + 100;
+    ui.px(ctx, lx, c.y + 18, lw, 13, ERA1.beige); ui.px(ctx, lx, c.y + 30, lw, 1, ERA1.grey); ui.px(ctx, col - 4, c.y + 18, 1, 13, ERA1.grey);
+    ctx.fillStyle = ERA1.black; ctx.fillText(PM.listFrom, lx + 4, c.y + 20); ctx.fillText(PM.listSubject, col, c.y + 20);
+    const row = (y: number, from: string, subject: string, selected: boolean): void => {
+      if (selected) ui.px(ctx, lx, y - 1, lw, 13, ERA1.navy);
+      ui.setFont(ctx, 9, 'bold');
+      ctx.fillStyle = selected ? ERA1.white : ERA1.black;
+      let f = from; while (f.length > 3 && ctx.measureText(f).width > col - lx - 10) f = f.slice(0, -2) + '…';
+      ctx.fillText(f, lx + 4, y + 1);
+      let t = subject; while (t.length > 3 && ctx.measureText(t).width > lx + lw - col - 4) t = t.slice(0, -2) + '…';
+      ctx.fillText(t, col, y + 1);
+    };
+    row(c.y + 33, caleb.pureMail.from, caleb.pureMail.subject, true);
+    row(c.y + 46, PM.reportFrom, PM.reportSubject, false);
+    ui.setFont(ctx, 8); ctx.fillStyle = ERA1.greyDark; ctx.fillText(PM.reportCc, col, c.y + 59);
     // ⚑ S362 / H27 — plain words: the message IS in this email. Then a pause: Open is greyed until it has been readable
     //   for OPEN_HOLD seconds (no timer to beat — it only waits, the player is never rushed).
     ui.setFont(ctx, 10);
     ctx.fillStyle = ERA1.black;
-    let ly = c.y + 58;
+    let ly = c.y + 76;
     for (const row of ui.wrapText(ctx, IN_LINE, c.w - 104)) { ctx.fillText(row, c.x + 8, ly); ly += 12; }
     const bx = c.x + c.w - 84; const by = c.y + c.h - 26;
     const held = this.mail === 'envelope' && this.envT < OPEN_HOLD;

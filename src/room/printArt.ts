@@ -23,11 +23,11 @@ import vera from '../../data/dialog/s3_vera.json';
 import { px, text, textW, disc, line, sprite, gradient, hand, type Ctx } from './calendarArt';
 import { PRINT as P, CAL_1997, CAL_2026, FOOTAGE } from '../desktop/theme/calendar';
 
-export type PrintId = 'release1997' | 'rally1997' | 'band1997' | 'film2003' | 'conf2003' | 'tour2016' | 'retreat2016' | 'march2016' | 'ball2026' | 'drawer12' | 'campTag' | 'referral1997' | 'rules2003' | 'indexCard' | 'dusk2003' | 'evening2016' | 'night2026' | 'wickCard' | 'mugN' | 'night1997';
+export type PrintId = 'pledge1997' | 'release1997' | 'rally1997' | 'band1997' | 'film2003' | 'conf2003' | 'tour2016' | 'retreat2016' | 'march2016' | 'ball2026' | 'drawer12' | 'campTag' | 'referral1997' | 'rules2003' | 'indexCard' | 'dusk2003' | 'evening2016' | 'night2026' | 'wickCard' | 'mugN' | 'night1997';
 
 /** each print's pixel size, ~2 px per centimetre of the prop it hangs on */
 export const PRINT_SIZE: Record<PrintId, [number, number]> = {
-  wickCard: [96, 64], mugN: [24, 32], release1997: [60, 90], rally1997: [80, 110], band1997: [50, 70], film2003: [80, 110], conf2003: [50, 70],
+  pledge1997: [50, 70], wickCard: [96, 64], mugN: [24, 32], release1997: [60, 90], rally1997: [80, 110], band1997: [50, 70], film2003: [80, 110], conf2003: [50, 70],
   tour2016: [100, 120], retreat2016: [80, 52], march2016: [42, 60], ball2026: [70, 100],
   drawer12: [24, 12], campTag: [36, 22], referral1997: [60, 80], rules2003: [42, 56], indexCard: [26, 16],
   dusk2003: [72, 82], evening2016: [70, 62], night2026: [70, 62],
@@ -443,8 +443,27 @@ export function stampBanned(c: Ctx, W: number, H: number): void {
   text(c, word, x + 7, y + 6, P.confRed, sc);
 }
 
+/**
+ * ⚑ S475 (UiB job 44 Part D item 6; RESEARCH_MOODBOARDS_1997_2003 §7 item 6; planned 13 Jun, E1L §6.5, never built) — THE POSTER
+ * CONVERSION'S PRINT: the programme's pledge card, the copy the kit says it has "printed" ("Your pledge is on file. A copy has been
+ * printed for the fridge."), in its own words cut to the wall card's width, with the name left blank (it never says he signed). It takes
+ * the band poster's frame (same size) while his back is turned, once the pledge has been answered (app.ts `turnPoster`).
+ */
+function pledge1997(c: Ctx, W: number, H: number): void {
+  px(c, 0, 0, P.cardStock, W, H);
+  px(c, 0, 0, P.confBlue, W, 11);
+  centre(c, 'TRIEDPATH', 3, P.rallyTitle, W);
+  centre(c, 'MY PLEDGE', 15, P.confBlue, W);
+  px(c, 6, 23, P.confGold, W - 12, 1);
+  centre(c, 'I, ______,', 28, P.confInk, W);
+  centre(c, 'CHOOSE THE', 36, P.confInk, W);
+  centre(c, 'TRIED PATH.', 44, P.confInk, W);
+  centre(c, 'BEFORE GOD', 54, P.confBlue, W);
+  px(c, 10, 64, P.confInk, W - 20, 1);   // the line for a name, blank
+}
+
 const DRAW: Record<PrintId, (c: Ctx, W: number, H: number) => void> = {
-  wickCard, mugN, release1997, rally1997, band1997, film2003, conf2003, tour2016, retreat2016, march2016, ball2026, drawer12, campTag, referral1997, rules2003, indexCard,
+  pledge1997, wickCard, mugN, release1997, rally1997, band1997, film2003, conf2003, tour2016, retreat2016, march2016, ball2026, drawer12, campTag, referral1997, rules2003, indexCard,
   dusk2003, evening2016, night2026, night1997
 };
 

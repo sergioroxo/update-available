@@ -89,6 +89,20 @@
     "Everything is set up already.",
     "You don't need to do anything."
   ],
+  "o2_post_lines": [
+    "LAMBY SYSTEMS BIOS  v1.97",
+    "COPYRIGHT (C) 1994-97",
+    "",
+    "640K BASE MEMORY ............ OK",
+    "EXTENDED MEMORY ............. OK",
+    "KEYBOARD .................... DETECTED",
+    "MODEM ....................... DETECTED",
+    "PROFILE SERVICES ............ STANDBY",
+    "CLASSIFICATION .............. STANDBY",
+    "",
+    "BOOT RECORD FOUND."
+  ],
+  "_docS472post": "⚑ S472 (UiB job 44 Part D item 1; RESEARCH_MOODBOARDS_1997_2003 §7 item 1) — the June BIOS screen before \"LambyOS — starting up\" (os.ts `drawReinterpPost`): `slice.json` boot.lines (12 Jun, e4fac5e0), its maker renamed to LambyOS's (\"PHASE/2 SYSTEMS BIOS\" → \"LAMBY SYSTEMS BIOS\", an invented mark), the memory, keyboard and modem lines and the two that say the machine is filing before anyone types; the June install lines (\"INSTALLING PHASE/2 95 (TM)\", \"EVERY PHASE PASSES.\") left out: the LambyOS crawl after it says the same in its own words. Claude's arrangement of the June text; his edit wins.",
   "o2_boot_footer": "running on the Lamby™ controlling system",
   "o3_window_title": "Profile setup",
   "o3_prefilled_name": "Daniel",

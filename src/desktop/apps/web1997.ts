@@ -65,6 +65,15 @@ export class Web1997App {
   }
   /** ⚑ S343 / T34 — the os plays the fellowship's MIDI while its own pages are up (not Seekr's) */
   get onFellowshipPage(): boolean { return this.open && this.view.kind !== 'results' && this.view.kind !== 'dir'; }
+  /**
+   * ⚑ S474 (UiB job 44 Part D item 5; RESEARCH_MOODBOARDS_1997_2003 §7 item 5; his 8 Nov: "we need some sort of MIDI song for the
+   * fellowship network"; June's kit drew "♪ hymn.mid — now playing") — THE MIDI MADE VISIBLE. The Fellowship Network's music (S343)
+   * played with nothing on the page to say so. A 1997 ministry page carried its background MIDI in a small grey player: the portal
+   * (one line, beside its counter) and the testimony page (the line and the bar, under its words) draw one. Its ■ stops the music
+   * and its ► starts it again (os.ts `sync1997Loop` reads `midiStopped`); `midiPlaying` is the OS's, set each frame. s1_browser.json `midi`.
+   */
+  midiStopped = false;
+  midiPlaying = false;
   /** Covered controls are not live, even though their window remains open underneath. */
   covered(): void { this.hits = []; }
   onRootCause?: () => void;
@@ -91,6 +100,8 @@ export class Web1997App {
     if (id === 'web-back') { const b = this.back.pop(); if (b) { this.fwd.push(this.view); this.view = b; } return; }
     if (id === 'web-fwd') { const f = this.fwd.pop(); if (f) { this.back.push(this.view); this.view = f; } return; }
     if (id === 'web-reload') return;   // the same page, again
+    if (id === 'web-midi-stop') { this.midiStopped = true; return; }   // S474: the page's player
+    if (id === 'web-midi-play') { this.midiStopped = false; return; }
     if (id === 'web-home') { this.go({ kind: 'portal' }); return; }
     if (id === 'web-search' || id.startsWith('web-hist')) {
       this.onSearch?.();
@@ -258,8 +269,12 @@ export class Web1997App {
     ui.setFont(ctx, 9);
     this.link(ctx, T.ringLink, fx, b.y + 236, 'web-ring:list');
     this.link(ctx, D.directory.label, fx + 248, b.y + 236, 'web-dir');
+    ui.setFont(ctx, 9);
     // the counter
     const cw = ctx.measureText(D.counter).width + 12;
+    // ⚑ S474 — the page's MIDI player, at the left of the counter's row (its only free room), never into the counter
+    this.drawMidi(ctx, b.x + 8, b.y + b.h - 16, false, b.x + Math.round((b.w - cw) / 2) - 6);
+    ui.setFont(ctx, 9);
     ui.px(ctx, b.x + Math.round((b.w - cw) / 2), b.y + b.h - 16, cw, 14, P.counterBg);
     ctx.fillStyle = P.text; ctx.fillText(D.counter, b.x + Math.round((b.w - cw) / 2) + 6, b.y + b.h - 14);
   }
@@ -453,6 +468,36 @@ export class Web1997App {
   }
 
   /** ⚑ S343 / T38 — every page in one of three period grammars, with room between its parts */
+  /**
+   * ⚑ S474 — the embedded player of a 1997 page: a grey console with ► and ■ (the one playing sunk), and the file's name. `full`: centred
+   * on `x` with "now playing:" before the name (the testimony page); else from `x`, the name alone after the ♫ (the portal's corner).
+   */
+  private drawMidi(ctx: CanvasRenderingContext2D, x: number, y: number, full: boolean, maxRight = Infinity): void {
+    const M = D.midi as { file: string; nowPlaying: string; stopped: string };
+    const playing = this.midiPlaying && !this.midiStopped;
+    withFace('ui', () => this.drawMidiIn(ctx, x, y, full, maxRight, M, playing));   // the plugin's console is the OS's, not the page's
+  }
+  private drawMidiIn(ctx: CanvasRenderingContext2D, x: number, y: number, full: boolean, maxRight: number,
+    M: { file: string; nowPlaying: string; stopped: string }, playing: boolean): void {
+    ui.setFont(ctx, 8);
+    const label = playing ? (full ? `♫ ${M.nowPlaying} ${M.file}` : `♫ ${M.file}`) : (full ? `${M.stopped} ${M.file}` : M.file);
+    const bw = 26, gap = 4;
+    // where the name would run into what stands beside it (the portal's counter, larger in the headset), the bar stands alone
+    const lw0 = Math.ceil(ctx.measureText(label).width), named = (full ? 0 : x) + bw + gap + lw0 <= maxRight || full;
+    const lw = named ? lw0 : 0, total = bw + (named ? gap + lw : 0);
+    const x0 = full ? Math.round(x - total / 2) : x;
+    ui.px(ctx, x0, y, bw, 13, ERA1.silver); ui.bevel(ctx, x0, y, bw, 13, false);
+    const key = (kx: number, id: string, down: boolean, glyph: 'play' | 'stop'): void => {
+      ui.bevel(ctx, kx, y + 1, 12, 11, down);
+      if (glyph === 'play') for (let i = 0; i < 4; i++) ui.px(ctx, kx + 4 + i, y + 2 + i, 1, 7 - 2 * i, ERA1.black);
+      else ui.px(ctx, kx + 4, y + 4, 5, 5, ERA1.black);
+      this.hits.push({ x: kx, y: y + 1, w: 12, h: 11, id });
+    };
+    key(x0 + 1, 'web-midi-play', playing, 'play');
+    key(x0 + 13, 'web-midi-stop', !playing, 'stop');
+    if (named) { ctx.fillStyle = P.dim; ctx.fillText(label, x0 + bw + gap, y + 2); }
+  }
+
   private drawPage(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, id: PageId): void {
     const pg = D.pages[id] as PageDef;
     const style: Style = pg.style === 'ring' || pg.style === 'dir' ? pg.style : 'geo';
@@ -480,7 +525,8 @@ export class Web1997App {
     if (id === 'root') links.push([fixes.rootLink, 'web-rootcause']);
     if (pg.link) links.push([pg.link.text, `web-res:${pg.link.to}`]);
     const linksY = b.y + b.h - 62 - links.length * 17;
-    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - 4;
+    const midi = id === 'testimony';   // S474: the testimony page's player, under its words
+    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - (midi ? 24 : 0) - 4;
     const step = Math.max(12, Math.min(16, Math.floor(room / Math.max(1, pg.lines.length))));
     ui.setFont(ctx, 10);
     let y = top + 10;
@@ -495,6 +541,7 @@ export class Web1997App {
       if (pg.rule === 'rainbow' && k === (pg.rainbowAfter ?? 0)) this.rainbowRule(ctx, b.x + 20, y + 15, b.w - 40);
       y += step;
     });
+    if (midi) { this.drawMidi(ctx, b.x + Math.round(b.w / 2), y + 2, true); y += 24; }
     if (pg.counter) {
       ui.setFont(ctx, 9);
       const w = ctx.measureText(D.counter).width + 12, cx = b.x + Math.round((b.w - w) / 2);
