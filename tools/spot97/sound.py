@@ -369,31 +369,36 @@ def final_mix(K):
     rms = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
     under = rms(ann[idx]) - rms((mix - ann)[idx])
 
-    def loud(path, target, ceiling):
-        y, sr2 = sf.read(path)
-        for _ in range(4):   # gain to the target; only the peaks are held (a soft knee at the ceiling)
-            I, _ = lufs(path)
-            y = y * 10 ** ((target - I) / 20)
-            a = np.abs(y); over = a > ceiling * 0.8
-            y[over] = np.sign(y[over]) * (ceiling * 0.8 + (ceiling * 0.2) * np.tanh((a[over] - ceiling * 0.8) / (ceiling * 0.2)))
-            sf.write(path, y.astype(np.float32), sr2)
-        return lufs(path)
+    def limited(src, dst, rate, target, limit_db, after=''):
+        """the loudness by a gain, then a look-ahead limiter that rides the gain (it never clips the wave: no crunch)"""
+        I, _ = lufs(src)
+        af = f'volume={target - I:.2f}dB,alimiter=limit={10 ** (limit_db / 20):.4f}:attack=5:release=80:level=false' + (f',{after}' if after else '')
+        subprocess.run([FF, '-v', 'error', '-y', '-i', str(src), '-af', af, '-ar', str(rate), '-c:a', 'pcm_f32le', str(dst)], check=True)
 
-    # the film's sound: 1997, lightened — no saturation; 32 kHz; the IMA ADPCM grit at 30 %; a gentle top at 13 kHz; mono
+    # ⚑ S490c — the film's sound: 1997, lightened. Part A (and S490's first cut) reached its loudness through a soft clip of the
+    #   wave (tanh), which squashed the drums' peaks by up to ~10 dB: that is crunch, measured at −15 dB of distortion against
+    #   the signal. Now: a look-ahead limiter rides the gain instead; then 32 kHz with a gentle top at 13 kHz; the IMA ADPCM grit
+    #   blended at 30 % (it measures −40 dB against the signal; the sampler's was −28 dB, with its saturation on top); mono.
     x = mix / (np.abs(mix).max() + 1e-9) * 0.9
     clean = FIN / 'mix_clean.wav'; sf.write(clean, x.astype(np.float32), SR)
+    lim = FIN / 'mix_limited.wav'; limited(clean, lim, SR, -16.0, -5.0)
     c32 = FIN / 'mix_32k.wav'
-    subprocess.run([FF, '-v', 'error', '-y', '-i', str(clean), '-ac', '1', '-ar', '32000', '-af', 'lowpass=f=13000:poles=1', '-c:a', 'pcm_f32le', str(c32)], check=True)
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(lim), '-ac', '1', '-ar', '32000', '-af', 'lowpass=f=13000:poles=1', '-c:a', 'pcm_f32le', str(c32)], check=True)
     mov = FIN / 'mix_32k_ima.mov'; grit = FIN / 'mix_32k_ima.wav'
     subprocess.run([FF, '-v', 'error', '-y', '-i', str(c32), '-c:a', 'adpcm_ima_qt', str(mov)], check=True)
     subprocess.run([FF, '-v', 'error', '-y', '-i', str(mov), '-c:a', 'pcm_f32le', str(grit)], check=True)
     a, _ = sf.read(c32); g, _ = sf.read(grit); n = min(len(a), len(g))
-    film = FIN / 'spot_film.wav'; sf.write(film, (0.7 * a[:n] + 0.3 * g[:n]).astype(np.float32), 32000)
-    If, tpf = loud(film, -16.0, 10 ** (-4.5 / 20))
-    # the copy kept for saving: full quality, 48 kHz, no 1997 treatment
+    blend = 0.7 * a[:n] + 0.3 * g[:n]
+    film = FIN / 'spot_film.wav'; sf.write(film, blend.astype(np.float32), 32000)
+    If, tpf = lufs(film)
+    rmsd = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+    kk = np.dot(blend, a[:n]) / np.dot(a[:n], a[:n]); grit_db = rmsd(blend - kk * a[:n]) - rmsd(kk * a[:n])
+    # the copy kept for saving: full quality, 48 kHz, the same limiter, no 1997 treatment
     hi = FIN / 'spot_hires_48k.wav'
-    subprocess.run([FF, '-v', 'error', '-y', '-i', str(clean), '-ar', '48000', '-ac', '2', '-af', 'aresample=filter_size=64:cutoff=0.97', '-c:a', 'pcm_f32le', str(hi)], check=True)
-    Ih, tph = loud(hi, -16.0, 10 ** (-1.0 / 20))
+    limited(clean, hi, 48000, -16.0, -1.5, 'aresample=filter_size=64:cutoff=0.97')
+    hs = FIN / 'spot_hires_48k_st.wav'
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(hi), '-ac', '2', '-c:a', 'pcm_f32le', str(hs)], check=True); hs.replace(hi)
+    Ih, tph = lufs(hi)
     # the captions: every spoken line, on the voice's own times (the player shows them under the movie)
     sA, sC = V['splits']['A'], V['splits']['C']
     caps = [
@@ -411,7 +416,7 @@ def final_mix(K):
     caps = [{**c, 'at': round(c['at'], 2), 'end': round(c['end'], 2)} for c in caps]
     (FIN / 'captions.json').write_text(json.dumps(caps, ensure_ascii=False, indent=1))
     rep = {'announcer': [k, v], 'lines': {n: round(L(x), 2) for n, x in (('A', A), ('B', B), ('C', C), ('R1', R1), ('R2', R2), ('R3', R3))},
-           'music_under_voice_db': round(under, 1), 'film': {'lufs': round(If, 1), 'true_peak': round(tpf, 1), 'rate': 32000, 'ima_blend': 0.3, 'saturation': 'none'},
+           'music_under_voice_db': round(under, 1), 'film': {'lufs': round(If, 1), 'true_peak': round(tpf, 1), 'rate': 32000, 'ima_blend': 0.3, 'grit_db': round(grit_db, 1), 'saturation': 'none', 'limiter': 'look-ahead, -5 dBFS'},
            'hires': {'lufs': round(Ih, 1), 'true_peak': round(tph, 1), 'rate': 48000}, 'captions': len(caps)}
     (FIN / 'final.json').write_text(json.dumps(rep, indent=1))
     print(json.dumps(rep, indent=1))
