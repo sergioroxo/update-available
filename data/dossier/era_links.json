@@ -200,6 +200,16 @@
    {
     "n": null,
     "shelf": "look",
+    "ref": "97-19",
+    "label": "OUTPOST Inc., its home page, March 2001 (Internet Archive capture)",
+    "note": "A Minnesota ministry offers its television commercial as a QuickTime download, January 1998 to March 2001: a young man shaving at a mirror, under a sung refrain. The camp’s spot takes its form (the mirror, the size and length, a song with an announcer over it, a number and “ext.”), never its words or its people.",
+    "piece": "Summer Youth Weekend’s TV spot",
+    "url": "https://web.archive.org/web/20010302112304/http://outpost-inc.com/index.shtml",
+    "verifiedIn": "docs/reinterp/CAMP_SPOT_PART_A_2026-12-07.md"
+   },
+   {
+    "n": null,
+    "shelf": "look",
     "ref": "97-21",
     "label": "“What does mIRC look like?”, June 1997 (Internet Archive capture)",
     "note": "The chat program’s own screenshots: channel windows, a bar of window buttons, the dialog that sends a file.",

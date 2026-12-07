@@ -32,7 +32,15 @@ try {
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.setContent('<!doctype html><html><body style="margin:0;background:#000"><canvas id="c"></canvas></body></html>');
   await page.addScriptTag({ path: new URL('./draw.js', import.meta.url).pathname });
-  await page.evaluate(async () => { for (const f of ['46px Impact', 'bold italic 24px Georgia', 'bold 24px Georgia', 'bold 30px "Times New Roman"', '10px "Times New Roman"']) await document.fonts.load(f); });
+  // ⚑ S490: the timeline and the project's own fonts, as tools/spot97/film.mjs gives them (Part A's stills were drawn with the Mac's fonts)
+  const HERE = path.dirname(new URL(import.meta.url).pathname);
+  const fonts = [['SpotDisplay', 'dejavu-sans-condensed-2.37-latin-700.woff2', '700', 'normal'], ['SpotSerif', 'tinos-5.3.0-latin-700.woff2', '700', 'normal'],
+    ['SpotSerif', 'tinos-5.3.0-latin-400.woff2', '400', 'normal'], ['SpotSerif', 'tinos-5.3.0-latin-400-italic.woff2', '400', 'italic']]
+    .map(([family, file, weight, style]) => ({ family, weight, style, b64: fs.readFileSync(path.join(HERE, '../../public/assets/fonts', file)).toString('base64') }));
+  await page.evaluate(async (fonts, config) => {
+    for (const f of fonts) { const face = new FontFace(f.family, Uint8Array.from(atob(f.b64), (c) => c.charCodeAt(0)), { weight: f.weight, style: f.style }); await face.load(); document.fonts.add(face); }
+    window.SPOT.config = config;
+  }, fonts, JSON.parse(fs.readFileSync(path.join(HERE, 'spot.json'), 'utf8')));
   for (const s of SHOTS) for (const m of MANNERS) {
     const url = await page.evaluate((s, m) => { const c = document.getElementById('c'); window.SPOT.draw(c, s, m); return c.toDataURL('image/png'); }, s, m);
     if (errors.length) throw Error(errors.join('\n'));

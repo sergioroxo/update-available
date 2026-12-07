@@ -89,10 +89,20 @@ export class Web1997App {
    * page's MIDI yields while it plays (os.ts). `spotPlaying`/`spotProgress` are the OS's. s1_browser.json `spot`.
    */
   spotShown = false;
-  /** the spot's page is the one up (its audio stops when it is left) */
+  /** the spot's page is the one up (its movie stops when it is left) */
   get onSpotPage(): boolean { return this.open && this.view.kind === 'page' && this.view.id === 'weekend'; }
   spotPlaying = false;
   spotProgress = 0;
+  /**
+   * ⚑ S490 (UiB job 45 Part B; his picks, 7 Dec: "Low poly", "C music made in code", "K2", "i agree with being on the side") — THE
+   * SPOT IS A MOVIE NOW, embedded in the page as 1997's plugin embedded one: its box at the film's real size (160 × 120) beside the
+   * page's words, the plugin's bar under it, the spoken line under the bar. Before the first press the box offers the download; a
+   * short loading band (at most 1.5 s); the movie at 15 frames a second; its last frame stays, ► plays it again. os.ts owns the
+   * <video> and sets these: its picture (`spotFrame`), its clock (`spotTime`), the band (`spotLoading`, 0..1, null when none).
+   */
+  spotFrame: CanvasImageSource | null = null;
+  spotTime = 0;
+  spotLoading: number | null = null;
   onSpot?: (play: boolean) => void;
   /** Covered controls are not live, even though their window remains open underneath. */
   covered(): void { this.hits = []; }
@@ -122,7 +132,7 @@ export class Web1997App {
     if (id === 'web-reload') return;   // the same page, again
     if (id === 'web-midi-stop') { this.midiStopped = true; return; }   // S474: the page's player
     if (id === 'web-mailer' && !this.mailerSent) { this.mailerSent = true; this.onMailer?.(); return; }   // S479
-    if (id === 'web-spot') { this.spotShown = true; this.onSpot?.(!this.spotPlaying); return; }
+    if (id === 'web-spot') { if (this.spotLoading !== null) return; this.spotShown = true; this.onSpot?.(!this.spotPlaying); return; }   // S490: a press while it loads waits for it
     if (id === 'web-midi-play') { this.midiStopped = false; return; }
     if (id === 'web-home') { this.go({ kind: 'portal' }); return; }
     if (id === 'web-search' || id.startsWith('web-hist')) {
@@ -552,29 +562,48 @@ export class Web1997App {
     ui.button(ctx, b.x + 30, y, w, 17, M.button, { hover: this.hover === 'web-mailer' });
     this.hits.push({ x: b.x + 30, y, w, h: 17, id: 'web-mailer' });
   }
-  /** ⚑ S479 — the camp's TV spot: the named download, then the QuickTime plugin's bar (its ► / ❚❚, the movie's line, its name) */
-  private drawSpot(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, y: number, K: { dim: string }): void {
-    const T = D.spot as { link: string; file: string };
-    ui.setFont(ctx, 10);
-    if (!this.spotShown) {
-      const tw = ctx.measureText(T.link).width;
-      this.link(ctx, T.link, b.x + Math.round((b.w - tw) / 2), y + 2, 'web-spot');
-      return;
+  /** ⚑ S479 / S490 — the camp's TV spot in its box: the download offered, the loading band, the movie (its last frame stays); the
+   *  plugin's bar (► / ❚❚, the movie's line, its name); the spoken line under the bar (s1_browser.json `spot.captions`, timed to the voice) */
+  private drawSpotBox(ctx: CanvasRenderingContext2D, x: number, y: number, K: { text: string; dim: string }): void {
+    const T = D.spot as { link: string; file: string; loading: string; captions: Array<{ at: number; end: number; text: string }> };
+    const w = 160, h = 120;
+    ui.px(ctx, x - 1, y - 1, w + 2, h + 2, ERA1.black);
+    const fr = this.spotFrame;
+    if (fr && this.spotShown && this.spotLoading === null) {
+      const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(fr, x, y, w, h); ctx.imageSmoothingEnabled = sm;
+    } else {
+      ui.px(ctx, x, y, w, h, ERA1.greyDark);
+      withFace('ui', () => {
+        ui.setFont(ctx, 8); ctx.fillStyle = ERA1.white;
+        if (this.spotLoading !== null) {   // the plugin fetching the movie: a band that fills
+          const lw = ctx.measureText(T.loading).width; ctx.fillText(T.loading, x + Math.round((w - lw) / 2), y + 46);
+          ui.bevel(ctx, x + 20, y + 60, w - 40, 11, true);
+          ui.px(ctx, x + 22, y + 62, Math.round((w - 44) * Math.max(0, Math.min(1, this.spotLoading))), 7, ERA1.navy);
+        } else {   // the download, offered in the box
+          ui.wrapText(ctx, T.link, w - 16).slice(0, 2).forEach((ln, i) => { const lw = ctx.measureText(ln).width; ctx.fillText(ln, x + Math.round((w - lw) / 2), y + 48 + i * 12); });
+          for (let i = 0; i < 6; i++) ui.px(ctx, x + 75 + i, y + 76 + i, 1, 14 - 2 * i, ERA1.white);   // a large ►
+        }
+      });
     }
+    this.hits.push({ x, y, w, h, id: 'web-spot' });
     withFace('ui', () => {
-      const w = 200, x = b.x + Math.round((b.w - w) / 2);
-      ui.px(ctx, x, y, w, 15, ERA1.silver); ui.bevel(ctx, x, y, w, 15, false);
-      ui.bevel(ctx, x + 2, y + 2, 14, 11, this.spotPlaying);
-      if (this.spotPlaying) { ui.px(ctx, x + 6, y + 4, 2, 7, ERA1.black); ui.px(ctx, x + 10, y + 4, 2, 7, ERA1.black); }
-      else for (let i = 0; i < 4; i++) ui.px(ctx, x + 6 + i, y + 4 + i, 1, 7 - 2 * i, ERA1.black);
-      this.hits.push({ x: x + 2, y: y + 2, w: 14, h: 11, id: 'web-spot' });
-      // the movie's line, and how far it has played
-      const lx = x + 22, lw = 96;
-      ui.px(ctx, lx, y + 7, lw, 1, ERA1.greyDark);
-      ui.px(ctx, lx + Math.round(lw * Math.max(0, Math.min(1, this.spotProgress))) - 2, y + 4, 5, 7, ERA1.navy);
-      ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black; ctx.fillText(T.file, lx + lw + 8, y + 3);
+      const by = y + h + 1;
+      ui.px(ctx, x - 1, by, w + 2, 15, ERA1.silver); ui.bevel(ctx, x - 1, by, w + 2, 15, false);
+      ui.bevel(ctx, x + 1, by + 2, 14, 11, this.spotPlaying);
+      if (this.spotPlaying) { ui.px(ctx, x + 5, by + 4, 2, 7, ERA1.black); ui.px(ctx, x + 9, by + 4, 2, 7, ERA1.black); }
+      else for (let i = 0; i < 4; i++) ui.px(ctx, x + 5 + i, by + 4 + i, 1, 7 - 2 * i, ERA1.black);
+      this.hits.push({ x: x + 1, y: by + 2, w: 14, h: 11, id: 'web-spot' });
+      const lx = x + 21, lw = 78;
+      ui.px(ctx, lx, by + 7, lw, 1, ERA1.greyDark);
+      ui.px(ctx, lx + Math.round(lw * Math.max(0, Math.min(1, this.spotProgress))) - 2, by + 4, 5, 7, ERA1.navy);
+      ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black; ctx.fillText(T.file, lx + lw + 8, by + 3);
     });
-    void K;
+    // the spoken line, under the bar, while it is said
+    const cap = this.spotShown && this.spotLoading === null ? T.captions.find((c) => this.spotTime >= c.at && this.spotTime < c.end) : undefined;
+    if (cap) {
+      ui.setFont(ctx, 8); ctx.fillStyle = K.text;
+      ui.wrapText(ctx, cap.text, w).slice(0, 2).forEach((ln, i) => { const lw = ctx.measureText(ln).width; ctx.fillText(ln, x + Math.round((w - lw) / 2), y + h + 19 + i * 10); });
+    }
   }
 
   private drawPage(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, id: PageId): void {
@@ -607,7 +636,7 @@ export class Web1997App {
     const midi = id === 'testimony';   // S474: the testimony page's player, under its words
     const parentsAd = id === 'parents';   // S478: the parents' market, under the letter
     const mailer = id === 'college', spot = id === 'weekend';   // S479: the mailer's button; the camp's TV spot
-    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - (midi ? 24 : 0) - (parentsAd ? 44 : 0) - (mailer || spot ? 24 : 0) - 4;
+    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - (midi ? 24 : 0) - (parentsAd ? 44 : 0) - (mailer ? 24 : 0) - 4;   // S490: the spot sits beside the words, not under them
     const step = Math.max(12, Math.min(16, Math.floor(room / Math.max(1, pg.lines.length))));
     ui.setFont(ctx, 10);
     let y = top + 10;
@@ -615,7 +644,7 @@ export class Web1997App {
       if (style === 'dir' && l.includes(' · ') && l === l.toUpperCase()) this.cellRow(ctx, b.x + 30, y - 2, l.split(' · '), step);
       else {
         ctx.fillStyle = K.text;
-        const lx = style === 'geo' ? b.x + Math.round((b.w - ctx.measureText(l).width) / 2) : b.x + 30;
+        const lx = spot ? b.x + 22 : style === 'geo' ? b.x + Math.round((b.w - ctx.measureText(l).width) / 2) : b.x + 30;   // S490: the camp's words in the left column
         ctx.fillText(l, lx, y);
       }
       // ⚑ S458f — the rainbow rule, under the promise line, as the page's models drew it
@@ -625,7 +654,7 @@ export class Web1997App {
     if (midi) { this.drawMidi(ctx, b.x + Math.round(b.w / 2), y + 2, true); y += 24; }
     if (parentsAd) { this.drawParentsAd(ctx, b.x + Math.round(b.w / 2), y + 2); y += 44; }
     if (mailer) { this.drawMailer(ctx, b, y + 2, K); y += 24; }
-    if (spot) { this.drawSpot(ctx, b, y + 2, K); y += 24; }
+    if (spot) this.drawSpotBox(ctx, b.x + b.w - 22 - 160, top + 6, K);   // S490: the movie on the right, at its real size
     if (pg.counter) {
       ui.setFont(ctx, 9);
       const w = ctx.measureText(D.counter).width + 12, cx = b.x + Math.round((b.w - w) / 2);
@@ -635,7 +664,7 @@ export class Web1997App {
     ui.setFont(ctx, 10);
     links.forEach(([t, lid], i) => {
       const tw = ctx.measureText(t).width;
-      this.link(ctx, t, b.x + Math.round((b.w - tw) / 2), linksY + i * 17, lid, false, K);
+      this.link(ctx, t, spot ? b.x + 22 : b.x + Math.round((b.w - tw) / 2), linksY + i * 17, lid, false, K);   // S490: under the words, clear of the movie
     });
     // the period's own small print, and the second reading: the practice this page is a trace of
     ui.setFont(ctx, 8); ctx.fillStyle = K.dim;

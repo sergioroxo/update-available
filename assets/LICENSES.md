@@ -298,6 +298,14 @@ No `.scr` executable was run.
 |---|---|---|---|---|
 | the_great_becoming.mp4 | made for the project by Claude (Anthropic's AI), at the project lead's direction: the picture drawn in code by `src/desktop/apps/contagionClip.ts` (the piece's own pixel art and palette; no image, footage or likeness of anyone), rendered by `tools/render-clip.mjs`; the music is `clip_music` (`tools/make_clip_music.py`, row above); the narrator is `clip_narr_*` (build-time TTS, Supertonic, row above) | project-original | no | Type baked into the picture: Inter (SIL Open Font License 1.1, installed on the rendering machine; the OFL sets no condition on rendered images). Invented propaganda inside the fiction, labelled "Made with AI" on every frame. Credited on the 2026 era website (`data/strings/era_sites.json`). |
 
+## THE CAMP'S TV SPOT — 2026-12-07 (S490)
+
+Summer Youth Weekend's TV spot on the 1997 camp page (UiB job 45 Part B; `src/desktop/apps/web1997.ts` `drawSpotBox`, `src/desktop/os.ts` `syncSpot`). Made in code for the project: the picture drawn frame by frame in headless Chrome by `tools/spot97/draw.js` (one invented young man and the twelve, low-poly; no image, footage or likeness of anyone; not traced from the period commercial it takes its form from), brought down to 160 × 120 through Cinepak and carried as H.264; the music made in code by `tools/spot97/sound.py` (numpy, no samples); the voices Kokoro-82M (credited in `docs/reinterp/ATTRIBUTIONS.md`). `node tools/spot97/film.mjs --install` remakes it from `tools/spot97/spot.json`. A 1920 × 1440 copy is kept for saving in the research folder and on OneDrive; it is never shipped.
+
+| File | Source | License | Attribution needed | Notes |
+|---|---|---|---|---|
+| weekend_spot_1997.mp4 | made for the project by Claude (Anthropic's AI, Opus 5.5), at the project lead's direction (his picks, 7 Dec 2026: low poly, the music made in code, the voice K2): the picture `tools/spot97/draw.js`, the music `tools/spot97/sound.py`, the render `tools/spot97/film.mjs`; the voices Kokoro-82M (`am_onyx`, `af_bella`, and six voices for the one "Yes!"), run offline with mlx-audio | project-original | credited by choice in `docs/reinterp/ATTRIBUTIONS.md` (the voices; the type) | 30.5 s, 160 × 120, 15 fps; AAC mono 32 kHz. Type baked into the picture: the project's own DejaVu Sans Condensed Bold and Tinos (`public/assets/fonts/`, rows below). The phone number is in NANPA's fiction range (555-0100 to 555-0199). Invented marks only: TriedPath Fellowship, Summer Youth Weekend. |
+
 ## VENDORED FONTS — 2026-11-12 (S373)
 
 The three faces `src/desktop/theme/fonts.ts` names, shipped in `public/assets/fonts/` with an `@font-face` in

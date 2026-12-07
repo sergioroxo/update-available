@@ -78,11 +78,11 @@ async function boot(era) {
 }
 
 /** the canvas's pixels and the look's view */
-async function shot(page, id, note) {
+async function shot(page, id, note, settle = 900) {
   // a still of the screen, not of what interrupts it: no Word of the Day, no toast, no screensaver (each is its own beat)
   await page.evaluate(() => { const os = window.__os; os.wotdOpen = null; os.wotdShown?.add?.('e1'); os.wotdShown?.add?.('e2');
     os.toast = null; os.saver = null; os.idleSeconds = 0; os.dirty = true; });
-  await wait(900);
+  await wait(settle);
   const url = await page.evaluate(() => window.__os.canvas.toDataURL());
   fs.writeFileSync(path.join(OUT, `${id}_screen.png`), Buffer.from(url.split(',')[1], 'base64'));
   await page.screenshot({ path: path.join(OUT, `${id}.png`) });
@@ -160,14 +160,54 @@ try {
         check('d10', 'the anonymous mailer, pressed, is filed (anonymous enquiry — address kept)', ok && filed, { ok, filed });
       }
       if (want('d11')) {
-        await view('d11_weekend', { kind: 'page', id: 'weekend' }, '1997: Summer Youth Weekend, its TV spot offered as a download');
-        const ok = await press(page, 'web-spot'); await wait(1500);
-        await shot(page, 'd11_weekend_spot', '1997: the spot playing in the plugin\'s bar');
-        const st = await page.evaluate(() => ({ playing: window.__os.web?.spotPlaying ?? null, loop: window.__os.e1LoopName ?? null }));
-        check('d11a', 'the TV spot plays from its bar, and the page\'s MIDI yields to it', ok && st.playing === true && st.loop === null, st);
+        // ⚑ S490 (UiB job 45 Part B) — the spot is a movie: its box beside the words, a loading band, the picture with its spoken line,
+        //   the MIDI yielding, the download filed, ❚❚ and ►, its last frame staying, ► again from the start, stopped when the page is left
+        await view('d11_weekend', { kind: 'page', id: 'weekend' }, '1997: Summer Youth Weekend, its TV spot in a box beside the words (the download offered)');
+        const t0 = Date.now();
+        const ok = await press(page, 'web-spot'); await wait(120);
+        const ld = await page.evaluate(() => window.__os.web?.spotLoading ?? null);
+        await shot(page, 'd11_weekend_loading', '1997: the spot pressed: the plugin\'s loading band', 150);
+        check('d11g', 'S490: pressed, the box shows its loading band first', ok && ld !== null, { ld });
+        const spotState = () => page.evaluate(async () => { const os = window.__os, w = os.web, v = os.spotVideo; const L = (await import('/src/state/ledger.ts')).ledger;
+          return { playing: w?.spotPlaying ?? null, frame: !!w?.spotFrame, loading: w?.spotLoading ?? null, t: v ? +v.currentTime.toFixed(2) : null, paused: v ? v.paused : null,
+            ended: v ? v.ended : null, loop: os.e1LoopName ?? null, filed: L.records.includes('spot-downloaded') }; });
+        let st = null, playMs = null;
+        for (let i = 0; i < 40; i++) { await wait(100); st = await spotState(); if (st.playing) { playMs = Date.now() - t0; break; } }
+        check('d11h', 'S490: the loading band lasts at most 1.5 s', playMs !== null && playMs <= 1800, { playMs });
+        check('d11a', 'the spot plays as a movie (its picture in the box), the page\'s MIDI yields, and the 1997 file logs the download', !!st && st.playing && st.frame && st.loop === null && st.filed, st);
+        // the spoken line under the bar, on the voice's time (He'll come home…, 16.35–19.08 s)
+        await page.evaluate(() => { window.__os.spotVideo.currentTime = 16.9; }); await wait(900);
+        await shot(page, 'd11_weekend_spot', '1997: the spot playing beside the words, its spoken line under the bar');
+        const cap = await page.evaluate(async () => { const D = (await import('/data/dialog/s1_browser.json')).default; const w = window.__os.web;
+          return { t: +w.spotTime.toFixed(2), line: D.spot.captions.find((c) => w.spotTime >= c.at && w.spotTime < c.end)?.text ?? null }; });
+        check('d11i', 'S490: the line being spoken is the line under the bar', cap.line === "He'll come home the son you always knew he could be.", cap);
         await press(page, 'web-spot'); await wait(600);
-        const st2 = await page.evaluate(() => ({ playing: window.__os.web?.spotPlaying ?? null }));
-        check('d11b', 'its ❚❚ stops it', st2.playing === false, st2);
+        const st2 = await spotState();
+        check('d11b', 'its ❚❚ pauses it (the picture stays)', st2.playing === false && st2.paused === true && st2.frame, st2);
+        await press(page, 'web-spot'); await wait(800);
+        const st3 = await spotState();
+        check('d11j', 'its ► plays it on from there', st3.playing === true && st3.t > st2.t, { before: st2.t, after: st3.t });
+        // the end: the last frame stays in the box
+        await page.evaluate(() => { window.__os.spotVideo.currentTime = 30.1; }); await wait(1800);
+        await shot(page, 'd11_weekend_end', '1997: the spot ended: its last frame stays in the box');
+        const st4 = await spotState();
+        check('d11k', 'S490: at its end the movie stops and its last frame stays', st4.ended === true && st4.playing === false && st4.frame, st4);
+        await press(page, 'web-spot'); await wait(1200);
+        const st5 = await spotState();
+        check('d11l', 'S490: ► after the end plays it again from the start', st5.playing === true && st5.t < 2, st5);
+        // the page left: stopped, back to its start; the network's MIDI comes back on the portal
+        await page.evaluate(() => { const os = window.__os; os.web.view = { kind: 'portal' }; os.dirty = true; }); await wait(1000);
+        const st6 = await spotState();
+        check('d11m', 'S490: leaving the page stops it and takes it back to its start', st6.paused === true && st6.t === 0 && st6.loop === 'fellowship_loop_1997.mp3', st6);
+        if (XR) {   // the box against the headset's size floor: its width, and a caption letter's height, in degrees from the seat
+          const m = await page.evaluate(() => { const app = window.__app, e = app.root.findByName('desktop-screen'), head = app.root.findByName('camera');
+            const mi = e?.render?.meshInstances?.[0]; if (!mi) return null; const a = mi.aabb, c = a.center, h = a.halfExtents, p = head.getPosition();
+            const L = c.clone(), R = c.clone(); L.x -= h.x; R.x += h.x;
+            const ang = (u, v) => { const x = u.clone().sub(p).normalize(), y = v.clone().sub(p).normalize(); return Math.acos(Math.max(-1, Math.min(1, x.dot(y)))) * 180 / Math.PI; };
+            const glassDeg = ang(L, R);   // the 1997 canvas is 512 px across the glass
+            return { glassDeg: +glassDeg.toFixed(2), distance: +c.clone().sub(p).length().toFixed(3), degPerCanvasPx: +(glassDeg / 512).toFixed(4), boxDeg: +(glassDeg / 512 * 160).toFixed(2), captionCapDeg: +(glassDeg / 512 * 6).toFixed(3) }; }).catch((e) => ({ error: String(e) }));
+          report.scenes.d11_measure = m; console.log('  d11 headset:', JSON.stringify(m));
+        }
       }
       await page.evaluate(() => { const os = window.__os; if (os.web) os.web.open = false; os.dirty = true; });
     }

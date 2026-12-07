@@ -23,6 +23,8 @@ const XR = LOOK === 'xr', PHONE = LOOK === 'phone';
 const OUT = path.join(ROOT, 'video', SUB, LOOK);
 fs.mkdirSync(OUT, { recursive: true });
 const FPS = 15;
+const ONLY = (() => { const i = process.argv.indexOf('--only'); return i >= 0 ? process.argv[i + 1].split(',') : []; })();   // ⚑ S490: e.g. --only spot
+const want = (id) => !ONLY.length || ONLY.includes(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, timeout: 180000, protocolTimeout: 900000,
@@ -85,9 +87,41 @@ async function record(page, id, seconds, pressAt = -1, press = null) {
   console.log(`  ${id}: ${mp4} (${seconds} s)`);
 }
 
+/** ⚑ S490 — the spot's recording (see its scene below) */
+async function recordSpot(page) {
+  const id = 'spot', dir = path.join(OUT, `${id}-frames`);
+  fs.mkdirSync(dir, { recursive: true });
+  const v = page.viewport(), scale = PHONE ? 2 / 3 : 0.5;
+  let k = 0;
+  const snap = async () => { await raf(page); await page.screenshot({ path: path.join(dir, `f${String(k++).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 88, clip: { x: 0, y: 0, width: v.width, height: v.height, scale } }); };
+  const step = (dt) => page.evaluate((dt) => { window.__app.update(dt); const os = window.__os; os.saver = null; os.idleSeconds = 0; }, dt);
+  await page.evaluate(() => { window.__app.timeScale = 0; });
+  for (let i = 0; i < FPS; i++) { await step(1 / FPS); await snap(); }   // a second of the page: the box offers the download
+  await page.evaluate(() => { const os = window.__os, h = (os.web?.hits ?? []).find((x) => x.id === 'web-spot'); if (h) os.handleClick(h.x + h.w / 2, h.y + h.h / 2); });
+  for (let i = 0; i < 60; i++) {   // the loading band runs on real time: step it until the movie starts
+    await step(1 / FPS); await snap(); await wait(40);
+    if (await page.evaluate(() => window.__os.web?.spotLoading === null && window.__os.spotVideo && !window.__os.spotVideo.paused)) break;
+  }
+  const dur = await page.evaluate(() => { const vid = window.__os.spotVideo; vid.pause(); Object.defineProperty(vid, 'paused', { configurable: true, get: () => false }); return vid.duration; });
+  const frames = Math.floor(dur * FPS);
+  for (let f = 0; f < frames; f++) {
+    await page.evaluate((t) => new Promise((r) => { const vid = window.__os.spotVideo; vid.addEventListener('seeked', () => r(), { once: true }); vid.currentTime = t; }), f / FPS);
+    await step(1 / FPS); await snap();
+  }
+  // the end: the element plays its last moment for real and ends; its last frame stays in the box
+  await page.evaluate((d) => new Promise((r) => { const vid = window.__os.spotVideo; delete vid.paused; vid.addEventListener('ended', () => r(), { once: true }); vid.currentTime = d - 0.15; vid.play(); setTimeout(r, 3000); }), dur);
+  for (let i = 0; i < FPS * 1.5; i++) { await step(1 / FPS); await snap(); }
+  await page.evaluate(() => { window.__app.timeScale = 1; });
+  const mp4 = path.join(OUT, `${id}.mp4`);
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%05d.jpg'), '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-an', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', mp4]);
+  fs.rmSync(dir, { recursive: true, force: true });
+  report.videos[id] = { mp4, seconds: k / FPS, fps: FPS, frames: k };
+  console.log(`  ${id}: ${mp4} (${(k / FPS).toFixed(1)} s)`);
+}
+
 try {
   // ── 1997: the BIOS screen, a line a beat, its hold, then the LambyOS crawl ──
-  {
+  if (want('post')) {
     const page = await boot(1);
     await page.evaluate(() => { const os = window.__os; os.rPostLines = 0; os.setPhase('r_post'); }); await wait(200);
     await calm(page);
@@ -95,7 +129,7 @@ try {
     await page.close();
   }
   // ── 2003: the webcam on the monitor, its LED dark; the accountability alert comes up and it lights ──
-  {
+  if (want('webcam')) {
     const page = await boot(2);
     await page.evaluate(() => { const os = window.__os; os.debugJump('e2Restorify'); if (os.restorify) os.restorify.open = false; os.checkinForced = false; os.dirty = true; }); await wait(4500);
     await calm(page);
@@ -103,7 +137,7 @@ try {
     await page.close();
   }
   // ── 2003: Stories of Hope's Flash intro, to its end on the page ──
-  {
+  if (want('intro')) {
     const page = await boot(2);
     await page.evaluate(() => { const os = window.__os; os.debugJump('e2Restorify'); if (os.restorify) os.restorify.open = false; os.checkinForced = false; os.dirty = true; }); await wait(4500);   // past Restorify's loading box
     await page.evaluate(() => { const os = window.__os; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'intro'; t.webT = 0; t.dirty = true; os.dirty = true; }); await wait(300);
@@ -111,13 +145,15 @@ try {
     await record(page, 'intro', 6);
     await page.close();
   }
-  // ── 1997: Summer Youth Weekend's TV spot, pressed, playing in its bar ──
-  {
+  // ── 1997: Summer Youth Weekend's TV spot (⚑ S490: a movie now) — the box beside the words, the press, the loading band, the whole
+  //    movie with its captions, then its last frame held. The <video> keeps its own clock, so the tool pauses it and steps its
+  //    currentTime a frame at a time (the element told to report itself playing, in this tool only), as the piece's clock is stepped ──
+  if (want('spot')) {
     const page = await boot(1);
     await page.evaluate(() => { const os = window.__os; os.debugJump('desktop'); if (!os.kit) os.insertKit(); if (!os.web && os.kit?.onConnect) os.kit.onConnect(); if (os.kit) os.kit.open = false;
       const w = os.web; w.open = true; os.minimised?.delete?.('web'); w.view = { kind: 'page', id: 'weekend' }; os.dirty = true; }); await wait(1500);
     await calm(page);
-    await record(page, 'spot', 6, 1.0, () => { const os = window.__os, w = os.web, h = (w?.hits ?? []).find((x) => x.id === 'web-spot'); if (h) os.handleClick(h.x + h.w / 2, h.y + h.h / 2); });
+    await recordSpot(page);
     await page.close();
   }
 } finally {

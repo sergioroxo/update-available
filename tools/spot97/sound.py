@@ -2,7 +2,15 @@
 """⚑ S489 (UiB job 45 Part A) — THE CAMP'S TV SPOT: THE SOUND SAMPLER, for his ear. Nothing here runs in the piece.
 
   python3 tools/spot97/sound.py voices <out>    (system python3: calls MimikaStudio's own python for each line → <out>/voices/)
-  .venv/bin/python tools/spot97/sound.py build <out>   (the bed made in code, the mixes, the 1997 web-movie sound → <out>/page/)
+  .venv/bin/python tools/spot97/sound.py build <out>   (Part A's sampler: the bed, the mixes, the 1997 web-movie sound → <out>/page/)
+  .venv/bin/python tools/spot97/sound.py final <out>   (⚑ S490, Part B: his picks only (c, K2), timed by tools/spot97/spot.json →
+      <out>/final/: spot_film.wav (the film's sound, the 1997 look lightened for headphones), spot_hires_48k.wav (full quality),
+      captions.json (each spoken line's times, for the player), final.json (the measurements))
+
+⚑ S490 — HIS NOTE ON THE SAMPLER (7 Dec): "I would put the song with so much low quality effects, as with headphones is a bit
+aqgreeive the simulation. The beat is really good, and the "YES" is awesome." Read with the orchestrator as: less of the 1997
+grit. The beat, the YES and the mix are untouched; only the last treatment changes (finish_film below): no saturation (Part A
+drove the whole mix into tanh), the IMA ADPCM grit blended at 30 % instead of 100 %, 32 kHz instead of 22 kHz, still mono.
 
 The spot runs 30.5 s at 120 beats a minute (a bar is 2 s): the refrain on bars 1–4 (0–8 s), the announcer over the middle
 (8–14 s, 16–22 s, 22–28 s), the one "Yes!" on bar 8 (14 s), the refrain again on bar 15 (28 s), cut mid-note at 29.5 s, then a
@@ -69,7 +77,7 @@ def voices(out):
 
 
 # ── the build (numpy) ──
-def build(out):
+def build(out, final=False):
     import numpy as np
     import soundfile as sf
     rng = np.random.default_rng(1997)
@@ -230,12 +238,23 @@ def build(out):
         wet = np.fft.irfft(np.fft.rfft(x, len(x) + len(ir)) * np.fft.rfft(ir, len(x) + len(ir)))[:len(x)]
         return (x + 0.18 * wet)[:N]
 
+    def click():   # a light switched on
+        t = t_(0.08); return fft_filter(rng.standard_normal(len(t)), bp(1200, 6000)) * np.exp(-t / 0.008) * 0.35
+
     def sfx():   # the picture's own sounds, under any of the three songs
         fx = np.zeros(N + SR)
         place(fx, chime(), 0.0)
-        for ts in (3.75, 8.85, 9.95, 11.05, 12.15): place(fx, whoosh(0.5), ts, 0.8)   # the star wipe, the montage's wipes
-        place(fx, slam(), 14.0, 0.9); place(fx, pop(), 14.03)                          # the YES! slams down; the flash
-        place(fx, ting(), 18.4); place(fx, blip(), 22.0); place(fx, blip(), 25.0)       # the blade; the lower third rolls up
+        if not final:
+            for ts in (3.75, 8.85, 9.95, 11.05, 12.15): place(fx, whoosh(0.5), ts, 0.8)   # the star wipe, the montage's wipes
+            place(fx, slam(), 14.0, 0.9); place(fx, pop(), 14.03)                          # the YES! slams down; the flash
+            place(fx, ting(), 18.4); place(fx, blip(), 22.0); place(fx, blip(), 25.0)       # the blade; the lower third rolls up
+            return fx[:N]
+        B, M = SPOTJ['beats'], SPOTJ['montage']   # ⚑ S490: every sound on its picture's beat (tools/spot97/spot.json)
+        place(fx, whoosh(0.5), B['starWipe'][0] - 0.25, 0.8)
+        for c in M['cuts']: place(fx, whoosh(0.5), c - 0.25, 0.8)
+        place(fx, slam(), B['slam'], 0.9); place(fx, pop(), B['flash'])
+        place(fx, click(), B['secondLight'])
+        place(fx, ting(), B['ting']); place(fx, blip(), B['lowerThird']); place(fx, blip(), B['address'])
         return fx[:N]
 
     def voice(name):
@@ -279,6 +298,8 @@ def build(out):
         I2, tp = lufs(mp3)
         return {'file': mp3.name, 'lufs': round(I2, 1), 'peak': round(tp, 1)}
 
+    if final:
+        return final_mix(locals())
     report = {'durations': {}, 'clips': {}}
     for k, v, sp in ANNOUNCERS:
         for line in ANN: report['durations'][f'{k}_{line}'] = round(len(voice(f'{k}_{line}')) / SR, 2)
@@ -316,5 +337,87 @@ def build(out):
     print(json.dumps(report, indent=1))
 
 
+SPOTJ = json.loads((HERE / 'spot.json').read_text())
+
+
+def final_mix(K):
+    """⚑ S490 — the film's sound from his picks ((c), K2), on spot.json's timeline; two treatments and the captions' times"""
+    import numpy as np
+    import soundfile as sf
+    voice, choir, bed, sfx, duck_curve, place, lufs = K['voice'], K['choir'], K['bed'], K['sfx'], K['duck_curve'], K['place'], K['lufs']
+    N, OUT = K['N'], K['OUT']
+    FIN = OUT / 'final'; FIN.mkdir(parents=True, exist_ok=True)
+    V = SPOTJ['voices']
+    k, v, sp = SPOTJ['pick']['announcer']
+    A, B, C = voice(f'{k}_A'), voice(f'{k}_B'), voice(f'{k}_C')
+    R1, R2, R3 = voice('refrain_R1'), voice('refrain_R2'), voice('refrain_R3')
+    L = lambda x: len(x) / SR
+    r3at = V['R3end'] - 0.8 * L(R3)
+    spans = [(V['A'], V['A'] + L(A)), (V['B'], V['B'] + L(B)), (V['C'], V['C'] + L(C))]
+    BED = bed(False); FX = sfx(); FXn = FX / (np.abs(BED).max() + 1e-9) * 0.5
+    ann = np.zeros(N)
+    for x, key in ((A, 'A'), (B, 'B'), (C, 'C')): place(ann, x / (np.abs(x).max() + 1e-9), V[key], 0.72)
+    ref = np.zeros(N)
+    place(ref, R1 / (np.abs(R1).max() + 1e-9), V['R1'], 0.55); place(ref, R2 / (np.abs(R2).max() + 1e-9), V['R2'], 0.55)
+    place(ref, R3 / (np.abs(R3).max() + 1e-9), r3at, 0.55)   # it is cut inside "becoming"
+    mus = BED / (np.abs(BED).max() + 1e-9) * 0.5
+    mix = (mus + FXn) * duck_curve(spans + [(V['R1'], V['R1'] + L(R1)), (V['R2'], V['R2'] + L(R2)), (r3at, CUT)], 7) + ann + ref
+    place(mix, choir(), V['YES'])
+    mix[int(CUT * SR):] = 0.0
+    # how far the music sits under the announcer (as Part A measured it)
+    idx = np.concatenate([np.arange(int(a * SR), int(b * SR)) for a, b in spans])
+    rms = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+    under = rms(ann[idx]) - rms((mix - ann)[idx])
+
+    def loud(path, target, ceiling):
+        y, sr2 = sf.read(path)
+        for _ in range(4):   # gain to the target; only the peaks are held (a soft knee at the ceiling)
+            I, _ = lufs(path)
+            y = y * 10 ** ((target - I) / 20)
+            a = np.abs(y); over = a > ceiling * 0.8
+            y[over] = np.sign(y[over]) * (ceiling * 0.8 + (ceiling * 0.2) * np.tanh((a[over] - ceiling * 0.8) / (ceiling * 0.2)))
+            sf.write(path, y.astype(np.float32), sr2)
+        return lufs(path)
+
+    # the film's sound: 1997, lightened — no saturation; 32 kHz; the IMA ADPCM grit at 30 %; a gentle top at 13 kHz; mono
+    x = mix / (np.abs(mix).max() + 1e-9) * 0.9
+    clean = FIN / 'mix_clean.wav'; sf.write(clean, x.astype(np.float32), SR)
+    c32 = FIN / 'mix_32k.wav'
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(clean), '-ac', '1', '-ar', '32000', '-af', 'lowpass=f=13000:poles=1', '-c:a', 'pcm_f32le', str(c32)], check=True)
+    mov = FIN / 'mix_32k_ima.mov'; grit = FIN / 'mix_32k_ima.wav'
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(c32), '-c:a', 'adpcm_ima_qt', str(mov)], check=True)
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(mov), '-c:a', 'pcm_f32le', str(grit)], check=True)
+    a, _ = sf.read(c32); g, _ = sf.read(grit); n = min(len(a), len(g))
+    film = FIN / 'spot_film.wav'; sf.write(film, (0.7 * a[:n] + 0.3 * g[:n]).astype(np.float32), 32000)
+    If, tpf = loud(film, -16.0, 10 ** (-4.5 / 20))
+    # the copy kept for saving: full quality, 48 kHz, no 1997 treatment
+    hi = FIN / 'spot_hires_48k.wav'
+    subprocess.run([FF, '-v', 'error', '-y', '-i', str(clean), '-ar', '48000', '-ac', '2', '-af', 'aresample=filter_size=64:cutoff=0.97', '-c:a', 'pcm_f32le', str(hi)], check=True)
+    Ih, tph = loud(hi, -16.0, 10 ** (-1.0 / 20))
+    # the captions: every spoken line, on the voice's own times (the player shows them under the movie)
+    sA, sC = V['splits']['A'], V['splits']['C']
+    caps = [
+        {'at': V['R1'], 'end': V['R1'] + L(R1), 'text': "Every morning, in the mirror, a boy is asking who he'll be."},
+        {'at': V['R2'], 'end': V['R2'] + L(R2), 'text': "Who's he becoming? The man that he was made to be."},
+        {'at': V['A'], 'end': V['A'] + sA, 'text': 'Give your son a weekend away from the world.'},
+        {'at': V['A'] + sA, 'end': V['A'] + L(A), 'text': 'Worship. Mentoring. The great outdoors. Man to man.'},
+        {'at': V['YES'], 'end': V['YES'] + 0.9, 'text': 'Yes!'},
+        {'at': V['B'], 'end': V['B'] + L(B), 'text': "He'll come home the son you always knew he could be."},
+        {'at': V['C'], 'end': V['C'] + sC, 'text': 'Call today. Ask for extension Becoming.'},
+        {'at': V['C'] + sC, 'end': V['C'] + L(C), 'text': 'Scholarships through your church.'},
+        {'at': r3at, 'end': CUT, 'text': "Who's he becom—"},
+        {'at': CUT, 'end': SPOTJ['total'], 'text': '[the song stops]'},
+    ]
+    caps = [{**c, 'at': round(c['at'], 2), 'end': round(c['end'], 2)} for c in caps]
+    (FIN / 'captions.json').write_text(json.dumps(caps, ensure_ascii=False, indent=1))
+    rep = {'announcer': [k, v], 'lines': {n: round(L(x), 2) for n, x in (('A', A), ('B', B), ('C', C), ('R1', R1), ('R2', R2), ('R3', R3))},
+           'music_under_voice_db': round(under, 1), 'film': {'lufs': round(If, 1), 'true_peak': round(tpf, 1), 'rate': 32000, 'ima_blend': 0.3, 'saturation': 'none'},
+           'hires': {'lufs': round(Ih, 1), 'true_peak': round(tph, 1), 'rate': 48000}, 'captions': len(caps)}
+    (FIN / 'final.json').write_text(json.dumps(rep, indent=1))
+    print(json.dumps(rep, indent=1))
+
+
 if __name__ == '__main__':
-    {'voices': voices, 'build': build}[sys.argv[1]](sys.argv[2])
+    cmd = sys.argv[1]
+    if cmd == 'final': build(sys.argv[2], final=True)
+    else: {'voices': voices, 'build': build}[cmd](sys.argv[2])

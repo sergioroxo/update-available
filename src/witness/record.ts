@@ -93,6 +93,7 @@ function recordKind(id: string): { kind: string; outcome: string; flagged: boole
   if (id === 'harbor-partner') return { kind: 'channel', outcome: 'matched', flagged: false };   // S209 / B22
   if (id === 'harbor-parents') return { kind: 'contact', outcome: 'read', flagged: false };   // S357e — the house rules
   if (id === 'mailer-anonymous') return { kind: 'contact', outcome: 'written', flagged: false };   // S479 — the anonymous mailer, filed
+  if (id === 'spot-downloaded') return { kind: 'placement', outcome: 'downloaded', flagged: false };   // S490 — the camp's TV spot, its download logged by the ministry's server
   if (id.startsWith('rootcause-memory:')) return { kind: 'kit', outcome: 'uncovered', flagged: true };
   if (id.startsWith('rootcause-report:')) return { kind: 'kit', outcome: 'reported', flagged: false };
   if (id.startsWith('rootcause-kept:')) return { kind: 'kit', outcome: 'kept', flagged: true };   // S215: the honest answer, scored as deflection
