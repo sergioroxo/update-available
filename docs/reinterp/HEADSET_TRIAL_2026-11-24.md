@@ -498,3 +498,17 @@ Job 44 Part B's own list: `HEADSET_CHECKLIST_JOB44B_2026-12-06.md`.
 | 44-C6 Lamby's Show me | app.ts `lambyLessonKey` | The card with the trigger while Lamby points; B or Y puts it away. |
 
 Job 44 Part C's own list: `HEADSET_CHECKLIST_JOB44C_2026-12-06.md`.
+
+## Added by S471–S483 (7 Dec): 1997 and 2003, from the history
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-D1 the BIOS screen | os.ts `drawReinterpPost` | Long enough to read its last two lines (PROFILE SERVICES, CLASSIFICATION … STANDBY)? |
+| 44-D2 the Welcome screen and the webcam | os.ts `drawE2Welcome`; app.ts the LED on `accountability.alerting` | The tile reads; the camera on the monitor's top edge, its light red during the alert. |
+| 44-D3 the poster | app.ts `turnPoster` | After the pledge, turn round and back: do you notice the pledge card? |
+| 44-D4 sound: the MIDI and the TV spot | os.ts `sync1997Loop`, `syncSpot` | ■ stops the music; the spot plays in the headset while the music waits. |
+| 44-D5 the 2003 pages | web2003.ts `drawPending`, `drawPrintDialog`; testimony.ts `drawIntro` | Harbor's gate, the Print dialog (not in the headset), the counter, the Flash intro and Skip Intro. |
+| 44-D6 the carries | xrFrame `setLesson` (the side), app.ts `tickXrLessons` (felt) | Left hand: the card on the right of where you point. Diary open: no grip or stick card. |
+| 44-D7 the frame rate | tools/s396-drawcalls-probe.mjs: 1997 worst 37 → 38, 2003 45 → 45 (one more while the webcam's light is on); budget 75 | Does 1997 or 2003 stutter when you turn? |
+
+Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.
