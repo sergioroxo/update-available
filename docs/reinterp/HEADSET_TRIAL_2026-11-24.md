@@ -523,5 +523,9 @@ Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.
 | 44-F4 Bea's story ring | phoneE3 `drawStoryRing`; phone.ts `dateWidget` (stacked) | On the home, beside the date card: "Bea · 21h". Noticed? Readable? |
 | 44-F5 the chip | placesList.ts (Áine's card) | "from: a public post" on her card's top right. Readable in the headset? |
 | 44-F6 2016's light | data/room/cluster.json rigs.e3 (`zoneW`); cluster.ts E3_LIFT | Golden-pink, the lamp the warm source: calm, not dark? Malta's lift still felt? |
+| 45-B1 the camp's spot, beside the words | web1997 `drawSpotBox` | The camp page: the movie's box on the right, every line of the page whole. Press it: a short loading band, then the film. Followable in the headset? |
+| 45-B2 its captions | web1997 `drawSpotBox` (s1_browser.json `spot.captions`) | Each spoken line under the bar while it is said. Readable in the headset? |
+| 45-B3 its sound | os.ts `syncSpot` (film channel) | In headphones: lighter than the sampler, the beat and the YES as they were. Comfortable? The page's MIDI stops while it plays. |
+| 45-B4 its end | os.ts `syncSpot` | At the end his last look stays; ► plays it again; leaving the page stops it. |
 
 Job 44 Part F's own list: `HEADSET_CHECKLIST_JOB44F_2026-12-07.md`.
