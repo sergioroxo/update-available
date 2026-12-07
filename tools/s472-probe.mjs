@@ -176,10 +176,10 @@ try {
         check('d11h', 'S490: the loading band lasts at most 1.5 s', playMs !== null && playMs <= 1800, { playMs });
         check('d11a', 'the spot plays as a movie (its picture in the box), the page\'s MIDI yields, and the 1997 file logs the download', !!st && st.playing && st.frame && st.loop === null && st.filed, st);
         // the spoken line under the bar, on the voice's time (He'll come home…, 16.35–19.08 s)
-        await page.evaluate(() => { window.__os.spotVideo.currentTime = 16.9; }); await wait(900);
+        await page.evaluate(() => { const v = window.__os.spotVideo; if (v) v.currentTime = 16.9; }); await wait(900);   // (before S490 there is no movie)
         await shot(page, 'd11_weekend_spot', '1997: the spot playing beside the words, its spoken line under the bar');
         const cap = await page.evaluate(async () => { const D = (await import('/data/dialog/s1_browser.json')).default; const w = window.__os.web;
-          return { t: +w.spotTime.toFixed(2), line: D.spot.captions.find((c) => w.spotTime >= c.at && w.spotTime < c.end)?.text ?? null }; });
+          return { t: +(w.spotTime ?? 0).toFixed(2), line: (D.spot.captions ?? []).find((c) => w.spotTime >= c.at && w.spotTime < c.end)?.text ?? null }; });
         check('d11i', 'S490: the line being spoken is the line under the bar', cap.line === "He'll come home the son you always knew he could be.", cap);
         await press(page, 'web-spot'); await wait(600);
         const st2 = await spotState();
@@ -188,7 +188,7 @@ try {
         const st3 = await spotState();
         check('d11j', 'its ► plays it on from there', st3.playing === true && st3.t > st2.t, { before: st2.t, after: st3.t });
         // the end: the last frame stays in the box
-        await page.evaluate(() => { window.__os.spotVideo.currentTime = 30.1; }); await wait(1800);
+        await page.evaluate(() => { const v = window.__os.spotVideo; if (v) v.currentTime = 30.1; }); await wait(1800);
         await shot(page, 'd11_weekend_end', '1997: the spot ended: its last frame stays in the box');
         const st4 = await spotState();
         check('d11k', 'S490: at its end the movie stops and its last frame stays', st4.ended === true && st4.playing === false && st4.frame, st4);
