@@ -3,6 +3,11 @@
   "fps": 15,
   "total": 30.5,
   "cut": 29.5,
+  "film": {
+    "w": 320,
+    "h": 240,
+    "_doc": "⚑ S492 — the film the piece plays: 320 × 240 (QuickTime's Double Size, a period size), drawn at 640 × 480 and brought down through Cinepak. His note on Part B, 7 Dec: \"maybe I would do a less pixelated version for the experience, as it seems quite difficult to read in the headset … here we can adjust a bit of it\". At 160 × 120 the film gave 10.4 of its pixels a degree in the headset (the box is 15.4° wide from the seat); at 320 × 240, 20.8 (the Quest 3 shows about 25)."
+  },
   "shots": [
     {
       "n": 1,
