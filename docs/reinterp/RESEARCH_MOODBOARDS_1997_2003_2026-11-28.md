@@ -2275,3 +2275,19 @@ His words of 5 Dec, relayed by the orchestrator: "I also want to include these l
   — "Ex-Gay Web-Rings", a category of a Christian link directory, 28 Feb 2003: three ex-gay rings, with a public forum and anti-gay news headlines beside it.
 - https://web.archive.org/web/20060209192557/http://geocities.com/exgaylinks/
   — "WWW Ex-Gay Links", 9 Feb 2006 (page dated Aug 2005): a GeoCities page in the "Zero Defects! Ex-gay Webring", run by an ex-gay internet ministry and hosted by WebRing (its bar: Join, Hub, Random, Prev, Next), with a visitor counter "since June 1999". 2003's list already has this site's links page (captured 2008); this is its front page.
+
+## 10. yes.gif's original (7 Dec)
+
+His words of 7 Dec, relayed by the orchestrator: "https://web.archive.org/web/20010205053900/http://outpost-inc.com/links.html
+also add this link to the MentorRob image and add rhe original btw." The orchestrator opened the page in the Internet Archive on
+7 Dec and found that its only picture is exod.gif (376 × 670, alt "Exodus International"), pixel-identical to the Exodus poster
+"Can homosexuals change? YES!" (© 1996) that he sent, the model for yes.gif (S186; 97-13 and 97-21 above). It shows real people,
+so the 1997 era site links to it and never shows it. A private copy is kept in the reinterp folder's
+research/moodboards-2026-11-28/1997/ as reference only, never for the piece. On the 1997 era site's "What the screens were
+modelled on" since S487 (job 44 Part F's carry):
+
+- https://web.archive.org/web/20010205053900/http://outpost-inc.com/links.html
+  — OUTPOST Inc., its links page, 5 Feb 2001: an Exodus branch in Minnesota lists its sister ministries under one picture, the
+  poster (a crowd with raised arms before a waterfall).
+- https://web.archive.org/web/20010205053900im_/http://outpost-inc.com/images/exod.gif
+  — the poster itself, as that page's picture (376 × 670), the same capture.

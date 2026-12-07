@@ -457,10 +457,18 @@ export function pageDots(ctx: CanvasRenderingContext2D, W: number, y: number, n:
 /** the at-a-glance card every 2016 home screen had at the top */
 export function dateWidget(
   ctx: CanvasRenderingContext2D, x: number, y: number, w: number, weekday: string, date: string, note: string
-): void {
+): number {
+  // ⚑ S485 (UiB job 44 Part F item 4) — where the card is too narrow for the date and its note side by side (Bea's story ring
+  //   stands beside it now), the note goes under the date and the card is taller. Returns the card's height.
+  phoneFont(ctx, 19, 600);
+  const dw = ctx.measureText(date).width;
+  phoneFont(ctx, 10);
+  const nw = ctx.measureText(note).width;
+  const stacked = 10 + dw + 12 + nw + 10 > w;
+  const h = stacked ? 52 : 46;
   ctx.save();
   ctx.globalAlpha = 0.9;
-  roundRect(ctx, x, y, w, 46, 6, PHONE.surface);
+  roundRect(ctx, x, y, w, h, 6, PHONE.surface);
   ctx.restore();
   phoneFont(ctx, 10, 600);
   ctx.fillStyle = PHONE.dim;
@@ -470,8 +478,9 @@ export function dateWidget(
   ctx.fillText(date, x + 10, y + 17);
   phoneFont(ctx, 10);
   ctx.fillStyle = PHONE.dim;
-  const nw = ctx.measureText(note).width;
-  ctx.fillText(note, x + w - 10 - nw, y + 30);
+  if (stacked) ctx.fillText(note, x + 10, y + 37);
+  else ctx.fillText(note, x + w - 10 - nw, y + 30);
+  return h;
 }
 
 /**

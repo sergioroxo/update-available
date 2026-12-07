@@ -228,6 +228,15 @@ theme's own header argues for.
 - **Three changes:** keep each balloon to 14–16 design px and two lines, with one action. Never draw it over the card it points
   at. Set its tag ("LAMBIENT") as a 12 px Medium caption beside its avatar, not as a coloured badge inside running text (frame
   101937).
+- **Its period pair (job 44 Part F item 9, 7 Dec; for the mood board only, nothing on screen):** his own reference,
+  https://en.wikipedia.org/wiki/Cortana_(virtual_assistant) (his link, 24 Aug), and the desktop assistant of 2016 at its
+  maker's own page: Windows Experience Blog, "Delivering Personalized Search Experiences in Windows 10 through Cortana"
+  (28 Apr 2016; read 7 Dec): https://blogs.windows.com/windowsexperience/2016/04/28/delivering-personalized-search-experiences-in-windows-10-through-cortana/
+  ("The Cortana search box, in the bottom left of the Windows 10 taskbar, allows you to easily search across apps, documents,
+  settings and the Web"). Windows 10 came out on 29 July 2015 (the same blog, "Hello World: Windows 10 Available on July 29",
+  1 Jun 2015). Take: the assistant as a place on the taskbar, beside Start, that speaks from there. Lambient already sits there
+  (its taskbar button, its balloon). Not taken: the name, the mark, the colour, the wake word (S429). Links only: no picture is
+  copied, and web.archive.org is not fetched from this Mac.
 
 ### E3-07 · My account · activity (Vera's record)
 
@@ -2125,28 +2134,28 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
    if it builds E3-21.
 3. **E3-12: rescue the 2016 end screen.** YouTube's end screens (Oct 2016) are the best-dated period form in all the 2016
    material. They left the visit with Tag the video. Lesson 1's campaign cut could end on the platform's end card, "Does any of
-   this sound familiar?", with up to four tiles. Source: S192; E3-12. *Not covered* (E3-12 is marked low priority).
+   this sound familiar?", with up to four tiles. Source: S192; E3-12. *Not covered* (E3-12 is marked low priority). **7 Dec: built, job 44 Part F (S485): the published version's last five seconds.**
 4. **E3-11: one glimpse of the "gather" group page.** The 2016 closed-group page (cover photo, "Closed group · 5 members", "Seen
    by 4") is now only in the frozen full cut (S399/S405). Show its cover header for a moment when the review reaches Maiden-to-be,
-   so the period's social-network page is seen once. *Not covered.*
+   so the period's social-network page is seen once. *Not covered.* **7 Dec: built (S485): under the review's bar, folding as it begins.**
 5. **E3-08: the "trans as trigger" Trending row was never built.** "Trending in your group: the bathroom petition · 4x average
    engagement. Pair with this week's story?" (his ask 5, `RESEARCH_2016_VERA_APPARATUS` §5b). It shows the 2016 platform feeding
    on anti-trans politics inside a lesbian story. It needs a source check (the 2016 bathroom-bill wave) before any line goes on
-   screen. *Not covered.*
+   screen. *Not covered.* **7 Dec: sourced and built (S485) in the report, "in your network", no chips; sources in BUILD_LOG S485.**
 6. **E3-10: Instagram Stories against the record.** Planned on 3 Aug ("nothing you post there is on the record";
    `REINTERP_E3_THE_JOB:77, 88–91`) and dropped on 1 Nov as a new surface. One small use: Bea's story ring on the Handset Window's
    home, gone after a day, beside Kindredraft's 2014 record, which never goes. The launch date (2 Aug 2016) is still marked [VERIFY
-   SOURCE] (`RESEARCH_2016_VERA_APPARATUS` row 17). *Not covered.*
+   SOURCE] (`RESEARCH_2016_VERA_APPARATUS` row 17). *Not covered.* **7 Dec: the date checked (Instagram's own post, 2 Aug 2016) and the ring built on the home (S485).**
 7. **E3-06: give Lambient its real pair, Cortana.** His own reference (24 Aug, with a Wikipedia link) is missing from this file's
    E3-06. Add the Windows 10 Cortana panel of 2015–16 to the mood board as Lambient's period pair (a checked capture is needed),
-   and keep the wake word out (S429). *Not covered* (research only).
+   and keep the wake word out (S429). *Not covered* (research only). **7 Dec: on the mood board (E3-06 above), nothing on screen.**
 8. **E3-02: the June "cross-platform queue".** In June, 2016's moderation inbox showed posts from a Facebook-like group, a forum
    and a microblog (`ORIG/ERA3_SPEC_LOCKED` §3). It is the most period-true picture of 2016 moderation, and it was lost when the
    board became lessons. One source chip per post in Lesson 2 ("from: the group", "from: a public post") would bring it back.
-   *Not covered.*
+   *Not covered.* **7 Dec: one chip on Lesson 2's one post (S485).**
 9. **E3-09: reach as a picture.** June's "souls reached" analytics became the line "Shared with 38 ministries in 9 countries". A
    "View report" on the receipt could open a 2016 analytics card (a reach line, the countries). *Partly covered* by job 44 (E3-09
-   change 2 asks for the link).
+   change 2 asks for the link). **7 Dec: built (S485): View report → the report.**
 10. **E4-01: put the OS's name on the 2026 screen.** GracePlatform (2016) → GraceOS (2026) is "by design" (his 11 Nov question
     "Is it called GraceOS as well?"). But `desk26.ts` draws no OS name; GraceOS is only at the boot and on the Close's receipt.
     One "GraceOS" in the menu or an About line would let the visitor read the lineage. *Not covered* by job 42.
@@ -2165,9 +2174,9 @@ conversations (grep only). Every path below was checked with `ls` or `find` on 2
     the first form of today's wellbeing score. Job 42 Part B's gentle card could keep a calm ring as that thread's end point.
     *Covered* in spirit by job 42 Part B item 1.
 16. **Vera's room: the 2016 light was designed and never built.** STYLE_PROPOSAL M3 (27 Sep, `out/style/m3-after-2016-light.png`)
-    gives the room the platform's pastel light. Today "2016 is the same warm orange as 1997". *Not covered.*
+    gives the room the platform's pastel light. Today "2016 is the same warm orange as 1997". *Not covered.* **7 Dec: M3 sketched again and NOT built (it breaks his S179 ruling: the lamp the warm source, the interface never the light); S179's golden-pink built (S485).**
 17. **E3-20, E3-21, E3-08: three screens with no picture.** Walk With, the Live tile and the Trending panel have no still on disk
-    by name. Take them in the next photo run, so the before/after grid has a cell for each. *Not covered.*
+    by name. Take them in the next photo run, so the before/after grid has a cell for each. *Not covered.* **7 Dec: photographed (job44/F, f04, f05, f08).**
 18. **For the article (the strongest lines found):**
     - the 13 Jan search simulator → Sift™ (Jun) → Lantern (Sep) → "…trans or influenced" (Nov);
     - the 13 Jan counter-livestream → TRANSCENDANCE (Jun) → the ball (Aug) → the Commons (Sep) → transjesus.str (Nov), with

@@ -11,6 +11,7 @@
  * line and the Trending box are the tool's side of the screen.
  */
 import { px, setFont, wrapText } from '../theme/chrome';
+import { textPx } from '../theme/fonts';
 import * as aero from '../theme/era3';
 import { ERA3 } from '../theme/era3';
 import { ledger } from '../../state/ledger';
@@ -84,6 +85,14 @@ export class PlacesListApp implements TaskSurface {
     px(ctx, a.x, cardY, 4, cardH, ERA3.memberSpine);
     setFont(ctx, 14); ctx.fillStyle = ERA3.ink; ctx.fillText(P.post.who, a.x + 16, cardY + 9);
     setFont(ctx, 9); ctx.fillStyle = ERA3.grey; ctx.fillText(P.post.when, a.x + 16, cardY + 26);
+    // ⚑ S485 (UiB job 44 Part F item 5; E3-02's June "cross-platform queue") — where the platform found the post, one chip on the
+    //   card's top right, in the system's grey (the post is hers; the chip is the queue's)
+    if (P.post.source) {
+      setFont(ctx, 9);
+      const sw = Math.ceil(ctx.measureText(P.post.source).width) + 12, sh = Math.round(textPx(9, 'e3')) + 6;
+      px(ctx, a.x + leftW - sw - 8, cardY + 9, sw, sh, ERA3.sysBand);
+      ctx.fillStyle = ERA3.sysTag; ctx.fillText(P.post.source, a.x + leftW - sw - 2, cardY + 12);
+    }
     setFont(ctx, 12);
     // ⚑ S424 (storyboard beat 6: "The platform marks 'The Wick, upstairs on Fenn Street' in it") — while the place is only
     //   proposed, the platform's selection lies under its words in her sentence (the editor's in/out grammar, S386): a band and a

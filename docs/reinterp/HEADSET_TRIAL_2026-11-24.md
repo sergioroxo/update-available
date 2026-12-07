@@ -512,3 +512,16 @@ Job 44 Part C's own list: `HEADSET_CHECKLIST_JOB44C_2026-12-06.md`.
 | 44-D7 the frame rate | tools/s396-drawcalls-probe.mjs: 1997 worst 37 → 38, 2003 45 → 45 (one more while the webcam's light is on); budget 75 | Does 1997 or 2003 stutter when you turn? |
 
 Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.
+
+## Added by S485–S487 (7 Dec): 2016, from the history
+
+| check | the Mac finds it by | what only your eye can judge |
+|---|---|---|
+| 44-F1 the end screen | graceQueueLite `drawRenataStudio` → e3EndScreen.ts `drawEndScreen` | Her story done, press Play on the published version: in its last five seconds the end screen lies over it. Her last line readable? |
+| 44-F2 the report | graceQueueLite `drawSendLine` (View report) → e3Report.ts | After the send, View report, then Back to the film. The Trending row at its foot: the platform's, blaming no one? |
+| 44-F3 the group's page | phoneE3 `drawGatherGlimpse` (the review's lead) | Open the group from "GracePlatform is reviewing this group": the gather header under the bar. Long enough? Folds calmly? |
+| 44-F4 Bea's story ring | phoneE3 `drawStoryRing`; phone.ts `dateWidget` (stacked) | On the home, beside the date card: "Bea · 21h". Noticed? Readable? |
+| 44-F5 the chip | placesList.ts (Áine's card) | "from: a public post" on her card's top right. Readable in the headset? |
+| 44-F6 2016's light | data/room/cluster.json rigs.e3 (`zoneW`); cluster.ts E3_LIFT | Golden-pink, the lamp the warm source: calm, not dark? Malta's lift still felt? |
+
+Job 44 Part F's own list: `HEADSET_CHECKLIST_JOB44F_2026-12-07.md`.

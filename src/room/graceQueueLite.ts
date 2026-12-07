@@ -4,6 +4,8 @@ import { voiceHeld, filmAudible } from '../state/voiceHold';
 import { GuideWait } from '../narrative/guideWait';
 import { drawVeraDistribution, drawRetainedCopies, studioFont } from '../desktop/apps/veraSurfaces';
 import { drawRenataFilm, filmToCanvas, FILM_TARGETS, PUBLISHED_FRAME, SENT_FRAME, type FilmFrame } from '../desktop/theme/renataFilm';
+import { endScreenK, drawEndShade, drawEndScreen, type EndScreenCopy } from '../desktop/apps/e3EndScreen';
+import { drawSendReport, type ReportCopy } from '../desktop/apps/e3Report';
 import vera from '../../data/dialog/s3_vera.json';
 import { veraDay, resetVeraDay } from '../state/veraDay';
 import polish from '../../data/strings/playtestPolish.json';
@@ -157,6 +159,8 @@ import startCopy from '../../data/strings/slice.json';
 import { StartPanel } from '../desktop/apps/startPanel';   // S229 / W1-A6
 import training from '../../data/strings/e3_training.json';   // ⚑ S433 — the welcome and the training's frame
 import { drawKicker, drawStepper, drawNowRow, kickerHeight, lessonNow, lessonNowMax, lessonStep, lessonTeaches, TRAINING_STEPS, type LessonKey } from '../desktop/apps/trainingPanel';
+/** ⚑ S485 — the platform's report on Renata's story (s3_vera.json send.report) */
+const REPORT = (vera.send as unknown as { report: ReportCopy & { link: string; back: string } }).report;
 
 /** re-exported from its Session-64 home so `era3Devices.ts` keeps its import;
  *  the type moved to `desktop/apps/comments.ts` when that module took over the
@@ -222,6 +226,8 @@ interface SubmissionDef {
      *  cuts, her words as subtitles (`cues`, film seconds as sent) and its own list of what it took */
     systemLine?: string; sentLabel?: string; editLabel?: string; publishedLabel?: string; publishedCaption?: string; cutting?: string;
     cues?: { from: number; to: number; text: string }[]; cutLog?: Record<CutKind, [string, string]>;
+    /** ⚑ S485 (job 44 F1) — the platform's end screen over the published version's last seconds (e3EndScreen.ts) */
+    endScreen?: EndScreenCopy;
   };
   /** S154 — a submission that came in as a DIAGRAM: her four lines on one body */
   diagram?: { label: string; beforeLabel: string; lines: string[]; houseLine: string };
@@ -902,8 +908,21 @@ export class GraceQueueLite {
   private drawSendLine(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, max: number): void {
     studioFont(ctx, 11); ctx.fillStyle = ERA3.ink;
     const lead = Math.round(textPx(11, 'e3')) + 3;
-    wrapText(ctx, vera.send.editorSent, w).slice(0, max).forEach((ln, i) => ctx.fillText(ln, x, y + i * lead));   // ⚑ S403b
+    const lines = wrapText(ctx, vera.send.editorSent, w).slice(0, max);
+    lines.forEach((ln, i) => ctx.fillText(ln, x, y + i * lead));   // ⚑ S403b
+    // ⚑ S485 (UiB job 44 Part F item 6; E3-09 change 2) — the receipt's "View report", a 2016 text link under it: the report takes the
+    //   film's place (and "Back to the film" brings it back), drawn by drawRenataStudio. A link's press is the whole line's height.
+    const label = this.reportOpen ? REPORT.back : REPORT.link, ly = y + lines.length * lead + 2;
+    studioFont(ctx, 11, true); ctx.fillStyle = ERA3.accent;
+    const lw = Math.ceil(ctx.measureText(label).width);
+    ctx.fillText(label, x, ly); px(ctx, x, ly + Math.round(textPx(11, 'e3')) + 1, lw, 1, ERA3.accent);
+    this.rects.push({ x: x - 3, y: ly - 4, w: lw + 6, h: Math.max(18, lead + 6), id: 'view-report' });
   }
+  /** ⚑ S485 — the report is open in the film's place (Lesson 1's editor, after the send) */
+  private reportOpen = false;
+  /** ⚑ S485 — every part of the report was drawn whole (the probes read it) */
+  private reportWhole = false;
+  get reportState(): { open: boolean; whole: boolean } { return { open: this.reportOpen, whole: this.reportOpen && this.reportWhole }; }
   /** where her film was last drawn on the workstation canvas (for the probes and the measurements) */
   private filmRect: { x: number; y: number; w: number; h: number } | null = null;
   /** ⚑ S216 — the room the video was sent from, heard while it plays (his ear, 2026-10-04: 'the flat room tone works') */
@@ -2041,6 +2060,7 @@ export class GraceQueueLite {
   backToBoard(): void {
     if (this.mode !== 'list') return;
     this.snapCuts(); this.playing = false;   // ⚑ S386 — a cut being made is finished; her film stops when the job is put down
+    this.reportOpen = false;   // ⚑ S485 — the editor opens on her film again
     // ⚑ the job is told it was put down BEFORE it is dropped, so it can file a
     //   leaving the way it files a finishing. See TaskSurface.onLeave.
     this.openSurface?.onLeave?.();
@@ -3836,6 +3856,13 @@ export class GraceQueueLite {
     const top = head.top;
     const band = this.studioBand(ctx, c);
     const by = c.y + c.h - 2 - this.studioBandMax(ctx, c, sub);   // ⚑ S357fr / 16-4: one band height, one film size
+    // ⚑ S485 (UiB job 44 Part F items 6 and 3) — the report, in the film's place and the column's beside it, until Back to the film
+    if (this.reportOpen && this.editorReceipt) {
+      this.filmRect = null;
+      this.reportWhole = drawSendReport(ctx, c.x, top, c.w, by - 8 - top, REPORT);
+      this.drawStudioBand(ctx, c, by, band);
+      return;
+    }
     const rowH = Math.max(16, Math.round(textPx(10, 'e3')) + 6), colW = 124;
     const fh = Math.max(60, Math.min(by - 8 - rowH - 4 - top, Math.floor((c.w - colW - 10) * 9 / 16))), fw = Math.round(fh * 16 / 9);
     const fx = c.x, fy = top, frame = this.filmFrame();
@@ -3843,8 +3870,14 @@ export class GraceQueueLite {
     px(ctx, fx - 1, fy - 1, fw + 2, fh + 2, this.storyDone ? ERA3.frame : ERA3.glassEdge);
     drawRenataFilm(ctx, fx, fy, fw, fh, frame);
     this.drawCutMark(ctx, fx, fy, fw, fh, frame.crop);
-    this.drawSubtitle(ctx, fx, fy, fw, fh);
-    if (this.storyDone && video.publishedCaption) {
+    // ⚑ S485 (UiB job 44 Part F item 1) — the published version's last seconds darken under her subtitle, and the platform's end
+    //   screen lies over them (e3EndScreen.ts): "Does any of this sound familiar?", a video, Subscribe, a video. Her words stay bright.
+    const endK = this.endK();
+    drawEndShade(ctx, fx, fy, fw, fh, endK);
+    const footH = this.drawSubtitle(ctx, fx, fy, fw, fh);
+    if (endK > 0 && video.endScreen) this.endShown = drawEndScreen(ctx, fx, fy, fw, fh, footH, endK, video.endScreen);
+    else this.endShown = false;
+    if (this.storyDone && video.publishedCaption && !this.endShown) {
       // the platform's caption on its version (operable): the person renamed as the dependency
       studioFont(ctx, 11, true);
       const tw = Math.ceil(ctx.measureText(video.publishedCaption).width), th = Math.round(textPx(11, 'e3')) + 6;
@@ -3875,10 +3908,24 @@ export class GraceQueueLite {
     ctx.fillStyle = ERA3.white; ctx.fillText(label, tx + 4, ty + 3);
   }
 
-  /** ⚑ S386 — her words burned into her film, centred at its foot, a line at a time (white on the night-blue ink) */
-  private drawSubtitle(ctx: CanvasRenderingContext2D, fx: number, fy: number, fw: number, fh: number): void {
+  /** ⚑ S485 — how far into the platform's end screen the published version is (0 until its last seconds; 1 held at its end) */
+  private endK(): number {
+    const E = this.renataVideo().endScreen;
+    if (!E || !this.storyDone || !this.renataOpen() || this.cutQueue.length) return 0;
+    return endScreenK(this.playT, this.filmSeconds(), E.seconds);
+  }
+  /** ⚑ S485 — the end screen was drawn whole on the last frame (the probes read it) */
+  private endShown = false;
+  get endScreenState(): { k: number; shown: boolean; playT: number; seconds: number } | null {
+    if (!this.renataOpen() || this.mode !== 'list' || this.openSurface || this.veraPage) return null;
+    return { k: this.endK(), shown: this.endShown, playT: this.playT, seconds: this.filmSeconds() };
+  }
+
+  /** ⚑ S386 — her words burned into her film, centred at its foot, a line at a time (white on the night-blue ink).
+   *  ⚑ S485 — returns the height its band takes at the film's foot (0 with no subtitle), for the end screen to keep clear of */
+  private drawSubtitle(ctx: CanvasRenderingContext2D, fx: number, fy: number, fw: number, fh: number): number {
     const runs = this.subtitleRuns();
-    if (!runs.length) return;
+    if (!runs.length) return 0;
     const size = SUBTITLE_PX;
     studioFont(ctx, size, true);
     const lines = this.wrapRuns(ctx, runs, fw - 24).slice(0, 3);
@@ -3903,6 +3950,7 @@ export class GraceQueueLite {
       }
       ly += lh;
     }
+    return 6 + lines.length * lh + 2;
   }
 
   /** ⚑ S386 — the film's timeline: Play, the track and the playhead, the time. The minute's cut is made HERE: the platform
@@ -4416,6 +4464,12 @@ export class GraceQueueLite {
       veraDay.distributed = true; this.sendReceipt = true;
       // ⚑ S403b — the record files the receipt the screen showed: the editor's in the default visit, the page's in ?cut=full
       ledger.era3Jobs.push({ id: 'pipeline', witness: this.veraPage === 'send' ? vera.send.sent : vera.send.editorSent }); this.bump(); return;
+    }
+    // ⚑ S485 — the receipt's View report / Back to the film: the film stops while its place shows the report; nothing is filed
+    if (vh?.id === 'view-report') {
+      this.reportOpen = !this.reportOpen;
+      if (this.reportOpen) { this.playing = false; stopClip(this.roomTone); this.roomTone = null; }
+      this.bump(); return;
     }
     if (vh?.id === 'vera-send-close') {
       this.veraPage = null; this.bump(); return;   // S332: her record is offered after all four jobs

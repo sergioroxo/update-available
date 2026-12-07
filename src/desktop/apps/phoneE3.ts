@@ -20,7 +20,7 @@ import vera from '../../../data/dialog/s3_vera.json';
 import { readHold } from '../readHold';
 import { ledger } from '../../state/ledger';
 import { reducedMotion } from '../../state/motion';
-import { ERA3 } from '../theme/era3';
+import { ERA3, GATHER } from '../theme/era3';
 
 type Msg = { from: string; time: string; text?: string; kind?: string };
 type MirrorEvent = { id: string; time: string; from: string; text: string; photo?: boolean };
@@ -83,7 +83,12 @@ const NEWS_STEP = 1.7;
 const OUTLINE_S = 1.5, REMOVING_S = 1.5, GREY_S = 1.0, REVIEW_GAP = 1.0, OUTLINE_HZ = 3;
 /** ⚑ S426e (his 24 Nov: "I couldn't read the chat because there were too many lines of people coming") — the bar is read before the
  *  first outline (the reading rule, 2 s + 0.4 s a word: about 6.4 s); each removal is 4 s of steps and 1 s apart (was 2.9 + 0.4) */
-const REVIEW_LEAD = readHold([vera.removals.bar]);
+/** ⚑ S485 (UiB job 44 Part F item 2) — the group's page on gather, as the review has it on file: its header under the bar while the
+ *  bar is read, folding up under it (FOLD_S) as the first message is outlined (s3_maiden.json group.gather) */
+const GATHER_PAGE = (m.group as unknown as { gather: { platform: string; meta: string; seen: string } }).gather;
+const FOLD_S = 0.6;
+/** ⚑ S485 — the lead reads the page's header too (its name, its line, its count) */
+const REVIEW_LEAD = readHold([vera.removals.bar, m.group.name, GATHER_PAGE.meta, GATHER_PAGE.seen]);
 /** ⚑ S426 — what the review removes, in its order: Bea's card first (news[1]), then Bea's lines (news[0], news[2]), then Susan's
  *  (news[3]); Hanne's "say it again susan" (S439; was "read that again susan") is not about Malta in its words and stays. Then the first REVIEW_FORWARDS forwards
  *  (Susan's, Hanne's), and it cannot keep up: the rest stay up. */
@@ -502,8 +507,16 @@ export class PhoneE3 {
   }
   private get reviewDone(): boolean { return !this.reviewing && this.reviewOrder().every(k => this.removed.has(k)); }
   /** ⚑ S426 — the probes' handle: the message in the review's hand and its step, her forward, how many were removed */
-  get reviewState(): { key: string | null; phase: string | null; removed: string[]; forwarded: boolean; forwardOffered: boolean; stage: Stage } {
-    return { key: this.reviewing?.key ?? null, phase: this.reviewing?.phase ?? null, removed: [...this.removed], forwarded: this.forwarded, forwardOffered: this.forwardOffered, stage: this.stage };
+  get reviewState(): { key: string | null; phase: string | null; removed: string[]; forwarded: boolean; forwardOffered: boolean; stage: Stage; glimpse: number } {
+    return { key: this.reviewing?.key ?? null, phase: this.reviewing?.phase ?? null, removed: [...this.removed], forwarded: this.forwarded, forwardOffered: this.forwardOffered, stage: this.stage, glimpse: this.glimpseK() };
+  }
+  /** ⚑ S485 — how much of the gather page's header shows under the review's bar: all of it through the lead, folding away over the
+   *  first outline's first FOLD_S (at once under reduced motion), none after */
+  private glimpseK(): number {
+    if (this.stage !== 'takeover' || this.removed.size) return 0;
+    if (!this.reviewing) return 1;
+    if (this.reviewing.phase !== 'outline' || reducedMotion()) return 0;
+    return Math.max(0, 1 - this.reviewing.t / FOLD_S);
   }
   /**
    * ⚑ S426 (UiB job 35 Part D, Act III beat 13) — THE REVIEW, asked for by the platform once the kit is closed and the board is
@@ -738,7 +751,7 @@ export class PhoneE3 {
     if (this.stage !== 'takeover' && this.stage !== 'after') return;
     // the review: one message at a time, each step a repaint (the outline's march at OUTLINE_HZ; none under reduced motion)
     if (this.reviewing) {
-      const r = this.reviewing, step = this.outlineStep();
+      const r = this.reviewing, step = this.outlineStep(), folding = this.glimpseK() > 0;
       r.t += dt;
       const len = r.phase === 'outline' ? OUTLINE_S : r.phase === 'removing' ? REMOVING_S : GREY_S;
       if (r.t >= len) {
@@ -746,7 +759,7 @@ export class PhoneE3 {
         else if (r.phase === 'removing') { r.phase = 'grey'; r.t = 0; this.logLand(r.key + ':grey'); }
         else { this.removed.add(r.key); this.reviewing = null; this.reviewT = -REVIEW_GAP; this.logLand(r.key + ':folded'); }
         this.bump();
-      } else if (this.outlineStep() !== step) this.bump();
+      } else if (this.outlineStep() !== step || folding) this.bump();   // ⚑ S485 — the page's header folds a frame at a time
     } else if (this.stage === 'takeover') {
       this.reviewT += dt;
       if (this.reviewT >= 0) {
@@ -1159,13 +1172,39 @@ export class PhoneE3 {
     }
   }
 
+  /** ⚑ S485 (UiB job 44 Part F item 4; E3-10) — Bea's story ring: Android's 1×1 contact shortcut (her round picture, no face)
+   *  wearing the 2016 photo app's ring of an unseen story (2 Aug 2016), "Bea · 21h" under it, on the at-a-glance card's ground */
+  private drawStoryRing(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+    ctx.save(); ctx.globalAlpha = 0.9; roundRect(ctx, x, y, w, h, 6, PHONE.surface); ctx.restore();
+    const r = 13, cx = x + w / 2, cy = y + 4 + r;
+    const g = ctx.createLinearGradient(cx - r, cy + r, cx + r, cy - r);
+    g.addColorStop(0, ERA3.amber); g.addColorStop(0.55, ERA3.rose); g.addColorStop(1, ERA3.bury);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PHONE.surface; ctx.beginPath(); ctx.arc(cx, cy, r - 2.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = personInk(HOME.storyName); ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2); ctx.fill();
+    // a person with no face, the picture's own crop (as the group's member pictures are drawn)
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, r - 4, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = PHONE.surface;
+    ctx.beginPath(); ctx.arc(cx, cy - 2, 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy + 8.5, 6.2, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    phoneFont(ctx, 9); ctx.fillStyle = PHONE.dim;
+    const label = fitLabel(ctx, `${HOME.storyName} · ${HOME.storyAge}`, w - 6), lw = ctx.measureText(label).width;
+    ctx.fillText(label, Math.round(x + (w - lw) / 2), y + h - 13);
+  }
+
   private drawHome(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     wallpaper(ctx, W, H);
     statusBar(ctx, W, this.clockText, true);
 
     // ⚑ the at-a-glance card, and it is quietly the worst line on the device:
     //   "No events today", on the day the era ends.
-    if (H >= 300) dateWidget(ctx, 10, 24, W - 20, HOME.widgetWeekday, HOME.widgetDate, HOME.widgetNote);
+    // ⚑ S485 (UiB job 44 Part F item 4) — and beside it, Bea's story ring (posted 21 h ago; gone by tomorrow). Not pressable.
+    if (H >= 300) {
+      const sw = 60, sg = 6;
+      const dh = dateWidget(ctx, 10, 24, W - 20 - sw - sg, HOME.widgetWeekday, HOME.widgetDate, HOME.widgetNote);
+      this.drawStoryRing(ctx, W - 10 - sw, 24, sw, dh);
+    }
 
 
     // ⚑ FOUR COLUMNS AT PHONE DENSITY, not a 2×2 of billboards. The four apps
@@ -1285,6 +1324,49 @@ export class PhoneE3 {
    * the platform's keeps RIGHT_PAD clear of the column's right edge (cut on a phone held upright). The composer's strip is kept
    * only while the forward chip is in it, so a long message (Bea's first) is whole under the bar.
    */
+  /** ⚑ S485 — the gather page's header (E3-11): the cover photo at 3 : 1 (a bouquet on a sill in the morning; invented, nobody in it),
+   *  the group's name over its foot at the left, then the page's line, "Closed group · 5 members", and "Seen by 4" at the right.
+   *  Drawn `k` of its height (the fold: the band closes from its foot, the thread rising with it). Returns the height it took. */
+  private drawGatherGlimpse(ctx: CanvasRenderingContext2D, W: number, top: number, k: number): number {
+    phoneFont(ctx, 10);
+    const fs = Math.round(parseFloat(/(\d+(?:\.\d+)?)px/.exec(ctx.font)?.[1] ?? '10'));
+    // the page's line and its count share one line where both fit whole; otherwise the count takes the next line (never over the line)
+    const oneLine = ctx.measureText(GATHER_PAGE.meta).width + 16 + ctx.measureText(GATHER_PAGE.seen).width <= W - 10 - RIGHT_PAD;
+    const metaH = (oneLine ? fs : 2 * fs + 4) + 10;
+    const coverH = Math.round(W / 3), full = coverH + metaH + 1, h = Math.round(full * k);
+    if (h <= 0) return 0;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, top, W, h); ctx.clip();
+    // the cover: a pale morning sky, a sill, a jar of white flowers on it (above the name's band)
+    const g = ctx.createLinearGradient(0, top, 0, top + coverH);
+    g.addColorStop(0, GATHER.cover); g.addColorStop(1, ERA3.glass);
+    ctx.fillStyle = g; ctx.fillRect(0, top, W, coverH);
+    ctx.fillStyle = ERA3.glassEdge; ctx.fillRect(0, top + Math.round(coverH * 0.6), W, coverH - Math.round(coverH * 0.6));
+    const jx = Math.round(W * 0.74), jy = top + Math.round(coverH * 0.3);
+    ctx.fillStyle = ERA3.lambBand; ctx.fillRect(jx - 7, jy + 6, 14, top + Math.round(coverH * 0.6) - (jy + 6));
+    ctx.strokeStyle = ERA3.good; ctx.lineWidth = 1.5;
+    for (const dx of [-6, 0, 6]) { ctx.beginPath(); ctx.moveTo(jx + dx * 0.4, jy + 8); ctx.lineTo(jx + dx, jy - 4); ctx.stroke(); }
+    for (const [dx, dy] of [[-8, -8], [0, -12], [8, -7], [-3, -3], [5, -2]]) {
+      ctx.fillStyle = PHONE.surface; ctx.beginPath(); ctx.arc(jx + dx, jy + dy, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ERA3.amber; ctx.beginPath(); ctx.arc(jx + dx, jy + dy, 1.5, 0, Math.PI * 2); ctx.fill();
+    }
+    // the platform's name, small, and the group's name over the cover's foot (white on a soft dark band, as cover headers were)
+    phoneFont(ctx, 10, 600); ctx.fillStyle = PHONE.surface; ctx.fillText(GATHER_PAGE.platform, 10, top + 6);
+    phoneFont(ctx, 14, 600);
+    const nameY = top + coverH - Math.round(parseFloat(/(\d+(?:\.\d+)?)px/.exec(ctx.font)?.[1] ?? '14')) - 8;
+    ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = PHONE.ink; ctx.fillRect(0, nameY - 4, W, top + coverH - nameY + 4); ctx.restore();
+    ctx.fillStyle = PHONE.surface; ctx.fillText(m.group.name, 10, nameY);
+    // the page's line under the cover
+    ctx.fillStyle = PHONE.surface; ctx.fillRect(0, top + coverH, W, metaH);
+    phoneFont(ctx, 10); ctx.fillStyle = PHONE.dim;
+    ctx.fillText(GATHER_PAGE.meta, 10, top + coverH + 5);
+    if (oneLine) ctx.fillText(GATHER_PAGE.seen, W - RIGHT_PAD - ctx.measureText(GATHER_PAGE.seen).width, top + coverH + 5);
+    else ctx.fillText(GATHER_PAGE.seen, 10, top + coverH + 5 + fs + 4);
+    ctx.fillStyle = PHONE.hairline; ctx.fillRect(0, top + coverH + metaH, W, 1);
+    ctx.restore();
+    return h;
+  }
+
   private drawGroup(ctx: CanvasRenderingContext2D, W: number, H: number): void {
     ctx.fillStyle = PHONE.bg; ctx.fillRect(0, 0, W, H);
     const y0 = statusBar(ctx, W, this.clockText);
@@ -1301,6 +1383,9 @@ export class PhoneE3 {
       ctx.fillStyle = ERA3.accent; ctx.fillRect(0, top, W, bh);
       ctx.fillStyle = PHONE.surface; lines.forEach((ln, i) => ctx.fillText(ln, 10, top + 3 + i * lead));
       top += bh;
+      // ⚑ S485 (UiB job 44 Part F item 2) — the group's page on gather, under the bar while it is read; it folds up as the review begins
+      const gk = this.glimpseK();
+      if (gk > 0) top += this.drawGatherGlimpse(ctx, W, top, gk);
     }
 
     const msgs: Live[] = [
