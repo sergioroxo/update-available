@@ -12,6 +12,12 @@
  *   d04 PureMail's inbox: the team's letter and, unopened, the weekly report
  *   d05 1997's MIDI player: the portal and the testimony page; its ■ stops the music, ► starts it
  *   d06 1997's poster: the band poster, then (the pledge answered, the view turned to the back and round again) the pledge card
+ *   d07 2003 Harbor: I Agree → the "awaiting approval" page → its link → the thread, the approval in the status bar
+ *   d08 2003 Harbor: the application received → Print this page → the Print dialog → OK → a printer in the tray
+ *   d09 1997: A Letter to Parents and the parents' market under it
+ *   d10 1997: the college page's mailer → pressed: "Sent…" and filed (mailer-anonymous)
+ *   d11 1997: Summer Youth Weekend's TV spot (the download, then the plugin's bar playing; the MIDI yields); 2003: Stories of
+ *       Hope's Flash intro (loading, the title, Skip Intro), Restorify's lesson strip, Harbor's page-view counter
  * Out: <root>/<sub>/<look>/, the report <root>/probes/s472-<look>-<sub>.json (each scene's state and its checks). Every Chrome closes.
  */
 import fs from 'node:fs';
@@ -111,7 +117,7 @@ async function turn(page, deg) {
 
 try {
   // ── 1997 ──
-  if (!ONLY.length || ONLY.some((o) => ['d01', 'd05', 'd06'].includes(o))) {
+  if (!ONLY.length || ONLY.some((o) => ['d01', 'd05', 'd06', 'd09', 'd10', 'd11'].includes(o))) {
     const page = await boot(1);
     if (want('d01')) {
       const has = await page.evaluate(() => { const os = window.__os; if (!('rPostLines' in os)) return false; os.rPostLines = 0; os.setPhase('r_post'); return true; });
@@ -140,6 +146,24 @@ try {
       const st3 = await page.evaluate(() => ({ playing: window.__os.web?.midiPlaying ?? null, loop: window.__os.e1LoopName ?? null }));
       check('d05c', 'its ► starts it again', st3.playing === true, st3);
       await view('d05_testimony', { kind: 'page', id: 'testimony' }, '1997: the testimony page, its player under its words');
+      if (want('d09')) await view('d09_parents', { kind: 'page', id: 'parents' }, '1997: A Letter to Parents, the parents\' market under it');
+      if (want('d10')) {
+        await view('d10_college', { kind: 'page', id: 'college' }, '1997: the college page, its anonymous mailer');
+        const ok = await press(page, 'web-mailer'); await wait(700);
+        await shot(page, 'd10_college_sent', '1997: the mailer pressed');
+        const filed = await page.evaluate(async () => (await import('/src/state/ledger.ts')).ledger.records.includes('mailer-anonymous'));
+        check('d10', 'the anonymous mailer, pressed, is filed (anonymous enquiry — address kept)', ok && filed, { ok, filed });
+      }
+      if (want('d11')) {
+        await view('d11_weekend', { kind: 'page', id: 'weekend' }, '1997: Summer Youth Weekend, its TV spot offered as a download');
+        const ok = await press(page, 'web-spot'); await wait(1500);
+        await shot(page, 'd11_weekend_spot', '1997: the spot playing in the plugin\'s bar');
+        const st = await page.evaluate(() => ({ playing: window.__os.web?.spotPlaying ?? null, loop: window.__os.e1LoopName ?? null }));
+        check('d11a', 'the TV spot plays from its bar, and the page\'s MIDI yields to it', ok && st.playing === true && st.loop === null, st);
+        await press(page, 'web-spot'); await wait(600);
+        const st2 = await page.evaluate(() => ({ playing: window.__os.web?.spotPlaying ?? null }));
+        check('d11b', 'its ❚❚ stops it', st2.playing === false, st2);
+      }
       await page.evaluate(() => { const os = window.__os; if (os.web) os.web.open = false; os.dirty = true; });
     }
     if (want('d06') && !PHONE) {
@@ -159,7 +183,7 @@ try {
     await page.close();
   }
   // ── 2003 ──
-  if (!ONLY.length || ONLY.some((o) => ['d02', 'd03', 'd04'].includes(o))) {
+  if (!ONLY.length || ONLY.some((o) => ['d02', 'd03', 'd04', 'd07', 'd08', 'd11'].includes(o))) {
     const page = await boot(2);
     if (want('d02')) {
       const has = await page.evaluate(() => { const os = window.__os; os.debugJump('e2Silence'); os.e2Stage = 'welcome'; os.e2StageT = 0; os.dirty = true; return true; });
@@ -168,7 +192,62 @@ try {
       const st = await page.evaluate(() => window.__os.e2Stage);
       check('d02', 'his tile is the one press, and it starts the programme\'s film', pressed && st === 'lambyCartoon', { pressed, stage: st, has });
     }
-    await page.evaluate(() => { const os = window.__os; os.debugJump('e2Restorify'); if (os.restorify) os.restorify.open = false; os.checkinForced = false; os.dirty = true; }); await wait(1500);
+    await page.evaluate(() => { const os = window.__os; os.debugJump('e2Restorify'); os.dirty = true; }); await wait(1500);
+    if (want('d11')) {
+      // past the programme's loading box: the window itself
+      for (let i = 0; i < 30; i++) { const sp = await page.evaluate(() => !!window.__os.programSplash); if (!sp) break; await wait(300); }
+      await wait(600);
+      await shot(page, 'd11_restorify', '2003: Restorify, the course strip beside the streak');
+    }
+    await page.evaluate(() => { const os = window.__os; if (os.restorify) os.restorify.open = false; os.checkinForced = false; os.dirty = true; }); await wait(800);
+    if (want('d07') || want('d08') || want('d11')) {
+      const forum = (st) => page.evaluate((s) => { const os = window.__os; os.openForum(); const f = os.forum; if (!f) return false; f.open = true; f.stage = s; os.dirty = true; return true; }, st);
+      if (want('d07')) {
+        await forum('rules'); await wait(700);
+        const a = await press(page, 'forum-agree'); await wait(700);
+        const st = await page.evaluate(() => window.__os.forum?.stage);
+        await shot(page, 'd07_pending', '2003: Harbor, awaiting approval');
+        const b = await press(page, 'forum-approved'); await wait(700);
+        const st2 = await page.evaluate(() => ({ stage: window.__os.forum?.stage, approved: window.__os.forum?.approved }));
+        await shot(page, 'd07_approved', '2003: Harbor, the thread, approved in the status bar');
+        check('d07', 'I Agree → awaiting approval → its link → the thread, approved', a && st === 'pending' && b && st2.stage === 'thread' && st2.approved === true, { st, ...st2 });
+      }
+      if (want('d11')) { await forum('index'); await wait(800); await shot(page, 'd11_harbor_index', '2003: Harbor\'s front page, its page-view counter'); }
+      if (want('d08')) {
+        await forum('apply'); await wait(700);
+        await press(page, 'forum-submit'); await wait(700);
+        await shot(page, 'd08_received', '2003: the application received, Print this page');
+        const p1 = await press(page, 'forum-print'); await wait(700);
+        if (p1) {
+          await shot(page, 'd08_print', '2003: the Print dialog');
+          const p2 = await press(page, 'forum-print-ok'); await wait(700);
+          const printed = await page.evaluate(() => !!window.__os.forum?.printed);
+          await page.evaluate(() => { const os = window.__os; if (os.forum) os.forum.open = false; os.dirty = true; }); await wait(700);
+          await shot(page, 'd08_tray', '2003: the desk, a printer in the tray');
+          check('d08', 'Print this page → the dialog → OK: printed, a printer in the tray', p2 && printed, { p1, p2, printed });
+        } else {
+          // the link stands right after the receipt's words and is left out where it would cross the board's index link (the
+          //   headset's size floor makes the words wider): listed in BUILD_LOG
+          const index = await page.evaluate(() => (window.__os.forum?.hits ?? []).some((h) => h.id === 'forum-index'));
+          check('d08', 'no room beside the receipt (the headset\'s larger type): the print link is left out, the index link whole', XR && index, { p1, index, look: LOOK });
+        }
+      }
+      await page.evaluate(() => { const os = window.__os; if (os.forum) os.forum.open = false; os.dirty = true; });
+    }
+    if (want('d11')) {
+      await page.evaluate(() => { const os = window.__os; os.openTestimony(); const t = os.testimony; t.stage = 'online'; t.web = 'notice'; t.dirty = true; os.dirty = true; }); await wait(1200);
+      const ok = await press(page, 'ts-see'); await wait(400);
+      await shot(page, 'd11_intro_loading', '2003: Stories of Hope, its Flash intro loading');
+      const skip = await press(page, 'ts-skipintro'); await wait(500);
+      const web = await page.evaluate(() => window.__os.testimony?.web);
+      check('d11c', 'Stories of Hope opens on its intro, and Skip Intro (live while it loads) goes to the page', ok && skip && web === 'page', { ok, skip, web });
+      // the intro again, at its title; then it ends by itself on the page
+      await page.evaluate(() => { const t = window.__os.testimony; t.web = 'intro'; t.webT = 3.0; t.dirty = true; }); await wait(100);
+      await shot(page, 'd11_intro_title', '2003: Stories of Hope, its intro\'s title');
+      let end = null; for (let i = 0; i < 20 && end !== 'page'; i++) { await wait(300); end = await page.evaluate(() => window.__os.testimony?.web); }
+      check('d11d', 'the intro ends by itself on the page (nothing waits on it)', end === 'page', { end });
+      await page.evaluate(() => { const os = window.__os; if (os.testimony) os.testimony.open = false; os.dirty = true; });
+    }
     if (want('d03')) {
       const led = () => page.evaluate(() => { const e = window.__app.root.findByName('webcam2003Led'); return e ? e.enabled : null; });
       const off = await led();

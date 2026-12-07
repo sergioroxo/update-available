@@ -17,6 +17,8 @@
  ],
  "osBootFooter": "Your file was kept while you were away.",
  "osBootTrack": "chase_the_clouds.mp3",
+ "lessonStrip": { "label": "Lesson 7 of 20", "done": 7, "of": 20 },
+ "_docS480lesson": "⚑ S480 (UiB job 44 Part D item 11; RESEARCH_MOODBOARDS_1997_2003 §7 item 16) — Restorify's course strip beside the streak (restorify.ts): workbook software and a twenty-lesson change curriculum on CD (era_links.json: https://web.archive.org/web/20080430202223/http://self-helpsoftware.com/Workbook · https://web.archive.org/web/20070811234619/http://www.reachtruth.com/journey.html, later than 2003: layout only; listed, not read). Claude's words; his edit wins.",
  "welcomeScreen": { "wordmark": "LambyOS 2003", "prompt": "To begin, click your name", "user": "Daniel", "under": "· accountability on ·" },
  "_docS472welcome": "⚑ S472 (UiB job 44 Part D item 2; RESEARCH_MOODBOARDS_1997_2003 §7 item 2) — the Welcome screen after the 2003 machine's beep and before the programme's film (os.ts `drawE2Welcome`): June's log-on (BL-main Round 15, 15 Jun: \"To begin, click your name\", Daniel's tile, \"· accountability on ·\" under it), the most recognisable screen of 2003 (Toasty Tech's Windows XP gallery, http://toastytech.com/guis/wxp.html, for layout). One tile, one press. Claude's arrangement of June's words; his edit wins.",
  "installingLine": "Restorify — finishing installation…",

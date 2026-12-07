@@ -74,6 +74,26 @@ export class Web1997App {
    */
   midiStopped = false;
   midiPlaying = false;
+  /**
+   * ⚑ S479 (UiB job 44 Part D item 10; RESEARCH_MOODBOARDS_1997_2003 §7 item 11; SOURCES_1997_WEB §3.3: "the first contact is the one
+   * where the person thinks they are not yet filed") — THE ANONYMOUS MAILER, pressable and FILED: the college page's "Write to us
+   * anonymously" was words only; it is a button now, its press says the message went without his name, and the OS files it ("anonymous
+   * enquiry — address kept", slice.json recordLines). s1_browser.json `mailer`.
+   */
+  mailerSent = false;
+  onMailer?: () => void;
+  /**
+   * ⚑ S479 (item 11, the first of §7 items 12–18: a commercial as a named download; OUTPOST Inc.'s January 1998 site offered its TV
+   * commercial as a QuickTime file, era_links.json, S316) — Summer Youth Weekend's TV spot, offered the period's way: its kind and its
+   * size; pressed, the QuickTime plugin's bar, playing the 1997 radio spot (Tape B's "Discover the New You"); ► and ❚❚ on the bar; the
+   * page's MIDI yields while it plays (os.ts). `spotPlaying`/`spotProgress` are the OS's. s1_browser.json `spot`.
+   */
+  spotShown = false;
+  /** the spot's page is the one up (its audio stops when it is left) */
+  get onSpotPage(): boolean { return this.open && this.view.kind === 'page' && this.view.id === 'weekend'; }
+  spotPlaying = false;
+  spotProgress = 0;
+  onSpot?: (play: boolean) => void;
   /** Covered controls are not live, even though their window remains open underneath. */
   covered(): void { this.hits = []; }
   onRootCause?: () => void;
@@ -101,6 +121,8 @@ export class Web1997App {
     if (id === 'web-fwd') { const f = this.fwd.pop(); if (f) { this.back.push(this.view); this.view = f; } return; }
     if (id === 'web-reload') return;   // the same page, again
     if (id === 'web-midi-stop') { this.midiStopped = true; return; }   // S474: the page's player
+    if (id === 'web-mailer' && !this.mailerSent) { this.mailerSent = true; this.onMailer?.(); return; }   // S479
+    if (id === 'web-spot') { this.spotShown = true; this.onSpot?.(!this.spotPlaying); return; }
     if (id === 'web-midi-play') { this.midiStopped = false; return; }
     if (id === 'web-home') { this.go({ kind: 'portal' }); return; }
     if (id === 'web-search' || id.startsWith('web-hist')) {
@@ -498,6 +520,57 @@ export class Web1997App {
     if (named) { ctx.fillStyle = P.dim; ctx.fillText(label, x0 + bw + gap, y + 2); }
   }
 
+  /**
+   * ⚑ S478 (UiB job 44 Part D item 9; RESEARCH_MOODBOARDS_1997_2003 §7 item 9; SOURCES_1997_WEB §4.4: a documented $99 set of CDs and a
+   * book "for parents of homosexual children", 2000–04) — THE PARENTS' MARKET: one small advertisement at the foot of A Letter to
+   * Parents, the page written to them, in the period's manner (a framed box, its AD tag). Invented and generic: "8 tapes + workbook for
+   * parents". Not a control (nothing to order). s1_browser.json `parentsAd`.
+   */
+  private drawParentsAd(ctx: CanvasRenderingContext2D, cx: number, y: number): void {
+    const A = D.parentsAd as { title: string; line: string; tag: string };
+    const w = 236, h = 38, x = Math.round(cx - w / 2);
+    ui.px(ctx, x, y, w, h, ERA1.navy); ui.px(ctx, x + 2, y + 2, w - 4, h - 4, ERA1.white);
+    ui.px(ctx, x + 2, y + 2, 26, h - 4, ERA1.olive);   // the cassette's edge, in the box's colour
+    for (let i = 0; i < 4; i++) ui.px(ctx, x + 6, y + 6 + i * 7, 18, 4, ERA1.silver);
+    ui.setFont(ctx, 9, 'bold'); ctx.fillStyle = ERA1.navy; ctx.fillText(A.title, x + 34, y + 6);
+    ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black; ctx.fillText(A.line, x + 34, y + 21);
+    ui.setFont(ctx, 7); ui.px(ctx, x + w - 17, y + 2, 15, 9, ERA1.silver); ctx.fillStyle = ERA1.black; ctx.fillText(A.tag, x + w - 15, y + 2);
+  }
+
+  /** ⚑ S479 — the college's mailer: one button; once pressed, what it says it did */
+  private drawMailer(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, y: number, K: { dim: string }): void {
+    const M = D.mailer as { button: string; sent: string };
+    if (this.mailerSent) { ui.setFont(ctx, 9); ctx.fillStyle = K.dim; ctx.fillText(M.sent, b.x + 30, y + 3); return; }
+    ui.setFont(ctx, 9);
+    const w = Math.ceil(ctx.measureText(M.button).width) + 20;
+    ui.button(ctx, b.x + 30, y, w, 17, M.button, { hover: this.hover === 'web-mailer' });
+    this.hits.push({ x: b.x + 30, y, w, h: 17, id: 'web-mailer' });
+  }
+  /** ⚑ S479 — the camp's TV spot: the named download, then the QuickTime plugin's bar (its ► / ❚❚, the movie's line, its name) */
+  private drawSpot(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, y: number, K: { dim: string }): void {
+    const T = D.spot as { link: string; file: string };
+    ui.setFont(ctx, 10);
+    if (!this.spotShown) {
+      const tw = ctx.measureText(T.link).width;
+      this.link(ctx, T.link, b.x + Math.round((b.w - tw) / 2), y + 2, 'web-spot');
+      return;
+    }
+    withFace('ui', () => {
+      const w = 200, x = b.x + Math.round((b.w - w) / 2);
+      ui.px(ctx, x, y, w, 15, ERA1.silver); ui.bevel(ctx, x, y, w, 15, false);
+      ui.bevel(ctx, x + 2, y + 2, 14, 11, this.spotPlaying);
+      if (this.spotPlaying) { ui.px(ctx, x + 6, y + 4, 2, 7, ERA1.black); ui.px(ctx, x + 10, y + 4, 2, 7, ERA1.black); }
+      else for (let i = 0; i < 4; i++) ui.px(ctx, x + 6 + i, y + 4 + i, 1, 7 - 2 * i, ERA1.black);
+      this.hits.push({ x: x + 2, y: y + 2, w: 14, h: 11, id: 'web-spot' });
+      // the movie's line, and how far it has played
+      const lx = x + 22, lw = 96;
+      ui.px(ctx, lx, y + 7, lw, 1, ERA1.greyDark);
+      ui.px(ctx, lx + Math.round(lw * Math.max(0, Math.min(1, this.spotProgress))) - 2, y + 4, 5, 7, ERA1.navy);
+      ui.setFont(ctx, 8); ctx.fillStyle = ERA1.black; ctx.fillText(T.file, lx + lw + 8, y + 3);
+    });
+    void K;
+  }
+
   private drawPage(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }, id: PageId): void {
     const pg = D.pages[id] as PageDef;
     const style: Style = pg.style === 'ring' || pg.style === 'dir' ? pg.style : 'geo';
@@ -526,7 +599,9 @@ export class Web1997App {
     if (pg.link) links.push([pg.link.text, `web-res:${pg.link.to}`]);
     const linksY = b.y + b.h - 62 - links.length * 17;
     const midi = id === 'testimony';   // S474: the testimony page's player, under its words
-    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - (midi ? 24 : 0) - 4;
+    const parentsAd = id === 'parents';   // S478: the parents' market, under the letter
+    const mailer = id === 'college', spot = id === 'weekend';   // S479: the mailer's button; the camp's TV spot
+    const room = linksY - (top + 10) - (pg.counter ? 22 : 0) - (midi ? 24 : 0) - (parentsAd ? 44 : 0) - (mailer || spot ? 24 : 0) - 4;
     const step = Math.max(12, Math.min(16, Math.floor(room / Math.max(1, pg.lines.length))));
     ui.setFont(ctx, 10);
     let y = top + 10;
@@ -542,6 +617,9 @@ export class Web1997App {
       y += step;
     });
     if (midi) { this.drawMidi(ctx, b.x + Math.round(b.w / 2), y + 2, true); y += 24; }
+    if (parentsAd) { this.drawParentsAd(ctx, b.x + Math.round(b.w / 2), y + 2); y += 44; }
+    if (mailer) { this.drawMailer(ctx, b, y + 2, K); y += 24; }
+    if (spot) { this.drawSpot(ctx, b, y + 2, K); y += 24; }
     if (pg.counter) {
       ui.setFont(ctx, 9);
       const w = ctx.measureText(D.counter).width + 12, cx = b.x + Math.round((b.w - w) / 2);

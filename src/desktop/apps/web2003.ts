@@ -28,7 +28,22 @@ export class Web2003App {
   open = true;
   hits: Hit[] = [];
   /** S196 — the board is a place: its index, its pages; Back returns along the way he came */
-  private stage: string = 'rules';   // 'rules' | 'thread' | 'index' | 'page:<id>'
+  private stage: string = 'rules';   // 'rules' | 'pending' | 'thread' | 'index' | 'page:<id>'
+  /**
+   * ⚑ S476 (UiB job 44 Part D item 7; RESEARCH_MOODBOARDS_1997_2003 §7 item 7; June's two-day approval, PS2 2.1; the documented 2003
+   * forum's "a person will verify", §3 03-05, read) — THE GATE: after I Agree, the forum software's "awaiting approval" page (its rules
+   * already said "A moderator reviews every new member."). No timer: its one link goes on, and the board says in the browser's status bar
+   * that a moderator approved him. Period forums were gated; the gate is the community's first act of control. s2_forum.json `pending`.
+   */
+  private approved = false;
+  /**
+   * ⚑ S477 (UiB job 44 Part D item 8; RESEARCH_MOODBOARDS_1997_2003 §7 item 8; June's printer, PS2 2.3) — "PRINT THIS PAGE FOR YOUR
+   * RECORDS": the received application can be printed. A link beside the receipt opens the period's Print dialog (modal: the page under it
+   * takes no press); OK sends it, the browser's status bar says so and a printer stands in the taskbar's tray for the rest of 2003 (os.ts
+   * reads `printed`); Cancel closes it with nothing sent. The placement becomes paper again, as in 1997. s2_forum.json apply `print`.
+   */
+  private printDialog = false;
+  printed = false;
   /** ⚑ S345 — Lamby's "Share it" opens Harbor at the thread, where Post your story is the next press */
   showThread(): void { this.stage = 'thread'; this.trail = []; }
   private trail: string[] = [];
@@ -55,7 +70,8 @@ export class Web2003App {
     const h = this.hits.find((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
     if (!h) return;
     if (h.id === 'forum-close') { this.open = false; return; }
-    if (h.id === 'forum-agree') { this.stage = 'thread'; this.onAgree?.(); return; }
+    if (h.id === 'forum-agree') { this.stage = 'pending'; this.onAgree?.(); return; }   // S476: the gate first
+    if (h.id === 'forum-approved') { this.approved = true; this.stage = 'thread'; return; }
     if (h.id === 'forum-back' && this.trail.length) { this.stage = this.trail.pop()!; return; }
     if (h.id === 'forum-index') { this.trail.push(this.stage); this.stage = 'index'; return; }
     if (h.id === 'forum-thread') { this.trail.push(this.stage); this.stage = 'thread'; return; }
@@ -75,24 +91,31 @@ export class Web2003App {
     if (h.id.startsWith('forum-go:')) { this.trail.push(this.stage); this.stage = h.id.slice(9); return; }
     if (h.id.startsWith('forum-order:')) { this.ordered.add(Number(h.id.slice(12))); return; }
     if (h.id === 'forum-submit' && !this.applied) { this.applied = true; this.onApply?.(); }
+    if (h.id === 'forum-print') { this.printDialog = true; return; }   // S477
+    if (h.id === 'forum-print-ok') { this.printDialog = false; this.printed = true; return; }
+    if (h.id === 'forum-print-cancel') { this.printDialog = false; return; }
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
     this.hits = [];
-    const addr = this.stage === 'rules' ? `${D.address}join.asp` : this.stage === 'index' ? `${D.address}default.asp`
+    const addr = this.stage === 'rules' ? `${D.address}join.asp` : this.stage === 'pending' ? `${D.address}join.asp?status=pending` : this.stage === 'index' ? `${D.address}default.asp`
       : this.stage === 'apply' ? `${D.address}anchor/apply.asp` : this.stage === 'books' ? `${D.address}store/default.asp`
       : this.stage.startsWith('page:') ? `${D.address}resources/${this.stage.slice(5)}.asp` : `${D.address}thread.asp?t=4471`;
     const wv = drawWebView(ctx, {
       title: `Harbor — ${D.bannerSub}`, address: addr, closeId: 'forum-close', hover: this.hover,
       backId: this.trail.length > 0 ? 'forum-back' : null,
-      homeId: this.stage !== 'index' && this.stage !== 'rules' ? 'forum-index' : null,
+      homeId: this.stage !== 'index' && this.stage !== 'rules' && this.stage !== 'pending' ? 'forum-index' : null,
       // S357e — a page's `status` takes the browser's status bar (the parents' thread: "an approved connection")
-      status: this.stage.startsWith('page:') ? (D.pages as Record<string, { status?: string }>)[this.stage.slice(5)]?.status : undefined
+      status: this.stage.startsWith('page:') ? (D.pages as Record<string, { status?: string }>)[this.stage.slice(5)]?.status
+        : this.stage === 'thread' && this.approved ? (D.pending as { approvedStatus: string }).approvedStatus   // S476
+          : this.stage === 'apply' && this.printed ? (D.apply as unknown as { print: { pendingStatus: string } }).print.pendingStatus : undefined   // S477
     });
     this.hits.push(...wv.hits);
     // the page — ⚑ S458 (job 44 A1): in the face its author set, Verdana (phpBB 2003: Verdana 11 px)
     const b = wv.page;
     withFace('sans', () => this.drawBody(ctx, b));
+    // ⚑ S477 — the Print dialog over the page: modal (only its own buttons and the window's chrome are live)
+    if (this.printDialog && this.stage === 'apply') { this.hits = [...wv.hits]; this.drawPrintDialog(ctx, b); }
   }
 
   private drawBody(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
@@ -106,6 +129,7 @@ export class Web2003App {
     ctx.fillStyle = P.bannerDim;
     ctx.fillText(D.bannerSub, b.x + 100, b.y + 12);
     if (this.stage === 'rules') this.drawRules(ctx, b);
+    else if (this.stage === 'pending') this.drawPending(ctx, b);   // S476
     else if (this.stage === 'index') this.drawIndex(ctx, b);
     else if (this.stage === 'apply') this.drawApply(ctx, b);
     else if (this.stage === 'books') this.drawBooks(ctx, b);
@@ -141,6 +165,39 @@ export class Web2003App {
     ui.setFont(ctx, 9); ctx.fillStyle = ERA1.grey;
     ctx.fillText(R.agreeUnder, px0 + 10, cy + 16);
     ctx.fillText(R.disagree, px0 + 10, cy + 32);
+  }
+
+  /** ⚑ S477 — the period's Print dialog: the printer, the range, the copies, OK and Cancel, centred on the page */
+  private drawPrintDialog(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
+    const PR = (D.apply as unknown as { print: { title: string; printerLabel: string; printer: string; status: string; range: string; copies: string; ok: string; cancel: string } }).print;
+    const dw = 260, dh = 132, dx = b.x + Math.round((b.w - dw) / 2), dy = b.y + Math.round((b.h - dh) / 2);
+    const c = ui.windowFrame(ctx, dx, dy, dw, dh, PR.title, true);
+    ui.px(ctx, c.x, c.y, c.w, c.h, ERA1.beige);
+    this.hits.push({ ...c.closeBox, id: 'forum-print-cancel' });
+    ui.setFont(ctx, 9); ctx.fillStyle = ERA1.black;
+    ctx.fillText(PR.printerLabel, c.x + 8, c.y + 8);
+    ui.bevel(ctx, c.x + 56, c.y + 5, c.w - 66, 15, true); ui.px(ctx, c.x + 58, c.y + 7, c.w - 70, 11, ERA1.white);
+    ctx.fillStyle = ERA1.black; ctx.fillText(PR.printer, c.x + 61, c.y + 8);
+    ctx.fillStyle = ERA1.greyDark; ctx.fillText(PR.status, c.x + 56, c.y + 26);
+    ctx.fillStyle = ERA1.black; ctx.fillText(PR.range, c.x + 8, c.y + 46); ctx.fillText(PR.copies, c.x + 140, c.y + 46);
+    const by = c.y + c.h - 26;
+    ui.button(ctx, c.x + c.w - 172, by, 76, 20, PR.ok, { hover: this.hover === 'forum-print-ok' });
+    ui.button(ctx, c.x + c.w - 88, by, 76, 20, PR.cancel, { hover: this.hover === 'forum-print-cancel' });
+    this.hits.push({ x: c.x + c.w - 172, y: by, w: 76, h: 20, id: 'forum-print-ok' }, { x: c.x + c.w - 88, y: by, w: 76, h: 20, id: 'forum-print-cancel' });
+  }
+
+  /** ⚑ S476 — the forum software's pending page: the panel of the rules page, its words, one live link */
+  private drawPending(ctx: CanvasRenderingContext2D, b: { x: number; y: number; w: number; h: number }): void {
+    const R = D.pending as { title: string; lines: string[]; go: string };
+    const px0 = b.x + 40, pw = b.w - 80, py0 = b.y + 48;
+    ui.px(ctx, px0, py0, pw, 112, P.panel);
+    ui.px(ctx, px0, py0, pw, 16, P.panelHead);
+    ui.setFont(ctx, 10, 'bold'); ctx.fillStyle = P.bannerInk; ctx.fillText(R.title, px0 + 8, py0 + 3);
+    ui.setFont(ctx, 9); ctx.fillStyle = P.text;
+    let y = py0 + 28;
+    for (const l of R.lines) for (const ln of ui.wrapText(ctx, l, pw - 20)) { ctx.fillText(ln, px0 + 10, y); y += 13; }
+    ui.setFont(ctx, 9, 'bold');
+    this.link(ctx, R.go, px0 + 10, y + 12, 'forum-approved', true);
   }
 
   private link(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, id: string, keepFont = false): void {
@@ -215,7 +272,14 @@ export class Web2003App {
     ctx.fillStyle = P.dim; ctx.fillText(fit(I.online.now, w0 - 8), x0 + 4, oy + 22);
     ctx.fillStyle = P.dim;
     const pw = ctx.measureText(I.poweredBy).width;
-    ctx.fillText(I.poweredBy, x0 + Math.round((w0 - pw) / 2), oy + 37);
+    // ⚑ S480 (UiB job 44 Part D item 11; RESEARCH_MOODBOARDS_1997_2003 §7 item 18: a 2002 ministry home page with a page-view counter,
+    //   era_links.json) — counters did not end in 1997: the board's page views, in the odometer's digits, at the left of the engine's line
+    const PV = (I as unknown as { pageViews: { label: string; count: string } }).pageViews;
+    ctx.fillText(PV.label, x0, oy + 37);
+    let dx = x0 + ctx.measureText(PV.label).width + 4;
+    for (const ch of PV.count) { ui.px(ctx, dx, oy + 36, 7, 10, ERA1.black); ctx.fillStyle = ERA1.white; ctx.fillText(ch, dx + 1, oy + 37); dx += 8; }
+    ctx.fillStyle = P.dim;
+    ctx.fillText(I.poweredBy, Math.max(dx + 10, x0 + w0 - pw), oy + 37);
   }
 
   /** ⚑ S199 — the bookstore: cover · title · copy · order, the period's shape */
@@ -285,7 +349,14 @@ export class Web2003App {
     ui.px(ctx, vx, y + 1, 7, 7, P.filled); ctx.fillStyle = P.filled; ctx.fillText(A.optionA, vx + 10, y); y += 11;
     ui.px(ctx, vx, y + 1, 7, 7, P.white); ctx.fillStyle = P.text; ctx.fillText(A.optionB, vx + 10, y); y += 12;
     ctx.fillStyle = P.filled; ctx.fillText(A.fee, x0 + 4, y); y += 14;
-    if (this.applied) { ui.px(ctx, x0, y - 2, b.w - 32, 14, P.pending); ctx.fillStyle = P.text; ctx.fillText(A.received, x0 + 4, y); }
+    if (this.applied) {
+      ui.px(ctx, x0, y - 2, b.w - 32, 14, P.pending); ctx.fillStyle = P.text; ctx.fillText(A.received, x0 + 4, y);
+      // ⚑ S477 — right after the receipt's words: print it (until it has been sent); never into the board's index link at the right
+      const PR = (A as unknown as { print: { link: string } }).print;
+      ui.setFont(ctx, 8);
+      const lx = x0 + 4 + ctx.measureText(A.received).width + 12, lw = ctx.measureText(PR.link).width;
+      if (!this.printed && lx + lw <= b.x + b.w - 98) this.link(ctx, PR.link, lx, y, 'forum-print', true);
+    }
     else {
       ui.button(ctx, x0 + 4, y - 2, 110, 16, A.submit, { hover: this.hover === 'forum-submit' });
       this.hits.push({ x: x0 + 4, y: y - 2, w: 110, h: 16, id: 'forum-submit' });

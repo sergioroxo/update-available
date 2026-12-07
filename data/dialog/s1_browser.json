@@ -467,6 +467,11 @@
   ],
   "_docS458f": "⚑ S458f — page 2 is the same network again, with one more of its members in college's place: the rainbow page (job 44 A3 (b): reached from Seekr's results)."
  },
+ "mailer": { "button": "Write to us anonymously", "sent": "Sent. Your message did not include your name." },
+ "spot": { "link": "Watch our TV spot (QuickTime movie, 2.1 MB)", "file": "weekend.mov" },
+ "_docS479": "⚑ S479 (UiB job 44 Part D items 10 and 11) — `mailer`: the college page's anonymous mailer as a button (web1997.ts `drawMailer`), its press filed (slice.json recordLines `mailer-anonymous`: \"anonymous enquiry — address kept\"; SOURCES_1997_WEB §3.3, the faculty page's 1996 change log). `spot`: Summer Youth Weekend's TV spot as a named download with its kind and size (OUTPOST Inc., January 1998, its commercial as a QuickTime file: https://web.archive.org/web/19980111045714/http://outpost-inc.com/video/outpost.mov, listed, not read), then the QuickTime plugin's bar playing the 1997 radio spot (`drawSpot`). File names invented. Claude's words; his edit wins.",
+ "parentsAd": { "title": "8 tapes + workbook for parents", "line": "A step-by-step course for the whole family. $99", "tag": "AD" },
+ "_docS478parentsAd": "⚑ S478 (UiB job 44 Part D item 9; RESEARCH_MOODBOARDS_1997_2003 §7 item 9) — one invented advertisement at the foot of A Letter to Parents (web1997.ts `drawParentsAd`): the family as a market, the documented one (SOURCES_1997_WEB_2026-09-27.md §4.4: a $99 set of CDs and a book \"for parents of homosexual children\", 2000–04), in 1997's medium (tapes). Generic: no title, no maker. Not a control. Claude's words; his edit wins.",
  "midi": { "file": "walkingout.mid", "nowPlaying": "now playing:", "stopped": "stopped:" },
  "_docS474midi": "⚑ S474 (UiB job 44 Part D item 5; RESEARCH_MOODBOARDS_1997_2003 §7 item 5) — the Fellowship Network's background MIDI made visible (web1997.ts `drawMidi`): a small grey player (► ■) with the file's name, on the portal (beside its counter) and the testimony page (under its words); ■ stops the music, ► starts it again. June's kit drew \"♪ hymn.mid — now playing\" (ce7d227c, 13 Jun); his 8 Nov: \"we need some sort of MIDI song for the fellowship network\". The file's name is invented. Claude's words; his edit wins."
 }

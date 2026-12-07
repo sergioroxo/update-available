@@ -987,6 +987,14 @@ export class DesktopOS {
       this.web.onClose = () => this.minimiseWindow('web');
       this.web.onRootCause = () => this.openRootCause();
       this.web.onFitIn = () => this.onFitIn?.();
+      // ⚑ S479 (job 44 Part D item 10) — the anonymous mailer's press is filed
+      this.web.onMailer = () => { if (!ledger.records.includes('mailer-anonymous')) ledger.records.push('mailer-anonymous'); this.dirty = true; };
+      // ⚑ S479 (item 11) — the camp's TV spot: the 1997 radio spot, played and stopped from the plugin's bar
+      this.web.onSpot = (play) => {
+        if (this.spotAudio) { stopClip(this.spotAudio); this.spotAudio = null; }
+        if (play) { this.spotAudio = playOnce('discover_the_new_you_tape97_radio.mp3'); }
+        this.dirty = true;
+      };
       this.web.onSearch = () => { if (!ledger.records.includes('search-1997')) ledger.records.push('search-1997'); this.dirty = true; };
       this.web.onJoin = () => { this.minimiseWindow('web'); this.joinChannel(); this.dirty = true; };
       this.dirty = true;
@@ -1856,7 +1864,19 @@ export class DesktopOS {
   /** ⚑ S351 / T34 — Release Work (the racket, pillow.json) is up and its programme is speaking: never under the
    *  person's felt line, the close or the hold (provotype.programmeVoice) */
   private get releaseWorkUp(): boolean { return !!this.provotype?.open && this.provotype.id === 'pillow' && this.provotype.programmeVoice; }
+  /** ⚑ S479 — the TV spot's audio (one sound at a time: the page's MIDI yields to it); it stops when its page is left */
+  private spotAudio: HTMLAudioElement | null = null;
+  private syncSpot(): void {
+    const w = this.web;
+    if (!w) return;
+    const onPage = w.onSpotPage && !this.paused && !this.pauseOpen;
+    if (this.spotAudio && (!onPage || this.spotAudio.ended)) { if (!this.spotAudio.ended) stopClip(this.spotAudio); this.spotAudio = null; }
+    const playing = !!this.spotAudio;
+    const p = this.spotAudio && this.spotAudio.duration > 0 ? this.spotAudio.currentTime / this.spotAudio.duration : playing ? w.spotProgress : 0;
+    if (w.spotPlaying !== playing || Math.abs(w.spotProgress - p) > 0.01) { w.spotPlaying = playing; w.spotProgress = p; this.dirty = true; }
+  }
   private sync1997Loop(): void {
+    this.syncSpot();   // S479
     let want: string | null = null;
     const quiet = this.phase === 'desktop' && !this.paused && !this.pauseOpen && !this.saver && !this.updateApp?.visible
       && !filmAudible()   // S390: the programme's own music yields to the fellowship's video on the TV
@@ -1871,7 +1891,7 @@ export class DesktopOS {
       if (this.startMap.rootOpen) want = 'rootcause_loop_1997.mp3';
       else if (this.provotype?.open && this.provotype.id === 'origin_intake_e1' && this.provotype.programmeVoice) want = 'familyform_loop_1997.mp3';
       else if (this.web?.open && this.web.onFellowshipPage && !this.kit?.open && !this.irc?.open && !this.provotype && !this.yesOpen
-        && !this.packet?.open && !this.diary?.open && !this.web.midiStopped) want = 'fellowship_loop_1997.mp3';   // S474: its player's ■
+        && !this.packet?.open && !this.diary?.open && !this.web.midiStopped && !this.web.spotPlaying) want = 'fellowship_loop_1997.mp3';   // S474: its player's ■; S479: the spot
     }
     if (this.web) { const on = want === 'fellowship_loop_1997.mp3'; if (this.web.midiPlaying !== on) { this.web.midiPlaying = on; this.dirty = true; } }
     if (want === this.e1LoopName && (!this.e1Loop || !this.e1Loop.ended)) return;
@@ -3615,7 +3635,15 @@ export class DesktopOS {
       // the tray: the clock in a darker well
       ui.px(ctx, W - 47, H - 20, 47, 20, ERA1.tealDark); ui.px(ctx, W - 47, H - 20, 1, 20, ERA1.titleBlue);
       ui.setFont(ctx, 10); ctx.fillStyle = ERA1.white;
-      ctx.fillText(skin.clock, W - 42, H - 16);
+      // ⚑ S477 (job 44 Part D item 8) — a document waits at the printer: the application he sent to print, for the rest of 2003
+      const printing = this.desktopEra === 'e2' && !!this.forum?.printed;
+      if (printing) {
+        const gx = W - 44, gy = H - 15;
+        ui.px(ctx, gx + 2, gy, 6, 3, ERA1.white); ui.px(ctx, gx, gy + 3, 10, 5, ERA1.silver); ui.px(ctx, gx, gy + 3, 10, 1, ERA1.white);
+        ui.px(ctx, gx + 2, gy + 7, 6, 3, ERA1.white); ui.px(ctx, gx + 8, gy + 4, 1, 1, ERA1.ok);
+        ctx.fillStyle = ERA1.white;   // the year in the tray's own white again
+      }
+      ctx.fillText(skin.clock, printing ? W - 31 : W - 42, H - 16);
     } else {
       ui.bevel(ctx, 0, H - 22, W, 22, true);
       ui.button(ctx, 3, H - 19, 50, 16, strings.desktop.startMenu.button, { hover: this.startOpen });
