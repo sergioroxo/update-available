@@ -899,7 +899,10 @@ export function mountXrFrame(app: pc.Application, head: pc.Entity, opts: {
       lessonPlane.setPosition(at);
       lessonPlane.lookAt(at.clone().add(at.clone().sub(eye)), head.up);   // square to the eye, never rolled
       lessonPlane.rotateLocal(90, 0, 0);
-      const left = lessonPlane.right.clone().mulScalar(-(extent + gap + w / 2)), down = lessonPlane.forward.clone().mulScalar(-(gap + h / 2));
+      // ⚑ S471 (UiB job 44 Part D, carry (a)) — on the side AWAY from the hand that points: a right hand's ray comes from the lower right,
+      //   so the card hangs lower left (as before); a left hand's from the lower left, where the card lay under its own ray
+      const away = lesson.hand === 'left' ? 1 : -1;
+      const left = lessonPlane.right.clone().mulScalar(away * (extent + gap + w / 2)), down = lessonPlane.forward.clone().mulScalar(-(gap + h / 2));
       lessonPlane.setPosition(at.clone().add(left).add(down));
       lessonPlane.enabled = true;
     },

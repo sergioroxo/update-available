@@ -24,6 +24,10 @@
  *   pulse       1997: a press on Start (lit) → one pulse of 0.3 for 30 ms on that controller only; a press on nothing → none; the menu: a
  *               row (lit) → one, the menu's empty panel → none
  *   quiet       1997's diary open (a felt page): a press on the diary's own control → one pulse; a press on Start → none
+ *   lefthand    (S471, carry (a)) only a left controller, before any press: the card hangs on the side away from it (to the right of the
+ *               ray's end in the view); a right controller's hangs to the left
+ *   feltcards   (S471, carry (c)) 2003, Caleb's thread open (a felt page, longer than its window) and the 1997 website open over it: no
+ *               thumbstick card while the thread is open, and the stick's seconds do not run; the thread closed, the card comes
  *   video-controls · video-first · video-grip   short muted videos of what moves (the piece's clock stopped and stepped 1/15 s):
  *               the Controls view lighting each button pressed in turn; the first plate going with the first press; the grip's plate, the
  *               handheld taken and put back, then the S359 icon (out: <out>/video/<build>/<name>.mp4)
@@ -95,7 +99,10 @@ const INSTALL = () => {
     const src = { targetRayMode: 'tracked-pointer', handedness: name === 'L' ? 'left' : 'right', hand: null,
       gamepad: { buttons, axes: [0, 0, 0, 0], hapticActuators: [{ pulse: (v, ms) => { S.pulses.push({ pad: name, v, ms, t: performance.now() }); return Promise.resolve(true); } }] },
       getOrigin: () => handAt(name),
-      getDirection: () => (S.target ? S.target.clone().sub(handAt(name)).normalize() : window.__aim ? window.__aim.clone() : head.forward.clone()),
+      // ⚑ S471 (carry (b)) — only the controller that points aims; the other rests, its ray down (both aimed at one point, so the resting
+      //   hand's ray crossed the cards in the stills)
+      getDirection: () => (S.aiming && S.aiming !== name ? head.forward.clone().mulScalar(0.3).add(new V(0, -1, 0)).normalize()
+        : S.target ? S.target.clone().sub(handAt(name)).normalize() : window.__aim ? window.__aim.clone() : head.forward.clone()),
       getPosition: () => head.getPosition().clone().add(head.forward.clone().mulScalar(0.3)).add(new V(0, -0.3, 0)),
       getRotation: () => head.getRotation().clone() };
     S.pads[name] = { src, buttons }; app.xr.input.fire('add', src); return true;
@@ -112,13 +119,13 @@ const INSTALL = () => {
     S.hands[name] = { src, h }; app.xr.input.fire('add', src); return true;
   };
   S.removeHand = (name) => { const h = S.hands[name]; if (!h) return false; app.xr.input.fire('remove', h.src); delete S.hands[name]; return true; };
-  S.aimAt = (P) => { S.target = P ? new V(...P) : null; window.__aim = null; };
+  S.aimAt = (P, pad = 'R') => { S.target = P ? new V(...P) : null; S.aiming = pad; window.__aim = null; };
   /** the head turned to look at a point (physical), for a still */
   S.lookAt = (P) => { head.lookAt(new V(...P)); };
   /** the trigger of pad `name`, its ray through P (physical) or along the head: the ray rests there two frames first (the ring) */
   S.trigger = (name, P) => {
     const p = S.pads[name]; if (!p) return false;
-    if (P) S.aimAt(P);
+    if (P) S.aimAt(P, name); else S.aiming = name;
     app.update(0.05); app.update(0.05);
     const lit = window.__xrFrame?.pressLit ? window.__xrFrame.pressLit() : null;
     app.xr.input.fire('selectstart', p.src); app.xr.input.fire('select', p.src); app.xr.input.fire('selectend', p.src);
@@ -217,6 +224,50 @@ try {
       check('F2', 'five seconds later it has not come back', later.lesson === null, later);
       await shot('02', 'after-first-press');
     }
+  }
+
+  // ══ lefthand (S471, carry (a)) ═══════════════════════════════════════════════════════════════════════════════════════════════
+  if (RUN === 'lefthand') {
+    await room1(); await fovStill();
+    const side = async (pad) => {
+      await S((pad) => { const s = window.__s467; for (const n of Object.keys(s.pads)) s.removePad(n); s.addPad(pad); s.aimAt(s.screenPx(256, 230), pad); }, pad);
+      await frames(4);
+      return q(() => {
+        const l = window.__xrFrame.lesson?.(), h = window.__app.root.findByName('camera'), V = h.getPosition().constructor;
+        if (!l) return null;
+        // the card's middle against the ray's end, along the head's right
+        const c = l.corners, mid = new V(...[0, 1, 2].map((i) => (c[0][i] + c[3][i]) / 2)), e = window.__xrFrame.rayEnd?.() ?? null;
+        return { kind: l.kind, right: e ? +(mid.clone().sub(new V(...e)).dot(h.right)).toFixed(3) : null };
+      });
+    };
+    const R = await side('R'), L = await side('L');
+    step('H0 the card beside a right and a left ray', { R, L });
+    check('H1', "a right hand's card hangs to the left of where it points", R && R.right < 0, R);
+    check('H2', "a left hand's card hangs to the right (away from its own ray)", L && L.right > 0, L);
+    await lookAtLesson(); await shot('01', 'left-hand-card');
+  }
+
+  // ══ feltcards (S471, carry (c)) ═══════════════════════════════════════════════════════════════════════════════════════════════
+  if (RUN === 'feltcards') {
+    await boot('?reinterp=1&kiosk=0&era=2&debug=1&descent=0&home=0', () => window.__app && window.__os && window.__xrComfort && window.__xrFrame);
+    await S(INSTALL); await fovStill();
+    await S(() => { window.__s467.addPad('R'); window.__s467.addPad('L'); });
+    await seat();
+    await q(() => { const os = window.__os; os.openCaleb?.(); os.caleb?.debugFastForwardToCommit?.(); os.dirty = true; }); await frames(4); await wait(1500);
+    await q(async () => { const m = await import('/src/frame/siteViewer/bus.ts'); m.siteViewerBus.open('1997'); });
+    for (let i = 0; i < 20; i++) { await frames(3); await wait(80); }
+    const P = await S(() => window.__s467.onPlane('xr-frame-site', 600, 500, 1200, 900));
+    await S(([P]) => window.__s467.aimAt(P), [P]);
+    for (let i = 0; i < 30; i++) await frames(2);   // 3 s of the stick's 8 would have run
+    const held = await state(), calebOpen = await q(() => !!window.__os.caleb?.open);
+    step('C0 Caleb\'s thread open, the 1997 website over it, the ray on the page', { calebOpen, ...held });
+    check('C1', 'a felt page is up (Caleb\'s thread): no thumbstick card, and its seconds do not run', calebOpen && held.lesson === null && held.lessons.stickShown === 0 && held.lessons.stick === false, held);
+    await shot('01', 'felt-no-card');
+    await q(() => { const os = window.__os; if (os.caleb) os.caleb.open = false; os.dirty = true; }); await frames(4);
+    for (let i = 0; i < 4; i++) await frames(2);
+    const after = await state(), still = await q(() => !!window.__os.caleb?.open);
+    check('C2', 'the thread closed: the card comes', !still && after.lesson?.kind === 'stick', { calebOpen: still, ...after });
+    await shot('02', 'felt-ended-card');
   }
 
   // ══ menu ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════

@@ -1610,10 +1610,10 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
      * presses the act waits on, `acts.path`, and Kettle's own thread while it is open) — never Lamby's tray, the taskbar or a thing in
      * the room.
      */
-    function xrPressLit(): boolean {
-      if (gameMenuBus.isOpen) return !!xrFrame?.hovered();
-      if (siteViewerXr?.isOpen) return siteViewerXr.hovered();
-      if (restoreEntrance?.blocking) return restoreEntrance.lit();
+    /** ⚑ S471 — a felt or respite beat is up now (the same reading as the pulse's, xrPressLit), and whether the lit control under the ray
+     *  is that beat's own: 1997's diary or packet and 2003's thread with Caleb (os), 2016's personal moments (her phone), 2026's felt beats
+     *  and the stream (acts.path, Kettle's own thread) */
+    function xrQuietNow(): { quiet: boolean; own: boolean; lit: boolean } {
       const desk = os.xrLit(), dev = era3Devices?.xrLit() ?? null, room = !!aimName;
       const era = cluster?.era ?? os.era;
       let quiet = false, own = false;
@@ -1624,8 +1624,15 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         quiet = !!b4 && (b4.acts.feltNow || b4.acts.respite || b4.messenger.felt);
         own = !!b4 && !!dev && (b4.acts.path.includes(dev.id) || (b4.messenger.felt && b4.messenger.targets.some((t) => t.id === dev.id)));
       }
-      if (desk.id === null && !dev && !room) return false;
-      return !quiet || own;
+      return { quiet, own, lit: desk.id !== null || !!dev || room };
+    }
+    function xrPressLit(): boolean {
+      if (gameMenuBus.isOpen) return !!xrFrame?.hovered();
+      if (siteViewerXr?.isOpen) return siteViewerXr.hovered();
+      if (restoreEntrance?.blocking) return restoreEntrance.lit();
+      const q = xrQuietNow();
+      if (!q.lit) return false;
+      return !q.quiet || q.own;
     }
     /**
      * ⚑ S467 (UiB job 44 Part C item 2; research RESEARCH_XR_CONTROLLER_ONBOARDING_2026-11-28.md §3.2) — THE FIRST NEED OF EACH CONTROL,
@@ -1639,6 +1646,11 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
      *   · the thumbstick: on a surface whose words go on past its window, until the stick scrolls, or for 8 s in all (a hint about a
      *     choice, not a press anything waits on).
      * Hands only (no controller held): the pinch for the trigger, the pinch held for the grip; the stick has no hand form.
+     * ⚑ S471 (UiB job 44 Part D, carry (c): THE ORCHESTRATOR'S CALL, 7 Dec, applying the felt law — CLAUDE.md: `felt` is "bare: no
+     *   Assistant, no satire, no mechanics") — THE GRIP'S AND THE THUMBSTICK'S CARDS WAIT OUT A FELT OR RESPITE BEAT (xrQuietNow: Daniel's
+     *   diary or packet, Caleb's thread, Vera's personal moments, 2026's felt beats and the stream): nothing is shown, nothing counted
+     *   (the stick's 8 s do not run), and the card comes when the beat ends, as Lamby's picture already waits (the guide is silent there).
+     *   Caleb's thread is longer than its window: before this, the stick's card could hang over it. The S359 icon is as it always was.
      */
     const xrLessons = { trigger: false, grip: false, stick: false, stickShown: 0, lambyOff: '' };
     const STICK_LESSON_S = 8;
@@ -1660,6 +1672,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       const lk = lambyLessonKey();
       if (lk && lk !== xrLessons.lambyOff) { xrFrame.setLesson({ kind: ctl ? 'trigger' : 'pinch', hand }, at); return; }
       if (!lk) xrLessons.lambyOff = '';
+      if (xrQuietNow().quiet) { xrFrame.setLesson(null, null); return; }   // S471 (c): a felt or respite beat stays bare
       if (!xrLessons.grip && aimShown && aimPick && aimAt) {
         xrFrame.setGrip(null);
         xrFrame.setLesson({ kind: ctl ? 'grip' : 'pinchHold', hand }, xrComfort.physicalPoint(new pc.Vec3(aimAt.x, aimAt.y, aimAt.z)), 0.12);
@@ -1863,7 +1876,8 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // ⚑ S467 — read-only, for tools/s467-probe.mjs: the first-need plate (its kind and corners), the lessons' state, the press's lit test
         lesson: () => xrFrame?.lessonShown() ?? null,
         lessons: () => ({ ...xrLessons }),
-        pressLit: () => xrPressLit()
+        pressLit: () => xrPressLit(),
+        rayEnd: () => { const e = xrInput?.end(); return e ? [e.point.x, e.point.y, e.point.z] : null; }   // S471: where the card hangs from
       };
     }
     os.onEraShift = (era) => {
