@@ -491,7 +491,8 @@ export class Web1997App {
 
   /** ⚑ S343 / T38 — every page in one of three period grammars, with room between its parts */
   /**
-   * ⚑ S474 — the embedded player of a 1997 page: a grey console with ► and ■ (the one playing sunk), and the file's name. `full`: centred
+   * ⚑ S474 — the embedded player of a 1997 page: a grey console with ► and ■ (S483: the player's state sunk, only the other key live), and the
+   * file's name (with ♫ while the music sounds). `full`: centred
    * on `x` with "now playing:" before the name (the testimony page); else from `x`, the name alone after the ♫ (the portal's corner).
    */
   private drawMidi(ctx: CanvasRenderingContext2D, x: number, y: number, full: boolean, maxRight = Infinity): void {
@@ -502,21 +503,26 @@ export class Web1997App {
   private drawMidiIn(ctx: CanvasRenderingContext2D, x: number, y: number, full: boolean, maxRight: number,
     M: { file: string; nowPlaying: string; stopped: string }, playing: boolean): void {
     ui.setFont(ctx, 8);
-    const label = playing ? (full ? `♫ ${M.nowPlaying} ${M.file}` : `♫ ${M.file}`) : (full ? `${M.stopped} ${M.file}` : M.file);
+    // ⚑ S483: "stopped:" only when its ■ stopped it; on but silent (another sound holds the channel), the name alone
+    const on = !this.midiStopped;
+    const label = playing ? (full ? `♫ ${M.nowPlaying} ${M.file}` : `♫ ${M.file}`) : (full && !on ? `${M.stopped} ${M.file}` : M.file);
     const bw = 26, gap = 4;
     // where the name would run into what stands beside it (the portal's counter, larger in the headset), the bar stands alone
     const lw0 = Math.ceil(ctx.measureText(label).width), named = (full ? 0 : x) + bw + gap + lw0 <= maxRight || full;
     const lw = named ? lw0 : 0, total = bw + (named ? gap + lw : 0);
     const x0 = full ? Math.round(x - total / 2) : x;
     ui.px(ctx, x0, y, bw, 13, ERA1.silver); ui.bevel(ctx, x0, y, bw, 13, false);
+    // ⚑ S483: the keys show the player's own state, and only the raised one takes a press. While another sound holds the channel
+    // (Release Work '97, the kit's tape) the music is silent but the player is still on: ► stays sunk, so no press lands on a key
+    // that would change nothing (the walk at 629af572 pressed a raised ► twelve times there).
     const key = (kx: number, id: string, down: boolean, glyph: 'play' | 'stop'): void => {
       ui.bevel(ctx, kx, y + 1, 12, 11, down);
       if (glyph === 'play') for (let i = 0; i < 4; i++) ui.px(ctx, kx + 4 + i, y + 2 + i, 1, 7 - 2 * i, ERA1.black);
       else ui.px(ctx, kx + 4, y + 4, 5, 5, ERA1.black);
-      this.hits.push({ x: kx, y: y + 1, w: 12, h: 11, id });
+      if (!down) this.hits.push({ x: kx, y: y + 1, w: 12, h: 11, id });
     };
-    key(x0 + 1, 'web-midi-play', playing, 'play');
-    key(x0 + 13, 'web-midi-stop', !playing, 'stop');
+    key(x0 + 1, 'web-midi-play', on, 'play');
+    key(x0 + 13, 'web-midi-stop', !on, 'stop');
     if (named) { ctx.fillStyle = P.dim; ctx.fillText(label, x0 + bw + gap, y + 2); }
   }
 

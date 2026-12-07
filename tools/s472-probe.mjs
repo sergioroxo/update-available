@@ -139,7 +139,12 @@ try {
       await view('d05_portal', { kind: 'portal' }, '1997: the portal, its MIDI player beside the counter');
       const st = await page.evaluate(() => ({ playing: window.__os.web?.midiPlaying ?? null, loop: window.__os.e1LoopName ?? null }));
       check('d05a', 'the portal: the MIDI plays and its player says so', st.playing === true && st.loop === 'fellowship_loop_1997.mp3', st);
+      const live = () => page.evaluate(() => (window.__os.web?.hits ?? []).filter((h) => h.id.startsWith('web-midi-')).map((h) => h.id));
+      const keys1 = await live();
+      check('d05d', 'S483: while the player is on, only ■ takes a press (► is sunk)', keys1.join() === 'web-midi-stop', keys1);
       const stopped = await press(page, 'web-midi-stop'); await wait(600);
+      const keys2 = await live();
+      check('d05e', 'S483: once stopped, only ► takes a press', keys2.join() === 'web-midi-play', keys2);
       const st2 = await page.evaluate(() => ({ playing: window.__os.web?.midiPlaying ?? null, loop: window.__os.e1LoopName ?? null }));
       check('d05b', 'its ■ stops the music', stopped && st2.playing === false && st2.loop === null, st2);
       await press(page, 'web-midi-play'); await wait(600);
