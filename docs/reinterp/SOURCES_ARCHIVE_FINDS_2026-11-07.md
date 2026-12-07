@@ -21,3 +21,14 @@ HEAD-checked (QuickTime, 2,130,756 bytes) — not downloaded, not played.
 Notes: OUTPOST and Bridges Across are named here as documented organisations; the piece itself uses invented marks.
 Bridges Across is a dialogue space, not a conversion ministry — it is cited for what a forum looked like, never as a
 perpetrator. The Bem paper is mainstream academic psychology (contested), cited for context only.
+
+## Added 7 Dec 2026 (his links, checked by the orchestrator, S357kj)
+
+Each opened with curl from the Internet Archive on 7 Dec 2026. The commercial was HEAD-checked only.
+
+| # | Link | What it is | Era | Use |
+|---|---|---|---|---|
+| 11 | https://web.archive.org/web/20010302112304/http://outpost-inc.com/index.shtml | OUTPOST Inc.'s home page, March 2001 (title "OUTPOST Inc."): "Click here to download our HOPE for CHANGE commercial"; its programmes listed; "[Click on Newsletters to read our comments about the recent TV ad.]" | 1997 (lineage) | his link: "the webiste of the outpost ministries"; the citation for job 45's camp spot |
+| 12 | https://web.archive.org/web/20010302112304/http://outpost-inc.com/video/outpost.mov | the commercial, March 2001 capture: QuickTime, 2,130,756 bytes, the same size as the January 1998 capture (row 2) | 1997 | his link: where he downloaded it (his copy: OneDrive `Supervision/Midway/Sérgio/Presentation/outpost.mp4`, 30.5 s, 160 × 120, 15 fps; watched 7 Dec: a young man shaving at a mirror, then the number and the small print). His transcript of its song (Autotekst): OneDrive `SurvivingSOGICE/Multiple/outpost.txt`, never quoted in the piece. Form for job 45 |
+| 13 | https://web.archive.org/web/20010205053900/http://outpost-inc.com/links.html | OUTPOST's links page, February 2001: two Minnesota Exodus branches, an email for "hope", and one picture, exod.gif | 1997 | his link "to the MentorRob image": the source of yes.gif's model (row 14) |
+| 14 | https://web.archive.org/web/20010205053900im_/http://outpost-inc.com/images/exod.gif | Exodus International North America, "Can homosexuals change? YES!" poster, © 1996 (GIF 376 × 670): a waterfall, a giant YES, 1 Cor 6:11, a crowd with raised arms | 1997 | "the original" (his word): pixel-identical to the image he supplied (SOURCES_1997_WEB); the model for Rob's yes.gif (S186); shows real people, so the piece links it and never shows it |
