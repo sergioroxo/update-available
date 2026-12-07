@@ -88,7 +88,7 @@ try {
     const seq = path.join(dir, 'f%04d.png');
     if (!HIRES) {
       const mov = path.join(OUT, 'spot_1997.mov'), mp4 = path.join(OUT, 'weekend_spot_1997.mp4');
-      ff('-framerate', String(CONFIG.fps), '-i', seq, '-vf', `scale=${FW}:${FH}:flags=area,format=yuv420p`, '-c:v', 'cinepak', '-r', String(CONFIG.fps), mov);   // the 1997 movie
+      ff('-framerate', String(CONFIG.fps), '-i', seq, '-vf', `scale=${FW}:${FH}:flags=area,format=yuv420p`, ...(CONFIG.film?.cinepak === false ? ['-c:v', 'qtrle'] : ['-c:v', 'cinepak']), '-r', String(CONFIG.fps), mov);   // the 1997 movie (or, without its look, a lossless QuickTime)
       ff('-i', mov, '-i', path.join(SOUND, 'spot_film.wav'), '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '22', '-pix_fmt', 'yuv420p',
         '-profile:v', 'main', '-r', String(CONFIG.fps), '-g', String(CONFIG.fps * 2), '-c:a', 'aac', '-b:a', '96k', '-ac', '1', '-ar', '32000', '-shortest', '-movflags', '+faststart', mp4);
       console.log('film', mp4, fs.statSync(mp4).size, 'bytes');

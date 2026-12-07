@@ -189,7 +189,8 @@ try {
           const glassScreenPx = Math.abs(sr.x - sl.x) * dpr, boxScreenPx = glassScreenPx * 160 / 512;
           const hit = (window.__os.web?.hits ?? []).find((x) => x.id === 'web-spot' && x.w === 160);
           return { film: v ? [v.videoWidth, v.videoHeight] : null, canvasScale: window.__os.canvas.width / 512, box: hit ? [hit.x, hit.y, hit.w, hit.h] : null, boxCanvasPx: window.__os.canvas.width * 160 / 512, boxScreenPx: +boxScreenPx.toFixed(0),
-            filmPxPerScreenPx: v ? +(v.videoWidth / boxScreenPx).toFixed(2) : null }; }).catch((x) => ({ error: String(x) }));
+            filmPxPerScreenPx: v ? +(v.videoWidth / boxScreenPx).toFixed(2) : null,
+            playback: v?.getVideoPlaybackQuality ? (({ totalVideoFrames: t, droppedVideoFrames: d }) => ({ frames: t, dropped: d }))(v.getVideoPlaybackQuality()) : null }; }).catch((x) => ({ error: String(x) }));
         report.scenes.d11_look = look; console.log('  d11 look:', JSON.stringify(look));
         if (XR) {   // the box against the headset's size floor, from the SEAT (the seat plus xrComfort's 0.15 m lean, as tools/text-angle.mjs measures)
           const m = await page.evaluate(() => { const a = window.__app, e = a.root.findByName('desktop-screen'); if (!e) return null;

@@ -4,9 +4,10 @@
   "total": 30.5,
   "cut": 29.5,
   "film": {
-    "w": 320,
-    "h": 240,
-    "_doc": "⚑ S492 — the film the piece plays: 320 × 240 (QuickTime's Double Size, a period size), drawn at 640 × 480 and brought down through Cinepak. His note on Part B, 7 Dec: \"maybe I would do a less pixelated version for the experience, as it seems quite difficult to read in the headset … here we can adjust a bit of it\". At 160 × 120 the film gave 10.4 of its pixels a degree in the headset (the box is 15.4° wide from the seat); at 320 × 240, 20.8 (the Quest 3 shows about 25)."
+    "w": 640,
+    "h": 480,
+    "cinepak": false,
+    "_doc": "⚑ S492 — the film the piece plays. His notes on Part B, 7 Dec: \"maybe I would do a less pixelated version for the experience, as it seems quite difficult to read in the headset … here we can adjust a bit of it\", then \"Ok, go with 360p or even 480p, we want to see it\". 640 × 480 (was 160 × 120): in a headset the box is 640 of the canvas's texels across, so the film draws pixel for pixel and only the display (about 25 px a degree from the seat) limits it. Drawn at 1280 × 960 and brought down; `cinepak`: whether it passes through Cinepak (the 1997 look) on the way. Measured 7 Dec: through Cinepak at 640 × 480 the film was 2.27 MB and looked the same as without it (no visible banding or blocks at this size, only a little softer); without, 1.81 MB and sharper. So it goes without (the intermediate is QuickTime's Animation codec, lossless); the 1997 feel is the drawing, the colours and the plugin's box."
   },
   "shots": [
     {
