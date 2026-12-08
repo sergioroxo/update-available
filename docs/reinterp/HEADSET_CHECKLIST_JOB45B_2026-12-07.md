@@ -19,7 +19,10 @@ built: the S490 lines in `BUILD_LOG.md`.*
 
 - [ ] **The box beside the words:** the movie's box on the right, the page's words on the left, all of them whole. Calm?
 - [ ] **The press:** press the box (or ► on its bar). A short grey loading band, then the movie. Quick enough?
-- [ ] **The picture in the headset:** the box is about 15.4° wide from the seat. Can you follow the film?
+- [ ] **The picture in the headset:** the box is about 15.4° wide from the seat. After your notes ("a less pixelated version for the
+  experience, as it seems quite difficult to read in the headset … here we can adjust a bit of it"; "Ok, go with 360p or even 480p, we want to see
+  it") the film is 640 × 480, not 160 × 120: in the headset it draws pixel for pixel, and only the display limits it. Can you see it now?
+  (S492b; photo page The Camp's Spot, Sharper.)
 - [ ] **The captions:** each spoken line under the bar, while it is said; its letters are about 0.87° in the headset (the reading floor is 0.8°). Readable?
 - [ ] **The sound (headphones):** lighter than the sampler (no saturation, a third of the 1997 grit, a wider band). The beat
   and the "YES" are as they were. Comfortable now, and still 1997?

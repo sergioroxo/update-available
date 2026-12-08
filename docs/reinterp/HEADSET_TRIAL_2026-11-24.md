@@ -527,5 +527,6 @@ Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.
 | 45-B2 its captions | web1997 `drawSpotBox` (s1_browser.json `spot.captions`) | Each spoken line under the bar while it is said. Readable in the headset? |
 | 45-B3 its sound | os.ts `syncSpot` (film channel) | In headphones: lighter than the sampler, the beat and the YES as they were. Comfortable? The page's MIDI stops while it plays. |
 | 45-B4 its end | os.ts `syncSpot` | At the end his last look stays; ► plays it again; leaving the page stops it. |
+| 45-B5 the film, sharper | tools/spot97 (640 × 480), web1997 `drawSpotBox` | Your notes: "quite difficult to read in the headset"; "go with 360p or even 480p, we want to see it". The film is 640 × 480 now (pixel for pixel in the headset; was 160 × 120). Can you see it now? |
 
 Job 44 Part F's own list: `HEADSET_CHECKLIST_JOB44F_2026-12-07.md`.
