@@ -213,7 +213,17 @@ async function bring(page, way, look, log) {
       const at = await page.evaluate(() => window.__teachingTv().tvs.find((t) => t.tape === '2026').targets.glass);
       log.push(`the lit set's glass at ${JSON.stringify(at?.map((v) => +v.toFixed(3)))}`);
       if (look === 'xr') {
-        // a controller's ray from the head to the set's glass (in the presentation's own space), select
+        // the head turned to her shelf (one presses what one looks at), then a controller's ray from the head to the set's glass
+        //   (in the presentation's own space), select; the head comes back to the screen for the measures
+        const toShelf = await page.evaluate((w) => {
+          const a = window.__app, mon = a.root.findByName('era3-device-monitor').getPosition(), V = mon.constructor, c = window.__xrComfort;
+          const E = c.logicalPoint(a.root.findByName('camera').getPosition().clone()), sh = new V(w[0], w[1], w[2]);
+          const h = (p) => Math.atan2(-(p.x - E.x), -(p.z - E.z)) * 180 / Math.PI, el = (p) => Math.atan2(p.y - E.y, Math.hypot(p.x - E.x, p.z - E.z)) * 180 / Math.PI;
+          let dy = h(sh) - h(mon); dy = ((dy + 540) % 360) - 180;
+          return { yaw: +dy.toFixed(1), pitch: +(el(sh) - el(mon) - 8).toFixed(1) };
+        }, at);
+        await setView(page, toShelf.yaw, toShelf.pitch);
+        log.push(`the head turned to the shelf: ${JSON.stringify(toShelf)}`);
         const r = await page.evaluate((w) => {
           const a = window.__app, head = a.root.findByName('camera'), V = head.getPosition().constructor, c = window.__xrComfort;
           const P = c?.physicalPoint ? c.physicalPoint(new V(w[0], w[1], w[2])) : new V(w[0], w[1], w[2]);
@@ -449,7 +459,12 @@ if (VIDEO) {
     await freeze(page, true); await setView(page, 0, -8);
     const before = await tvNow(page);
     let pressed = false;
-    const poses = await film(page, frames, 6, async (i) => { if (i === 15 && !pressed) { pressed = true; log.push(`press a3-vr: ${await pressId(page, 'a3-vr')}`); await freeze(page, true); } });
+    // her press on the session's door (a3-vr), the headset made ready; then (as her grab does: era3Devices' carry, app.ts) the
+    //   headset to her face — `wear()`, the moment the set goes back (tools/s445-probe.mjs e09 did the same)
+    log.push(`press a3-vr: ${await pressId(page, 'a3-vr')}`);
+    log.push(`ready: ${await untilFf(page, 'window.__os.e4.deviceReady', 20, 0.1)}`);
+    await freeze(page, true);
+    const poses = await film(page, frames, 5, async (i) => { if (i === 15 && !pressed) { pressed = true; await page.evaluate(() => window.__os.e4.wear()); log.push('wear (the headset to her face)'); await freeze(page, true); } });
     const after = await tvNow(page);
     report.face = { before, after, poses: [...new Set(poses)], log, errors };
     check('face-goes-back', 'the headset brought to her face: the set goes back by itself', before.pose === 'held' && (after.pose === 'rest' || after.pose === 'returning'), { before: before.pose, after: after.pose });
