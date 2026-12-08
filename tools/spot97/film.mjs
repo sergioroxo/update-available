@@ -8,7 +8,8 @@
  *     node tools/spot97/film.mjs --out <dir> --times 1.5,4.4,9.9 --sheet <png>      a sheet of moments, for checking
  *
  * The piece's film: every frame drawn at twice the film's size in headless Chrome (his /Applications/Google Chrome.app), brought down
- * to the film's size (spot.json `film`: ⚑ S492, 320 × 240, was 160 × 120) and through Cinepak as a 1997 QuickTime movie was (`spot_1997.mov`, kept), then carried as H.264 + AAC in an mp4 the
+ * to the film's size (spot.json `film`: ⚑ S492b, 640 × 480, was 160 × 120) as a lossless QuickTime movie (`spot_1997.mov`; through Cinepak, as a
+ * 1997 movie was, only when `film.cinepak` is true: at 640 × 480 it looked the same and cost more), then carried as H.264 + AAC in an mp4 the
  * browser plays (`weekend_spot_1997.mp4`; with --install it is copied to public/assets/video/). 15 frames a second, 30.5 s.
  * The hires copy: the same frames drawn at ×6 (1920 × 1440, the film's own 4:3), no 1997 look, the 48 kHz sound; and the same
  * picture with black sides at 2560 × 1440 (nothing reframed). Never in public/, never in the piece.
@@ -60,14 +61,14 @@ try {
     return Buffer.from(url.split(',')[1], 'base64');
   };
 
-  if (TIMES) {   // a sheet of moments, at the film's real size through Cinepak and at Double Size
+  if (TIMES) {   // a sheet of moments, at the film's real size (through Cinepak only if `film.cinepak`) and at Double Size
     const dir = path.join(OUT, 'moments'); fs.mkdirSync(dir, { recursive: true });
     const list = [];
     for (const [i, T] of TIMES.entries()) {
       const raw = path.join(dir, `m${String(i).padStart(2, '0')}_${T.toFixed(2)}.png`); fs.writeFileSync(raw, await draw(T));
       if (!HIRES) {
         const mov = path.join(dir, 'tmp.mov');
-        ff('-i', raw, '-vf', `scale=${FW}:${FH}:flags=area,format=yuv420p`, '-c:v', 'cinepak', '-frames:v', '1', mov);
+        ff('-i', raw, '-vf', `scale=${FW}:${FH}:flags=area,format=yuv420p`, ...(CONFIG.film?.cinepak === false ? ['-c:v', 'qtrle'] : ['-c:v', 'cinepak']), '-frames:v', '1', mov);
         ff('-i', mov, '-frames:v', '1', '-vf', `scale=${FW * 2}:${FH * 2}:flags=neighbor`, raw); fs.unlinkSync(mov);
       }
       list.push(raw);

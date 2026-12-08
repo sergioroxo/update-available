@@ -570,9 +570,10 @@ export class Web1997App {
     ui.px(ctx, x - 1, y - 1, w + 2, h + 2, ERA1.black);
     const fr = this.spotFrame;
     if (fr && this.spotShown && this.spotLoading === null) {
-      // ⚑ S492 — the film is 320 × 240 now (his note: "a less pixelated version for the experience"): drawn pixel-exact where the
-      //   canvas puts a whole number of its pixels to one of the film's (×2 in a headset), smoothed where it does not (×1.5 on a
-      //   computer), so no pixel is doubled unevenly; the 1997 look is the film's own (Cinepak)
+      // ⚑ S492b — the film is 640 × 480 now (his notes: "a less pixelated version for the experience"; "go with 360p or even 480p,
+      //   we want to see it"): drawn pixel-exact where the canvas puts a whole number of its pixels to one of the film's (×1 in a
+      //   headset: the box is 640 canvas pixels across), smoothed where it does not (×0.75 on a computer and a phone, drawn smaller);
+      //   no Cinepak: the 1997 look is the drawing, its colours and the plugin's box
       const fw = (fr as HTMLVideoElement).videoWidth || w, k = ctx.getTransform().a * w / fw;
       const sm = ctx.imageSmoothingEnabled, sq = ctx.imageSmoothingQuality;
       ctx.imageSmoothingEnabled = Math.abs(k - Math.round(k)) > 0.01; ctx.imageSmoothingQuality = 'high';

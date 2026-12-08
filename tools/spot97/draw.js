@@ -223,8 +223,8 @@
       if (after) F.push(...tube(add(sh, mul(sub(A.e, sh), 0.5)), A.e, 0.041, 0.037, hi ? 14 : 6, SKIN));
       F.push(...tube(A.e, A.w, 0.036, 0.03, hi ? 14 : 6, SKIN));
       const ax = norm(sub(A.w, A.e)), hc = add(A.w, mul(ax, 0.04));
-      F.push(...at(map(box(0.06, 0.07, 0.05, SKIN), (p) => p), hc));
-      if (A.hand === 'thumb') F.push(...tube(add(hc, v3(0, 0.03, 0.01)), add(hc, v3(0, 0.085, 0.012)), 0.012, 0.011, hi ? 10 : 5, SKIN));
+      if (A.hand === 'thumb') F.push(...thumbsUp(hc, ax, s, hi));
+      else F.push(...at(box(0.06, 0.07, 0.05, SKIN), hc));
       if (A.hand === 'razor') {
         const d = norm(A.razorDir ?? v3(0, 1, 0.3));
         const r0 = add(hc, v3(0, 0.02, 0.02)), r1 = add(r0, mul(d, 0.1));
@@ -248,6 +248,28 @@
       F.push({ p: [surf(0.035, -0.055, 0.006), surf(0.06, -0.03, 0.006), surf(0.063, -0.024, 0.006), surf(0.038, -0.05, 0.006)], c: hex('#fff3e0'), o: v3(0, 0, 0), glow: true, decal: 0.03 });
     }
     return F;
+  }
+  /**
+   * ⚑ S494: a thumbs-up a stranger reads at a glance, even as a thumbnail. Was a stub centred on the top of an upright block, which
+   * read as a raised middle finger. Now the fist is turned so its four curled fingers face the front as stacked bands, and the thumb
+   * (thick, short, a little tilted) rises from the fist's top edge on the palm's side, toward the body. Nothing sits on the top's centre.
+   * hc: the fist's centre; ax: the forearm's direction (the hand's up); s: +1 for the arm on +x, −1 for the arm on −x.
+   */
+  function thumbsUp(hc, ax, s, hi) {
+    const m0 = v3(-s, 0, 0), med = norm(sub(m0, mul(ax, dot(m0, ax))));   // toward the body
+    let fr = cross(med, ax); if (fr.z < 0) fr = mul(fr, -1);                // the front: where the face looks
+    const out = [], put = (faces) => out.push(...map(faces, (p) => add(hc, add(add(mul(med, p.x), mul(ax, p.y)), mul(fr, p.z)))));
+    const n = hi ? 10 : 6, CREASE = hex('#b97c62');   // a fold between fingers, a shade under the skin
+    put(box(0.062, 0.07, 0.05, SKIN));                                                           // the fist
+    for (let i = 0; i < 4; i++) {                                                                // the four fingers, curled: stacked bands
+      const y = 0.025 - i * 0.0168;
+      put(tube(v3(-0.03, y, 0.022), v3(0.027, y, 0.022), 0.0086, 0.0086, n, SKIN));
+      if (i) { const yc = y + 0.0084; put([{ p: [v3(-0.03, yc - 0.0008, 0.0296), v3(0.027, yc - 0.0008, 0.0296), v3(0.027, yc + 0.0008, 0.0296), v3(-0.03, yc + 0.0008, 0.0296)], c: CREASE, o: v3(0, yc, 0), decal: 0.01 }]); }
+    }
+    put(tube(v3(0.019, 0.028, 0.004), v3(0.027, 0.062, 0.006), 0.0148, 0.0135, n, SKIN));     // the thumb, from the top edge, tilted
+    put(tube(v3(0.027, 0.062, 0.006), v3(0.029, 0.08, 0.004), 0.0135, 0.0118, n, SKIN));
+    put(at(ellipsoid(0.0118, 0.0105, 0.0118, n, hi ? 6 : 4, SKIN), v3(0.029, 0.08, 0.004)));   // its round tip
+    return out;
   }
   /** place a model: turn it (yaw) and stand its head at `head` */
   const place = (F, head, yaw = 0, roll = 0, pitch = 0) => map(F, (p) => add(rotY(rotX(rotZ(p, roll), pitch), yaw), head));
@@ -410,7 +432,7 @@
     razorUp: { l: { e: v3(-0.24, -0.36, 0.14), w: v3(-0.13, -0.1, 0.29), hand: 'razor', razorDir: v3(0.25, 0.95, 0.1) } },
     razorCheek: { l: { e: v3(-0.25, -0.3, 0.08), w: v3(-0.1, -0.13, 0.15), hand: 'razor', razorDir: v3(0.35, 0.75, 0.5) } },
     thumbUp: { l: { e: v3(-0.33, -0.3, 0.05), w: v3(-0.29, -0.02, 0.1), hand: 'thumb' } },
-    thumbDownL: { l: { e: v3(-0.3, -0.45, 0.06), w: v3(-0.3, -0.56, 0.16), hand: 'thumb' } },
+    thumbDownL: { l: { e: v3(-0.3, -0.45, 0.06), w: v3(-0.3, -0.56, 0.16), hand: 'fist' } },
     strokeA: { r: { e: v3(0.26, -0.32, 0.1), w: v3(0.13, -0.16, 0.16), hand: 'razor', razorDir: v3(-0.3, 0.8, 0.45) } },
     strokeB: { r: { e: v3(0.25, -0.38, 0.12), w: v3(0.12, -0.24, 0.18), hand: 'razor', razorDir: v3(-0.35, 0.6, 0.6) } },
     thumbDown: { r: { e: v3(0.22, -0.48, 0.06), w: v3(0.21, -0.62, 0.1), hand: 'fist' } },
@@ -703,7 +725,7 @@
     const razorAt = (t) => t < B.stroke[0] ? pose(REST, ARMS.strokeA, span(t, B.stroke[0] - 0.6, B.stroke[0]))
       : t < B.stroke[1] ? pose(ARMS.strokeA, ARMS.strokeB, span(t, B.stroke[0], B.stroke[1]))
       : pose(ARMS.strokeB, REST, span(t, B.stroke[1] + 0.4, B.stroke[1] + 1.0));
-    const thumbAt = (t) => pose({ l: { e: v3(-0.3, -0.45, 0.06), w: v3(-0.3, -0.56, 0.16), hand: 'thumb' } }, ARMS.thumbUp, span(t, B.thumb[0], B.thumb[1]));
+    const thumbAt = (t) => pose(ARMS.thumbDownL, ARMS.thumbUp, span(t, B.thumb[0], B.thumb[1]));   // ⚑ S494: a fist on the way up, the thumb from halfway
     const armsAt = (t) => ({ ...razorAt(t), ...thumbAt(t) });   // both arms are always there; each moves on its own beat
     const man = (t) => place(youngMan({ manner: m, look: 'after', mouth: 'smile', arms: armsAt(t), foam: 2, foamK, gleam }), HEAD, Math.PI);
     const c = cam('shoulder', 0.05 * span(T, 16, 22));
