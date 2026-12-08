@@ -115,7 +115,10 @@ Mac follows the game through the cable and puts your words beside each item. It 
 32. **Mum's link.** L's mail card ends "Mum sent you a course for parents." with a small link under it. Can you read it
     from the seat? **Do:** press Watch. The course plays on the set beside the screen (LambyVision) and stays while you
     go on. It pauses when L speaks. Only ⏻, or a press on the set, puts it back. Does it give you time?
-    - (job 46: the HEDGE™ set beside the screen, whole in both eyes, line coming from the builder)
+    - **Only if job 46 is live (a build newer than 8ae776e):** bring the set (L's Bring it, or a press on the set on
+      her shelf). It now stands to the right of Maya's screen, smaller than before. Turn your head about 24° toward it:
+      is it whole in both eyes, with the screen still beside it? Is it big enough to read? When it flies in from the
+      shelf it passes close in front of your eyes for about half a second (it did before too): is that all right?
 33. **Second Thoughts, gentle.** Its card opens in L's window, every switch on, with one Add to L. A pale peach wash, a
     breathing circle, a soft round cursor. Its check-in card, "Just checking in", has a calm ring. No black, no yellow,
     no score. Gentle enough to look at, and still menacing in what it does?
