@@ -84,7 +84,7 @@ export class Web1997App {
   onMailer?: () => void;
   /**
    * ⚑ S479 (item 11, the first of §7 items 12–18: a commercial as a named download; OUTPOST Inc.'s January 1998 site offered its TV
-   * commercial as a QuickTime file, era_links.json, S316) — Summer Youth Weekend's TV spot, offered the period's way: its kind and its
+   * commercial as a QuickTime file, era_links.json, S316) — Summer Youth Week's TV spot (S496: was "Weekend"), offered the period's way: its kind and its
    * size; pressed, the QuickTime plugin's bar, playing the 1997 radio spot (Tape B's "Discover the New You"); ► and ❚❚ on the bar; the
    * page's MIDI yields while it plays (os.ts). `spotPlaying`/`spotProgress` are the OS's. s1_browser.json `spot`.
    */

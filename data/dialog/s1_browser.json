@@ -197,11 +197,12 @@
    "style": "geo"
   },
   "weekend": {
-   "heading": "Summer Youth Weekend",
+   "heading": "Summer Youth Week",
+   "url": "members.homepage.com/fellowshiplinks/youthweek.html",
    "lines": [
-    "Sat 12 – Sun 13 July · for young men aged 13-18",
+    "Sat 12 – Sat 19 July · for young men aged 13-18",
     "",
-    "A weekend away from the pressures of the world:",
+    "A week away from the pressures of the world:",
     "worship, mentoring, the outdoors, and honest talk.",
     "",
     "Parents: register your son by telephone.",
@@ -323,8 +324,8 @@
    },
    {
     "page": "weekend",
-    "name": "Summer Youth Weekend",
-    "note": "12-13 July · young men 13-18"
+    "name": "Summer Youth Week",
+    "note": "12-19 July · young men 13-18"
    },
    {
     "page": "college",
@@ -468,12 +469,12 @@
   "_docS458f": "⚑ S458f — page 2 is the same network again, with one more of its members in college's place: the rainbow page (job 44 A3 (b): reached from Seekr's results)."
  },
  "mailer": { "button": "Write to us anonymously", "sent": "Sent. Your message did not include your name." },
- "spot": { "link": "Watch our TV spot (QuickTime movie, 2.1 MB)", "file": "weekend.mov", "loading": "Loading weekend.mov…",
+ "spot": { "link": "Watch our TV spot (QuickTime movie, 2.1 MB)", "file": "youthweek.mov", "loading": "Loading youthweek.mov…",
   "captions": [
    {"at": 0.15, "end": 3.51, "text": "Every morning, in the mirror, a boy is asking who he'll be."},
    {"at": 4.05, "end": 6.68, "text": "Who's he becoming? The man that he was made to be."},
-   {"at": 8.1, "end": 9.95, "text": "Give your son a weekend away from the world."},
-   {"at": 9.95, "end": 13.03, "text": "Worship. Mentoring. The great outdoors. Man to man."},
+   {"at": 8.1, "end": 9.68, "text": "Give your son a week away from the world."},
+   {"at": 9.68, "end": 12.78, "text": "Worship. Mentoring. The great outdoors. Man to man."},
    {"at": 14.0, "end": 14.9, "text": "Yes!"},
    {"at": 16.35, "end": 19.08, "text": "He'll come home the son you always knew he could be."},
    {"at": 22.25, "end": 24.35, "text": "Call today. Ask for extension Becoming."},
@@ -483,6 +484,7 @@
   ] },
  "_docS479": "⚑ S479 (UiB job 44 Part D items 10 and 11) — `mailer`: the college page's anonymous mailer as a button (web1997.ts `drawMailer`), its press filed (slice.json recordLines `mailer-anonymous`: \"anonymous enquiry — address kept\"; SOURCES_1997_WEB §3.3, the faculty page's 1996 change log). `spot`: Summer Youth Weekend's TV spot as a named download with its kind and size (OUTPOST Inc., January 1998, its commercial as a QuickTime file: https://web.archive.org/web/19980111045714/http://outpost-inc.com/video/outpost.mov, listed, not read), then the QuickTime plugin's bar playing the 1997 radio spot (`drawSpot`). File names invented. Claude's words; his edit wins.",
  "_docS490": "⚑ S490 (UiB job 45 Part B; his picks, 7 Dec: \"Low poly\", \"C music made in code\", \"K2\", \"i agree with being on the side\", \"Really like the text and idea\") — the spot is a movie now (public/assets/video/weekend_spot_1997.mp4, made in code by tools/spot97/; web1997.ts `drawSpotBox`, os.ts `syncSpot`): beside the page's words at its real size, the plugin's bar under it, `loading` the band's line, `captions` every spoken line on the voice's own times (written by `tools/spot97/sound.py final`, copied here). The end card's words live in tools/spot97/spot.json. Claude's words; his edit wins.",
+ "_docS496": "⚑ S496 (UiB job 45 Part C; his words, 8 Dec: \"probably a week would make more sense here no?\", then \"Yes, rename it\") — the camp is a week: Summer Youth Week, Sat 12 – Sat 19 July 1997, as the room already said (the calendar, the rally poster, the suitcase tag). `pages.weekend` keeps its id; its heading, dates and first line say a week, and its address is youthweek.html (`url`); the ring list's name and note; `spot.file` youthweek.mov; the film's line and caption \"Give your son a week away from the world.\" (K2 re-voiced that line only; the caption times from tools/spot97/sound.py final).",
  "parentsAd": { "title": "8 tapes + workbook for parents", "line": "A step-by-step course for the whole family. $99", "tag": "AD" },
  "_docS478parentsAd": "⚑ S478 (UiB job 44 Part D item 9; RESEARCH_MOODBOARDS_1997_2003 §7 item 9) — one invented advertisement at the foot of A Letter to Parents (web1997.ts `drawParentsAd`): the family as a market, the documented one (SOURCES_1997_WEB_2026-09-27.md §4.4: a $99 set of CDs and a book \"for parents of homosexual children\", 2000–04), in 1997's medium (tapes). Generic: no title, no maker. Not a control. Claude's words; his edit wins.",
  "midi": { "file": "walkingout.mid", "nowPlaying": "now playing:", "stopped": "stopped:" },

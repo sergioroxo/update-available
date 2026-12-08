@@ -164,7 +164,7 @@ function rally1997(c: Ctx, W: number, H: number): void {
   }
   px(c, 0, 88, P.rallyNight, W, H - 88);
   centre(c, 'STAND FIRM', 5, P.rallyTitle, W, 2);
-  centre(c, "YOUTH WEEKEND '97", 18, P.rallyAccent, W);
+  centre(c, "YOUTH WEEK '97", 18, P.rallyAccent, W);   // ⚑ S496: the camp is a week (his "Yes, rename it", 8 Dec)
   centre(c, 'CAMP - JULY 12-19', 92, P.rallyAccent, W);
   centre(c, 'CHANGE STARTS HERE', 100, P.rallyTitle, W);
 }

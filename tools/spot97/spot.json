@@ -123,22 +123,22 @@
     "C": 22.25,
     "R3end": 29.5,
     "splits": {
-      "A": 1.85,
+      "A": 1.58,
       "C": 2.1
     },
-    "_doc": "Where each voice line starts (s). `splits`: where a caption breaks inside a line, measured on K2's envelope (A after 'the world.', C after 'Becoming.'). R3 ends at the cut, inside 'becoming'."
+    "_doc": "Where each voice line starts (s). `splits`: where a caption breaks inside a line, measured on K2's envelope (A after 'the world.', C after 'Becoming.'); ⚑ S496: A re-voiced with 'a week' (4.68 s, was 4.93), its pause after 'the world.' at 1.52–1.63 s, so 1.58 (was 1.85). R3 ends at the cut, inside 'becoming'."
   },
   "card": {
     "title": [
       "SUMMER YOUTH",
-      "WEEKEND"
+      "WEEK"
     ],
-    "when": "12–13 JULY · YOUNG MEN 13–18",
+    "when": "12–19 JULY · YOUNG MEN 13–18",
     "number": "(304) 555-0142",
     "ext": "ext. \"Becoming\"",
     "address": [
       "members.homepage.com/",
-      "fellowshiplinks/weekend.html"
+      "fellowshiplinks/youthweek.html"
     ],
     "small": "Paid for by TriedPath Fellowship, a non-profit corporation."
   },

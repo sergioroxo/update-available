@@ -36,7 +36,7 @@ APP_SITE = '/Applications/MimikaStudio.app/Contents/Resources/backend/venv/lib/p
 
 # ── the words (Claude's; his edit wins). A is trimmed to fit its six seconds; A_brief is the brief's line, kept to measure it ──
 ANN = {
-    'A': 'Give your son a weekend away from the world. Worship. Mentoring. The great outdoors. Man to man.',
+    'A': 'Give your son a week away from the world. Worship. Mentoring. The great outdoors. Man to man.',   # ⚑ S496: was 'a weekend'
     'A_first': 'This July, give your son a weekend away from the world. Worship. Mentoring. The great outdoors. Honest talk, man to man.',
     'A_brief': 'This July, give your son a weekend away from the pressures of the world. Worship. Mentoring. The great outdoors. Honest talk, man to man.',
     'B': "He'll come home the son you always knew he could be.",
@@ -404,7 +404,7 @@ def final_mix(K):
     caps = [
         {'at': V['R1'], 'end': V['R1'] + L(R1), 'text': "Every morning, in the mirror, a boy is asking who he'll be."},
         {'at': V['R2'], 'end': V['R2'] + L(R2), 'text': "Who's he becoming? The man that he was made to be."},
-        {'at': V['A'], 'end': V['A'] + sA, 'text': 'Give your son a weekend away from the world.'},
+        {'at': V['A'], 'end': V['A'] + sA, 'text': 'Give your son a week away from the world.'},
         {'at': V['A'] + sA, 'end': V['A'] + L(A), 'text': 'Worship. Mentoring. The great outdoors. Man to man.'},
         {'at': V['YES'], 'end': V['YES'] + 0.9, 'text': 'Yes!'},
         {'at': V['B'], 'end': V['B'] + L(B), 'text': "He'll come home the son you always knew he could be."},
