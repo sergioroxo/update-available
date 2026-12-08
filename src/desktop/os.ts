@@ -89,7 +89,7 @@ import { setPauseOS, pauseItems, pauseWords, wayBackLine } from '../narrative/pa
 import pauseCopy from '../../data/strings/pauses.json';
 import { Screensaver, SAVER_SECONDS } from './apps/screensaver';
 import { StartPanel } from './apps/startPanel';   // S229 / W1-A6
-import { anythingPlaying, stopOneShots, releaseBus, playLoop, stopClip } from '../audio/tapeAudio';
+import { anythingPlaying, stopOneShots, releaseBus, playLoop, stopClip, adoptOneShot } from '../audio/tapeAudio';
 import { BelongingsSystem } from '../narrative/belongings';
 import sendsData from '../../data/sends.json';
 import { sendSummary, fillSendText } from '../narrative/sendText';
@@ -989,12 +989,8 @@ export class DesktopOS {
       this.web.onFitIn = () => this.onFitIn?.();
       // ⚑ S479 (job 44 Part D item 10) — the anonymous mailer's press is filed
       this.web.onMailer = () => { if (!ledger.records.includes('mailer-anonymous')) ledger.records.push('mailer-anonymous'); this.dirty = true; };
-      // ⚑ S479 (item 11) — the camp's TV spot: the 1997 radio spot, played and stopped from the plugin's bar
-      this.web.onSpot = (play) => {
-        if (this.spotAudio) { stopClip(this.spotAudio); this.spotAudio = null; }
-        if (play) { this.spotAudio = playOnce('discover_the_new_you_tape97_radio.mp3'); }
-        this.dirty = true;
-      };
+      // ⚑ S479 (item 11) / S490 (job 45 Part B) — the camp's TV spot: the movie, played and paused from its box and the plugin's bar
+      this.web.onSpot = (play) => { this.spotPress(play); this.dirty = true; };
       this.web.onSearch = () => { if (!ledger.records.includes('search-1997')) ledger.records.push('search-1997'); this.dirty = true; };
       this.web.onJoin = () => { this.minimiseWindow('web'); this.joinChannel(); this.dirty = true; };
       this.dirty = true;
@@ -1864,15 +1860,68 @@ export class DesktopOS {
   /** ⚑ S351 / T34 — Release Work (the racket, pillow.json) is up and its programme is speaking: never under the
    *  person's felt line, the close or the hold (provotype.programmeVoice) */
   private get releaseWorkUp(): boolean { return !!this.provotype?.open && this.provotype.id === 'pillow' && this.provotype.programmeVoice; }
-  /** ⚑ S479 — the TV spot's audio (one sound at a time: the page's MIDI yields to it); it stops when its page is left */
-  private spotAudio: HTMLAudioElement | null = null;
+  /**
+   * ⚑ S479 / S490 (UiB job 45 Part B) — THE CAMP'S TV SPOT, the movie (public/assets/video/weekend_spot_1997.mp4: drawn and scored in
+   * code, tools/spot97/, 30.5 s, 160 × 120 at 15 frames a second). One sound at a time: the page's MIDI yields while it plays. The
+   * setup advert's way (S245): the picture is drawn on the page only when the movie has a new frame, so the canvas (and the headset's
+   * texture) is uploaded only while it plays; no new draw call. Its sound is a film's: under the frame's mute, the menu's hold and
+   * the idle cycle's mute (adoptOneShot, FILM channel). It pauses under the menu, and stops (back to its start) when its page is left.
+   * The first time it plays, the 1997 file gets the ministry's server log (slice.json recordLines `spot-downloaded`).
+   */
+  private spotVideo: HTMLVideoElement | null = null;
+  private spotWant = false;
+  private spotLoadAt = 0;
+  private spotFrameT = -1;
+  private spotPlayed = false;   // we started it (so a pause from outside, stopOneShots at an era's end, is not undone)
+  private spotPress(play: boolean): void {
+    const w = this.web; if (!w) return;
+    if (!play) { this.spotWant = false; this.spotPlayed = false; this.spotVideo?.pause(); return; }
+    if (!this.spotVideo) {
+      const v = document.createElement('video');
+      v.src = 'assets/video/weekend_spot_1997.mp4';
+      v.preload = 'auto'; v.playsInline = true; v.controls = false; v.disablePictureInPicture = true;
+      v.setAttribute('disablepictureinpicture', ''); v.setAttribute('controlslist', 'nodownload noremoteplayback');
+      v.addEventListener('ended', () => { this.spotWant = false; this.spotPlayed = false; this.dirty = true; });   // its last frame stays in the box
+      v.addEventListener('error', () => { this.spotWant = false; if (this.web) this.web.spotLoading = null; this.dirty = true; });
+      this.spotVideo = v;
+    }
+    const v = this.spotVideo;
+    if (v.ended || (v.duration > 0 && v.currentTime >= v.duration - 0.05)) v.currentTime = 0;   // ► after the end: from the start
+    if (!ledger.records.includes('spot-downloaded')) { w.spotLoading = 0; this.spotLoadAt = performance.now(); }   // the first time: the plugin fetches it
+    this.spotWant = true; this.spotPlayed = false;   // not started yet: the rewind above is ours, not a pause from outside
+  }
   private syncSpot(): void {
     const w = this.web;
     if (!w) return;
+    const v = this.spotVideo;
     const onPage = w.onSpotPage && !this.paused && !this.pauseOpen;
-    if (this.spotAudio && (!onPage || this.spotAudio.ended)) { if (!this.spotAudio.ended) stopClip(this.spotAudio); this.spotAudio = null; }
-    const playing = !!this.spotAudio;
-    const p = this.spotAudio && this.spotAudio.duration > 0 ? this.spotAudio.currentTime / this.spotAudio.duration : playing ? w.spotProgress : 0;
+    if (v && !onPage) {
+      if (!v.paused) v.pause();
+      this.spotWant = false; this.spotPlayed = false; if (w.spotLoading !== null) { w.spotLoading = null; this.dirty = true; }
+      if (!w.onSpotPage && v.currentTime > 0) { v.currentTime = 0; this.dirty = true; }   // the page left: stopped, back to its start
+    }
+    if (v && this.spotWant && this.spotPlayed && v.paused && !v.ended && w.spotLoading === null) { this.spotWant = false; this.spotPlayed = false; this.dirty = true; }
+    if (v && this.spotWant && onPage) {
+      if (w.spotLoading !== null) {   // the band: at least 0.9 s, at most 1.5 s, then the movie
+        const s = (performance.now() - this.spotLoadAt) / 1000;
+        const ready = v.readyState >= 3 || (s >= 1.5 && v.readyState >= 2);
+        const k = Math.min(1, s / (ready ? 0.9 : 1.5));
+        if (ready && s >= 0.9) { w.spotLoading = null; if (!ledger.records.includes('spot-downloaded')) ledger.records.push('spot-downloaded'); }
+        else if (Math.abs(k - w.spotLoading) > 0.02) w.spotLoading = k;
+        this.dirty = true;
+      }
+      if (w.spotLoading === null && v.paused && !v.ended) {
+        adoptOneShot(v, 'weekend_spot_1997.mp4', 'film');   // again on every play: a film that ended left the mute set
+        this.spotPlayed = true;
+        v.play().catch(() => { this.spotWant = false; this.spotPlayed = false; this.dirty = true; });
+      }
+    }
+    const playing = !!v && !v.paused && !v.ended;
+    // a new frame: redraw (and so upload) only then; never while it is paused or ended
+    if (v && playing && v.readyState >= 2 && v.currentTime !== this.spotFrameT) { this.spotFrameT = v.currentTime; this.dirty = true; }
+    w.spotFrame = v && v.readyState >= 2 ? v : null;
+    w.spotTime = v ? v.currentTime : 0;
+    const p = v && v.duration > 0 ? v.currentTime / v.duration : 0;
     if (w.spotPlaying !== playing || Math.abs(w.spotProgress - p) > 0.01) { w.spotPlaying = playing; w.spotProgress = p; this.dirty = true; }
   }
   private sync1997Loop(): void {

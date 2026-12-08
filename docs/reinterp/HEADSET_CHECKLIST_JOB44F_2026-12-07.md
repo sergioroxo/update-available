@@ -11,11 +11,13 @@ S485 to S487 lines in `BUILD_LOG.md`.*
 
 ## First, one question for you: 2016's light
 
-- [ ] **Your two words about 2016's light disagree.** The brief asked for the pastel light of the September mock-up (M3: the
+- [x] **Your two words about 2016's light disagree.** The brief asked for the pastel light of the September mock-up (M3: the
   screens light the room, the lamp a leftover). Your own rule of the same day, 27 Sep, says 2016 is "golden-pink", Vera's lamp
   the warm source, the screens never the light ("I don't want daylight, this is always about the intimacy of later in day").
   I kept your rule: the room is golden-pink now (it read orange), and the lamp is still the warm pool. Both were sketched; the
   pictures are in `job44/F/light-sketch/`. Is golden-pink right, or do you want M3's pastel after all?
+  ☑ **Golden-pink.** Your answer, 7 Dec: "Golden-pink". S485's light stays as built; M3's pastel stays a sketch on the
+  photo page, a research state, not built.
 
 ## Lesson 1 (Renata's film)
 
@@ -43,7 +45,7 @@ S485 to S487 lines in `BUILD_LOG.md`.*
 
 ## The room
 
-- [ ] **2016's light:** golden-pink, the lamp the warm source (see the question above). Calm, not dark? When Malta's news
+- [ ] **2016's light:** golden-pink, the lamp the warm source (your answer above, 7 Dec). Calm, not dark? When Malta's news
   lifts the light, is the lift still felt?
 
 ## The 1997 website

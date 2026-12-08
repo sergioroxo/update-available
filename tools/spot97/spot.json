@@ -1,0 +1,159 @@
+{
+  "_doc": "⚑ S490 (UiB job 45 Part B) — THE CAMP'S TV SPOT'S ONE TIMELINE. Read by tools/spot97/draw.js (the picture), tools/spot97/sound.py (the sound and the captions' times) and tools/spot97/film.mjs (the render). Seconds from the film's start; 120 beats a minute, a bar is 2 s. The end card's words are here, in one place (`card`): the dates are an open question for him (the room says 12–19 July; the page and the spot say 12–13), so change `card.when` here and re-render with one command.",
+  "fps": 15,
+  "total": 30.5,
+  "cut": 29.5,
+  "film": {
+    "w": 640,
+    "h": 480,
+    "cinepak": false,
+    "_doc": "⚑ S492 — the film the piece plays. His notes on Part B, 7 Dec: \"maybe I would do a less pixelated version for the experience, as it seems quite difficult to read in the headset … here we can adjust a bit of it\", then \"Ok, go with 360p or even 480p, we want to see it\". 640 × 480 (was 160 × 120): in a headset the box is 640 of the canvas's texels across, so the film draws pixel for pixel and only the display (about 25 px a degree from the seat) limits it. Drawn at 1280 × 960 and brought down; `cinepak`: whether it passes through Cinepak (the 1997 look) on the way. Measured 7 Dec: through Cinepak at 640 × 480 the film was 2.27 MB and looked the same as without it (no visible banding or blocks at this size, only a little softer); without, 1.81 MB and sharper. So it goes without (the intermediate is QuickTime's Animation codec, lossless); the 1997 feel is the drawing, the colours and the plugin's box."
+  },
+  "shots": [
+    {
+      "n": 1,
+      "start": 0.0,
+      "end": 4.0,
+      "name": "the mirror, before"
+    },
+    {
+      "n": 2,
+      "start": 4.0,
+      "end": 8.0,
+      "name": "star wipe to the title"
+    },
+    {
+      "n": 3,
+      "start": 8.0,
+      "end": 14.0,
+      "name": "the montage"
+    },
+    {
+      "n": 4,
+      "start": 14.0,
+      "end": 16.0,
+      "name": "YES!"
+    },
+    {
+      "n": 5,
+      "start": 16.0,
+      "end": 22.0,
+      "name": "the mirror, after"
+    },
+    {
+      "n": 6,
+      "start": 22.0,
+      "end": 28.0,
+      "name": "the end card"
+    },
+    {
+      "n": 7,
+      "start": 28.0,
+      "end": 29.5,
+      "name": "the address and the small print"
+    },
+    {
+      "n": 8,
+      "start": 29.5,
+      "end": 30.5,
+      "name": "the second they forgot to cut"
+    }
+  ],
+  "_docMontage": "The montage's cuts sit just before each phrase of K2's line, measured on its envelope (Give… 8.12, Worship 10.03, Mentoring 10.62, The great outdoors 11.43, Man to man 12.21): canoe, campfire (page curl), handshake (diamond), flag (spinning cube), football (clock wipe). Each wipe takes 0.3 s, centred on its cut.",
+  "montage": {
+    "cuts": [
+      9.85,
+      10.45,
+      11.25,
+      12.05
+    ],
+    "wipe": 0.3,
+    "images": [
+      "canoe",
+      "campfire",
+      "handshake",
+      "flag",
+      "football"
+    ],
+    "wipes": [
+      "curl",
+      "diamond",
+      "cube",
+      "clock"
+    ]
+  },
+  "beats": {
+    "starWipe": [
+      4.0,
+      4.8
+    ],
+    "titleSpin": [
+      4.3,
+      5.6
+    ],
+    "goldIn": 5.8,
+    "slam": 14.0,
+    "flash": 14.03,
+    "secondLight": 16.25,
+    "stroke": [
+      17.4,
+      18.2
+    ],
+    "ting": 18.2,
+    "thumb": [
+      19.4,
+      19.8
+    ],
+    "lateBy": 0.33,
+    "titleShrink": [
+      22.0,
+      22.6
+    ],
+    "lowerThird": 22.0,
+    "ext": 23.45,
+    "address": 26.6,
+    "smallPrint": 28.0
+  },
+  "voices": {
+    "R1": 0.15,
+    "R2": 4.05,
+    "A": 8.1,
+    "YES": 14.0,
+    "B": 16.35,
+    "C": 22.25,
+    "R3end": 29.5,
+    "splits": {
+      "A": 1.85,
+      "C": 2.1
+    },
+    "_doc": "Where each voice line starts (s). `splits`: where a caption breaks inside a line, measured on K2's envelope (A after 'the world.', C after 'Becoming.'). R3 ends at the cut, inside 'becoming'."
+  },
+  "card": {
+    "title": [
+      "SUMMER YOUTH",
+      "WEEKEND"
+    ],
+    "when": "12–13 JULY · YOUNG MEN 13–18",
+    "number": "(304) 555-0142",
+    "ext": "ext. \"Becoming\"",
+    "address": [
+      "members.homepage.com/",
+      "fellowshiplinks/weekend.html"
+    ],
+    "small": "Paid for by TriedPath Fellowship, a non-profit corporation."
+  },
+  "pick": {
+    "manner": "poly",
+    "song": "c",
+    "announcer": [
+      "K2",
+      "am_onyx",
+      1.04
+    ],
+    "refrain": [
+      "af_bella",
+      1.0
+    ],
+    "_doc": "His picks, 7 Dec (relayed by the orchestrator): 'Low poly', 'C music made in code', 'K2', 'i agree with being on the side', 'Really like the text and idea'."
+  }
+}
