@@ -13,8 +13,8 @@ Mac follows the game through the cable and puts your words beside each item. It 
    on now. Pick up both controllers: the trigger is how you play, and hands are the backup.
 2. **The address.** In the Quest Browser, close every old tab of the piece, then open
    **https://sergioroxo.github.io/update-available/?reinterp=1&debug=1**. The small debug line should say build
-   **8ae776e** (or a newer one, if I tell you job 46 went live first). If it shows an older build, reload the page; if it
-   is still older, clear the Quest Browser's cache and open it again.
+   **the one I name in my message** (job 46 went live on 8 Dec, so it is newer than 8ae776e). If it shows an older
+   build, reload the page; if it is still older, clear the Quest Browser's cache and open it again.
 3. **Your voice.** Turn on the QuickTime voice recording. Say the time, with the seconds, when you start.
 4. **Start.** I start the Mac's recorder and tell you when it can see the game. Then enter in the stars and play as anyone
    would. Say "good" or "problem", and why. Say "mark" when something is wrong.
@@ -115,7 +115,7 @@ Mac follows the game through the cable and puts your words beside each item. It 
 32. **Mum's link.** L's mail card ends "Mum sent you a course for parents." with a small link under it. Can you read it
     from the seat? **Do:** press Watch. The course plays on the set beside the screen (LambyVision) and stays while you
     go on. It pauses when L speaks. Only ⏻, or a press on the set, puts it back. Does it give you time?
-    - **Only if job 46 is live (a build newer than 8ae776e):** bring the set (L's Bring it, or a press on the set on
+    - **Job 46 (live 8 Dec):** bring the set (L's Bring it, or a press on the set on
       her shelf). It now stands to the right of Maya's screen, smaller than before. Turn your head about 24° toward it:
       is it whole in both eyes, with the screen still beside it? Is it big enough to read? When it flies in from the
       shelf it passes close in front of your eyes for about half a second (it did before too): is that all right?

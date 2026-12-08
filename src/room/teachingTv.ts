@@ -66,7 +66,12 @@ interface TvSpec { era: string; place: { pos: number[]; yaw: number }; style: St
 /** ⚑ S431 — in a headset, where the brought set stands beside its monitor (data/room/teaching_tvs.json `xrBeside`): the side away
  *  from the Handset Window, the eye it must share with the monitor (one Quest-like eye, half-angles in degrees), the margin inside
  *  that eye, the gap between its inner side and the monitor's glass, and its depth as a share of the monitor's */
-interface XrBeside { side: 'left' | 'right'; eyeDeg: [number, number]; marginDeg: number; gapDeg: number; depth: number }
+interface XrBeside { side: 'left' | 'right'; eyeDeg: [number, number]; marginDeg: number; gapDeg: number; depth: number;
+  /** ⚑ S498 — BOTH EYES, each its own field (a Quest's: wider outward than inward) and place (half the IPD to each side): at the
+   *  turn the set lies inside each eye, and the whole monitor as `monitor` says (`eyeDeg`'s one symmetric eye is then not used) — 2026 */
+  eyes?: { outer: number; inner: number; up: number; down: number; ipd: number;
+    /** 'both': the whole monitor in both eyes too; 'either': each of its corners in at least one eye (the set is always in both) */
+    monitor?: 'both' | 'either' } }
 /** ⚑ S435 — on a phone or a tablet, where the brought set stands beside its monitor and how the view meets it (data/room/teaching_tvs.json
  *  `touchBeside`): the side, its depth as a share of the monitor's, the gap between its inner ear and the monitor's glass, the view's
  *  side margin and its top row (degrees), its largest scale, and the conducted turn's pace (seconds a degree, its floor and ceiling) */
@@ -539,6 +544,10 @@ export class TeachingTv {
    */
   takeBeside(eye: pc.Entity, xr: boolean, cam: pc.CameraComponent | null | undefined, monitor: pc.Entity): boolean {
     if (this.pose === 'held' || this.pose === 'lifting' || !this.inEra) return false;
+    // ⚑ S498 (UiB job 46 A; T112, his E8 on job 42 E: in the headset the set beside the screen "is cut by the left eye's edge") — a
+    //   headset with an `xrBeside` place (2026) takes S431's place beside the monitor, planned for both eyes (xrBesidePlan); the
+    //   computer and the phone keep S412's place below, unchanged. If no size holds, S412's headset place as before.
+    if (xr && this.spec.xrBeside && this.takeFitted(eye, xr, cam, monitor, this.spec.xrFitDeg ?? 43)) return true;
     const E = eye.getPosition().clone();
     const { fwd, up } = eyeFrame(eye, xr);
     const right = new pc.Vec3().cross(fwd, up).normalize();
@@ -777,10 +786,22 @@ export class TeachingTv {
      *  every point (a rectilinear frustum) — at the monitor's pitch, 10° under it, and 10° and 15° over it (the probes' 20° down … 5° up) */
     const tx = Math.tan(eyeH), ty = Math.tan(eyeV), Y = new pc.Vec3(0, 1, 0);
     const level = new pc.Vec3(fwd.x, 0, fwd.z).normalize(), side = new pc.Vec3().cross(level, Y).normalize(), pitch0 = Math.asin(Math.max(-1, Math.min(1, fwd.y)));
-    const holds = (t: number, pts: pc.Vec3[]): boolean => [-10, 0, 10, 15].every((pd) => {
+    // ⚑ S498 — two eyes (`X.eyes`): each at half the IPD to its side of the head, its own four edges (the outer half wider), less
+    //   `marginDeg`; the set must lie inside BOTH (what one eye's edge cuts, the other still shows: his E8, 30 Nov), the monitor's
+    //   corners in both or, `monitor: 'either'`, each in one (turned toward the set, the far eye loses the monitor's far strip)
+    const EY = X.eyes, m = X.marginDeg * D2R;
+    const eyeTan = EY ? [-1, 1].map((e) => ({ e, l: Math.tan((e < 0 ? EY.outer : EY.inner) * D2R - m), r: Math.tan((e < 0 ? EY.inner : EY.outer) * D2R - m),
+      u: Math.tan(EY.up * D2R - m), d: Math.tan(EY.down * D2R - m) })) : [];
+    const holds = (t: number, pts: pc.Vec3[], mon: pc.Vec3[] = []): boolean => [-10, 0, 10, 15].every((pd) => {
       const pa = pitch0 + pd * D2R, h = level.clone().mulScalar(Math.cos(t)).add(side.clone().mulScalar(Math.sin(t)));
       const f = h.clone().mulScalar(Math.cos(pa)).add(Y.clone().mulScalar(Math.sin(pa))), r = new pc.Vec3().cross(f, Y).normalize(), u = new pc.Vec3().cross(r, f).normalize();
-      return pts.every((p) => { const v = p.clone().sub(E), z = v.dot(f); return z > 0.05 && Math.abs(v.dot(r) / z) <= tx && Math.abs(v.dot(u) / z) <= ty; });
+      if (EY) {
+        const inEye = (q: (typeof eyeTan)[number], p: pc.Vec3): boolean => { const v = p.clone().sub(E.clone().add(r.clone().mulScalar(q.e * EY.ipd / 2))), z = v.dot(f), x = v.dot(r) / z, y = v.dot(u) / z;
+          return z > 0.05 && x >= -q.l && x <= q.r && y <= q.u && y >= -q.d; };
+        return pts.every((p) => eyeTan.every((q) => inEye(q, p)))
+          && mon.every((p) => (EY.monitor === 'either' ? eyeTan.some((q) => inEye(q, p)) : eyeTan.every((q) => inEye(q, p))));
+      }
+      return [...pts, ...mon].every((p) => { const v = p.clone().sub(E), z = v.dot(f); return z > 0.05 && Math.abs(v.dot(r) / z) <= tx && Math.abs(v.dot(u) / z) <= ty; });
     });
     for (let k = 0.8; k >= 0.1; k *= 0.97) {
       let az = inner + s * 0.3;
@@ -788,7 +809,9 @@ export class TeachingTv {
       for (let j = 0; j < 4; j++) { az += inner - (s < 0 ? P.a1 : P.a0); P = place(k, az, mEl); }   // its inner side on `inner` (measured, not guessed)
       const outer = s < 0 ? P.a0 : P.a1, turn = (far + outer) / 2;
       // the whole-degree turn that centres the set and the monitor together (a degree either side if the frustum's corners need it)
-      const t = [0, 1, -1].map((dd) => (Math.round(turn / D2R) + dd) * D2R).find((tt) => holds(tt, [...P.corners, ...monitorPts]));
+      // (⚑ S498: two eyes are not one symmetric eye, so the turn is searched further either way, nearest the centred turn first)
+      const offs = EY ? [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8] : [0, 1, -1];
+      const t = offs.map((dd) => (Math.round(turn / D2R) + dd) * D2R).find((tt) => holds(tt, P.corners, monitorPts));
       if (t === undefined) continue;
       return { root: P.root.clone(), rot: P.rot.clone(), k, band: X.side, dist: P.G.distance(E), eye: E, ratio: P.glassW / Math.max(1e-6, mR - mL),
         turn: 0, look: null, headTurn: Math.round(Math.abs(t) / D2R) };
