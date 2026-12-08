@@ -529,5 +529,6 @@ Job 44 Part D's own list: `HEADSET_CHECKLIST_JOB44D_2026-12-07.md`.
 | 45-B4 its end | os.ts `syncSpot` | At the end his last look stays; ► plays it again; leaving the page stops it. |
 | 45-B5 the film, sharper | tools/spot97 (640 × 480), web1997 `drawSpotBox` | Your notes: "quite difficult to read in the headset"; "go with 360p or even 480p, we want to see it". The film is 640 × 480 now (pixel for pixel in the headset; was 160 × 120). Can you see it now? |
 | 45-B6 the thumbs-up | tools/spot97 draw.js `thumbsUp()` | In the mirror shot (about 0:19–0:22) he gives his reflection a thumbs-up, and the reflection's comes a beat late. Does it read as a thumbs-up at a glance? (It had read as a middle finger; redrawn in S494.) |
+| 45-C1 the camp is a week | data (s1_browser, s2_forum, the 1997 form, aim), printArt, tools/spot97 | Your "Yes, rename it": Summer Youth Week, Sat 12 – Sat 19 July. The page, the film's cards and its line ("Give your son a week away from the world."), the poster on his wall, the 1997 form's ad, 2003's file. Does it read as one camp, one week? Does the new line sit in the music as the old one did? |
 
 Job 44 Part F's own list: `HEADSET_CHECKLIST_JOB44F_2026-12-07.md`.

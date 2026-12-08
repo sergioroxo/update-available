@@ -9,13 +9,12 @@ bit aqgreeive the simulation. The beat is really good, and the "YES" is awesome.
 Part A is `CAMP_SPOT_PART_A_2026-12-07.md`. The pictures are in `research/article-images-2026-11-30/job45/B/`. What was
 built: the S490 lines in `BUILD_LOG.md`.*
 
-## First, one question for you: the dates
+## First, the dates (answered)
 
-- [ ] **The room and the page disagree.** The room says 12–19 July (the calendar, the Stand Firm poster, the suitcase tag);
-  the camp page and the spot say 12–13 July. Nothing in the room was changed. Which is right? The spot's date is in one
-  place (`tools/spot97/spot.json`), so it can change with one render.
+- [x] **The room and the page disagreed** (the room 12–19 July; the page and the spot 12–13). Your answer, 8 Dec:
+  "probably a week would make more sense here no?", then "Yes, rename it". The camp is Summer Youth Week, Sat 12 – Sat 19 July, everywhere (S496, Part C).
 
-## 1997, the camp page (Summer Youth Weekend)
+## 1997, the camp page (Summer Youth Week)
 
 - [ ] **The box beside the words:** the movie's box on the right, the page's words on the left, all of them whole. Calm?
 - [ ] **The press:** press the box (or ► on its bar). A short grey loading band, then the movie. Quick enough?
@@ -25,6 +24,9 @@ built: the S490 lines in `BUILD_LOG.md`.*
   (S492b; photo page The Camp's Spot, Sharper.)
 - [ ] **The thumbs-up (the mirror shot, about 0:19–0:22):** he gives his reflection a thumbs-up; the reflection's comes a beat late.
   Does it read as a thumbs-up at a glance? (S494: it had read as a raised middle finger at 640 × 480; redrawn.)
+- [ ] **The week (S496):** the page says Summer Youth Week, Sat 12 – Sat 19 July, "A week away from …", and its address ends youthweek.html;
+  the film's cards say WEEK and 12–19 JULY, and its line is now "Give your son a week away from the world." Does the new line sit in the music
+  as the old one did?
 - [ ] **The captions:** each spoken line under the bar, while it is said; its letters are about 0.87° in the headset (the reading floor is 0.8°). Readable?
 - [ ] **The sound (headphones):** lighter than the sampler (no saturation, a third of the 1997 grit, a wider band). The beat
   and the "YES" are as they were. Comfortable now, and still 1997?
@@ -36,13 +38,21 @@ built: the S490 lines in `BUILD_LOG.md`.*
 
 ## The record and the era site
 
-- [ ] **Your 1997 file:** after the spot has played once, the file has "weekend.mov — downloaded (2.1 MB)".
+- [ ] **Your 1997 file:** after the spot has played once, the file has "youthweek.mov — downloaded (2.1 MB)" (S496: was weekend.mov).
 - [ ] **The 1997 era site:** "What the screens were modelled on" has one row for the spot (OUTPOST Inc.'s home page, March
   2001), a link only.
 
+## The week, elsewhere (S496)
+
+- [ ] **Daniel's wall:** the Stand Firm poster says "YOUTH WEEK '97" (and still "CAMP - JULY 12-19").
+- [ ] **The 1997 form (Family Companion):** its ad says "Summer Youth / Week · July".
+- [ ] **2003, the Anchor Program's application** (Harbor's forum): "Previous programmes: Summer Youth Week, July 1997 (residential: one week)".
+- [ ] **The suitcase** (1997, the room): "packed for youth week. a week of clothes."
+
 ## Kept for saving
 
-- [ ] **The 1440p copies:** `research/article-images-2026-11-30/job45/B/hires/` and on OneDrive: the film at 1920 × 1440 (its own
+- [ ] **The 1440p copies:** `research/article-images-2026-11-30/job45/C/hires-week/` (S496, the week; the earlier `B/hires-thumb/` and
+  `B/hires/` are kept as research states, not for showing) and on OneDrive: the film at 1920 × 1440 (its own
   4:3 shape) with full-quality sound, and the same picture at 2560 × 1440 with black sides. Asked whether a true 16:9 was
   wanted (it would reframe every shot), you said: "The black bars are enough". Never in the piece.
 
