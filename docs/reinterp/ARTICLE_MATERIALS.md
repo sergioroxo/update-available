@@ -127,6 +127,7 @@ ARTICLE_COMPANION; this file only says where things are.*
 |---|---|---|---|---|
 | `output/article-figures-2026-10-31/` | **the 26 article figures** at 2560×1440, contact sheet, captions | 28 | 31 Oct | ⚠ 2026 has changed since (v3 on 7 Nov, the Commons revamp coming): figs 10–14 need a reshoot before submission. No figure is from a real headset |
 | `output/reference-shots-2026-10-31/` | real-world reference images (Exodus Global Alliance 2005, Love in Action, …) | 57 | 31 Oct | check rights before printing any |
+| `research/reference-shots-2026-12-10/` | shot 63: **Love in Action's home page, 2 March 2007** (Wayback Machine, https://web.archive.org/web/20070302120132/http://www.loveinaction.org/home.aspx), the whole page and the first 1024×768 screen; a README says what it shows (dark, sober; Men / Women / Clergy at the door; "Clients" in the menu; a faceless "freedom" silhouette) | 3 | 10 Dec | his "Add this to the article research as a visual example even if not used"; between shots 45 (1998) and 56 (2003) of the same site; on OneDrive with a README line; check rights before printing |
 | `research/article-images-2026-10-31/` (`cropped/`, `with-ui/`) | the piece, era by era, cropped and with UI | 41 | 31 Oct | |
 | `research/article-images-2026-11-10/visual-culture-1997-S343/` | 1997's visual-culture pass (UiB job, S343) | 41 | 9 Nov | for the visual-culture section |
 | `research/article-images-2026-11-10/visual-culture-2003-S339/` | 2003's pass (S339) | 61 | 9 Nov | |
