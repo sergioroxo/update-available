@@ -156,6 +156,10 @@ const SETUP = process.argv.includes('--setup');
 /** ⚑ S240 — the restore entrance (stars → setup → Daniel's room) is the DEFAULT front door; `--entrance home` walks
  *  the older LambyOS Home door instead (`?entrance=home`). */
 const HOME_DOOR = flag('entrance', '') === 'home';
+/** ⚑ S357kt — `--pad`: the walk with the phone's look pad on screen (`&pad=1`). The walker presses like a mouse, so
+ *  anything pressable that the pad covers is pressed ON THE PAD instead, and the walk says so by not finishing.
+ *  The pad itself shows only on touch screens; this is how a desktop walk measures what it would cover. */
+const PAD = process.argv.includes('--pad');
 const ENTRANCE = HOME_DOOR ? '' : 'restore';
 // ⚑ S401 (job 29 D5) — ONE VERSION: the full route is frozen as a research state; --cut full stops here.
 if (flag('cut', '') === 'full') { console.log('walk: the full route (?cut=full) is frozen at the tag research/full-cut-2026-11-17 (S401, his "Yes, freeze it", 17 Nov): there is one visit.'); process.exit(2); }
@@ -519,7 +523,7 @@ async function main() {
 
   if (flag('motion', '') === 'reduced') await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]);
   const formOfferProbe = process.argv.includes('--form-offer-probe');
-  const startQuery = (formOfferProbe ? '?reinterp=1&kiosk=0&era=1&debug=1&descent=0&home=0' : SETUP ? '?reinterp=1&setup=1&home=0&kiosk=0&debug=1&descent=0' : FROM_ERA > 1 ? `?reinterp=1&kiosk=0&era=${FROM_ERA}&debug=1&descent=0` : '?reinterp=1&kiosk=0&debug=1') + (CUT ? '&cut=' + CUT : '') + (HOME_DOOR && !SETUP ? '&entrance=home' : '');
+  const startQuery = (formOfferProbe ? '?reinterp=1&kiosk=0&era=1&debug=1&descent=0&home=0' : SETUP ? '?reinterp=1&setup=1&home=0&kiosk=0&debug=1&descent=0' : FROM_ERA > 1 ? `?reinterp=1&kiosk=0&era=${FROM_ERA}&debug=1&descent=0` : '?reinterp=1&kiosk=0&debug=1') + (CUT ? '&cut=' + CUT : '') + (HOME_DOOR && !SETUP ? '&entrance=home' : '') + (PAD ? '&pad=1' : '');
   // S223: wait for the page's own load, not for "network idle", and give a COLD dev server time: on a fresh machine
   //   Vite transforms every module on first request (the cloud's first run spent its whole minute there)
   await page.goto(`http://localhost:${PORT}/${startQuery}`, { waitUntil: 'load', timeout: 240000 });

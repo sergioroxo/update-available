@@ -69,6 +69,10 @@ class GameMenuBus {
    * when it is null. Frame voice, invisible to the record.
    */
   stopMotion: (() => void) | null = null;
+  /** ⚑ S357kt — the look pad's own switch (his, 16 Dec 2026: arrows like YouTube 360's, for phones and tablets). The pad
+   *  is chrome that stays over the room, the shape 2026-09-11 warned about (the motion button over Era 4's first tab), so
+   *  anyone can put it away here and bring it back. Offered by the engine only where the pad exists. Frame voice. */
+  lookPad: { shown(): boolean; toggle(): void } | null = null;
   /** ⚑ S209 / A21 (REVIEW_ROUND_5, PLATFORM-02) — the one mute, in the frame: the room's only mute used to show only
    *  while a tape was in, so after 1997 there was none. app.ts offers the toggle once the engine has sound. */
   toggleSound: (() => void) | null = null;

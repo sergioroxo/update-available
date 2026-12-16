@@ -602,6 +602,10 @@ export function mountGameMenu(): GameMenu {
       if (gameMenuBus.stopMotion) {
         row(copy.motionDisable, () => { gameMenuBus.stopMotion?.(); gameMenuBus.close(); });
       }
+      // ⚑ S357kt — the look pad's switch: put the arrows away, or bring them back (only where the pad exists)
+      if (gameMenuBus.lookPad) {
+        row(gameMenuBus.lookPad.shown() ? copy.lookPadHide : copy.lookPadShow, () => { gameMenuBus.lookPad?.toggle(); render(); });
+      }
       // S209 / A21 — the one mute, every era, every source
       if (gameMenuBus.toggleSound) {
         row(gameMenuBus.soundMuted?.() ? copy.soundMuted : copy.soundOn, () => { gameMenuBus.toggleSound?.(); render(); });

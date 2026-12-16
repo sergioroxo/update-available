@@ -5060,6 +5060,110 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   const heldLook = new Map<'l' | 'r' | 'u' | 'd', number>();
   window.addEventListener('keyup', (e) => { const l = LOOK_KEYS[e.key]; if (l) heldLook.delete(l); });
   window.addEventListener('blur', () => heldLook.clear());
+  /**
+   * ⚑ S357kt — THE LOOK PAD (his, 16 Dec 2026: "the dragging can be limiting of flexibility of movement. Like the
+   *   youtube 360 has a joystick system to compensate that"; then "Yes, build it"). On a phone or tablet, four arrows at
+   *   the top right, under the mute button. They ARE the arrow keys: a press steps once (6° across, 5° up or down), a
+   *   hold keeps turning at the keys' own rate (the S204 loop in the frame below), and while a game is in hand they go
+   *   to the game first, exactly as the keys do. NOTHING WALKS (R28 §1): the pad turns the view in place; seats still
+   *   change only by a marker. Never in the headset; on a computer the keys already exist (`?pad=1` shows it there,
+   *   for review).
+   *   WHERE: the top band is the one strip no era puts anything pressable in (S86's note at the motion button); only
+   *   the four arrows take presses, the gaps between them pass through to the room.
+   *   A press on the pad never reaches the canvas, so it is never a tap on the room, and it never ends a driven move
+   *   (a KEY may: that is the review escape hatch; a thumb on the pad is not an instruction to leave).
+   */
+  type LookDir = 'l' | 'r' | 'u' | 'd';
+  const padHeld = new Set<LookDir>();
+  function padPress(l: LookDir): void {
+    if (!options.reinterp || os.paused || gameMenuBus.isOpen) return;
+    if (!os.isCapturingText) {
+      const gk = ({ l: 'left', r: 'right', u: 'up', d: 'down' } as const)[l];
+      if (devices && cluster && devices.key(gk, cluster.era)) return;
+      const rc = (os as unknown as { rootCause?: { open: boolean; key(d: string): boolean } | null }).rootCause;
+      if (rc?.open && rc.key(gk)) return;
+    }
+    nudgeCamera();
+    if (!camMove) {
+      if (l === 'l') camYaw += 6;
+      else if (l === 'r') camYaw -= 6;
+      else if (l === 'u') camPitch = Math.min(DRAG_PITCH_MAX, camPitch + 5);
+      else camPitch = Math.max(-DRAG_PITCH_MAX, camPitch - 5);
+    }
+    heldLook.set(l, 0);
+    padHeld.add(l);
+  }
+  function padRelease(l: LookDir): void {
+    if (padHeld.delete(l)) heldLook.delete(l);
+  }
+  const padWanted = options.reinterp === true && (runtimeQuery().get('pad') === '1' ||
+    navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)')?.matches === true);
+  let lookPad: HTMLDivElement | null = null;
+  let padHidden = false;   // the menu's "Hide the arrows"
+  if (padWanted) {
+    const BTN = 36;
+    lookPad = document.createElement('div');
+    lookPad.id = 'look-pad';
+    lookPad.setAttribute('role', 'group');
+    lookPad.setAttribute('aria-label', menuStrings.lookPadLabel);
+    Object.assign(lookPad.style, {
+      position: 'fixed', right: 'calc(3% + env(safe-area-inset-right, 0px))', top: 'calc(3% + 34px)', zIndex: '9', opacity: '0.8',
+      display: 'none', gridTemplateColumns: `repeat(3, ${BTN}px)`, gridTemplateRows: `repeat(3, ${BTN}px)`, gap: '3px',
+      pointerEvents: 'none', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none'
+    } as CSSStyleDeclaration);
+    // [direction, column, row, the arrow's points in a 24 × 24 box, its spoken name]
+    const ARROWS: [LookDir, number, number, string, string][] = [
+      ['u', 2, 1, '12,6 20,17 4,17', menuStrings.lookPadUp],
+      ['l', 1, 2, '6,12 17,4 17,20', menuStrings.lookPadLeft],
+      ['r', 3, 2, '18,12 7,4 7,20', menuStrings.lookPadRight],
+      ['d', 2, 3, '12,18 4,7 20,7', menuStrings.lookPadDown]
+    ];
+    for (const [l, col, row, pts, name] of ARROWS) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.look = l;
+      b.setAttribute('aria-label', name);
+      b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polygon points="${pts}" fill="currentColor"/></svg>`;
+      Object.assign(b.style, {
+        gridColumn: String(col), gridRow: String(row), width: `${BTN}px`, height: `${BTN}px`, padding: '0',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: FRAME.glass, color: FRAME.ink, border: `1px solid ${FRAME.rule}`, borderRadius: '6px',
+        pointerEvents: 'auto', touchAction: 'none', cursor: 'pointer', userSelect: 'none', webkitUserSelect: 'none'
+      } as CSSStyleDeclaration);
+      b.style.setProperty('-webkit-touch-callout', 'none');
+      b.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+      const lit = (on: boolean): void => {
+        if (lookPad) lookPad.style.opacity = on ? '1' : '0.8';
+        b.style.color = on ? FRAME.bright : FRAME.ink;
+        b.style.borderColor = on ? FRAME.dim : FRAME.rule;
+      };
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic press has no capture to take */ }
+        lit(true);
+        padPress(l);
+      });
+      const up = (): void => { lit(false); padRelease(l); };
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointercancel', up);
+      b.addEventListener('lostpointercapture', up);
+      b.addEventListener('click', (e) => e.stopPropagation());
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+      lookPad.appendChild(b);
+    }
+    document.body.appendChild(lookPad);
+    gameMenuBus.lookPad = { shown: () => !padHidden, toggle: () => { padHidden = !padHidden; paintLookPad(); } };
+  }
+  /** shown in the room only: not at the door, not over the setup or the menu, never in the headset */
+  function paintLookPad(): void {
+    if (!lookPad) return;
+    const show = !padHidden && !xr?.active && !os.setup?.open && !restoreEntrance?.blocking && !gameMenuBus.isOpen;
+    const want = show ? 'grid' : 'none';
+    if (lookPad.style.display === want) return;
+    lookPad.style.display = want;
+    if (!show) for (const l of [...padHeld]) padRelease(l);
+  }
   /** S346: the computer's team skip (debug builds only) — the presses in the last five seconds, and its one-line note */
   let deskSkipPresses: number[] = [];
   let deskSkipNote: HTMLDivElement | null = null;
@@ -5570,6 +5674,7 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
         // (S380: R3-109's dark machine in the sky is retired; Daniel's CRT arrives in the row with the panels)
       }
       if (!os.setup?.open) spine?.update(dt);
+      paintLookPad();   // ⚑ S357kt — the look pad shows only where it can be used
       // ⚑ S204 — a held look key turns the view smoothly, after the tap's own step (0.22 s in)
       if (heldLook.size && !camMove && !os.paused && !gameMenuBus.isOpen) {
         for (const [l, t] of heldLook) {
