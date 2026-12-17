@@ -5061,27 +5061,33 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
   window.addEventListener('keyup', (e) => { const l = LOOK_KEYS[e.key]; if (l) heldLook.delete(l); });
   window.addEventListener('blur', () => heldLook.clear());
   /**
-   * ⚑ S357kt — THE LOOK PAD (his, 16 Dec 2026: "the dragging can be limiting of flexibility of movement. Like the
-   *   youtube 360 has a joystick system to compensate that"; then "Yes, build it"). On a phone or tablet, four arrows at
-   *   the top right, under the mute button. They ARE the arrow keys: a press steps once (6° across, 5° up or down), a
-   *   hold keeps turning at the keys' own rate (the S204 loop in the frame below), and while a game is in hand they go
-   *   to the game first, exactly as the keys do. NOTHING WALKS (R28 §1): the pad turns the view in place; seats still
-   *   change only by a marker. Never in the headset; on a computer the keys already exist (`?pad=1` shows it there,
-   *   for review).
-   *   WHERE: the top band is the one strip no era puts anything pressable in (S86's note at the motion button); only
-   *   the four arrows take presses, the gaps between them pass through to the room.
-   *   A press on the pad never reaches the canvas, so it is never a tap on the room, and it never ends a driven move
-   *   (a KEY may: that is the review escape hatch; a thumb on the pad is not an instruction to leave).
+   * ⚑ S357kt — THE LOOK STICK (his, 16 Dec 2026: "the dragging can be limiting of flexibility of movement. Like the
+   *   youtube 360 has a joystick system to compensate that"; then, on the first version's frames, 17 Dec: "this makes no
+   *   sense to have the controls at the top... our thumbs are on the lower side not at the top..., and it should be a
+   *   like a circle area"). On a phone or tablet, a round stick on the right, low, where the right thumb rests:
+   *   - put the thumb in it and slide: the view turns toward the thumb, faster the further out it goes (up to the arrow
+   *     keys' own rates, both axes at once), and stops when the thumb lifts: the knob springs back to the middle;
+   *   - a tap on one of its four arrows steps the view once, exactly as an arrow key does (6° across, 5° up or down);
+   *   - while a game is in hand, a press on an arrow goes to the game first, as the keys do.
+   *   NOTHING WALKS (R28 §1): it turns the view in place; seats still change only by a marker. Never in the headset; on
+   *   a computer the keys already exist (`?pad=1` shows it there, for review). Hidden at the door, over the setup and the
+   *   menu, and by the menu's "Hide the turning circle".
+   *   WHERE: the right edge, a quarter of the way up: above the turn-around button (bottom right) and clear of the
+   *   caption strip (bottom 9 %, centred). Only the disc takes presses.
+   *   A press on it never reaches the canvas, so it is never a tap on the room, and it never ends a driven move (a KEY
+   *   may: that is the review escape hatch; a thumb on the stick is not an instruction to leave).
    */
   type LookDir = 'l' | 'r' | 'u' | 'd';
-  const padHeld = new Set<LookDir>();
-  function padPress(l: LookDir): void {
-    if (!options.reinterp || os.paused || gameMenuBus.isOpen) return;
+  /** the stick's deflection, −1…1 on each axis (x right, y down); how long it has been held; whether a game took it */
+  const stick = { on: false, x: 0, y: 0, t: 0, game: false };
+  /** one arrow key's step, from the stick; true when a game in hand took the press instead */
+  function stickStep(l: LookDir): boolean {
+    if (!options.reinterp || os.paused || gameMenuBus.isOpen) return false;
     if (!os.isCapturingText) {
       const gk = ({ l: 'left', r: 'right', u: 'up', d: 'down' } as const)[l];
-      if (devices && cluster && devices.key(gk, cluster.era)) return;
+      if (devices && cluster && devices.key(gk, cluster.era)) return true;
       const rc = (os as unknown as { rootCause?: { open: boolean; key(d: string): boolean } | null }).rootCause;
-      if (rc?.open && rc.key(gk)) return;
+      if (rc?.open && rc.key(gk)) return true;
     }
     nudgeCamera();
     if (!camMove) {
@@ -5090,79 +5096,113 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
       else if (l === 'u') camPitch = Math.min(DRAG_PITCH_MAX, camPitch + 5);
       else camPitch = Math.max(-DRAG_PITCH_MAX, camPitch - 5);
     }
-    heldLook.set(l, 0);
-    padHeld.add(l);
-  }
-  function padRelease(l: LookDir): void {
-    if (padHeld.delete(l)) heldLook.delete(l);
+    return false;
   }
   const padWanted = options.reinterp === true && (runtimeQuery().get('pad') === '1' ||
     navigator.maxTouchPoints > 0 || window.matchMedia?.('(pointer: coarse)')?.matches === true);
   let lookPad: HTMLDivElement | null = null;
-  let padHidden = false;   // the menu's "Hide the arrows"
+  let padHidden = false;   // the menu's "Hide the turning circle"
+  let releaseStick = (): void => { /* no stick on this device */ };
   if (padWanted) {
-    const BTN = 36;
-    lookPad = document.createElement('div');
-    lookPad.id = 'look-pad';
-    lookPad.setAttribute('role', 'group');
-    lookPad.setAttribute('aria-label', menuStrings.lookPadLabel);
-    Object.assign(lookPad.style, {
-      position: 'fixed', right: 'calc(3% + env(safe-area-inset-right, 0px))', top: 'calc(3% + 34px)', zIndex: '9', opacity: '0.8',
-      display: 'none', gridTemplateColumns: `repeat(3, ${BTN}px)`, gridTemplateRows: `repeat(3, ${BTN}px)`, gap: '3px',
-      pointerEvents: 'none', touchAction: 'none', userSelect: 'none', webkitUserSelect: 'none'
+    const D = 116, KNOB = 46, REACH = (D - KNOB) / 2;   // the knob's centre travels at most REACH px from the middle
+    const DEAD = 0.18;                                  // a thumb resting near the middle turns nothing
+    const pad = document.createElement('div');
+    lookPad = pad;
+    pad.id = 'look-pad';
+    pad.setAttribute('role', 'group');
+    pad.setAttribute('aria-label', menuStrings.lookPadLabel);
+    Object.assign(pad.style, {
+      position: 'fixed', right: 'calc(16px + env(safe-area-inset-right, 0px))', zIndex: '9',
+      width: `${D}px`, height: `${D}px`, borderRadius: '50%', display: 'none', opacity: '0.8',
+      background: FRAME.glass, border: `1px solid ${FRAME.rule}`, boxSizing: 'border-box',
+      pointerEvents: 'auto', touchAction: 'none', cursor: 'pointer', userSelect: 'none', webkitUserSelect: 'none'
     } as CSSStyleDeclaration);
-    // [direction, column, row, the arrow's points in a 24 × 24 box, its spoken name]
-    const ARROWS: [LookDir, number, number, string, string][] = [
-      ['u', 2, 1, '12,6 20,17 4,17', menuStrings.lookPadUp],
-      ['l', 1, 2, '6,12 17,4 17,20', menuStrings.lookPadLeft],
-      ['r', 3, 2, '18,12 7,4 7,20', menuStrings.lookPadRight],
-      ['d', 2, 3, '12,18 4,7 20,7', menuStrings.lookPadDown]
-    ];
-    for (const [l, col, row, pts, name] of ARROWS) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.look = l;
-      b.setAttribute('aria-label', name);
-      b.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polygon points="${pts}" fill="currentColor"/></svg>`;
-      Object.assign(b.style, {
-        gridColumn: String(col), gridRow: String(row), width: `${BTN}px`, height: `${BTN}px`, padding: '0',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        background: FRAME.glass, color: FRAME.ink, border: `1px solid ${FRAME.rule}`, borderRadius: '6px',
-        pointerEvents: 'auto', touchAction: 'none', cursor: 'pointer', userSelect: 'none', webkitUserSelect: 'none'
-      } as CSSStyleDeclaration);
-      b.style.setProperty('-webkit-touch-callout', 'none');
-      b.style.setProperty('-webkit-tap-highlight-color', 'transparent');
-      const lit = (on: boolean): void => {
-        if (lookPad) lookPad.style.opacity = on ? '1' : '0.8';
-        b.style.color = on ? FRAME.bright : FRAME.ink;
-        b.style.borderColor = on ? FRAME.dim : FRAME.rule;
-      };
-      b.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        try { b.setPointerCapture(e.pointerId); } catch { /* a synthetic press has no capture to take */ }
-        lit(true);
-        padPress(l);
-      });
-      const up = (): void => { lit(false); padRelease(l); };
-      b.addEventListener('pointerup', up);
-      b.addEventListener('pointercancel', up);
-      b.addEventListener('lostpointercapture', up);
-      b.addEventListener('click', (e) => e.stopPropagation());
-      b.addEventListener('contextmenu', (e) => e.preventDefault());
-      lookPad.appendChild(b);
-    }
-    document.body.appendChild(lookPad);
+    pad.style.setProperty('-webkit-touch-callout', 'none');
+    pad.style.setProperty('-webkit-tap-highlight-color', 'transparent');
+    // the four arrows, just inside the rim (drawn, not pressed: the whole disc is the control)
+    const c = D / 2, a = 9, o = 12;
+    const tri = (pts: number[][]): string => `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${FRAME.ink}"/>`;
+    pad.innerHTML = `<svg width="${D}" height="${D}" viewBox="0 0 ${D} ${D}" aria-hidden="true" style="position:absolute;left:-1px;top:-1px;pointer-events:none">` +
+      tri([[c, o - 2], [c + a, o + a], [c - a, o + a]]) + tri([[c, D - o + 2], [c - a, D - o - a], [c + a, D - o - a]]) +
+      tri([[o - 2, c], [o + a, c - a], [o + a, c + a]]) + tri([[D - o + 2, c], [D - o - a, c + a], [D - o - a, c - a]]) + '</svg>';
+    const knob = document.createElement('div');
+    Object.assign(knob.style, {
+      position: 'absolute', left: `${(D - KNOB) / 2 - 1}px`, top: `${(D - KNOB) / 2 - 1}px`, width: `${KNOB}px`, height: `${KNOB}px`,
+      borderRadius: '50%', background: FRAME.card, border: `2px solid ${FRAME.faint}`, boxSizing: 'border-box',
+      pointerEvents: 'none', transition: 'transform 0.12s'
+    } as CSSStyleDeclaration);
+    pad.appendChild(knob);
+    const setKnob = (x: number, y: number, ease: boolean): void => {
+      knob.style.transition = ease ? 'transform 0.12s' : 'none';
+      knob.style.transform = `translate(${Math.round(x * REACH)}px, ${Math.round(y * REACH)}px)`;
+    };
+    const lit = (on: boolean): void => {
+      pad.style.opacity = on ? '1' : '0.8';
+      pad.style.borderColor = on ? FRAME.dim : FRAME.rule;
+      knob.style.borderColor = on ? FRAME.bright : FRAME.faint;
+    };
+    /** where the thumb is, as a deflection of the knob: −1…1 on each axis, never past the rim */
+    const read = (e: PointerEvent): { x: number; y: number; m: number } => {
+      const r = pad.getBoundingClientRect();
+      let x = (e.clientX - (r.left + r.width / 2)) / REACH;
+      let y = (e.clientY - (r.top + r.height / 2)) / REACH;
+      const m = Math.hypot(x, y);
+      if (m > 1) { x /= m; y /= m; }
+      return { x, y, m: Math.min(1, m) };
+    };
+    const dead = (v: number): number => Math.abs(v) < DEAD ? 0 : Math.sign(v) * (Math.abs(v) - DEAD) / (1 - DEAD);
+    let pid: number | null = null;
+    pad.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (pid !== null) return;
+      pid = e.pointerId;
+      try { pad.setPointerCapture(e.pointerId); } catch { /* a synthetic press has no capture to take */ }
+      const v = read(e);
+      stick.on = true; stick.t = 0; stick.game = false;
+      // a press out on an arrow is also that arrow key's one step (and a game's button, while one is in hand)
+      if (v.m > 0.45) stick.game = stickStep(Math.abs(v.x) > Math.abs(v.y) ? (v.x > 0 ? 'r' : 'l') : (v.y > 0 ? 'd' : 'u'));
+      stick.x = stick.game ? 0 : dead(v.x);
+      stick.y = stick.game ? 0 : dead(v.y);
+      setKnob(v.x, v.y, false);
+      lit(true);
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== pid) return;
+      e.preventDefault();
+      const v = read(e);
+      if (!stick.game) { stick.x = dead(v.x); stick.y = dead(v.y); }
+      setKnob(v.x, v.y, false);
+    });
+    releaseStick = (): void => {
+      pid = null;
+      stick.on = false; stick.x = 0; stick.y = 0; stick.game = false;
+      setKnob(0, 0, true);
+      lit(false);
+    };
+    const up = (e: PointerEvent): void => { if (e.pointerId === pid) releaseStick(); };
+    pad.addEventListener('pointerup', up);
+    pad.addEventListener('pointercancel', up);
+    pad.addEventListener('lostpointercapture', up);
+    pad.addEventListener('click', (e) => e.stopPropagation());
+    pad.addEventListener('contextmenu', (e) => e.preventDefault());
+    // its height, by the screen's shape: upright, low (18 % up), clear of the screen on the desk and of the caption
+    // strip under it; sideways, a quarter up, because the strip then reaches across most of the width
+    const place = document.createElement('style');
+    place.textContent = '#look-pad{bottom:calc(max(64px,18vh) + env(safe-area-inset-bottom,0px))}' +
+      '@media (orientation:landscape){#look-pad{bottom:calc(max(64px,24vh) + env(safe-area-inset-bottom,0px))}}';
+    document.head.appendChild(place);
+    document.body.appendChild(pad);
     gameMenuBus.lookPad = { shown: () => !padHidden, toggle: () => { padHidden = !padHidden; paintLookPad(); } };
   }
   /** shown in the room only: not at the door, not over the setup or the menu, never in the headset */
   function paintLookPad(): void {
     if (!lookPad) return;
     const show = !padHidden && !xr?.active && !os.setup?.open && !restoreEntrance?.blocking && !gameMenuBus.isOpen;
-    const want = show ? 'grid' : 'none';
+    const want = show ? 'block' : 'none';
     if (lookPad.style.display === want) return;
     lookPad.style.display = want;
-    if (!show) for (const l of [...padHeld]) padRelease(l);
+    if (!show) releaseStick();
   }
   /** S346: the computer's team skip (debug builds only) — the presses in the last five seconds, and its one-line note */
   let deskSkipPresses: number[] = [];
@@ -5684,6 +5724,14 @@ export async function startApp(canvasEl: HTMLCanvasElement, options: AppOptions 
           else if (l === 'r') camYaw -= LOOK_YAW_RATE * dt;
           else if (l === 'u') camPitch = Math.min(DRAG_PITCH_MAX, camPitch + LOOK_PITCH_RATE * dt);
           else camPitch = Math.max(-DRAG_PITCH_MAX, camPitch - LOOK_PITCH_RATE * dt);
+        }
+      }
+      // ⚑ S357kt — the look stick turns the view toward the thumb, after the tap's own step (0.22 s in, as a key)
+      if (stick.on && !stick.game && !camMove && !os.paused && !gameMenuBus.isOpen) {
+        stick.t += dt;
+        if (stick.t >= 0.22) {
+          camYaw -= stick.x * LOOK_YAW_RATE * dt;
+          camPitch = Math.max(-DRAG_PITCH_MAX, Math.min(DRAG_PITCH_MAX, camPitch - stick.y * LOOK_PITCH_RATE * dt));
         }
       }
 

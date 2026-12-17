@@ -69,7 +69,7 @@ class GameMenuBus {
    * when it is null. Frame voice, invisible to the record.
    */
   stopMotion: (() => void) | null = null;
-  /** ⚑ S357kt — the look pad's own switch (his, 16 Dec 2026: arrows like YouTube 360's, for phones and tablets). The pad
+  /** ⚑ S357kt — the turning circle's own switch (his, 16 and 17 Dec 2026: a stick like YouTube 360's, low, for phones and tablets). It
    *  is chrome that stays over the room, the shape 2026-09-11 warned about (the motion button over Era 4's first tab), so
    *  anyone can put it away here and bring it back. Offered by the engine only where the pad exists. Frame voice. */
   lookPad: { shown(): boolean; toggle(): void } | null = null;

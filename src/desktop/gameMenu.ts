@@ -602,7 +602,7 @@ export function mountGameMenu(): GameMenu {
       if (gameMenuBus.stopMotion) {
         row(copy.motionDisable, () => { gameMenuBus.stopMotion?.(); gameMenuBus.close(); });
       }
-      // ⚑ S357kt — the look pad's switch: put the arrows away, or bring them back (only where the pad exists)
+      // ⚑ S357kt — the turning circle's switch: put it away, or bring it back (only where it exists)
       if (gameMenuBus.lookPad) {
         row(gameMenuBus.lookPad.shown() ? copy.lookPadHide : copy.lookPadShow, () => { gameMenuBus.lookPad?.toggle(); render(); });
       }
